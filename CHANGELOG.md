@@ -8,6 +8,13 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Home-Assistant-App: Jotion mit vollem Funktionsumfang in einem Container für Home Assistant OS
+  (amd64, aarch64), Zugriff über eine eigene Subdomain (z. B. per Cloudflare-Tunnel), Einstellungen
+  in der App-Konfiguration, Sicherungen nach `/share/jotion/backups`, Wiederherstellen über die
+  Option "Sicherung wiederherstellen", automatische Sicherung vor Updates. Anleitung im Wiki.
+
 ### Behoben
 
 - Release-Builds für ARM laufen auf echten ARM-Rechnern statt in Emulation. Unter Emulation

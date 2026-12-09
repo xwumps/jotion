@@ -74,7 +74,9 @@ export function AdminSettings() {
                   >
                     {t('updateAvailable', { version: s.update.latest })}
                   </a>
-                  <div className="text-fg-muted">{t('updateHow')}</div>
+                  <div className="text-fg-muted">
+                    {t(s.deployment === 'homeassistant' ? 'updateHowHa' : 'updateHow')}
+                  </div>
                 </div>
               )}
               <ul className="mt-2 space-y-1">
@@ -167,7 +169,9 @@ export function AdminSettings() {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[12px] text-fg-subtle">{t('restoreHint')}</p>
+        <p className="mt-2 text-[12px] text-fg-subtle">
+          {t(s?.deployment === 'homeassistant' ? 'restoreHintHa' : 'restoreHint')}
+        </p>
       </section>
 
       <section>

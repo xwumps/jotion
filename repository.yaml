@@ -1,0 +1,5 @@
+# Home-Assistant-App-Repository: in Home Assistant unter Einstellungen → Apps → App-Store →
+# ⋮ → Repositorys diese Adresse hinzufügen: https://github.com/xwumps/jotion
+name: Jotion
+url: https://github.com/xwumps/jotion
+maintainer: xwumps
