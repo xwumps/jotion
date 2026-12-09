@@ -9,6 +9,8 @@
 
 32-Bit-Systeme werden nicht unterstützt: Prisma, die Datenbank-Bibliothek von Jotion, liefert dafür keine Engine.
 
+> **Home Assistant OS?** Dafür gibt es eine eigene App, siehe [Home Assistant](Home-Assistant).
+
 ## 1. Installieren mit einem Befehl (empfohlen)
 
 ```bash

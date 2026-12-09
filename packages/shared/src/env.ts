@@ -45,6 +45,8 @@ export const serverEnvSchema = z.object({
     .string()
     .regex(/^[\w.-]+\/[\w.-]+$/, 'owner/name')
     .default('xwumps/jotion'),
+  /** Installationsart: Docker Compose oder Home-Assistant-App (nur Hinweistexte unterscheiden sich) */
+  JOTION_DEPLOYMENT: z.enum(['docker', 'homeassistant']).default('docker'),
   /** Zusätzlich erlaubte Origins für schreibende Requests (kommagetrennt), z. B. Dev-Server */
   JOTION_ALLOWED_ORIGINS: z
     .string()

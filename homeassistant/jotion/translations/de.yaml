@@ -1,0 +1,71 @@
+configuration:
+  public_url:
+    name: 'Öffentliche Adresse'
+    description: 'Adresse, unter der Jotion im Browser aufgerufen wird, z. B. https://jotion.example.com. Anmeldung, Einladungslinks, Echtzeit-Bearbeitung und OAuth funktionieren nur über diese Adresse.'
+  default_locale:
+    name: 'Sprache'
+    description: 'Sprache für neue Konten.'
+  max_upload_mb:
+    name: 'Höchstgröße für Uploads (MB)'
+    description: 'Gilt für Dateien; Bilder sind auf 10 MB begrenzt.'
+  ssrf_allowlist:
+    name: 'Erlaubte Adressen im eigenen Netz'
+    description: 'Hosts oder IP-Bereiche im lokalen Netz, die Integrationen und Link-Vorschauen abrufen dürfen, z. B. nextcloud.lan oder 192.168.178.0/24.'
+  allowed_origins:
+    name: 'Weitere erlaubte Adressen'
+    description: 'Zusätzliche Adressen, von denen aus Jotion bedient werden darf (für schreibende Anfragen).'
+  google_client_id:
+    name: 'Google Client-ID'
+    description: 'OAuth-App für Google Kalender, Gmail und Drive (siehe Doku).'
+  google_client_secret:
+    name: 'Google Client-Secret'
+  microsoft_client_id:
+    name: 'Microsoft Client-ID'
+    description: 'OAuth-App für Microsoft 365 und Outlook.com.'
+  microsoft_client_secret:
+    name: 'Microsoft Client-Secret'
+  microsoft_tenant:
+    name: 'Microsoft-Mandant'
+    description: 'common (Standard), consumers, organizations oder eine Mandanten-ID.'
+  dropbox_client_id:
+    name: 'Dropbox Client-ID'
+    description: 'OAuth-App für Dropbox.'
+  dropbox_client_secret:
+    name: 'Dropbox Client-Secret'
+    description: 'Optional.'
+  metrics_token:
+    name: 'Token für Metriken'
+    description: 'Aktiviert Prometheus-Metriken unter /api/metrics mit diesem Token.'
+  update_check:
+    name: 'Auf neue Versionen hinweisen'
+    description: 'Der Admin-Bereich zeigt neue Versionen an (höchstens eine Abfrage bei GitHub pro Tag).'
+  backup_enabled:
+    name: 'Tägliche Sicherung'
+    description: 'Sicherung von Datenbank und Dateien nach /share/jotion/backups.'
+  backup_time:
+    name: 'Uhrzeit der Sicherung'
+    description: 'HH:MM in der Zeitzone von Home Assistant.'
+  backup_encrypt:
+    name: 'Sicherungen verschlüsseln'
+    description: 'Mit einem aus dem Master Key abgeleiteten Schlüssel.'
+  backup_keep_daily:
+    name: 'Tägliche Sicherungen behalten (Tage)'
+  backup_keep_weekly:
+    name: 'Wöchentliche Sicherungen behalten (Wochen)'
+  backup_keep_pre_update:
+    name: 'Sicherungen vor Updates behalten'
+  backup_keep_manual:
+    name: 'Manuelle Sicherungen behalten'
+  master_key:
+    name: 'Master Key übernehmen'
+    description: 'Nur zum Umzug einer bestehenden Jotion-Installation. Leer lassen: beim ersten Start wird ein Schlüssel erzeugt und im Log angezeigt.'
+  master_key_previous:
+    name: 'Frühere Master Keys'
+    description: 'Nach einem Schlüsselwechsel: alte Schlüssel, kommagetrennt.'
+  restore_backup:
+    name: 'Sicherung wiederherstellen'
+    description: 'Name einer Sicherung in /share/jotion/backups oder latest. Wird beim nächsten Start eingespielt und danach automatisch geleert. Ersetzt alle aktuellen Daten.'
+  log_level:
+    name: 'Log-Level'
+network:
+  80/tcp: 'Weboberfläche (nur für Zugriff im lokalen Netz)'

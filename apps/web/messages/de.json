@@ -1682,6 +1682,8 @@
     "disable": "Sperren",
     "enable": "Entsperren",
     "updateAvailable": "Jotion {version} ist verfügbar",
-    "updateHow": "Aktualisieren auf dem Server mit scripts/update.sh (vorher wird automatisch gesichert)."
+    "updateHow": "Aktualisieren auf dem Server mit scripts/update.sh (vorher wird automatisch gesichert).",
+    "updateHowHa": "Aktualisieren in Home Assistant unter Einstellungen → Apps → Jotion (vorher wird automatisch gesichert).",
+    "restoreHintHa": "Wiederherstellen: in den Einstellungen der Home-Assistant-App bei „Sicherung wiederherstellen“ latest oder den Namen eines Archivs eintragen und die App neu starten."
   }
 }

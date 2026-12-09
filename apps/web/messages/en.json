@@ -1682,6 +1682,8 @@
     "disable": "Disable",
     "enable": "Enable",
     "updateAvailable": "Jotion {version} is available",
-    "updateHow": "Update on the server with scripts/update.sh (a backup is made first)."
+    "updateHow": "Update on the server with scripts/update.sh (a backup is made first).",
+    "updateHowHa": "Update in Home Assistant under Settings → Apps → Jotion (a backup is made first).",
+    "restoreHintHa": "Restore: in the Home Assistant app settings, enter latest or an archive name under “Restore backup” and restart the app."
   }
 }

@@ -1,0 +1,3 @@
+#!/command/with-contenv sh
+export XDG_DATA_HOME=/data/caddy XDG_CONFIG_HOME=/data/caddy/config
+exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile

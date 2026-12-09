@@ -3,6 +3,7 @@
 **Betrieb**
 
 - [Installation](Installation)
+- [Home Assistant](Home-Assistant)
 - [Konfiguration](Konfiguration)
 - [Sicherungen](Sicherungen)
 - [Updates](Updates)

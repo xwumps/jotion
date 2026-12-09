@@ -69,6 +69,7 @@ export class AdminService {
     ]);
     return {
       version: API_VERSION,
+      deployment: this.env.JOTION_DEPLOYMENT,
       update: await this.updateInfo(),
       uptimeSeconds: Math.round((Date.now() - started) / 1000),
       checks: { database, redis, worker },

@@ -3,6 +3,10 @@
 # passenden Abschnitt aus CHANGELOG.md an (oder ergänzt ein auf der Website angelegtes).
 # Dazu kommt das Paket jotion-<Version>.tar.gz mit den Betriebsdateien für scripts/install.sh.
 #
+# Dazu kommt das Image der Home-Assistant-App (je Architektur, homeassistant-amd64/-aarch64);
+# danach wird die App-Version in homeassistant/jotion/config.yaml auf main angehoben, damit
+# Home Assistant das Update erst anbietet, wenn das Image existiert.
+#
 # Jede Architektur baut auf einem echten Rechner dieser Architektur (keine Emulation: unter QEMU
 # stürzte pnpm für ARM ab und der Job hing). Ein bestehendes Release lässt sich unter
 # Actions → Release → "Run workflow" mit dem Tag erneut bauen.
@@ -59,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [api, web, worker, backup]
+        target: [api, web, worker, backup, homeassistant]
         arch: [amd64, arm64]
         include:
           - arch: amd64
@@ -84,6 +88,7 @@ jobs:
           file: docker/Dockerfile
           target: ${{ matrix.target }}
           platforms: linux/${{ matrix.arch }}
+          build-args: JOTION_VERSION=${{ needs.check.outputs.version }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.version=${{ needs.check.outputs.version }}
@@ -107,7 +112,7 @@ jobs:
     timeout-minutes: 10
     strategy:
       matrix:
-        target: [api, web, worker, backup]
+        target: [api, web, worker, backup, homeassistant]
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -126,6 +131,14 @@ jobs:
           VERSION: ${{ needs.check.outputs.version }}
         run: |
           IMAGE="${IMAGE,,}"
+          if [ "${{ matrix.target }}" = homeassistant ]; then
+            # Home Assistant erwartet ein Image je Architektur (image: …/homeassistant-{arch})
+            for pair in amd64:amd64 arm64:aarch64; do
+              docker buildx imagetools create -t "$IMAGE-${pair#*:}:$VERSION" -t "$IMAGE-${pair#*:}:latest" \
+                "$IMAGE@$(cat "digests/${pair%%:*}")"
+            done
+            exit 0
+          fi
           docker buildx imagetools create -t "$IMAGE:$VERSION" -t "$IMAGE:latest" \
             "$IMAGE@$(cat digests/amd64)" "$IMAGE@$(cat digests/arm64)"
           docker buildx imagetools inspect "$IMAGE:$VERSION"
@@ -165,3 +178,28 @@ jobs:
             scripts/backup.sh scripts/restore.sh
           tar -tzf "jotion-$VERSION.tar.gz"
           gh release upload "$TAG" "jotion-$VERSION.tar.gz" --clobber
+
+  homeassistant:
+    name: Home-Assistant-App freigeben
+    needs: [check, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: App-Version auf main anheben (nur wenn neuer)
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          FILE=homeassistant/jotion/config.yaml
+          CURRENT="$(sed -n "s/^version: '\(.*\)'$/\1/p" "$FILE")"
+          if [ "$(printf '%s\n%s\n' "$CURRENT" "$VERSION" | sort -V | tail -1)" != "$VERSION" ] || [ "$CURRENT" = "$VERSION" ]; then
+            echo "App-Version $CURRENT bleibt (Release $VERSION ist nicht neuer)."
+            exit 0
+          fi
+          sed -i "s/^version: '.*'$/version: '$VERSION'/" "$FILE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "Home-Assistant-App: Version $VERSION"
+          git push origin HEAD:main

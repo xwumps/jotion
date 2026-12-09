@@ -1,0 +1,69 @@
+# Jotion als Home-Assistant-App. Die Version setzt der Release-Workflow, sobald die Images
+# veröffentlicht sind (.github/workflows/release.yml).
+name: Jotion
+version: '1.1.0'
+slug: jotion
+description: Selbst gehosteter Arbeitsbereich für Notizen, Wissen und Aufgaben
+url: https://github.com/xwumps/jotion/wiki/Home-Assistant
+arch:
+  - amd64
+  - aarch64
+image: ghcr.io/xwumps/jotion/homeassistant-{arch}
+init: false
+startup: application
+boot: auto
+# Kein Port am Host nötig: Zugriff über den Cloudflare-Tunnel (http://<App-Hostname>:80).
+# Für Zugriff im lokalen Netz hier einen Port eintragen.
+ports:
+  80/tcp: null
+ports_description:
+  80/tcp: Weboberfläche (nur für Zugriff im lokalen Netz)
+map:
+  - type: share
+    read_only: false
+hassio_api: true
+# Datenbank wird während der Home-Assistant-Sicherung angehalten und bleibt so konsistent
+backup: cold
+options:
+  public_url: ''
+  default_locale: de
+  max_upload_mb: 100
+  ssrf_allowlist: []
+  allowed_origins: []
+  update_check: true
+  backup_enabled: true
+  backup_time: '03:15'
+  backup_encrypt: true
+  backup_keep_daily: 7
+  backup_keep_weekly: 4
+  backup_keep_pre_update: 3
+  backup_keep_manual: 5
+  log_level: info
+schema:
+  public_url: url?
+  default_locale: list(de|en)
+  max_upload_mb: int(1,100000)
+  ssrf_allowlist:
+    - str
+  allowed_origins:
+    - url
+  google_client_id: str?
+  google_client_secret: password?
+  microsoft_client_id: str?
+  microsoft_client_secret: password?
+  microsoft_tenant: str?
+  dropbox_client_id: str?
+  dropbox_client_secret: password?
+  metrics_token: password?
+  update_check: bool
+  backup_enabled: bool
+  backup_time: match(^([01][0-9]|2[0-3]):[0-5][0-9]$)
+  backup_encrypt: bool
+  backup_keep_daily: int(1,365)
+  backup_keep_weekly: int(0,520)
+  backup_keep_pre_update: int(0,100)
+  backup_keep_manual: int(0,100)
+  master_key: password?
+  master_key_previous: password?
+  restore_backup: str?
+  log_level: list(trace|debug|info|warn|error|fatal)
