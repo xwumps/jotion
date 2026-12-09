@@ -275,7 +275,7 @@ test('Einfügen aus Google Docs und Markdown, eingefügte Bilder werden hochgela
 
 test('Erwähnungen von Person, Seite und Datum', async () => {
   await newTeamPage('Erwähnungen');
-  await page.keyboard.type('Hallo @Jar');
+  await page.keyboard.type('Hallo @Ale');
   await expect(page.getByTestId('mention-menu')).toContainText('Alex Beispiel');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('mention').first()).toHaveText('@Alex Beispiel');

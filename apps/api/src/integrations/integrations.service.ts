@@ -458,9 +458,13 @@ export class IntegrationsService {
           nextSyncAt: new Date(Date.now() + input.intervalMinutes * 60_000),
         },
       });
-      for (const s of test.sources)
+      // Eigene Zeitstempel je Quelle: in einer Transaktion entstehen sie sonst in derselben
+      // Millisekunde und die Reihenfolge der Anzeige wäre zufällig.
+      const created = Date.now();
+      for (const [i, s] of test.sources.entries())
         await tx.integrationSource.create({
           data: {
+            createdAt: new Date(created + i),
             connectionId: c.id,
             remoteId: s.remoteId,
             name: s.name,
@@ -541,10 +545,12 @@ export class IntegrationsService {
     );
     if (test.ok) {
       await this.prisma.client.$transaction(async (tx) => {
-        for (const s of test.sources)
+        const created = Date.now();
+        for (const [i, s] of test.sources.entries())
           await tx.integrationSource.upsert({
             where: { connectionId_remoteId: { connectionId: c.id, remoteId: s.remoteId } },
             create: {
+              createdAt: new Date(created + i),
               connectionId: c.id,
               remoteId: s.remoteId,
               name: s.name,

@@ -140,7 +140,7 @@ test('Freigabe "kommentieren": Mitglied liest, kommentiert mit Erwähnung, Owner
   await expect(draft).toBeVisible();
   const input = draft.getByTestId('comment-input');
   await input.click();
-  await member.keyboard.type('Lieber Sonntag? @Jar');
+  await member.keyboard.type('Lieber Sonntag? @Ale');
   await expect(member.getByTestId('comment-mention-menu')).toBeVisible();
   await member.keyboard.press('Enter');
   await member.keyboard.type('was meinst du?');
