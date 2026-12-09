@@ -18,6 +18,8 @@ curl -fsSL https://raw.githubusercontent.com/xwumps/jotion/main/scripts/install.
 
 Das Skript legt den Ordner `jotion/` an, lädt nur die nötigen Dateien (keine Git-Kopie, kein Quellcode), erzeugt die `.env` mit zufälligen Passwörtern und Schlüsseln, lädt die fertigen Images und startet Jotion unter http://localhost:8080. Aktualisieren später mit `cd jotion && bash scripts/update.sh`.
 
+**Auf Home Assistant OS** als App: siehe [Wiki: Home Assistant](https://github.com/xwumps/jotion/wiki/Home-Assistant).
+
 **Aus dem Quellcode** (für eigene Änderungen):
 
 ```bash

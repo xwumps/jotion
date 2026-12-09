@@ -1,0 +1,4 @@
+#!/command/with-contenv sh
+cd /app/web
+export PORT=3000 HOSTNAME=127.0.0.1 NEXT_TELEMETRY_DISABLED=1
+exec s6-setuidgid node node apps/web/server.js

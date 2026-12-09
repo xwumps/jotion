@@ -1,0 +1,71 @@
+configuration:
+  public_url:
+    name: 'Public URL'
+    description: 'Address Jotion is opened at in the browser, e.g. https://jotion.example.com. Sign-in, invitation links, real-time editing and OAuth only work at this address.'
+  default_locale:
+    name: 'Language'
+    description: 'Language for new accounts.'
+  max_upload_mb:
+    name: 'Maximum upload size (MB)'
+    description: 'Applies to files; images are limited to 10 MB.'
+  ssrf_allowlist:
+    name: 'Allowed local addresses'
+    description: 'Hosts or IP ranges in your local network that integrations and link previews may fetch, e.g. nextcloud.lan or 192.168.1.0/24.'
+  allowed_origins:
+    name: 'Additional allowed addresses'
+    description: 'Additional addresses Jotion may be used from (for write requests).'
+  google_client_id:
+    name: 'Google client ID'
+    description: 'OAuth app for Google Calendar, Gmail and Drive (see docs).'
+  google_client_secret:
+    name: 'Google client secret'
+  microsoft_client_id:
+    name: 'Microsoft client ID'
+    description: 'OAuth app for Microsoft 365 and Outlook.com.'
+  microsoft_client_secret:
+    name: 'Microsoft client secret'
+  microsoft_tenant:
+    name: 'Microsoft tenant'
+    description: 'common (default), consumers, organizations or a tenant ID.'
+  dropbox_client_id:
+    name: 'Dropbox client ID'
+    description: 'OAuth app for Dropbox.'
+  dropbox_client_secret:
+    name: 'Dropbox client secret'
+    description: 'Optional.'
+  metrics_token:
+    name: 'Metrics token'
+    description: 'Enables Prometheus metrics at /api/metrics with this token.'
+  update_check:
+    name: 'Notify about new versions'
+    description: 'The admin area shows new versions (at most one request to GitHub per day).'
+  backup_enabled:
+    name: 'Daily backup'
+    description: 'Backs up the database and files to /share/jotion/backups.'
+  backup_time:
+    name: 'Backup time'
+    description: 'HH:MM in the Home Assistant time zone.'
+  backup_encrypt:
+    name: 'Encrypt backups'
+    description: 'With a key derived from the master key.'
+  backup_keep_daily:
+    name: 'Keep daily backups (days)'
+  backup_keep_weekly:
+    name: 'Keep weekly backups (weeks)'
+  backup_keep_pre_update:
+    name: 'Keep pre-update backups'
+  backup_keep_manual:
+    name: 'Keep manual backups'
+  master_key:
+    name: 'Use existing master key'
+    description: 'Only for moving an existing Jotion installation. Leave empty: a key is generated on first start and shown in the log.'
+  master_key_previous:
+    name: 'Previous master keys'
+    description: 'After a key change: old keys, comma separated.'
+  restore_backup:
+    name: 'Restore backup'
+    description: 'Name of a backup in /share/jotion/backups or latest. Restored on the next start and cleared afterwards. Replaces all current data.'
+  log_level:
+    name: 'Log level'
+network:
+  80/tcp: 'Web interface (only for access from your local network)'

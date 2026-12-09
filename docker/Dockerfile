@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Ein Dockerfile für alle Jotion-Dienste. Targets: web, api, worker, backup.
+# Ein Dockerfile für alle Jotion-Dienste. Targets: web, api, worker, backup, homeassistant.
 
 # Alpine enthält bereits libssl3 (für Prisma); keine Paketinstallation nötig
 ARG NODE_IMAGE=node:22-alpine
@@ -97,4 +97,45 @@ COPY docker/backup/*.sh /scripts/
 COPY packages/db/prisma/migrations /migrations
 RUN chmod 755 /scripts/*.sh
 ENTRYPOINT ["/scripts/run.sh"]
+
+# ---------- homeassistant: alles in einem Container (Home-Assistant-App) ----------
+# Dieselben Programmteile wie die Compose-Installation (api, worker, web, Migrationen,
+# Sicherungen, Caddy mit gleicher Caddyfile), dazu Postgres 16 und Redis. s6-overlay startet
+# die Dienste in der richtigen Reihenfolge und startet abgestürzte neu (homeassistant/jotion).
+FROM caddy:2-alpine AS caddy
+FROM postgres:16-alpine AS homeassistant
+# Optional nur für lokale Builds: anderer Alpine-Spiegel (z. B. https://dl-cdn.alpinelinux.org/alpine)
+ARG ALPINE_MIRROR=""
+# Version der App (Release-Workflow); ein Wechsel löst beim Start eine Sicherung vor dem Update aus
+ARG JOTION_VERSION=dev
+RUN --mount=type=secret,id=extra_ca,required=false \
+    cp /etc/ssl/certs/ca-certificates.crt /tmp/ca.bak \
+    && { [ ! -s /run/secrets/extra_ca ] || cat /run/secrets/extra_ca >> /etc/ssl/certs/ca-certificates.crt; } \
+    && { [ -z "$ALPINE_MIRROR" ] || sed -i -E "s#^https?://[^/]+(/alpine)?/#${ALPINE_MIRROR}/#" /etc/apk/repositories; } \
+    && apk add --no-cache s6-overlay redis jq curl openssl libstdc++ \
+    && cp /tmp/ca.bak /etc/ssl/certs/ca-certificates.crt && rm /tmp/ca.bak \
+    # gosu gehört zum Postgres-Entrypoint, den diese App nicht nutzt
+    && rm -f /usr/local/bin/gosu \
+    && adduser -D -H -u 1000 -s /sbin/nologin node
+COPY --from=runtime /usr/local/bin/node /usr/local/bin/node
+COPY --from=caddy /usr/bin/caddy /usr/bin/caddy
+COPY --from=build --chown=node:node /out/api /app/api
+COPY --from=build --chown=node:node /out/worker /app/worker
+COPY --from=build --chown=node:node /repo/apps/web/.next/standalone /app/web
+COPY --from=build --chown=node:node /repo/apps/web/.next/static /app/web/apps/web/.next/static
+COPY --from=build --chown=node:node /repo/apps/web/public /app/web/apps/web/public
+COPY docker/backup/*.sh /scripts/
+COPY packages/db/prisma/migrations /migrations
+COPY docker/Caddyfile /etc/caddy/Caddyfile
+COPY homeassistant/jotion/rootfs/ /
+RUN chmod 755 /scripts/*.sh /etc/jotion/*.sh
+ENV NODE_ENV=production \
+    JOTION_APP_VERSION=${JOTION_VERSION} \
+    S6_CMD_WAIT_FOR_SERVICES_MAXTIME=0 \
+    S6_BEHAVIOUR_IF_STAGE2_FAILS=2 \
+    S6_SERVICES_GRACETIME=15000
+EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=5 \
+  CMD wget -qO- http://127.0.0.1:80/healthz >/dev/null || exit 1
+ENTRYPOINT ["/init"]
 
