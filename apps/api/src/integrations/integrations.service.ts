@@ -278,7 +278,7 @@ export class IntegrationsService {
     const [sources, runs, conflicts] = await Promise.all([
       this.prisma.client.integrationSource.findMany({
         where: { connectionId: { in: ids } },
-        orderBy: { createdAt: 'asc' },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       }),
       this.prisma.client.$queryRaw<SyncRun[]>`
         SELECT DISTINCT ON (connection_id) id, connection_id AS "connectionId", trigger, status, stats, errors,
