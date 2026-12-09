@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.1.0] - 2026-12-09
+
 ### Neu
 
 - Home-Assistant-App: Jotion mit vollem Funktionsumfang in einem Container für Home Assistant OS
