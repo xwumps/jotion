@@ -1,5 +1,7 @@
 # Jotion Reverse Proxy.
 # JOTION_SITE_ADDRESS: ":80" für LAN/VPN ohne TLS, oder eine Domain für automatisches HTTPS.
+# JOTION_API_UPSTREAM / JOTION_WEB_UPSTREAM: Ziele der Weiterleitung (Compose: api:4000 und
+# web:3000, Home-Assistant-App: 127.0.0.1, alle Dienste in einem Container).
 {
 	admin off
 }
@@ -20,20 +22,20 @@
 	# Server-Sent Events ohne Pufferung durchreichen
 	@events path_regexp ^/api/workspaces/[^/]+/events$
 	handle @events {
-		reverse_proxy api:4000 {
+		reverse_proxy {$JOTION_API_UPSTREAM:api:4000} {
 			flush_interval -1
 		}
 	}
 
 	# REST-API und Realtime-WebSocket (ab Phase 2)
 	handle /api/* {
-		reverse_proxy api:4000
+		reverse_proxy {$JOTION_API_UPSTREAM:api:4000}
 	}
 	handle /collab* {
-		reverse_proxy api:4000
+		reverse_proxy {$JOTION_API_UPSTREAM:api:4000}
 	}
 
 	handle {
-		reverse_proxy web:3000
+		reverse_proxy {$JOTION_WEB_UPSTREAM:web:3000}
 	}
 }
