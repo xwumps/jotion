@@ -46,6 +46,10 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store --mount=type=secret,id=extra_c
 FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
+# npm, npx und corepack braucht Jotion zur Laufzeit nicht; ihre Abhängigkeiten (z. B. cross-spawn)
+# würden sonst Sicherheitsmeldungen im Image auslösen
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 # Signal-Weitergabe und Zombie-Reaping übernimmt `init: true` in compose.yml
 
 # ---------- api (auch für Migrationen) ----------
