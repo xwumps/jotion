@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.1.0] - 2026-12-09
+
 ### Neu
 
 - Home-Assistant-App: Jotion mit vollem Funktionsumfang in einem Container für Home Assistant OS
@@ -19,6 +21,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 - Release-Builds für ARM laufen auf echten ARM-Rechnern statt in Emulation. Unter Emulation
   stürzte der Build des API-Images ab und hing.
+- Die Images enthalten kein npm mehr (wird zur Laufzeit nicht gebraucht). Damit entfällt die
+  kritische Sicherheitsmeldung zu cross-spawn (CVE-2026-137199) aus dem Basis-Image.
 
 ## [1.0.1] - 2026-11-09
 
