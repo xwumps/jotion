@@ -5,6 +5,10 @@ on:
     branches: [main, master]
   pull_request:
 
+# Nur lesen: CI braucht keine Schreibrechte am Repository
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
