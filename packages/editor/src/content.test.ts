@@ -348,9 +348,9 @@ describe('Vorlagen (Phase 9)', () => {
       ],
       id,
     );
-    expect(replaceTextVariables(doc, { '@heute': '8.11.2026', '@ersteller': 'Jarne' })).toBe(3);
+    expect(replaceTextVariables(doc, { '@heute': '8.11.2026', '@ersteller': 'Alex' })).toBe(3);
     const node = PMNode.fromJSON(schema, yDocToProsemirrorJSON(doc, DOC_FRAGMENT));
-    expect(node.textContent).toBe('Stand 8.11.2026 von Jarne (8.11.2026)');
+    expect(node.textContent).toBe('Stand 8.11.2026 von Alex (8.11.2026)');
     expect(
       node
         .child(0)

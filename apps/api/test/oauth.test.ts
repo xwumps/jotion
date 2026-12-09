@@ -81,7 +81,7 @@ describe('OAuth-Anmeldung', () => {
     const id = new URL(location, 'http://x').searchParams.get('connected')!;
 
     const conn = await prisma.integrationConnection.findUniqueOrThrow({ where: { id } });
-    expect(conn).toMatchObject({ type: 'google', accountLabel: 'jarne@gmail.test' });
+    expect(conn).toMatchObject({ type: 'google', accountLabel: 'alex@gmail.test' });
     expect(conn.secrets).toMatch(/^v1:/);
     expect(conn.secrets).not.toContain('refresh-1');
     const secrets = JSON.parse(
@@ -222,7 +222,7 @@ describe('Telegram-Bot', () => {
     const res = await owner.post(base(), {
       type: 'telegram',
       name: 'Inbox-Bot',
-      config: { allowedUsers: '@jarne' },
+      config: { allowedUsers: '@alex' },
       secrets: { botToken: cloud.botToken },
     });
     expect(res.status).toBe(201);
@@ -235,7 +235,7 @@ describe('Telegram-Bot', () => {
           message_id: 1,
           date: 1_794_000_000,
           text: 'Zahnarzt anrufen',
-          from: { id: 7, username: 'jarne' },
+          from: { id: 7, username: 'alex' },
           chat: { id: 7, type: 'private' },
         },
       },

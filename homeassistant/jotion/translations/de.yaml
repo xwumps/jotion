@@ -1,7 +1,7 @@
 configuration:
   public_url:
     name: 'Öffentliche Adresse'
-    description: 'Adresse, unter der Jotion im Browser aufgerufen wird, z. B. https://jotion.piwkos.de. Anmeldung, Einladungslinks, Echtzeit-Bearbeitung und OAuth funktionieren nur über diese Adresse.'
+    description: 'Adresse, unter der Jotion im Browser aufgerufen wird, z. B. https://jotion.example.com. Anmeldung, Einladungslinks, Echtzeit-Bearbeitung und OAuth funktionieren nur über diese Adresse.'
   default_locale:
     name: 'Sprache'
     description: 'Sprache für neue Konten.'

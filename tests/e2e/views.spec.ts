@@ -6,8 +6,8 @@ import { expect, test, type Browser, type Locator, type Page } from '@playwright
  * Läuft eigenständig (richtet Jotion ein) oder nach den anderen Specs (meldet sich an).
  */
 const OWNER = {
-  name: 'Jarne Beispiel',
-  email: 'jarne@example.com',
+  name: 'Alex Beispiel',
+  email: 'alex@example.com',
   password: 'ein-sicheres-passwort',
 };
 

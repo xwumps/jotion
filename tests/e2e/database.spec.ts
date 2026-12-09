@@ -5,8 +5,8 @@ import { expect, test, type Page } from '@playwright/test';
  * oder nach app.spec.ts in derselben Instanz (meldet sich dann mit demselben Owner an).
  */
 const OWNER = {
-  name: 'Jarne Beispiel',
-  email: 'jarne@example.com',
+  name: 'Alex Beispiel',
+  email: 'alex@example.com',
   password: 'ein-sicheres-passwort',
 };
 

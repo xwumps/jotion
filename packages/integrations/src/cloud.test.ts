@@ -124,7 +124,7 @@ describe('Google', () => {
 
   it('Verbindungstest, Quellen, Kalender im Zeitfenster mit Paginierung', async () => {
     const t = await googleConnector.testConnection(ctx());
-    expect(t.accountLabel).toBe('jarne@gmail.test');
+    expect(t.accountLabel).toBe('alex@gmail.test');
     expect(t.sources.map((s) => s.remoteId)).toEqual([
       'calendar:primary',
       'gmail:INBOX',
@@ -262,7 +262,7 @@ describe('Microsoft Graph', () => {
     cloud.msEvents.put(ev('b', 'Deutsch', '2026-11-11'));
     cloud.msEvents.put(ev('c', 'Sport', '2026-11-12'));
     const t = await microsoftConnector.testConnection(ctx());
-    expect(t.accountLabel).toBe('jarne@outlook.test');
+    expect(t.accountLabel).toBe('alex@outlook.test');
     expect(t.sources.map((s) => s.remoteId)).toEqual(['calendar:cal1', 'mail:inbox', 'onedrive']);
     const full = await microsoftConnector.pull(
       ctx(),
@@ -316,7 +316,7 @@ describe('Microsoft Graph', () => {
       receivedDateTime: '2026-11-08T08:00:00Z',
       isRead: false,
       from: { emailAddress: { name: 'Frau Meier', address: 'meier@schule.test' } },
-      toRecipients: [{ emailAddress: { address: 'jarne@outlook.test' } }],
+      toRecipients: [{ emailAddress: { address: 'alex@outlook.test' } }],
     });
     const mail = await microsoftConnector.pull(
       ctx(),
@@ -327,7 +327,7 @@ describe('Microsoft Graph', () => {
     expect(mail.records[0]!.fields).toMatchObject({
       title: 'Klassenfahrt',
       from: 'Frau Meier <meier@schule.test>',
-      to: 'jarne@outlook.test',
+      to: 'alex@outlook.test',
       read: false,
     });
     cloud.msDrive.put({
@@ -368,7 +368,7 @@ describe('Dropbox', () => {
     cloud.dbx.put(f('id:2', '/Schule/Deutsch.pdf'));
     const c = ctx({ config: dropboxConnector.validateConfig({ folder: 'Schule' }) });
     expect(c.config.folder).toBe('/Schule');
-    expect((await dropboxConnector.testConnection(c)).accountLabel).toBe('jarne@dropbox.test');
+    expect((await dropboxConnector.testConnection(c)).accountLabel).toBe('alex@dropbox.test');
     const full = await dropboxConnector.pull(c, { remoteId: 'dropbox', options: opts }, null);
     expect(full.complete).toBe(true);
     expect(full.records.map((r) => [r.externalId, r.remoteRef, r.fields.mime])).toEqual([
@@ -406,12 +406,12 @@ describe('Telegram', () => {
 
   it('nur erlaubte Absender, Offset als Cursor, Bearbeitungen aktualisieren', async () => {
     expect(() => telegramConnector.validateConfig({ allowedUsers: '' })).toThrow(ConnectorError);
-    const config = telegramConnector.validateConfig({ allowedUsers: '@Jarne, 105' });
-    expect(config.allowedUsers).toEqual(['jarne', '105']);
+    const config = telegramConnector.validateConfig({ allowedUsers: '@Alex, 105' });
+    expect(config.allowedUsers).toEqual(['alex', '105']);
     const c = ctx({ config, secrets: { botToken: cloud.botToken }, accessToken: undefined });
     expect((await telegramConnector.testConnection(c)).accountLabel).toBe('@jotion_test_bot');
     cloud.tgUpdates.push(
-      update(1, 'jarne', 'Milch kaufen\nund Brot'),
+      update(1, 'alex', 'Milch kaufen\nund Brot'),
       update(2, 'fremder', 'Spam'),
       update(5, 'nobody', 'per ID erlaubt'),
     );
@@ -423,7 +423,7 @@ describe('Telegram', () => {
     expect(r.cursor).toEqual({ offset: 6 });
     cloud.tgUpdates.push({
       update_id: 6,
-      edited_message: { ...update(1, 'jarne', 'Milch und Eier kaufen').message },
+      edited_message: { ...update(1, 'alex', 'Milch und Eier kaufen').message },
     });
     const next = await telegramConnector.pull(c, { remoteId: 'messages', options: opts }, r.cursor);
     expect(next.records.map((x) => [x.externalId, x.fields.title])).toEqual([
@@ -440,11 +440,11 @@ describe('Telegram', () => {
 
 describe('WebDAV und Nextcloud', () => {
   it('Ordnerbaum, ETag des Startordners verhindert unnötige Abrufe', async () => {
-    cloud.addDavFile('/files/jarne/Schule/Plan.pdf', '11');
-    cloud.addDavFile('/files/jarne/Schule/Fotos/Klasse.pdf', '12');
+    cloud.addDavFile('/files/alex/Schule/Plan.pdf', '11');
+    cloud.addDavFile('/files/alex/Schule/Fotos/Klasse.pdf', '12');
     const config = webdavConnector.validateConfig({
-      folderUrl: `${cloud.url}/webdav/files/jarne/Schule/`,
-      username: 'jarne',
+      folderUrl: `${cloud.url}/webdav/files/alex/Schule/`,
+      username: 'alex',
     });
     const c = ctx({ config, secrets: { password: 'app-passwort' } });
     const t = await webdavConnector.testConnection(c);
@@ -476,10 +476,10 @@ describe('WebDAV und Nextcloud', () => {
     expect(
       nextcloudConnector.validateConfig({
         serverUrl: 'https://cloud.test/',
-        username: 'jarne',
+        username: 'alex',
         folder: '/Schule/',
       }),
-    ).toEqual({ serverUrl: 'https://cloud.test/', username: 'jarne', folder: 'Schule' });
+    ).toEqual({ serverUrl: 'https://cloud.test/', username: 'alex', folder: 'Schule' });
     expect(() =>
       nextcloudConnector.validateConfig({
         serverUrl: 'https://cloud.test',
@@ -487,9 +487,9 @@ describe('WebDAV und Nextcloud', () => {
         folder: '../x',
       }),
     ).toThrow();
-    expect(icloudConnector.validateConfig({ username: 'jarne@icloud.com' })).toEqual({
+    expect(icloudConnector.validateConfig({ username: 'alex@icloud.com' })).toEqual({
       serverUrl: 'https://caldav.icloud.com/',
-      username: 'jarne@icloud.com',
+      username: 'alex@icloud.com',
     });
     expect(icloudConnector.authKind).toBe('basic');
   });

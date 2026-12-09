@@ -1,42 +1,143 @@
+<div align="center">
+
+<img src="homeassistant/jotion/icon.png" alt="Jotion" width="96" height="96">
+
 # Jotion
 
-Jotion ist eine selbst gehostete Alternative zu Notion für den privaten Gebrauch und kleine Teams: Block-Editor, flexible Datenbanken (Table, Board, List, Gallery, Calendar, Timeline, Chart), Dashboards, Automatisierungen, Templates und ein modulares Integrationssystem (zuerst IServ).
+**Dein eigenes Notion, auf deinem eigenen Server.**
 
-**Stand: Phase 12 abgeschlossen.** Anmeldung mit Einladungen, mehrere Workspaces, Seitenbaum mit Drag-and-drop und ein Block-Editor mit Echtzeit-Bearbeitung, Live-Cursor, Medien, Tabellen, Spalten, Formeln, Erwähnungen, Synced Blocks, Volltextsuche und Druck als PDF. Datenbanken mit allen Basis-Property-Typen, Filtern, Sortierung und Berechnungen in den Ansichten Tabelle, Board (Kanban mit Swimlanes), Liste, Galerie, Kalender und Zeitleiste, dazu Relationen, Rollups und Formeln (Notion-Formula-2.0-kompatibel) und Diagramme. Die Startseite ist ein Dashboard mit Widgets. Integrationen für iCal, CalDAV, IServ, iCloud, Nextcloud, WebDAV, Google, Microsoft 365, Dropbox und Telegram, Vorlagen und Automatisierungen. Teilen mit Rechten je Mitglied und Lese-Link, Kommentare mit Posteingang und Seitenhistorie. Dazu Sicherungen mit Wiederherstellen und Update-Skript, Import aus Markdown, CSV und Notion, Export als Markdown, HTML und CSV, eine REST-API mit Tokens, ein Admin-Bereich, Metriken und eine mobile Ansicht. Alle Phasen der [Roadmap](docs/roadmap.md) sind umgesetzt.
+Seiten, Datenbanken, Dashboards und Automatisierungen für dich und dein kleines Team.
+Selbst gehostet, ohne Cloud-Abo, deine Daten bleiben bei dir.
 
-Beim ersten Aufruf führt Jotion durch die Einrichtung: Das erste Konto wird Owner. Weitere Personen kommen nur über Einladungslinks dazu.
+[![CI](https://github.com/xwumps/jotion/actions/workflows/ci.yml/badge.svg)](https://github.com/xwumps/jotion/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/xwumps/jotion?label=Release)](https://github.com/xwumps/jotion/releases/latest)
+[![Docker](https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-2496ED?logo=docker&logoColor=white)](https://github.com/xwumps?tab=packages&repo_name=jotion)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-App-18BCF2?logo=homeassistant&logoColor=white)](https://github.com/xwumps/jotion/wiki/Home-Assistant)
 
-## Schnellstart (Docker)
+[Installation](#installation) · [Funktionen](#funktionen) · [Wiki](https://github.com/xwumps/jotion/wiki) · [Änderungen](CHANGELOG.md)
 
-Voraussetzung: Docker mit Compose v2 auf einem 64-Bit-System (x86 oder ARM, zum Beispiel PC, Server, NAS, Raspberry Pi 4 oder 5 mit 64-Bit-System), Richtwert 2 CPU-Kerne und 4 GB RAM.
+</div>
 
-**Installation mit einem Befehl** (empfohlen):
+---
+
+## Funktionen
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ✍️ Editor
+
+- Block-Editor mit Slash-Menü und Markdown-Kürzeln
+- Echtzeit-Bearbeitung mit Live-Cursorn
+- Bilder, Videos, Dateien, PDFs, Embeds
+- Tabellen, Spalten, Toggles, Callouts, Code, KaTeX
+- Erwähnungen, Synced Blocks, Inhaltsverzeichnis
+- Volltextsuche und Druck als PDF
+
+</td>
+<td width="50%" valign="top">
+
+### 🗂️ Datenbanken
+
+- Tabelle, Board, Liste, Galerie, Kalender, Zeitleiste
+- Filter, Sortierung, Gruppierung, Berechnungen
+- Relationen und Rollups
+- Formeln, kompatibel zu Notion Formulas 2.0
+- Diagramme aus Datenbanken
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🔌 Integrationen
+
+- Kalender: iCal, CalDAV, iCloud, Google, Microsoft 365
+- Dateien: Nextcloud, WebDAV, Dropbox
+- IServ und Telegram
+- Automatisierungen und Vorlagen
+- REST-API mit Tokens
+
+</td>
+<td valign="top">
+
+### 👥 Zusammenarbeit
+
+- Workspaces mit Einladungslinks
+- Rechte je Mitglied und Lese-Links
+- Kommentare mit Posteingang
+- Seitenhistorie zum Zurückspringen
+- Dashboard als Startseite
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 📦 Import und Export
+
+- Import aus Notion (Export-ZIP), Markdown und CSV
+- Export als Markdown, HTML und CSV
+
+</td>
+<td valign="top">
+
+### 🛡️ Betrieb
+
+- Tägliche, verschlüsselte Sicherungen
+- Updates mit einem Befehl oder Klick
+- Admin-Bereich mit Zustand und Speicher
+- Prometheus-Metriken, mobile Ansicht
+- Oberfläche auf Deutsch und Englisch
+
+</td>
+</tr>
+</table>
+
+## Installation
+
+### 🐳 Docker (empfohlen)
+
+Ein Befehl auf einem 64-Bit-System mit Docker (PC, Server, NAS oder Raspberry Pi 4/5), Richtwert 2 CPU-Kerne und 4 GB RAM:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/xwumps/jotion/main/scripts/install.sh | bash
 ```
 
-Das Skript legt den Ordner `jotion/` an, lädt nur die nötigen Dateien (keine Git-Kopie, kein Quellcode), erzeugt die `.env` mit zufälligen Passwörtern und Schlüsseln, lädt die fertigen Images und startet Jotion unter http://localhost:8080. Aktualisieren später mit `cd jotion && bash scripts/update.sh`.
+Das Skript legt den Ordner `jotion/` an, erzeugt Passwörter und Schlüssel, lädt die fertigen Images und startet Jotion unter http://localhost:8080. Beim ersten Aufruf richtest du dein Konto ein. Weitere Personen kommen über Einladungslinks dazu.
 
-**Auf Home Assistant OS** als App: siehe [Wiki: Home Assistant](https://github.com/xwumps/jotion/wiki/Home-Assistant).
+Aktualisieren:
 
-**Aus dem Quellcode** (für eigene Änderungen):
+```bash
+cd jotion && bash scripts/update.sh
+```
+
+### 🏠 Home Assistant
+
+Jotion läuft auch als App auf Home Assistant OS, mit allen Funktionen und auf Wunsch unter einer eigenen Subdomain, zum Beispiel über einen Cloudflare-Tunnel.
+
+[![Repository zu Home Assistant hinzufügen](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fxwumps%2Fjotion)
+
+Anleitung: [Wiki: Home Assistant](https://github.com/xwumps/jotion/wiki/Home-Assistant)
+
+### 🛠️ Aus dem Quellcode
 
 ```bash
 git clone https://github.com/xwumps/jotion.git && cd jotion
 ```
 
 ```bash
-bash scripts/init.sh
+bash scripts/init.sh && docker compose up -d --build --wait
 ```
 
-```bash
-docker compose up -d --build --wait
-```
+> [!IMPORTANT]
+> Bewahre den **Master Key** (`JOTION_MASTER_KEY` in der `.env`, in Home Assistant im Protokoll beim ersten Start) sicher auf. Ohne ihn lassen sich Sicherungen und gespeicherte Zugangsdaten von Integrationen nicht mehr lesen.
 
-**Den `JOTION_MASTER_KEY` aus der `.env` zusätzlich sicher aufbewahren**, ohne ihn sind gespeicherte Zugangsdaten von Integrationen nicht mehr lesbar.
+## Aufbau
 
-## Dienste
+<details>
+<summary>Dienste der Docker-Installation</summary>
 
 | Dienst     | Aufgabe                                                       |
 | ---------- | ------------------------------------------------------------- |
@@ -44,15 +145,20 @@ docker compose up -d --build --wait
 | `web`      | Oberfläche (Next.js)                                          |
 | `api`      | REST-API (NestJS) und Echtzeit-Bearbeitung                    |
 | `worker`   | Hintergrundjobs (Synchronisation, Automatisierungen, Wartung) |
-| `migrate`  | Einmaliger Job: Datenbankmigrationen vor jedem Start          |
+| `migrate`  | Datenbankmigrationen vor jedem Start                          |
 | `postgres` | Datenbank                                                     |
 | `redis`    | Job-Queue und Cache                                           |
 | `backup`   | Tägliche, verschlüsselte Sicherung von Datenbank und Dateien  |
 
-## Weitere Dokumentation
+</details>
 
-- [Entwicklung](docs/development.md): lokale Einrichtung, Tests, Projektaufbau
-- [Wiki](https://github.com/xwumps/jotion/wiki): Installation, Konfiguration, Funktionen und Anleitungen
-- [Betrieb](docs/operations.md): Docker, Backups, Updates
-- [Änderungen](CHANGELOG.md): neue Versionen und Hinweise zum Update
-- [Technischer Bauplan](docs/README.md): Architektur, Datenmodell, Integrationen, Roadmap
+## Dokumentation
+
+|                                                  |                                                      |
+| ------------------------------------------------ | ---------------------------------------------------- |
+| 📖 [Wiki](https://github.com/xwumps/jotion/wiki) | Installation, Konfiguration, Funktionen, Anleitungen |
+| 🚀 [Betrieb](docs/operations.md)                 | Docker, Sicherungen, Updates                         |
+| 🧑‍💻 [Entwicklung](docs/development.md)            | Lokale Einrichtung, Tests, Projektaufbau             |
+| 🔗 [REST-API](docs/api.md)                       | Zugriff mit API-Tokens                               |
+| 🏗️ [Technischer Bauplan](docs/README.md)         | Architektur, Datenmodell, Integrationen              |
+| 📝 [Änderungen](CHANGELOG.md)                    | Neue Versionen und Hinweise zum Update               |

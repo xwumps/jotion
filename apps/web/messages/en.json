@@ -1349,7 +1349,7 @@
         "folderUrl": "https://school.example.com/webdav/files/"
       },
       "telegram": {
-        "allowedUsers": "@jarne, @anna",
+        "allowedUsers": "@alex, @anna",
         "botToken": "123456789:ABC…"
       }
     },

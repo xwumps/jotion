@@ -9,8 +9,8 @@ import { expect, test, type Page } from '@playwright/test';
  * lokale Änderung bleibt, Trennen.
  */
 const OWNER = {
-  name: 'Jarne Beispiel',
-  email: 'jarne@example.com',
+  name: 'Alex Beispiel',
+  email: 'alex@example.com',
   password: 'ein-sicheres-passwort',
 };
 const RUN = Date.now().toString(36).slice(-4);
@@ -235,7 +235,7 @@ test('Phase 11: Connector-Auswahl, OAuth ohne Einrichtung, Telegram-Felder', asy
   // Telegram: Bot-Token und erlaubte Absender; ungültiges Token mit Meldung
   await page.getByTestId('integration-type-telegram').click();
   await page.getByTestId('integration-field-botToken').fill('kein-token');
-  await page.getByTestId('integration-field-allowedUsers').fill('@jarne');
+  await page.getByTestId('integration-field-allowedUsers').fill('@alex');
   await page.getByTestId('integration-test').click();
   await expect(page.getByRole('alert')).toContainText('Bot-Token');
   await page.keyboard.press('Escape');

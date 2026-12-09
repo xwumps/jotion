@@ -7,8 +7,8 @@ import { expect, test, type Page } from '@playwright/test';
  */
 const shots = process.env.JOTION_SCREENSHOT_DIR;
 const OWNER = {
-  name: 'Jarne Beispiel',
-  email: 'jarne@example.com',
+  name: 'Alex Beispiel',
+  email: 'alex@example.com',
   password: 'ein-sicheres-passwort',
 };
 const MEMBER = { name: 'Max Muster', email: 'max@example.com', password: 'noch-ein-passwort' };
@@ -64,7 +64,7 @@ test('Ersteinrichtung legt Owner und Workspace an', async () => {
   await page.getByRole('button', { name: 'Jotion einrichten' }).click();
   await expect(page).toHaveURL(/\/w\/[0-9a-f-]+$/);
   workspaceUrl = new URL(page.url()).pathname;
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Jarne');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Alex');
   await expect(page.getByTestId('workspace-switcher')).toContainText('Familie');
   // Setup ist danach gesperrt
   await page.goto('/setup');

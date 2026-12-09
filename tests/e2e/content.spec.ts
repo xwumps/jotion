@@ -6,8 +6,8 @@ import { expect, test, type Page } from '@playwright/test';
  * Zugangsdaten deshalb identisch zu app.spec.ts.
  */
 const OWNER = {
-  name: 'Jarne Beispiel',
-  email: 'jarne@example.com',
+  name: 'Alex Beispiel',
+  email: 'alex@example.com',
   password: 'ein-sicheres-passwort',
 };
 const shots = process.env.JOTION_SCREENSHOT_DIR;
@@ -275,10 +275,10 @@ test('Einfügen aus Google Docs und Markdown, eingefügte Bilder werden hochgela
 
 test('Erwähnungen von Person, Seite und Datum', async () => {
   await newTeamPage('Erwähnungen');
-  await page.keyboard.type('Hallo @Jar');
-  await expect(page.getByTestId('mention-menu')).toContainText('Jarne Beispiel');
+  await page.keyboard.type('Hallo @Ale');
+  await expect(page.getByTestId('mention-menu')).toContainText('Alex Beispiel');
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('mention').first()).toHaveText('@Jarne Beispiel');
+  await expect(page.getByTestId('mention').first()).toHaveText('@Alex Beispiel');
   await page.keyboard.type('siehe @Medien');
   await expect(page.getByTestId('mention-menu')).toContainText('Medien');
   await page.keyboard.press('Enter');

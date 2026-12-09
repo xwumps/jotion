@@ -5,8 +5,8 @@ import { expect, test, type Page } from '@playwright/test';
  * Docker-Stack im Worker; geänderte Werte müssen ohne Neuladen erscheinen.
  */
 const OWNER = {
-  name: 'Jarne Beispiel',
-  email: 'jarne@example.com',
+  name: 'Alex Beispiel',
+  email: 'alex@example.com',
   password: 'ein-sicheres-passwort',
 };
 

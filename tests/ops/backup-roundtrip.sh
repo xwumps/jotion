@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 BASE="${JOTION_E2E_URL:-http://localhost:8080}"
-EMAIL="${JOTION_E2E_EMAIL:-jarne@example.com}"
+EMAIL="${JOTION_E2E_EMAIL:-alex@example.com}"
 PASS="${JOTION_E2E_PASSWORD:-ein-sicheres-passwort}"
 JAR="$(mktemp)"
 trap 'rm -f "$JAR"' EXIT
