@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.0] - 2026-12-10
+
 ### Verbessert
 
 - Notion-Import: Datenbanken, die in eine Seite eingebettet sind, werden wie in Notion als
@@ -40,6 +42,15 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 - Nach dem Abmelden konnte die Anmeldeseite ein zweites Mal laden und die Eingaben leeren.
   Der Anmelden-Knopf ist außerdem erst aktiv, wenn die Seite fertig geladen ist.
+
+### Update-Hinweise
+
+- Keine Datenbank-Änderungen, das Update läuft ohne Handarbeit.
+- Papierkorb, Einstellungen, Mitglieder, Import, Feedback, Darstellung und Sprache findest du jetzt
+  im Profil-Menü: oben links in der Seitenleiste auf den runden Knopf mit deinem Anfangsbuchstaben
+  tippen.
+- In Seiten eingebettete Datenbanken stehen nicht mehr einzeln in der Seitenleiste, sondern nur
+  noch auf ihrer Seite.
 
 ## [1.2.0] - 2026-12-10
 
