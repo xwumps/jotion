@@ -17,10 +17,10 @@ export function DialogContent({
 }: ComponentProps<typeof D.Content> & { title: string; description?: ReactNode }) {
   return (
     <D.Portal>
-      <D.Overlay className="fixed inset-0 z-40 bg-black/40" />
+      <D.Overlay className="jt-overlay fixed inset-0 z-40" />
       <D.Content
         className={cn(
-          'fixed left-1/2 top-[12vh] z-50 w-[calc(100vw-32px)] max-w-[480px] -translate-x-1/2 rounded-xl bg-bg-elevated p-5 text-fg shadow-popover outline-none',
+          'fixed left-1/2 top-[12vh] z-50 w-[calc(100vw-32px)] max-w-[480px] -translate-x-1/2 rounded-2xl border border-transparent bg-bg-elevated p-5 text-fg shadow-popover outline-none',
           className,
         )}
         {...props}

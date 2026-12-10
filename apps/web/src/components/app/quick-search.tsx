@@ -93,7 +93,7 @@ export function QuickSearch({ ws }: { ws: string }) {
   return (
     <D.Root open={state.open} onOpenChange={(o) => !o && closeQuickSearch()}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-40 bg-black/40" />
+        <D.Overlay className="jt-overlay fixed inset-0 z-40" />
         <D.Content
           className="fixed left-1/2 top-[14vh] z-50 w-[calc(100vw-32px)] max-w-[620px] -translate-x-1/2 overflow-hidden rounded-xl bg-bg-elevated text-fg shadow-popover outline-none"
           aria-describedby={undefined}

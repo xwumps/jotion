@@ -8,6 +8,14 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Verbessert
+
+- Feineres Aussehen der ganzen Oberfläche: Menüs, Popover, Suche, Slash-Menü und Dialoge als
+  Milchglas mit weichem Schatten und sanftem Einblenden, Akzent-Knöpfe mit leichtem Verlauf,
+  einfache Knöpfe und Eingabefelder mit feiner Kontur und weichem Fokus-Ring. Hinter Dialogen
+  wird die Seite leicht unscharf. Anmeldung, Registrierung und Einrichtung als Karte auf
+  dezentem Hintergrund. Hell und dunkel, reduzierte Bewegung wird beachtet.
+
 ## [1.2.0] - 2026-12-10
 
 ### Neu
