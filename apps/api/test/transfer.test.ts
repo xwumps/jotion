@@ -93,6 +93,14 @@ describe('Hilfsfunktionen', () => {
       hasTime: true,
     });
     expect(parseDate('09.11.2026')).toEqual({ start: '2026-11-09', hasTime: false });
+    expect(parseDate('27. November 2026')).toEqual({ start: '2026-11-27', hasTime: false });
+    expect(parseDate('3. März 2026')).toEqual({ start: '2026-03-03', hasTime: false });
+    expect(parseDate('9. Dezember 2026 15:30')).toEqual({
+      start: '2026-12-09T15:30:00.000Z',
+      hasTime: true,
+    });
+    expect(parseDate('9. Foo 2026')).toBeNull();
+    expect(inferColumn(['8. Dezember 2026', '5. November 2026'])).toBe('date');
   });
 });
 
@@ -186,6 +194,129 @@ describe('Import', () => {
     const vc = await content(vok.id);
     expect(vc).toContain('Unit 3 bis Seite 40');
     expect(vc).not.toContain('Status: Done');
+  });
+
+  it('Notion-Seite mit zwei Inline-Datenbanken: eingebettet, nicht in der Seitenleiste', async () => {
+    const id = (n: number) => String(n).repeat(32).slice(0, 32);
+    const BOM = '﻿';
+    const long = 'Lange Aufgabe mit sehr vielen Wörtern im Titel, damit gekürzt wird';
+    const short = 'Lange Aufgabe mit sehr vielen Wörtern im Titel, dam';
+    const enc = (s: string) => encodeURI(s);
+    const zip = zipSync({
+      [`Schulplaner ${id(1)}.md`]: strToU8(
+        `# Schulplaner\n\n[Aufgaben ](Schulplaner/Aufgaben%20${id(2)}.csv)\n\n---\n\n[Termine](Schulplaner/Termine%20${id(3)}.csv)`,
+      ),
+      Schulplaner: {
+        [`Aufgaben ${id(2)}.csv`]: strToU8(`${BOM}Aufgabenname,Status\nLesen,Erledigt\n`),
+        [`Aufgaben ${id(2)}_all.csv`]: strToU8(
+          `${BOM}Aufgabenname,Anhang,Fach,Fällig,Status\n` +
+            `"${long}","${enc(`Schulplaner/Aufgaben/${short}/notiz.txt`)}",Mathe,27. November 2026,Offen\n` +
+            'Lesen,,Deutsch,30. November 2026,Erledigt\n' +
+            'Vokabeln,,Englisch,2. Dezember 2026,Erledigt\n',
+        ),
+        Aufgaben: {
+          [`${short} ${id(4)}.md`]: strToU8(
+            `# ${long}\n\nAnhang: ${enc(`${short}/notiz.txt`)}\nFach: Mathe\nFällig: 27. November 2026\nStatus: Offen\n\nSeite 12 bis 14`,
+          ),
+          [short]: { 'notiz.txt': strToU8('Notizen zur Aufgabe') },
+        },
+        [`Termine ${id(3)}.csv`]: strToU8(`${BOM}Fach,Datum\nMathe,3. Dezember 2026\n`),
+        [`Termine ${id(3)}_all.csv`]: strToU8(
+          `${BOM}Fach,Art,Datum,Infos\n` +
+            'Englisch,Arbeit,11. November 2026,\n' +
+            'Mathe,Test,3. Dezember 2026,\n' +
+            'Englisch,Arbeit,16. Dezember 2026,\n',
+        ),
+        Termine: {
+          // Absichtlich die spätere Arbeit zuerst: Zuordnung über die Eigenschaften, nicht die Reihenfolge
+          [`Englisch ${id(5)}.md`]: strToU8(
+            '# Englisch\n\nArt: Arbeit\nDatum: 16. Dezember 2026\n\nAnalyse schreiben',
+          ),
+          [`Englisch ${id(6)}.md`]: strToU8(
+            '# Englisch\n\nArt: Arbeit\nDatum: 11. November 2026\n\nCharakterisierung\n\n- Hinweis: Personen',
+          ),
+        },
+      },
+    });
+    const r = await importFile(owner, Buffer.from(zip), 'Export.zip');
+    expect(r.status).toBe(201);
+    expect(r.body).toMatchObject({ pages: 1, databases: 2, rows: 6, warnings: [] });
+    const root = r.body.rootIds[0];
+
+    // Seitenleiste: nur die Hauptseite, ohne Unterseiten
+    const sidebar = (await owner.get(`/api/workspaces/${ws}/sidebar`)).body;
+    expect(sidebar.team).toEqual([
+      expect.objectContaining({ id: root, title: 'Schulplaner', hasChildren: false }),
+    ]);
+    expect((await owner.get(`/api/pages/${root}/children`)).body).toEqual([]);
+
+    // Inhalt: Datenbank-Blöcke an den Stellen der Links, Trennlinie dazwischen
+    const doc = (await owner.get(`/api/pages/${root}/content`)).body.doc as {
+      content: { type: string; attrs?: { databaseId?: string } }[];
+    };
+    const types = doc.content.map((n) => n.type);
+    expect(types).toEqual(['database', 'horizontalRule', 'database']);
+    const [aufgabenId, termineId] = [
+      doc.content[0]!.attrs!.databaseId!,
+      doc.content[2]!.attrs!.databaseId!,
+    ];
+
+    type Db = {
+      title: string;
+      isInline: boolean;
+      properties: { id: string; name: string; type: string }[];
+      views: { type: string; config: { calendar?: { datePropertyId: string } } }[];
+    };
+    const aufgaben = (await owner.get(`/api/databases/${aufgabenId}`)).body as Db;
+    expect(aufgaben).toMatchObject({ title: 'Aufgaben', isInline: true });
+    expect(Object.fromEntries(aufgaben.properties.map((p) => [p.name, p.type]))).toEqual({
+      Aufgabenname: 'title',
+      Anhang: 'files',
+      Fach: 'select',
+      Fällig: 'date',
+      Status: 'select',
+    });
+    const prop = (d: Db, n: string) => d.properties.find((p) => p.name === n)!.id;
+    expect(aufgaben.views.map((v) => v.type)).toEqual(['table', 'calendar']);
+    expect(aufgaben.views[1]!.config.calendar?.datePropertyId).toBe(prop(aufgaben, 'Fällig'));
+
+    const rowsOf = async (dbId: string) =>
+      (await owner.post(`/api/databases/${dbId}/query`, {})).body.rows as {
+        id: string;
+        title: string;
+        values: Record<string, unknown>;
+      }[];
+    const aRows = await rowsOf(aufgabenId);
+    expect(aRows.map((x) => x.title).sort()).toEqual([long, 'Lesen', 'Vokabeln'].sort());
+    const longRow = aRows.find((x) => x.title === long)!;
+    expect(longRow.values[prop(aufgaben, 'Fällig')]).toMatchObject({ start: '2026-11-27' });
+    expect(longRow.values[prop(aufgaben, 'Anhang')]).toEqual([
+      { type: 'file', fileId: expect.any(String), name: 'notiz.txt' },
+    ]);
+    const lc = await content(longRow.id);
+    expect(lc).toContain('Seite 12 bis 14');
+    expect(lc).not.toContain('Fällig');
+
+    const termine = (await owner.get(`/api/databases/${termineId}`)).body as Db;
+    expect(termine).toMatchObject({ title: 'Termine', isInline: true });
+    expect(prop(termine, 'Datum')).toBeTruthy();
+    expect(termine.properties.find((p) => p.name === 'Datum')!.type).toBe('date');
+    expect(termine.properties.find((p) => p.name === 'Art')!.type).toBe('select');
+    const tRows = await rowsOf(termineId);
+    expect(tRows).toHaveLength(3);
+    const englisch = (day: string) =>
+      tRows.find(
+        (x) =>
+          x.title === 'Englisch' &&
+          (x.values[prop(termine, 'Datum')] as { start: string }).start === day,
+      )!;
+    const nov = await content(englisch('2026-11-11').id);
+    const dez = await content(englisch('2026-12-16').id);
+    expect(nov).toContain('Charakterisierung');
+    expect(nov).toContain('Hinweis: Personen');
+    expect(nov).not.toContain('Analyse');
+    expect(dez).toContain('Analyse schreiben');
+    expect(dez).not.toContain('Charakterisierung');
   });
 
   it('Grenzen und Rechte: falscher Typ, kaputtes ZIP, fremder Workspace, nur lesend', async () => {

@@ -265,9 +265,9 @@ describe('Eigene Vorlagen', () => {
     expect(dup.pages).toBe(1 + 2 + 2 + 1);
     const dbs = await dbIn(dup.id);
     expect(await rows(dbs[0]!.id)).toHaveLength(2);
-    // Zeilen erscheinen nicht als Seiten im Baum
+    // Zeilen und Inline-Datenbanken erscheinen nicht als Seiten im Baum
     const children = ok<unknown[]>(await owner.get(`/api/pages/${dup.id}/children`));
-    expect(children).toHaveLength(2);
+    expect(children).toHaveLength(0);
   });
 });
 
