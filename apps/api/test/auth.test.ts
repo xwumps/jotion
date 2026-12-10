@@ -28,13 +28,19 @@ beforeEach(async () => {
 describe('Ersteinrichtung', () => {
   it('ist nur einmal möglich und macht den ersten Nutzer zum Owner', async () => {
     const anon = new Client(app);
-    expect((await anon.get('/api/auth/setup-status')).body).toEqual({ setupRequired: true });
+    expect((await anon.get('/api/auth/setup-status')).body).toEqual({
+      setupRequired: true,
+      registration: 'approval',
+    });
 
     const { client } = await setupOwner(app);
     const me = await client.get('/api/auth/me');
     expect(me.body.user.email).toBe('owner@test.local');
     expect(me.body.workspaces).toEqual([expect.objectContaining({ name: 'Team', role: 'OWNER' })]);
-    expect((await anon.get('/api/auth/setup-status')).body).toEqual({ setupRequired: false });
+    expect((await anon.get('/api/auth/setup-status')).body).toEqual({
+      setupRequired: false,
+      registration: 'approval',
+    });
 
     const again = await anon.post('/api/auth/setup', {
       name: 'X',

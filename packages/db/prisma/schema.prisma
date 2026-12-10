@@ -50,6 +50,8 @@ model User {
   disabledAt   DateTime? @map("disabled_at") @db.Timestamptz(3)
   /// Phase 12: Instanz-Admin (Admin-Bereich: Server, Sicherungen, Nutzer)
   isAdmin      Boolean   @default(false) @map("is_admin")
+  /// 1.2: freie Registrierung; null = wartet auf Freischaltung durch einen Admin
+  approvedAt   DateTime? @map("approved_at") @db.Timestamptz(3)
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 

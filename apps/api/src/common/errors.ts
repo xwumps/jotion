@@ -12,6 +12,7 @@ const STATUS: Record<ErrorCode, number> = {
   already_set_up: 409,
   invalid_credentials: 401,
   token_invalid: 400,
+  pending_approval: 403,
   cycle: 409,
   payload_too_large: 413,
   unsupported_media_type: 415,

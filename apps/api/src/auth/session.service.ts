@@ -56,7 +56,13 @@ export class SessionService {
       where: { tokenHash: hashToken(token) },
       include: { user: true },
     });
-    if (!session || session.expiresAt <= new Date() || session.user.disabledAt) return null;
+    if (
+      !session ||
+      session.expiresAt <= new Date() ||
+      session.user.disabledAt ||
+      !session.user.approvedAt
+    )
+      return null;
 
     if (Date.now() - session.lastSeenAt.getTime() > TOUCH_INTERVAL_MS) {
       await this.prisma.client.session.update({

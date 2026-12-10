@@ -153,10 +153,20 @@ export interface AdminUserDto {
   email: string;
   isAdmin: boolean;
   disabled: boolean;
+  /** 1.2: registriert, aber noch nicht freigeschaltet */
+  pending: boolean;
   createdAt: string;
   lastSeenAt: string | null;
   workspaces: number;
 }
+
+export interface AdminSettingsDto {
+  registration: 'closed' | 'approval';
+}
+
+export const updateAdminSettingsSchema = z
+  .object({ registration: z.enum(['closed', 'approval']) })
+  .strict();
 
 export const updateAdminUserSchema = z
   .object({ isAdmin: z.boolean().optional(), disabled: z.boolean().optional() })

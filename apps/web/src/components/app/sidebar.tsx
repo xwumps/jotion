@@ -14,6 +14,7 @@ import { LanguageSwitch } from '../language-switch';
 import { PageIcon } from '../page/page-icon';
 import { ThemeSwitch } from '../theme-switch';
 import { InboxButton } from './inbox';
+import { useMe } from './providers';
 import { PageTreeDnd, SharedSection, TreeSection } from './page-tree';
 import { QuickSearch } from './quick-search';
 import { ShortcutsDialog } from './shortcuts-dialog';
@@ -31,6 +32,7 @@ function NavItem({
   disabledHint,
   testId,
   shortcut,
+  badge,
 }: {
   icon: ComponentType<{ className?: string }>;
   label: string;
@@ -40,6 +42,8 @@ function NavItem({
   disabledHint?: string;
   testId?: string;
   shortcut?: string;
+  /** 1.2: Zähler, z. B. wartende Registrierungen für Admins */
+  badge?: number;
 }) {
   const className = cn(
     'flex h-[30px] w-full items-center gap-2 rounded-md px-2 text-[14px] text-fg-muted transition-colors',
@@ -51,6 +55,14 @@ function NavItem({
       <Icon className="size-[18px] shrink-0 opacity-80" />
       <span className="truncate">{label}</span>
       {shortcut && <kbd className="ml-auto font-sans text-[11px] text-fg-subtle">{shortcut}</kbd>}
+      {!!badge && (
+        <span
+          className="ml-auto rounded-full bg-accent px-1.5 text-[11px] font-medium text-white"
+          data-testid={testId ? `${testId}-badge` : undefined}
+        >
+          {badge}
+        </span>
+      )}
     </>
   );
   if (href)
@@ -81,6 +93,7 @@ function NavItem({
 export function Sidebar({ ws }: { ws: string }) {
   const t = useTranslations('sidebar');
   const tc = useTranslations('common');
+  const me = useMe();
   const pathname = usePathname();
   const sidebar = useSidebar(ws);
   const favorites = useFavorites(ws);
@@ -141,9 +154,10 @@ export function Sidebar({ ws }: { ws: string }) {
             <NavItem
               icon={Settings}
               label={t('settings')}
-              href={`/w/${ws}/settings`}
+              href={me.pendingApprovals ? `/w/${ws}/settings/server` : `/w/${ws}/settings`}
               active={pathname.startsWith(`/w/${ws}/settings`)}
               testId="nav-settings"
+              badge={me.pendingApprovals}
             />
           </div>
 
