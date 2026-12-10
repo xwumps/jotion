@@ -15,6 +15,18 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   einfache Knöpfe und Eingabefelder mit feiner Kontur und weichem Fokus-Ring. Hinter Dialogen
   wird die Seite leicht unscharf. Anmeldung, Registrierung und Einrichtung als Karte auf
   dezentem Hintergrund. Hell und dunkel, reduzierte Bewegung wird beachtet.
+- Neues Layout der Seitenleiste wie in der Notion-App: oben runde Knöpfe für Profil,
+  Startseite, Posteingang und Vorlagen, unten eine Suchleiste und ein Knopf für eine neue Seite.
+  Das Profil-Menü bündelt Workspace wechseln, Einstellungen, Mitglieder, Papierkorb, Import,
+  Feedback, Tastenkürzel, Darstellung, Sprache und Abmelden. Neu ist der Abschnitt "Kürzlich
+  verwendet"; alle Abschnitte lassen sich einklappen.
+- Kopfzeile einer Seite mit Knopf zum Ein- und Ausblenden der Seitenleiste (Strg \\) sowie
+  Zurück und Vor. Auf Tablet und Handy ist "Teilen" ein Symbol.
+
+### Behoben
+
+- Nach dem Abmelden konnte die Anmeldeseite ein zweites Mal laden und die Eingaben leeren.
+  Der Anmelden-Knopf ist außerdem erst aktiv, wenn die Seite fertig geladen ist.
 
 ## [1.2.0] - 2026-12-10
 

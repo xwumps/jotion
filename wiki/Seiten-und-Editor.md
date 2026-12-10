@@ -7,7 +7,7 @@
 - **Privat oder Team**: Private Seiten sieht nur ihr Owner (außer sie werden geteilt, siehe [Zusammenarbeit](Zusammenarbeit)), Team-Seiten alle Mitglieder des Workspace.
 - **Aussehen**: Icon (Emoji oder eigenes Bild), Titelbild (Verläufe oder Upload), Schriftart, kleine Schrift, volle Breite.
 - **Sperren**: Seitenoptionen (`…` oben rechts) → Sperren schützt vor versehentlichem Bearbeiten.
-- **Favoriten**, **zuletzt besucht**, **Archiv** und **Papierkorb** findest du in der Seitenleiste. Gelöschte Seiten samt Unterseiten lassen sich 30 Tage lang wiederherstellen.
+- **Favoriten** und **Kürzlich verwendet** stehen in der Seitenleiste, der **Papierkorb** (mit dem Reiter **Archiv**) im Profil-Menü (Profil-Knopf oben links). Mit **Strg \\** blendest du die Seitenleiste aus und ein. Gelöschte Seiten samt Unterseiten lassen sich 30 Tage lang wiederherstellen.
 - **Duplizieren** (samt Unterseiten und Datenbanken), **in einen anderen Workspace verschieben**, **als Vorlage speichern**, **exportieren** und **drucken** über die Seitenoptionen.
 
 ## Schreiben

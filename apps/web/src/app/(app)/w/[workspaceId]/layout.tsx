@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { AppProviders } from '@/components/app/providers';
 import { MobileBar } from '@/components/app/mobile-bar';
 import { RememberWorkspace } from '@/components/app/remember-workspace';
-import { Sidebar } from '@/components/app/sidebar';
+import { Sidebar, SidebarReopen } from '@/components/app/sidebar';
 import { getMe } from '@/lib/server-api';
 
 export const dynamic = 'force-dynamic';
@@ -26,6 +26,7 @@ export default async function WorkspaceLayout({
       {/* 1.2: Abstände für Notch und Home-Leiste, wenn Jotion als App vom Home-Bildschirm läuft */}
       <div className="flex h-dvh pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]">
         <Sidebar ws={workspaceId} />
+        <SidebarReopen />
         <div className="flex min-w-0 flex-1 flex-col">
           <MobileBar ws={workspaceId} />
           <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]">

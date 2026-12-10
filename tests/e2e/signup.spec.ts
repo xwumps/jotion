@@ -57,6 +57,7 @@ test('Registrieren, freischalten lassen, eigener Workspace', async ({ browser })
   // Admin sieht den Zähler und schaltet frei
   await ownerPage.reload();
   await expect(ownerPage.getByTestId('nav-settings-badge')).toBeVisible();
+  await ownerPage.getByTestId('workspace-switcher').click();
   await ownerPage.getByTestId('nav-settings').click();
   await ownerPage.waitForURL(/\/settings\/server$/);
   const row = ownerPage.locator(`[data-testid="admin-user"][data-email="${NEW.email}"]`);

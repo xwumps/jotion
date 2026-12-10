@@ -171,3 +171,90 @@ button.border-border.bg-bg:active:not(:disabled) {
     radial-gradient(60rem 40rem at 15% -10%, rgba(59, 136, 224, 0.12), transparent 60%),
     radial-gradient(50rem 36rem at 110% 110%, rgba(157, 104, 211, 0.1), transparent 60%), var(--bg);
 }
+
+/* ---------------------------------------------------------------- Seitenleiste (wie Notion) */
+
+/* In einer Ebene, damit Tailwind-Klassen (flex-1, size-11, bg-*) sie überschreiben können */
+@layer components {
+  /* Runde Knöpfe oben (Profil, Startseite, Posteingang, Vorlagen) und unten (Suchen, Neue Seite) */
+  .jt-pill {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    color: var(--fg-muted);
+    background: rgba(55, 53, 47, 0.06);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease;
+  }
+  .jt-pill:hover {
+    background: rgba(55, 53, 47, 0.1);
+    color: var(--fg);
+  }
+  .jt-pill:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .jt-pill-active {
+    background: rgba(55, 53, 47, 0.14);
+    color: var(--fg);
+  }
+  /* Erhabene Variante: weißes Glas mit Schatten (Profil, Suchen, Neue Seite) */
+  .jt-pill-raised {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px) saturate(1.6);
+    -webkit-backdrop-filter: blur(16px) saturate(1.6);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      0 0 0 0.5px rgba(15, 15, 15, 0.08),
+      0 1px 2px rgba(15, 15, 15, 0.06),
+      0 4px 12px -4px rgba(15, 15, 15, 0.12);
+  }
+  .jt-pill-raised:hover {
+    background: var(--bg-elevated);
+  }
+  .dark .jt-pill {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .dark .jt-pill:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .dark .jt-pill-active {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .dark .jt-pill-raised {
+    background: var(--glass-bg);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      0 0 0 0.5px rgba(255, 255, 255, 0.08),
+      0 4px 12px -4px rgba(0, 0, 0, 0.5);
+  }
+  .dark .jt-pill-raised:hover {
+    background: var(--bg-elevated);
+  }
+
+  /* Einträge in Favoriten und "Kürzlich verwendet", gleiche Höhe wie im Seitenbaum */
+  .jt-side-item {
+    display: flex;
+    height: 30px;
+    align-items: center;
+    gap: 8px;
+    border-radius: 6px;
+    padding: 0 8px;
+    font-size: 14px;
+    color: var(--fg-muted);
+  }
+  @media (hover: none) {
+    /* Tablet und Handy: etwas größer, wie in der Notion-App */
+    .jt-side-item {
+      height: 38px;
+      font-size: 16px;
+      color: var(--fg);
+    }
+  }
+}

@@ -28,6 +28,9 @@ const SHORTCUTS: { keys: string; id: string }[] = [
   { keys: '---', id: 'mdDivider' },
 ];
 
+/** Öffnet die Übersicht der Tastaturkürzel (z. B. aus dem Profil-Menü). */
+export const OPEN_SHORTCUTS_EVENT = 'jotion:shortcuts';
+
 /** Übersicht der Tastaturkürzel (Strg/Cmd + /). */
 export function ShortcutsDialog() {
   const t = useTranslations('shortcuts');
@@ -39,8 +42,13 @@ export function ShortcutsDialog() {
         setOpen((o) => !o);
       }
     };
+    const onOpen = () => setOpen(true);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener(OPEN_SHORTCUTS_EVENT, onOpen);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener(OPEN_SHORTCUTS_EVENT, onOpen);
+    };
   }, []);
   return (
     <Dialog open={open} onOpenChange={setOpen}>

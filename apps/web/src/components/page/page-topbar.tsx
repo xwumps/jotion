@@ -4,6 +4,9 @@ import type { PageDto, PageSettings } from '@jotion/shared';
 import { cn } from '@jotion/ui';
 import {
   Archive,
+  ArrowLeft,
+  ArrowRight,
+  PanelLeft,
   ArrowRightLeft,
   Copy,
   Download,
@@ -28,6 +31,7 @@ import { invalidateTree } from '@/lib/hooks';
 import { toast } from 'sonner';
 import { pageHref, relativeTime } from '@/lib/format';
 import { usePageActions } from '@/lib/hooks';
+import { toggleSidebar } from '@/lib/sidebar-store';
 import { IconButton } from '../ui/icon-button';
 import {
   Menu,
@@ -48,6 +52,40 @@ import { useMe } from '../app/providers';
 import { CommentsToggle } from '../comments/comments-panel';
 
 const FONTS = ['default', 'serif', 'mono'] as const;
+
+/** Wie in Notion: Seitenleiste ein-/ausblenden, Zurück und Vor (nur auf größeren Bildschirmen) */
+export function NavButtons() {
+  const t = useTranslations('sidebar');
+  const router = useRouter();
+  return (
+    <div className="hidden shrink-0 items-center gap-0.5 md:flex">
+      <Tooltip label={`${t('toggleSidebar')} (Strg \\)`}>
+        <IconButton
+          onClick={toggleSidebar}
+          aria-label={t('toggleSidebar')}
+          className="size-8 [&_svg]:size-[18px]"
+          data-testid="toggle-sidebar"
+        >
+          <PanelLeft />
+        </IconButton>
+      </Tooltip>
+      <IconButton
+        onClick={() => router.back()}
+        aria-label={t('back')}
+        className="size-8 [&_svg]:size-[18px]"
+      >
+        <ArrowLeft />
+      </IconButton>
+      <IconButton
+        onClick={() => router.forward()}
+        aria-label={t('forward')}
+        className="size-8 [&_svg]:size-[18px]"
+      >
+        <ArrowRight />
+      </IconButton>
+    </div>
+  );
+}
 
 export function PageTopbar({ page }: { page: PageDto }) {
   const t = useTranslations('page');
@@ -97,7 +135,8 @@ export function PageTopbar({ page }: { page: PageDto }) {
   };
 
   return (
-    <header className="sticky top-0 z-10 flex h-11 items-center gap-2 bg-bg/95 px-3 backdrop-blur print:hidden">
+    <header className="sticky top-0 z-10 flex h-12 items-center gap-2 bg-bg/80 px-3 backdrop-blur-xl backdrop-saturate-150 print:hidden">
+      <NavButtons />
       <nav aria-label={t('breadcrumbs')} className="flex min-w-0 flex-1 items-center text-[14px]">
         {crumbs.map((c, i) => (
           <span key={c.id} className="flex min-w-0 items-center">

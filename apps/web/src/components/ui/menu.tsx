@@ -2,6 +2,7 @@
 
 import * as M from '@radix-ui/react-dropdown-menu';
 import { cn } from '@jotion/ui';
+import { ChevronRight } from 'lucide-react';
 import type { ComponentProps, ComponentType, ReactNode } from 'react';
 
 export const Menu = M.Root;
@@ -108,5 +109,46 @@ export function MenuLabel({ children }: { children: ReactNode }) {
     <M.Label className="px-2 pb-1 pt-1.5 text-[12px] font-medium text-fg-subtle">
       {children}
     </M.Label>
+  );
+}
+
+export const MenuSub = M.Sub;
+
+export function MenuSubTrigger({
+  icon: Icon,
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof M.SubTrigger> & {
+  icon?: ComponentType<{ className?: string }>;
+  children: ReactNode;
+}) {
+  return (
+    <M.SubTrigger
+      className={cn(
+        'flex h-8 cursor-pointer select-none items-center gap-2 rounded-md px-2 text-[14px] outline-none data-[highlighted]:bg-hover data-[state=open]:bg-hover',
+        className,
+      )}
+      {...props}
+    >
+      {Icon && <Icon className="size-4 shrink-0 opacity-80" />}
+      <span className="flex-1 truncate">{children}</span>
+      <ChevronRight className="size-3.5 text-fg-subtle" />
+    </M.SubTrigger>
+  );
+}
+
+export function MenuSubContent({ className, ...props }: ComponentProps<typeof M.SubContent>) {
+  return (
+    <M.Portal>
+      <M.SubContent
+        sideOffset={6}
+        className={cn(
+          'z-50 min-w-[220px] rounded-lg bg-bg-elevated p-1 text-fg shadow-popover outline-none',
+          className,
+        )}
+        {...props}
+      />
+    </M.Portal>
   );
 }

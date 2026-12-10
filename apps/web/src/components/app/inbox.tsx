@@ -55,14 +55,15 @@ export function InboxButton({ ws }: { ws: string }) {
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="flex h-[30px] w-full items-center gap-2 rounded-md px-2 text-[14px] text-fg-muted transition-colors hover:bg-hover"
+          className="jt-pill relative data-[state=open]:bg-active"
+          title={t('title')}
           data-testid="nav-inbox"
         >
-          <Inbox className="size-[18px] shrink-0 opacity-80" />
-          <span className="truncate">{t('title')}</span>
+          <Inbox className="size-[19px]" />
+          <span className="sr-only">{t('title')}</span>
           {unread > 0 && (
             <span
-              className="ml-auto rounded-full bg-[var(--c-red)] px-1.5 text-[11px] font-medium text-white"
+              className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--c-red)] px-1 text-[10px] font-semibold text-white ring-2 ring-bg-sidebar"
               data-testid="inbox-unread"
               aria-label={t('unread', { count: unread })}
             >
@@ -72,9 +73,9 @@ export function InboxButton({ ws }: { ws: string }) {
         </button>
       </PopoverTrigger>
       <PopoverContent
-        side="right"
+        side="bottom"
         align="start"
-        className="flex max-h-[70vh] w-[360px] flex-col p-0 text-fg"
+        className="flex max-h-[70vh] w-[min(360px,calc(100vw-24px))] flex-col p-0 text-fg"
         data-testid="inbox-panel"
       >
         <div className="flex items-center border-b border-border px-3 py-2">

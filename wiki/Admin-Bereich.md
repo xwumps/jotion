@@ -19,7 +19,7 @@ Liste der Sicherungen mit Anlass und Größe, Ergebnis der letzten Sicherung und
 
 Unter **Registrierung** legt ein Admin fest, ob sich neue Personen selbst ein Konto anlegen dürfen:
 
-- **Mit Freischaltung** (Standard): Auf der Anmeldeseite gibt es "Konto erstellen". Neue Konten warten, bis ein Admin sie freischaltet. Wartende Konten stehen oben in der Kontoliste, die Seitenleiste zeigt Admins ihre Anzahl am Eintrag Einstellungen.
+- **Mit Freischaltung** (Standard): Auf der Anmeldeseite gibt es "Konto erstellen". Neue Konten warten, bis ein Admin sie freischaltet. Wartende Konten stehen oben in der Kontoliste, Admins sehen ihre Anzahl am Profil-Knopf oben in der Seitenleiste und im Profil-Menü bei Einstellungen.
 - **Aus**: Neue Konten entstehen nur über Einladungslinks eines Workspace.
 
 **Freischalten** legt für die Person einen eigenen Workspace an, in dem sie Owner ist. Sie sieht keine fremden Workspaces, bis jemand sie einlädt. **Ablehnen** löscht das wartende Konto. Wer über einen Einladungslink kommt, ist sofort freigeschaltet.
@@ -32,9 +32,9 @@ Unter **Registrierung** legt ein Admin fest, ob sich neue Personen selbst ein Ko
 
 ## Feedback
 
-Alle angemeldeten Personen können über **Feedback senden** unten in der Seitenleiste einen Vorschlag oder ein Problem schicken. Mitgeschickt werden Jotion-Version, eine grobe Browserangabe (z. B. "Safari auf iPhone") und der Pfad der aktuellen Seite.
+Alle angemeldeten Personen können über **Feedback senden** im Profil-Menü (Profil-Knopf oben links in der Seitenleiste) einen Vorschlag oder ein Problem schicken. Mitgeschickt werden Jotion-Version, eine grobe Browserangabe (z. B. "Safari auf iPhone") und der Pfad der aktuellen Seite.
 
-Admins sehen das Feedback unter **Einstellungen → Server → Feedback**, getrennt nach offen und erledigt. Die Seitenleiste zeigt die Zahl offener Einträge am Eintrag Einstellungen.
+Admins sehen das Feedback unter **Einstellungen → Server → Feedback**, getrennt nach offen und erledigt. Der Profil-Knopf zeigt die Zahl offener Einträge, im Profil-Menü steht sie bei Einstellungen.
 
 - **Als GitHub-Issue öffnen** öffnet auf GitHub ein vorausgefülltes Issue im Jotion-Repository (bzw. in `JOTION_UPDATE_REPO`) mit Text, Art, Version und Browser. Name, E-Mail und Seitenpfad stehen bewusst nicht darin, denn Issues sind öffentlich. Abgeschickt wird es erst, wenn du es auf GitHub bestätigst; dafür brauchst du ein GitHub-Konto.
 - **Erledigt** verschiebt einen Eintrag in die Liste "Erledigt", **Wieder öffnen** holt ihn zurück.

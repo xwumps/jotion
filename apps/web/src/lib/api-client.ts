@@ -13,6 +13,16 @@ export class ApiClientError extends Error {
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
+/** Während des Abmeldens leiten 401-Antworten laufender Abfragen nicht noch einmal um. */
+let leaving = false;
+
+/** Meldet ab und geht zur Anmeldung, ohne doppelte Umleitung durch laufende Abfragen. */
+export async function logout(): Promise<void> {
+  leaving = true;
+  await api('/auth/logout', { method: 'POST' }).catch(() => undefined);
+  window.location.href = '/login';
+}
+
 /** Browser-Aufrufe der API (gleicher Origin, Cookie-Session). */
 export async function api<T = unknown>(
   path: string,
@@ -36,7 +46,12 @@ export async function api<T = unknown>(
   const data = (await res.json().catch(() => null)) as unknown;
   if (!res.ok) {
     const err = (data as ApiError | null)?.error;
-    if (res.status === 401 && typeof window !== 'undefined' && !path.startsWith('/auth/')) {
+    if (
+      res.status === 401 &&
+      typeof window !== 'undefined' &&
+      !leaving &&
+      !path.startsWith('/auth/')
+    ) {
       window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
     }
     throw new ApiClientError(

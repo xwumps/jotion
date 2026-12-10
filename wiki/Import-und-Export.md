@@ -2,7 +2,7 @@
 
 ## Importieren
 
-Seitenleiste → **Importieren**, Datei auswählen oder hineinziehen, Ziel wählen (Team oder privat).
+Profil-Knopf oben links in der Seitenleiste → **Importieren**, Datei auswählen oder hineinziehen, Ziel wählen (Team oder privat).
 
 | Datei                       | Ergebnis                                                                                                                                          |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |

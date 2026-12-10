@@ -29,6 +29,7 @@ test('Feedback senden, im Admin-Bereich sehen und erledigen', async ({ page }) =
   await loginOwner(page);
   const ws = new URL(page.url()).pathname.split('/')[2]!;
 
+  await page.getByTestId('workspace-switcher').click();
   await page.getByTestId('nav-feedback').click();
   const dialog = page.getByTestId('feedback-dialog');
   await expect(dialog).toBeVisible();

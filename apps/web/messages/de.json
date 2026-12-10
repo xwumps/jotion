@@ -84,7 +84,16 @@
     "shared": "Mit mir geteilt",
     "import": "Importieren",
     "openMenu": "Menü öffnen",
-    "feedback": "Feedback senden"
+    "feedback": "Feedback senden",
+    "recent": "Kürzlich verwendet",
+    "switchWorkspace": "Workspace wechseln",
+    "members": "Mitglieder",
+    "shortcuts": "Tastenkürzel",
+    "account": "Profil und Einstellungen",
+    "newPage": "Neue Seite",
+    "toggleSidebar": "Seitenleiste ein-/ausblenden",
+    "back": "Zurück",
+    "forward": "Vor"
   },
   "trash": {
     "title": "Papierkorb",
