@@ -40,6 +40,8 @@
   cursor: col-resize;
   opacity: 0;
   transition: opacity 120ms ease;
+  /* Finger zieht den Griff statt die Seite zu scrollen */
+  touch-action: none;
 }
 .jt-resize-left {
   left: 6px;
@@ -49,6 +51,13 @@
 }
 .group\/media:hover .jt-resize {
   opacity: 1;
+}
+/* 1.2: Touch-Geräte: Griffe am ausgewählten Bild zeigen, da es kein Drüberfahren gibt */
+@media (hover: none) {
+  .group\/media:has(.jt-media-selected) .jt-resize,
+  .jt-media-selected .jt-resize {
+    opacity: 1;
+  }
 }
 .jt-resize-bottom {
   position: absolute;

@@ -2,7 +2,8 @@
 
 import {
   DndContext,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useDraggable,
   useDroppable,
   useSensor,
@@ -123,7 +124,11 @@ export function CalendarView({
   const prop = db.properties.find((p) => p.id === cal.datePropertyId);
   const [anchor, setAnchor] = useState(today);
   const [pending, setPending] = useState<Map<string, Record<string, DateValue>>>(new Map());
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    // 1.2: auf Touch-Geräten Karte kurz halten, dann ziehen; normales Wischen scrollt
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
+  );
 
   const month = cal.mode === 'month';
   const firstOfMonth = `${anchor.slice(0, 7)}-01`;
@@ -386,7 +391,7 @@ function DayCell({
             type="button"
             onClick={onCreate}
             aria-label={t('newOn', { day })}
-            className="mr-auto rounded p-0.5 text-fg-subtle opacity-0 hover:bg-hover focus:opacity-100 group-hover/day:opacity-100"
+            className="mr-auto rounded p-0.5 text-fg-subtle opacity-0 hover:bg-hover focus:opacity-100 group-hover/day:opacity-100 touch:opacity-100"
             data-testid="calendar-new"
           >
             <Plus className="size-3.5" />

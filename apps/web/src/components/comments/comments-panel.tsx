@@ -364,7 +364,7 @@ function CommentItem({
         <span className="font-medium text-fg">{c.author.name}</span>
         <span className="text-fg-subtle">{relativeTime(c.createdAt, locale)}</span>
         {c.editedAt && <span className="text-fg-subtle">{t('edited')}</span>}
-        <span className="ml-auto flex gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100">
+        <span className="ml-auto flex gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 touch:opacity-100">
           {c.canEdit && !editing && (
             <button
               type="button"

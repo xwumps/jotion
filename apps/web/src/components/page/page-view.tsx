@@ -142,7 +142,9 @@ function PageBody({ page }: { page: PageDto }) {
                 <div
                   className={cn(
                     'absolute bottom-3 right-3 flex gap-1 transition-opacity',
-                    coverHover ? 'opacity-100' : 'opacity-0 focus-within:opacity-100',
+                    coverHover
+                      ? 'opacity-100'
+                      : 'opacity-0 focus-within:opacity-100 touch:opacity-100',
                   )}
                 >
                   <CoverPicker
@@ -195,7 +197,7 @@ function PageBody({ page }: { page: PageDto }) {
                 </IconPicker>
               )}
               {editable && (
-                <div className="flex h-7 gap-1 text-[14px] text-fg-subtle opacity-0 transition-opacity focus-within:opacity-100 group-hover/header:opacity-100">
+                <div className="flex h-7 gap-1 text-[14px] text-fg-subtle opacity-0 transition-opacity focus-within:opacity-100 group-hover/header:opacity-100 touch:opacity-100">
                   {!page.icon && (
                     <IconPicker
                       workspaceId={ws}

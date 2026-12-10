@@ -3,7 +3,8 @@
 import {
   DndContext,
   DragOverlay,
-  PointerSensor,
+  KeyboardSensor,
+  MouseSensor,
   pointerWithin,
   useDraggable,
   useDroppable,
@@ -31,6 +32,7 @@ import {
 } from 'react';
 import { pageHref } from '@/lib/format';
 import { useChildren, usePageActions } from '@/lib/hooks';
+import { useLongPress } from '@/lib/touch';
 import { useExpanded } from '@/lib/use-expanded';
 import { PageIcon } from '../page/page-icon';
 import { IconButton } from '../ui/icon-button';
@@ -65,7 +67,11 @@ export function PageTreeDnd({ ws, children }: { ws: string; children: ReactNode 
   const nodes = useRef(new Map<string, PageTreeNodeDto>());
   const [dragId, setDragId] = useState<string | null>(null);
   const [target, setTarget] = useState<DropTarget | null>(null);
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  // 1.2: nur Maus und Tastatur ziehen; auf Touch-Geräten scrollt der Finger, langes Drücken öffnet das Menü
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor),
+  );
 
   const register = useCallback((node: PageTreeNodeDto) => {
     nodes.current.set(node.id, node);
@@ -179,7 +185,7 @@ export function TreeSection({
         <span className="text-[12px] font-medium text-fg-subtle">{title}</span>
         <IconButton
           onClick={onAdd}
-          className="ml-auto size-5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+          className="ml-auto size-5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100"
           aria-label={t('addPageIn', { section: title })}
         >
           <Plus />
@@ -219,6 +225,9 @@ function TreeItem({ node, depth }: { node: PageTreeNodeDto; depth: number }) {
 
   useEffect(() => register(node), [node, register]);
 
+  const [menuOpen, setMenuOpen] = useState(false);
+  const longPress = useLongPress(() => setMenuOpen(true));
+
   const isTarget = target?.kind === 'row' && target.id === node.id;
   const active = activePageId === node.id;
   const indent = 8 + depth * 14;
@@ -237,9 +246,10 @@ function TreeItem({ node, depth }: { node: PageTreeNodeDto; depth: number }) {
         }}
         {...drag.listeners}
         {...drag.attributes}
+        {...longPress}
         role="presentation"
         className={cn(
-          'group relative flex h-[30px] items-center gap-1 rounded-md pr-1 text-[14px] text-fg-muted transition-colors',
+          'group relative flex h-[30px] items-center touch:h-10 touch:select-none touch:[-webkit-touch-callout:none] gap-1 rounded-md pr-1 text-[14px] text-fg-muted transition-colors',
           active ? 'bg-active font-medium text-fg' : 'hover:bg-hover',
           dragId === node.id && 'opacity-40',
           isTarget && target.position === 'inside' && 'bg-accent/15',
@@ -257,6 +267,17 @@ function TreeItem({ node, depth }: { node: PageTreeNodeDto; depth: number }) {
             )}
           />
         )}
+        {/* 1.2: Auf Touch-Geräten eigener Pfeil, da das Symbol nicht beim Drüberfahren wechselt */}
+        <button
+          type="button"
+          onClick={() => toggle(node.id)}
+          onPointerDown={(e) => e.stopPropagation()}
+          aria-hidden
+          tabIndex={-1}
+          className="-mr-1 hidden size-7 shrink-0 items-center justify-center text-fg-subtle touch:flex"
+        >
+          <ChevronRight className={cn('size-4 transition-transform', open && 'rotate-90')} />
+        </button>
         <button
           type="button"
           onClick={() => toggle(node.id)}
@@ -264,12 +285,12 @@ function TreeItem({ node, depth }: { node: PageTreeNodeDto; depth: number }) {
           aria-label={open ? t('collapse') : t('expand')}
           className="relative flex size-[22px] shrink-0 items-center justify-center rounded-[5px] hover:bg-active"
         >
-          <span className="group-hover:invisible">
+          <span className="group-hover:invisible touch:visible">
             <PageIcon icon={node.icon} />
           </span>
           <ChevronRight
             className={cn(
-              'invisible absolute size-4 text-fg-muted transition-transform group-hover:visible',
+              'invisible absolute size-4 text-fg-muted transition-transform group-hover:visible touch:invisible',
               open && 'rotate-90',
             )}
           />
@@ -282,10 +303,10 @@ function TreeItem({ node, depth }: { node: PageTreeNodeDto; depth: number }) {
           {node.title || <span className="text-fg-subtle">{tc('untitled')}</span>}
         </Link>
         <div
-          className="flex items-center opacity-0 group-hover:opacity-100 has-[[data-state=open]]:opacity-100"
+          className="flex items-center opacity-0 group-hover:opacity-100 has-[[data-state=open]]:opacity-100 touch:opacity-100"
           onPointerDown={(e) => e.stopPropagation()}
         >
-          <PageItemMenu ws={ws} node={node} />
+          <PageItemMenu ws={ws} node={node} open={menuOpen} onOpenChange={setMenuOpen} />
           <IconButton
             aria-label={t('addSubpage')}
             onClick={() => {

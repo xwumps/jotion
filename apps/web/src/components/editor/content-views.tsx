@@ -400,7 +400,7 @@ function MediaView({ node, updateAttributes, editor, selected, getPos }: NodeVie
           </>
         )}
         {editable && (
-          <div className="absolute right-1.5 top-1.5 flex gap-0.5 rounded-md bg-bg-elevated/95 p-0.5 opacity-0 shadow-sm transition-opacity group-hover/media:opacity-100 print:hidden">
+          <div className="absolute right-1.5 top-1.5 flex gap-0.5 rounded-md bg-bg-elevated/95 p-0.5 opacity-0 shadow-sm transition-opacity group-hover/media:opacity-100 touch:opacity-100 print:hidden">
             {(
               [
                 ['left', AlignLeft],

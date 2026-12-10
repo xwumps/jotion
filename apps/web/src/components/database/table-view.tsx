@@ -499,7 +499,10 @@ export function TableView({
                           return n;
                         })
                       }
-                      className={cn('opacity-0 group-hover/row:opacity-60', isSel && 'opacity-100')}
+                      className={cn(
+                        'opacity-0 group-hover/row:opacity-60 touch:opacity-60',
+                        isSel && 'opacity-100',
+                      )}
                       data-testid="row-select"
                     />
                   </div>
@@ -534,7 +537,7 @@ export function TableView({
                                 e.stopPropagation();
                                 onOpenRow(row.id);
                               }}
-                              className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-md border border-border bg-bg-elevated px-1.5 py-0.5 text-[12px] text-fg-muted opacity-0 shadow-sm hover:bg-hover group-hover/row:opacity-100"
+                              className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-md border border-border bg-bg-elevated px-1.5 py-0.5 text-[12px] text-fg-muted opacity-0 shadow-sm hover:bg-hover group-hover/row:opacity-100 touch:opacity-100"
                               data-testid="open-row"
                             >
                               <Maximize2 className="size-3" />
@@ -654,7 +657,9 @@ function CalculationCell({
               <span className="font-medium text-fg">{display}</span>
             </>
           ) : (
-            <span className="opacity-0 group-hover/calc:opacity-100">{t('calc.calculate')}</span>
+            <span className="opacity-0 group-hover/calc:opacity-100 touch:opacity-100">
+              {t('calc.calculate')}
+            </span>
           )}
         </button>
       </PopoverTrigger>
