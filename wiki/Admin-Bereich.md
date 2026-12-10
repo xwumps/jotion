@@ -30,6 +30,15 @@ Unter **Registrierung** legt ein Admin fest, ob sich neue Personen selbst ein Ko
 - **Sperren**: Die Person kann sich nicht mehr anmelden, laufende Sitzungen und ihre API-Tokens werden sofort beendet. Ihre Seiten bleiben erhalten. Entsperren macht das rückgängig (Tokens bleiben widerrufen).
 - Das eigene Konto lässt sich nicht sperren oder herabstufen, und es bleibt immer mindestens ein aktiver Admin.
 
+## Feedback
+
+Alle angemeldeten Personen können über **Feedback senden** unten in der Seitenleiste einen Vorschlag oder ein Problem schicken. Mitgeschickt werden Jotion-Version, eine grobe Browserangabe (z. B. "Safari auf iPhone") und der Pfad der aktuellen Seite.
+
+Admins sehen das Feedback unter **Einstellungen → Server → Feedback**, getrennt nach offen und erledigt. Die Seitenleiste zeigt die Zahl offener Einträge am Eintrag Einstellungen.
+
+- **Als GitHub-Issue öffnen** öffnet auf GitHub ein vorausgefülltes Issue im Jotion-Repository (bzw. in `JOTION_UPDATE_REPO`) mit Text, Art, Version und Browser. Name, E-Mail und Seitenpfad stehen bewusst nicht darin, denn Issues sind öffentlich. Abgeschickt wird es erst, wenn du es auf GitHub bestätigst; dafür brauchst du ein GitHub-Konto.
+- **Erledigt** verschiebt einen Eintrag in die Liste "Erledigt", **Wieder öffnen** holt ihn zurück.
+
 ## Metriken für Prometheus
 
 Mit `JOTION_METRICS_TOKEN=<geheimes Token>` in der `.env` liefert `/api/metrics` Kennzahlen im Prometheus-Format: Version, Laufzeit, Konten und aktive Sitzungen, Seiten, Datenbankzeilen, Dateien und Speicher, Integrationen nach Status, fehlgeschlagene Synchronisierungen, Zeit der letzten erfolgreichen Sicherung.

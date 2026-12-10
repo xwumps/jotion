@@ -83,7 +83,8 @@
     "templates": "Templates",
     "shared": "Shared with me",
     "import": "Import",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "feedback": "Send feedback"
   },
   "trash": {
     "title": "Trash",
@@ -1715,6 +1716,30 @@
     "reject": "Reject",
     "rejectConfirm": "Reject the sign-up of {name}? The account will be deleted.",
     "approved": "Account approved",
-    "rejected": "Sign-up rejected"
+    "rejected": "Sign-up rejected",
+    "feedback": "Feedback",
+    "feedbackHint": "Suggestions and problems sent from Jotion. \"Open as GitHub issue\" prefills an issue without name, email and page path. It is only submitted on GitHub.",
+    "feedbackOpen": "Open",
+    "feedbackDone": "Done",
+    "feedbackEmpty": "No feedback.",
+    "feedbackIssue": "Open as GitHub issue",
+    "feedbackMarkDone": "Mark done",
+    "feedbackReopen": "Reopen",
+    "feedbackDelete": "Delete",
+    "feedbackDeleteConfirm": "Delete this feedback?",
+    "feedbackDeletedUser": "Deleted account"
+  },
+  "feedback": {
+    "title": "Send feedback",
+    "intro": "A suggestion or a problem? The admins of this Jotion instance will see your message.",
+    "kind": "Type",
+    "suggestion": "Suggestion",
+    "problem": "Problem",
+    "text": "Message",
+    "suggestionPlaceholder": "What would make Jotion better for you?",
+    "problemPlaceholder": "What happened, and what did you expect?",
+    "privacy": "The Jotion version, your browser and the current page are included. Admins can turn it into a public GitHub issue, without your name and email.",
+    "send": "Send",
+    "thanks": "Thanks for your feedback!"
   }
 }

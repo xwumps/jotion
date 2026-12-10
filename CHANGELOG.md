@@ -22,6 +22,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   lassen sich nach kurzem Halten ziehen.
 - Home-Bildschirm: Jotion öffnet sich auf iPhone, iPad und Android vom Home-Bildschirm als eigene
   App ohne Browserleiste, mit passenden Symbolen und Abständen für Notch und Home-Leiste.
+- Feedback: "Feedback senden" in der Seitenleiste schickt Vorschläge und Probleme an die Admins.
+  Im Admin-Bereich lässt sich daraus ein vorausgefülltes GitHub-Issue öffnen, ohne Name und
+  E-Mail.
 
 ## [1.1.0] - 2026-12-09
 
