@@ -16,6 +16,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Workspaces löschen: Owner löschen einen Workspace in den Workspace-Einstellungen. Er bleibt 30
   Tage unter Mein Konto wiederherstellbar und wird danach mit allen Seiten und Dateien endgültig
   gelöscht.
+- Bedienung auf Handy und Tablet: Knöpfe, die am PC beim Drüberfahren erscheinen, sind auf
+  Touch-Geräten immer sichtbar und größer. Langes Drücken auf eine Seite in der Seitenleiste öffnet
+  ihr Menü, der Blockgriff im Editor steht am Block mit dem Cursor, Board- und Kalenderkarten
+  lassen sich nach kurzem Halten ziehen.
 
 ## [1.1.0] - 2026-12-09
 

@@ -13,9 +13,14 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '../ui/m
 export function PageItemMenu({
   ws,
   node,
+  open,
+  onOpenChange,
 }: {
   ws: string;
   node: Pick<PageTreeNodeDto, 'id' | 'title'>;
+  /** 1.2: von außen steuerbar, z. B. durch langes Drücken auf die Seite */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const t = useTranslations('sidebar');
   const favorites = useFavorites(ws);
@@ -30,7 +35,7 @@ export function PageItemMenu({
   };
 
   return (
-    <Menu>
+    <Menu open={open} onOpenChange={onOpenChange}>
       <MenuTrigger asChild>
         <IconButton aria-label={t('more')}>
           <MoreHorizontal />

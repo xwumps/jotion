@@ -205,7 +205,7 @@ function TemplateItem({
           <button
             type="button"
             aria-label={tt('options')}
-            className="mr-1 rounded p-1 text-fg-subtle opacity-0 hover:bg-active group-hover:opacity-100 data-[state=open]:opacity-100"
+            className="mr-1 rounded p-1 text-fg-subtle opacity-0 hover:bg-active group-hover:opacity-100 data-[state=open]:opacity-100 touch:opacity-100"
             data-testid="row-template-options"
           >
             <MoreHorizontal className="size-4" />

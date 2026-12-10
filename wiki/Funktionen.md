@@ -4,9 +4,19 @@ Ein Überblick. Die Detailseiten erklären, wie alles benutzt wird.
 
 ## Arbeitsbereiche und Konten
 
-- Ersteinrichtung im Browser, mehrere Workspaces mit Umschalter, Einladungslinks mit Rolle, Ablauf und Nutzungszahl.
+- Ersteinrichtung im Browser, Registrierung mit Freischaltung durch Admins und eigenem Workspace je Konto, mehrere Workspaces mit Umschalter, Workspaces löschen mit 30 Tagen Papierkorb, Einladungslinks mit Rolle, Ablauf und Nutzungszahl.
 - Seiten privat (nur für dich) oder im Team, Favoriten, zuletzt besucht, Archiv und Papierkorb (Wiederherstellen, automatisch gelöscht nach 30 Tagen).
-- Oberfläche auf Deutsch und Englisch, helles und dunkles Erscheinungsbild, mobile Ansicht mit ausklappbarer Seitenleiste, als Web-App auf den Startbildschirm legbar.
+- Oberfläche auf Deutsch und Englisch, helles und dunkles Erscheinungsbild, mobile Ansicht mit ausklappbarer Seitenleiste und Touch-Bedienung (siehe unten), als Web-App auf den Startbildschirm legbar.
+
+## Auf dem Handy und Tablet
+
+Ohne Maus gibt es kein Drüberfahren. Deshalb gilt auf Touch-Geräten:
+
+- Knöpfe, die am PC erst beim Drüberfahren erscheinen (⋯, +, Öffnen, Kommentar-Aktionen), sind immer sichtbar und haben größere Tippflächen.
+- **Langes Drücken** auf eine Seite in der Seitenleiste öffnet ihr Menü (Favorit, Link kopieren, Archiv, Papierkorb). Kurzes Antippen öffnet die Seite, der Pfeil davor klappt Unterseiten auf.
+- Im Editor steht der Blockgriff links am Block mit dem Cursor. Antippen öffnet das Blockmenü (Löschen, Duplizieren, Umwandeln, Farbe), "+" fügt darunter einen Block ein.
+- Karten in Board und Kalender kurz halten, dann ziehen. Normales Wischen scrollt.
+- Seiten in der Seitenleiste lassen sich auf Touch-Geräten nicht per Ziehen umsortieren.
 
 ## [Seiten und Editor](Seiten-und-Editor)
 

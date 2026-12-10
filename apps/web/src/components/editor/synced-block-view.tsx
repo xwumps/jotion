@@ -73,7 +73,7 @@ function SyncedBlockView({ node, editor, selected }: NodeViewProps) {
     >
       <div
         contentEditable={false}
-        className="absolute -top-3 right-2 z-10 hidden items-center gap-1 rounded-md border border-border bg-bg-elevated px-1.5 py-0.5 text-[12px] text-fg-muted shadow-sm group-hover:flex"
+        className="absolute -top-3 right-2 z-10 hidden items-center gap-1 rounded-md border border-border bg-bg-elevated px-1.5 py-0.5 text-[12px] text-fg-muted shadow-sm group-hover:flex touch:flex"
       >
         <RefreshCw className="size-3 text-[var(--c-orange)]" />
         {info.data && info.data.originId && (

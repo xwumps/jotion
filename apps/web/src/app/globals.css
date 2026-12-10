@@ -10,6 +10,8 @@
 @source '../../../../packages/ui/src';
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* 1.2: Geräte ohne Maus (Handy, Tablet): dort gibt es kein hover, versteckte Knöpfe bleiben sichtbar */
+@custom-variant touch (@media (hover: none));
 
 :root {
   --font-inter: 'Inter Variable';

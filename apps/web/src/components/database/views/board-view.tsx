@@ -4,7 +4,8 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useDraggable,
   useDroppable,
   useSensor,
@@ -125,7 +126,9 @@ export function BoardView(props: BoardProps) {
   const [pending, setPending] = useState<Pending | null>(null);
   const [active, setActive] = useState<DragData | null>(null);
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    // 1.2: auf Touch-Geräten Karte kurz halten, dann ziehen; normales Wischen scrollt
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
     useSensor(KeyboardSensor),
   );
 
@@ -482,7 +485,7 @@ function ColumnHead({
             <button
               type="button"
               aria-label={t('groupMenu')}
-              className="ml-auto rounded p-0.5 text-fg-subtle opacity-0 hover:bg-hover focus:opacity-100 group-hover/head:opacity-100"
+              className="ml-auto rounded p-0.5 text-fg-subtle opacity-0 hover:bg-hover focus:opacity-100 group-hover/head:opacity-100 touch:opacity-100"
               data-testid="column-menu"
             >
               <MoreHorizontal className="size-4" />
@@ -595,7 +598,7 @@ function HiddenGroups({ groups, onShow }: { groups: GroupInfo[]; onShow: (key: s
         >
           <GroupChip group={g} />
           <span className="text-[12px] text-fg-subtle">{g.count}</span>
-          <Eye className="ml-auto size-3.5 text-fg-subtle opacity-0 group-hover/hid:opacity-100" />
+          <Eye className="ml-auto size-3.5 text-fg-subtle opacity-0 group-hover/hid:opacity-100 touch:opacity-100" />
         </button>
       ))}
     </div>
