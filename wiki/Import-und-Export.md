@@ -22,10 +22,13 @@ Nach dem Import öffnet sich die erste angelegte Seite. Eine Meldung nennt, wie 
 
 - der Seitenbaum mit allen Unterseiten und ihrem Inhalt,
 - Datenbanken aus den CSV-Dateien, mit erkannten Spaltentypen und den Inhalten der Zeilen-Seiten,
-- Bilder,
+- in eine Seite eingebettete Datenbanken als Inline-Datenbank an derselben Stelle (sie stehen dann wie in Notion nicht einzeln in der Seitenleiste),
+- Anhänge aus Datei-Spalten und Bilder,
 - Links zwischen den Seiten (zeigen danach auf die neuen Jotion-Seiten).
 
-Nicht übernommen werden Relationen, Rollups und Formeln (sie kommen als Text an), Kommentare und verschachtelte Datenbanken innerhalb von Zeilen.
+Datenbanken mit einer Datumsspalte bekommen neben der Tabelle eine Kalender-Ansicht.
+
+Nicht übernommen werden Relationen, Rollups und Formeln (sie kommen als Text an), Kommentare, verschachtelte Datenbanken innerhalb von Zeilen sowie Titelbild, Seiten-Icon, Knöpfe und die Ansichten aus Notion (Board, Liste, Filter). Diese stehen nicht im Notion-Export.
 
 Grenzen für eine ZIP-Datei: höchstens 5.000 Dateien und 500 MB entpackt.
 

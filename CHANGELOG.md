@@ -10,6 +10,13 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Verbessert
 
+- Notion-Import: Datenbanken, die in eine Seite eingebettet sind, werden wie in Notion als
+  Inline-Datenbank an derselben Stelle eingefügt statt als eigene Unterseite. Neuere Notion-Exporte
+  (Ordner ohne ID) landen im richtigen Seitenbaum, Einträge mit gleichem Titel bekommen ihren
+  eigenen Inhalt, gekürzte Dateinamen werden zugeordnet, Datei-Spalten übernehmen die Anhänge und
+  deutsche Datumsangaben wie "27. November 2026" werden erkannt. Datenbanken mit Datum bekommen
+  zusätzlich eine Kalender-Ansicht.
+- Seitenleiste: Inline-Datenbanken erscheinen nicht mehr als eigene Einträge, nur ihre Seite.
 - Button-Block in Seiten: Legt die Automatisierung einen Eintrag an ("Zeile anlegen"), öffnet
   er sich direkt in der Seitenansicht, wie bei einem "+ Hausaufgabe"-Knopf in Notion. Der Knopf
   führt die Automatisierung dafür sofort aus statt über die Warteschlange.

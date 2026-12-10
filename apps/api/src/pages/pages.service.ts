@@ -45,8 +45,15 @@ interface NodeRow {
   has_children: boolean;
 }
 
-// Datenbankzeilen erscheinen nicht im Seitenbaum (Phase 4)
-const VISIBLE_CHILDREN = Prisma.sql`c.deleted_at IS NULL AND c.archived_at IS NULL AND c.kind IN ('PAGE', 'DATABASE')`;
+/** Seiten und ganzseitige Datenbanken; Inline-Datenbanken stehen im Inhalt ihrer Seite */
+const inTree = (alias: string) => {
+  const a = Prisma.raw(alias);
+  return Prisma.sql`${a}.kind IN ('PAGE', 'DATABASE')
+    AND NOT EXISTS (SELECT 1 FROM databases d WHERE d.id = ${a}.id AND d.is_inline)`;
+};
+
+// Datenbankzeilen und Inline-Datenbanken erscheinen nicht im Seitenbaum
+const VISIBLE_CHILDREN = Prisma.sql`c.deleted_at IS NULL AND c.archived_at IS NULL AND ${inTree('c')}`;
 
 /** Sichtbarkeit einer Seite (Alias) als SQL-Bedingung */
 type Visible = (alias: string) => Prisma.Sql;
@@ -119,7 +126,7 @@ export class PagesService {
              ${hasVisibleChildren((a) => PermissionService.visibleSql(user.id, a))} AS has_children
         FROM pages p LEFT JOIN pages q ON q.id = p.parent_id
        WHERE p.workspace_id = ${workspaceId}::uuid
-         AND p.deleted_at IS NULL AND p.archived_at IS NULL AND p.kind IN ('PAGE', 'DATABASE')
+         AND p.deleted_at IS NULL AND p.archived_at IS NULL AND ${inTree('p')}
          AND NOT (p.scope = 'PRIVATE' AND p.owner_id = ${user.id}::uuid)
          AND (CASE WHEN q.id IS NULL THEN p.scope = 'PRIVATE'
                    ELSE NOT ${PermissionService.visibleSql(user.id, 'q')} END)
@@ -136,7 +143,7 @@ export class PagesService {
       SELECT p.id::text, p.parent_id::text, p.position, p.title, p.icon, p.scope::text AS scope,
              ${hasVisibleChildren(visible)} AS has_children
         FROM pages p
-       WHERE p.parent_id = ${pageId}::uuid AND p.deleted_at IS NULL AND p.archived_at IS NULL AND p.kind IN ('PAGE', 'DATABASE')
+       WHERE p.parent_id = ${pageId}::uuid AND p.deleted_at IS NULL AND p.archived_at IS NULL AND ${inTree('p')}
          AND ${visible('p')}
        ORDER BY p.position, p.id`;
     return rows.map(toNode);
