@@ -8,6 +8,12 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Verbessert
+
+- Button-Block in Seiten: Legt die Automatisierung einen Eintrag an ("Zeile anlegen"), öffnet
+  er sich direkt in der Seitenansicht, wie bei einem "+ Hausaufgabe"-Knopf in Notion. Der Knopf
+  führt die Automatisierung dafür sofort aus statt über die Warteschlange.
+
 ## [1.2.0] - 2026-12-10
 
 ### Neu

@@ -23,7 +23,7 @@ import { SERVER_ENV } from '../config/config.module';
 import { ComputeService } from '../databases/compute.service';
 import { DatabaseAccessService } from '../databases/database-access';
 import { PrismaService } from '../infra/prisma.service';
-import { PermissionService } from '../permissions/permission.service';
+import { atLeast, PermissionService } from '../permissions/permission.service';
 import {
   AutomationEngine,
   nextTriggerRun,
@@ -329,16 +329,33 @@ export class AutomationsService {
     return this.fire(automationId, rowId, user.id);
   }
 
-  /** Button-Block geklickt (Automatisierung ohne Zeile) */
+  /**
+   * Button-Block geklickt (Automatisierung ohne Zeile). Läuft sofort statt über die Queue, damit
+   * die Seite das Ergebnis zeigen und einen neu angelegten Eintrag direkt öffnen kann.
+   */
   async clickBlockButton(
     user: AuthUser,
     id: string,
-  ): Promise<{ queued: boolean; status: RunResult['status'] | null }> {
+  ): Promise<{
+    queued: boolean;
+    status: RunResult['status'] | null;
+    createdRow: { id: string; databaseId: string } | null;
+  }> {
     const a = await this.requireAutomation(user, id, 'edit');
     const t = triggerSchema.parse(a.trigger);
     if (t.type !== 'button' || t.propertyId)
       throw new AppError('bad_request', 'Diese Automatisierung ist kein Button');
-    return this.fire(a.id, null, user.id);
+    const res = await this.engine.execute({
+      automationId: a.id,
+      eventKey: `button:${randomUUID()}`,
+      rowId: null,
+      actorId: user.id,
+      depth: 0,
+    });
+    // Nur öffnen, was die klickende Person auch sehen darf
+    const last = res.created?.at(-1);
+    const visible = last ? atLeast(await this.perms.level(user.id, last.id), 'view') : false;
+    return { queued: false, status: res.status, createdRow: last && visible ? last : null };
   }
 
   private async fire(automationId: string, rowId: string | null, actorId: string) {

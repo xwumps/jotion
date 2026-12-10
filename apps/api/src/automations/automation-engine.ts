@@ -66,6 +66,8 @@ export interface RunJob {
 export interface RunResult {
   runId: string | null;
   status: 'succeeded' | 'failed' | 'skipped' | 'stopped' | 'duplicate';
+  /** Von "Zeile anlegen" angelegte Zeilen (für Buttons, die den neuen Eintrag öffnen) */
+  created?: { id: string; databaseId: string }[];
 }
 
 type FormulaValue =
@@ -238,6 +240,7 @@ export class AutomationEngine implements OnModuleInit, OnModuleDestroy {
       ON CONFLICT (automation_id, event_key) DO NOTHING RETURNING id::text`;
     const runId = run[0]?.id;
     if (!runId) return { runId: null, status: 'duplicate' };
+    const created: { id: string; databaseId: string }[] = [];
     const finish = async (
       status: RunResult['status'],
       details: unknown[],
@@ -251,7 +254,7 @@ export class AutomationEngine implements OnModuleInit, OnModuleDestroy {
         where: { id: a.id },
         data: { lastRunAt: new Date() },
       });
-      return { runId, status };
+      return { runId, status, created };
     };
 
     if (job.depth >= MAX_AUTOMATION_DEPTH)
@@ -273,6 +276,8 @@ export class AutomationEngine implements OnModuleInit, OnModuleDestroy {
       try {
         const message = await this.runAction(a, trigger, action, user, row, props, job);
         details.push({ action: action.type, ok: true, ...(message ? { message } : {}) });
+        if (action.type === 'create_row' && message)
+          created.push({ id: message, databaseId: action.databaseId });
       } catch (err) {
         failed = true;
         details.push({ action: action.type, ok: false, message: (err as Error).message });

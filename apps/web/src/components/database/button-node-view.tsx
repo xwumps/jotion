@@ -4,7 +4,7 @@ import type { AutomationDto } from '@jotion/shared';
 import { ButtonBlock } from '@jotion/editor';
 import { cn } from '@jotion/ui';
 import { NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from '@tiptap/react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { MousePointerClick, Settings2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -13,6 +13,8 @@ import { apiGet, apiPost, errorMessage } from '@/lib/api-client';
 import { useEditorPage } from '../editor/editor-context';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { AutomationsDialog } from './automations';
+import { RowPeek } from './row-peek';
+import { invalidateRows } from './use-database';
 
 /** Phase 9: Button-Block. Klick löst die zugeordnete Automatisierung aus (Auslöser "Button"). */
 function ButtonNodeView({ node, updateAttributes, editor, selected }: NodeViewProps) {
@@ -22,6 +24,9 @@ function ButtonNodeView({ node, updateAttributes, editor, selected }: NodeViewPr
   const label = String(node.attrs.label ?? '');
   const [busy, setBusy] = useState(false);
   const [dialog, setDialog] = useState(false);
+  /** Von der Automatisierung angelegter Eintrag: direkt öffnen (wie "+ Neu") */
+  const [opened, setOpened] = useState<{ id: string; databaseId: string } | null>(null);
+  const qc = useQueryClient();
   const editable = editor.isEditable;
   const automation = useQuery({
     queryKey: ['automation', automationId],
@@ -38,11 +43,16 @@ function ButtonNodeView({ node, updateAttributes, editor, selected }: NodeViewPr
     if (!automationId) return setDialog(true);
     setBusy(true);
     try {
-      const r = await apiPost<{ queued: boolean; status: string | null }>(
-        `/automations/${automationId}/run`,
-      );
+      const r = await apiPost<{
+        queued: boolean;
+        status: string | null;
+        createdRow?: { id: string; databaseId: string } | null;
+      }>(`/automations/${automationId}/run`);
       if (r.status === 'failed') toast.error(t('runFailed'));
-      else toast.success(t('runDone'));
+      else if (r.createdRow) {
+        invalidateRows(qc, r.createdRow.databaseId);
+        setOpened(r.createdRow);
+      } else toast.success(t('runDone'));
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {
@@ -118,6 +128,14 @@ function ButtonNodeView({ node, updateAttributes, editor, selected }: NodeViewPr
             </button>
           </PopoverContent>
         </Popover>
+      )}
+      {opened && (
+        <RowPeek
+          databaseId={opened.databaseId}
+          dataId={opened.databaseId}
+          rowId={opened.id}
+          onClose={() => setOpened(null)}
+        />
       )}
       {dialog && (
         <AutomationsDialog

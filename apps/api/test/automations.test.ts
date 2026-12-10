@@ -283,11 +283,12 @@ describe('Aktionen und Auslöser', () => {
     expect(
       ok(await owner.get(`/api/workspaces/${ws}/automations`)).map((x: { id: string }) => x.id),
     ).toEqual([a.id]);
-    expect(ok(await owner.post(`/api/automations/${a.id}/run`))).toMatchObject({
-      status: 'succeeded',
-    });
+    const res = ok(await owner.post(`/api/automations/${a.id}/run`));
+    expect(res).toMatchObject({ queued: false, status: 'succeeded' });
     const rows = ok(await owner.post(`/api/databases/${s.d.id}/query`, {})).rows;
     expect(rows).toHaveLength(1);
+    // Die Seite öffnet den neuen Eintrag direkt
+    expect(res.createdRow).toEqual({ id: rows[0].id, databaseId: s.d.id });
     expect(rows[0].title).toMatch(/^Woche \d{4}-/);
     expect(rows[0].values[s.status.id]).toBe(s.todo);
   });
