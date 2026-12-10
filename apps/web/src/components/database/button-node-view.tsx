@@ -4,8 +4,8 @@ import type { AutomationDto } from '@jotion/shared';
 import { ButtonBlock } from '@jotion/editor';
 import { cn } from '@jotion/ui';
 import { NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from '@tiptap/react';
-import { useQuery } from '@tanstack/react-query';
-import { MousePointerClick, Settings2 } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { MousePointerClick, Plus, Settings2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -13,6 +13,8 @@ import { apiGet, apiPost, errorMessage } from '@/lib/api-client';
 import { useEditorPage } from '../editor/editor-context';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { AutomationsDialog } from './automations';
+import { RowPeek } from './row-peek';
+import { invalidateRows } from './use-database';
 
 /** Phase 9: Button-Block. Klick löst die zugeordnete Automatisierung aus (Auslöser "Button"). */
 function ButtonNodeView({ node, updateAttributes, editor, selected }: NodeViewProps) {
@@ -22,6 +24,9 @@ function ButtonNodeView({ node, updateAttributes, editor, selected }: NodeViewPr
   const label = String(node.attrs.label ?? '');
   const [busy, setBusy] = useState(false);
   const [dialog, setDialog] = useState(false);
+  /** Von der Automatisierung angelegter Eintrag: direkt öffnen (wie "+ Neu") */
+  const [opened, setOpened] = useState<{ id: string; databaseId: string } | null>(null);
+  const qc = useQueryClient();
   const editable = editor.isEditable;
   const automation = useQuery({
     queryKey: ['automation', automationId],
@@ -38,11 +43,16 @@ function ButtonNodeView({ node, updateAttributes, editor, selected }: NodeViewPr
     if (!automationId) return setDialog(true);
     setBusy(true);
     try {
-      const r = await apiPost<{ queued: boolean; status: string | null }>(
-        `/automations/${automationId}/run`,
-      );
+      const r = await apiPost<{
+        queued: boolean;
+        status: string | null;
+        createdRow?: { id: string; databaseId: string } | null;
+      }>(`/automations/${automationId}/run`);
       if (r.status === 'failed') toast.error(t('runFailed'));
-      else toast.success(t('runDone'));
+      else if (r.createdRow) {
+        invalidateRows(qc, r.createdRow.databaseId);
+        setOpened(r.createdRow);
+      } else toast.success(t('runDone'));
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {
@@ -50,12 +60,14 @@ function ButtonNodeView({ node, updateAttributes, editor, selected }: NodeViewPr
     }
   };
   const text = label || automation.data?.name || t('buttonDefault');
+  // Wie in Notion: ein führendes "+" wird zum Plus-Symbol
+  const plus = /^\+\s*/.test(text);
   return (
     <NodeViewWrapper
       data-type="button"
       className={cn(
-        'my-1 flex items-center gap-1',
-        selected && 'ProseMirror-selectednode rounded-md',
+        'group/btn my-1.5 flex w-fit max-w-full items-center gap-1',
+        selected && 'ProseMirror-selectednode rounded-[10px]',
       )}
       contentEditable={false}
     >
@@ -63,11 +75,22 @@ function ButtonNodeView({ node, updateAttributes, editor, selected }: NodeViewPr
         type="button"
         onClick={() => void run()}
         disabled={busy}
-        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-bg px-3 text-[14px] font-medium shadow-sm hover:bg-hover disabled:opacity-60"
+        aria-busy={busy}
+        data-empty={!automationId}
+        className="jt-button"
         data-testid="button-block"
       >
-        <MousePointerClick className="size-4 text-fg-muted" />
-        {automationId ? text : t('setupButton')}
+        {!automationId ? (
+          <>
+            <MousePointerClick />
+            <span>{t('setupButton')}</span>
+          </>
+        ) : (
+          <>
+            {plus && <Plus aria-hidden />}
+            <span>{plus ? text.replace(/^\+\s*/, '') || text : text}</span>
+          </>
+        )}
       </button>
       {editable && (
         <Popover>
@@ -75,7 +98,7 @@ function ButtonNodeView({ node, updateAttributes, editor, selected }: NodeViewPr
             <button
               type="button"
               aria-label={t('buttonSettings')}
-              className="rounded p-1 text-fg-subtle hover:bg-hover"
+              className="rounded-md p-1 text-fg-subtle opacity-0 transition-opacity hover:bg-hover hover:text-fg-muted focus-visible:opacity-100 group-hover/btn:opacity-100 data-[state=open]:opacity-100 touch:opacity-100"
               data-testid="button-block-settings"
             >
               <Settings2 className="size-4" />
@@ -118,6 +141,14 @@ function ButtonNodeView({ node, updateAttributes, editor, selected }: NodeViewPr
             </button>
           </PopoverContent>
         </Popover>
+      )}
+      {opened && (
+        <RowPeek
+          databaseId={opened.databaseId}
+          dataId={opened.databaseId}
+          rowId={opened.id}
+          onClose={() => setOpened(null)}
+        />
       )}
       {dialog && (
         <AutomationsDialog
