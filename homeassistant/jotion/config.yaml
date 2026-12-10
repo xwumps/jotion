@@ -1,7 +1,7 @@
 # Jotion als Home-Assistant-App. Die Version setzt der Release-Workflow, sobald die Images
 # veröffentlicht sind (.github/workflows/release.yml).
 name: Jotion
-version: '1.1.0'
+version: '1.2.0'
 slug: jotion
 description: Selbst gehosteter Arbeitsbereich für Notizen, Wissen und Aufgaben
 url: https://github.com/xwumps/jotion/wiki/Home-Assistant
