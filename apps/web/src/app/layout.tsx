@@ -12,10 +12,17 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: BRAND.name, template: BRAND.titleTemplate },
     description: t('description'),
     applicationName: BRAND.name,
+    // 1.2: iOS öffnet Jotion vom Home-Bildschirm als eigene App (Symbol: app/apple-icon.png)
+    appleWebApp: { capable: true, title: BRAND.name, statusBarStyle: 'default' },
+    formatDetection: { telephone: false },
+    // Ältere iOS-Versionen werten nur diese Angabe aus (Next setzt nur mobile-web-app-capable)
+    other: { 'apple-mobile-web-app-capable': 'yes' },
   };
 }
 
 export const viewport: Viewport = {
+  // Inhalt bis an den Rand (Notch); Abstände über env(safe-area-inset-*) im App-Layout
+  viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
     { media: '(prefers-color-scheme: dark)', color: '#191919' },
