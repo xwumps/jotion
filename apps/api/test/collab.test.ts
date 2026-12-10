@@ -267,11 +267,14 @@ describe('Rechte im Live-Editor', () => {
     // Automatisch neu verbunden, jetzt schreibgeschützt
     await until(() => a.state.synced);
     expect(a.provider.authorizedScope).toBe('readonly');
-    const rows = await db.pageDocUpdate.count({ where: { pageId: page.id } });
     typeParagraph(a.doc, 'Nach der Sperre');
+    // Negativ-Prüfung: Karenzzeit, in der eine fälschlich gespeicherte Eingabe ankäme.
+    // Nicht die Update-Zeilen zählen: die Kompaktierung beim Trennen kann noch laufen und
+    // fasst sie jederzeit zusammen. Der gespeicherte Inhalt ist davon unabhängig.
     await wait(300);
-    expect(await db.pageDocUpdate.count({ where: { pageId: page.id } })).toBe(rows);
-    expect(textOf(await storedDoc(page.id))).toContain('Vor der Sperre');
+    const stored = textOf(await storedDoc(page.id));
+    expect(stored).toContain('Vor der Sperre');
+    expect(stored).not.toContain('Nach der Sperre');
   });
 });
 
