@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.2.0] - 2026-12-10
+
 ### Neu
 
 - Registrierung mit Freischaltung: Neue Personen legen auf der Anmeldeseite selbst ein Konto an,
@@ -25,6 +27,14 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Feedback: "Feedback senden" in der Seitenleiste schickt Vorschläge und Probleme an die Admins.
   Im Admin-Bereich lässt sich daraus ein vorausgefülltes GitHub-Issue öffnen, ohne Name und
   E-Mail.
+
+### Update-Hinweise
+
+- Datenbank-Änderungen laufen beim Update automatisch. Bestehende Konten gelten als freigeschaltet.
+- Die Registrierung ist nach dem Update **an (mit Freischaltung)**: Wer die Adresse deiner Instanz
+  kennt, kann ein Konto beantragen, kommt aber erst nach Freischaltung durch einen Admin hinein.
+  Abschalten unter Einstellungen → Server → Registrierung.
+- iPhone und iPad: In der App vom Home-Bildschirm einmal neu anmelden.
 
 ## [1.1.0] - 2026-12-09
 
