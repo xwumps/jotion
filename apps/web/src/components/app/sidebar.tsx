@@ -119,7 +119,7 @@ export function Sidebar({ ws }: { ws: string }) {
       <aside
         aria-label="Sidebar"
         className={cn(
-          'fixed inset-y-0 left-0 z-40 flex h-full w-[min(85vw,280px)] shrink-0 flex-col border-r border-border bg-bg-sidebar transition-transform md:static md:z-auto md:w-60 md:translate-x-0 print:hidden',
+          'fixed inset-y-0 left-0 z-40 flex h-full w-[min(85vw,280px)] shrink-0 flex-col pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pt-[env(safe-area-inset-top)] md:p-0 border-r border-border bg-bg-sidebar transition-transform md:static md:z-auto md:w-60 md:translate-x-0 print:hidden',
           mobileOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full',
         )}
         data-testid="sidebar"

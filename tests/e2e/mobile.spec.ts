@@ -77,3 +77,37 @@ test('Seitenmenü per sichtbarem ⋯ und per langem Drücken, Blockmenü im Edit
   await page.getByTestId('block-menu-trigger').tap();
   await expect(page.getByRole('menuitem', { name: 'Duplizieren' })).toBeVisible();
 });
+
+test('Web-App für den Home-Bildschirm: Manifest, Symbole und iOS-Angaben', async ({ page }) => {
+  const res = await page.request.get('/manifest.webmanifest');
+  expect(res.ok()).toBe(true);
+  const manifest = (await res.json()) as {
+    display: string;
+    scope: string;
+    icons: { src: string; sizes: string; purpose?: string }[];
+  };
+  expect(manifest.display).toBe('standalone');
+  expect(manifest.scope).toBe('/');
+  expect(manifest.icons.map((i) => i.sizes)).toEqual(
+    expect.arrayContaining(['192x192', '512x512']),
+  );
+  expect(manifest.icons.some((i) => i.purpose === 'maskable')).toBe(true);
+  for (const icon of manifest.icons) {
+    const r = await page.request.get(icon.src);
+    expect(r.ok(), icon.src).toBe(true);
+  }
+
+  await page.goto('/login');
+  await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
+  await expect(page.locator('meta[name="apple-mobile-web-app-capable"]')).toHaveAttribute(
+    'content',
+    'yes',
+  );
+  const touchIcon = page.locator('link[rel="apple-touch-icon"]');
+  await expect(touchIcon).toHaveAttribute('sizes', '180x180');
+  expect((await page.request.get((await touchIcon.getAttribute('href'))!)).ok()).toBe(true);
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+    'content',
+    /viewport-fit=cover/,
+  );
+});

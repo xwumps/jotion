@@ -23,11 +23,14 @@ export default async function WorkspaceLayout({
   return (
     <AppProviders me={me}>
       <RememberWorkspace ws={workspaceId} />
-      <div className="flex h-dvh">
+      {/* 1.2: Abstände für Notch und Home-Leiste, wenn Jotion als App vom Home-Bildschirm läuft */}
+      <div className="flex h-dvh pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]">
         <Sidebar ws={workspaceId} />
         <div className="flex min-w-0 flex-1 flex-col">
           <MobileBar ws={workspaceId} />
-          <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</main>
+          <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]">
+            {children}
+          </main>
         </div>
       </div>
     </AppProviders>

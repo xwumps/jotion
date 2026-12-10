@@ -18,6 +18,13 @@ Ohne Maus gibt es kein Drüberfahren. Deshalb gilt auf Touch-Geräten:
 - Karten in Board und Kalender kurz halten, dann ziehen. Normales Wischen scrollt.
 - Seiten in der Seitenleiste lassen sich auf Touch-Geräten nicht per Ziehen umsortieren.
 
+**Als App auf dem Home-Bildschirm:** Jotion lässt sich wie eine App installieren und öffnet sich dann ohne Browserleiste.
+
+- iPhone und iPad (Safari): Teilen → "Zum Home-Bildschirm" → "Als Web-App öffnen" eingeschaltet lassen.
+- Android (Chrome): Menü ⋮ → "Zum Startbildschirm hinzufügen" bzw. "App installieren".
+
+Auf iPhone und iPad hat die Home-Bildschirm-App eigene Cookies. Du meldest dich dort einmal neu an, auch wenn du in Safari schon angemeldet bist.
+
 ## [Seiten und Editor](Seiten-und-Editor)
 
 - Block-Editor mit Echtzeit-Bearbeitung durch mehrere Personen und Live-Cursorn, Slash-Menü, Markdown-Kürzel, Ziehen von Blöcken.
