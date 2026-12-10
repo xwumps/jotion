@@ -15,6 +15,15 @@ Instanz-Admin ist etwas anderes als Owner eines Workspace: Owner verwalten ihren
 
 Liste der Sicherungen mit Anlass und Größe, Ergebnis der letzten Sicherung und "Jetzt sichern". Wiederherstellen geht bewusst nur auf der Kommandozeile, siehe [Sicherungen](Sicherungen).
 
+## Registrierung
+
+Unter **Registrierung** legt ein Admin fest, ob sich neue Personen selbst ein Konto anlegen dürfen:
+
+- **Mit Freischaltung** (Standard): Auf der Anmeldeseite gibt es "Konto erstellen". Neue Konten warten, bis ein Admin sie freischaltet. Wartende Konten stehen oben in der Kontoliste, die Seitenleiste zeigt Admins ihre Anzahl am Eintrag Einstellungen.
+- **Aus**: Neue Konten entstehen nur über Einladungslinks eines Workspace.
+
+**Freischalten** legt für die Person einen eigenen Workspace an, in dem sie Owner ist. Sie sieht keine fremden Workspaces, bis jemand sie einlädt. **Ablehnen** löscht das wartende Konto. Wer über einen Einladungslink kommt, ist sofort freigeschaltet.
+
 ## Konten
 
 - **Admin-Recht** geben oder entziehen.

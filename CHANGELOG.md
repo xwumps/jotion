@@ -8,6 +8,12 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Registrierung mit Freischaltung: Neue Personen legen auf der Anmeldeseite selbst ein Konto an,
+  ein Admin schaltet es unter Einstellungen → Server frei oder lehnt es ab. Freigeschaltete Konten
+  bekommen einen eigenen Workspace. Die Registrierung lässt sich dort auch ausschalten.
+
 ## [1.1.0] - 2026-12-09
 
 ### Neu

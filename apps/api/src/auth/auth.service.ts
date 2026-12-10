@@ -11,6 +11,7 @@ import type {
   registerWithInviteSchema,
   resetPasswordSchema,
   setupSchema,
+  signupSchema,
   updateProfileSchema,
 } from '@jotion/shared';
 import type { ServerEnv } from '@jotion/shared/env';
@@ -19,6 +20,7 @@ import { SERVER_ENV } from '../config/config.module';
 import { AppError } from '../common/errors';
 import type { AuthUser } from '../common/request-context';
 import { RateLimitService } from '../common/rate-limit.service';
+import { registrationMode } from '../common/instance-settings';
 import { hashToken } from '../common/tokens';
 import { PrismaService } from '../infra/prisma.service';
 import { PasswordService } from './password.service';
@@ -38,7 +40,10 @@ export class AuthService {
   ) {}
 
   async setupStatus(): Promise<SetupStatusDto> {
-    return { setupRequired: (await this.prisma.client.user.count()) === 0 };
+    return {
+      setupRequired: (await this.prisma.client.user.count()) === 0,
+      registration: await registrationMode(this.prisma),
+    };
   }
 
   /** Ersteinrichtung: legt den ersten Nutzer als Owner samt Workspace an. Nur einmal möglich. */
@@ -51,7 +56,13 @@ export class AuthService {
         throw new AppError('already_set_up', 'Jotion ist bereits eingerichtet');
       const user = await tx.user.create({
         // Phase 12: wer Jotion einrichtet, ist Instanz-Admin
-        data: { email: input.email, name: input.name, passwordHash, isAdmin: true },
+        data: {
+          email: input.email,
+          name: input.name,
+          passwordHash,
+          isAdmin: true,
+          approvedAt: new Date(),
+        },
       });
       await tx.workspace.create({
         data: {
@@ -76,9 +87,33 @@ export class AuthService {
     const ok = await this.passwords.verify(user.passwordHash, input.password);
     if (!ok || user.disabledAt)
       throw new AppError('invalid_credentials', 'E-Mail oder Passwort falsch');
+    // Erst nach richtigem Passwort verraten, dass das Konto noch wartet
+    if (!user.approvedAt)
+      throw new AppError(
+        'pending_approval',
+        'Dein Konto ist noch nicht freigeschaltet. Ein Admin muss es zuerst bestätigen.',
+      );
 
     await this.rateLimit.reset(`login:email:${input.email}`);
     return this.sessions.create(user.id, meta);
+  }
+
+  /** 1.2: Konto ohne Einladung. Wartet auf Freischaltung, es entsteht noch keine Sitzung. */
+  async signup(input: z.output<typeof signupSchema>, meta: Meta): Promise<void> {
+    await this.rateLimit.hit(`signup:ip:${meta.ip ?? 'unknown'}`, 10, 60 * 60);
+    if ((await registrationMode(this.prisma)) === 'closed')
+      throw new AppError(
+        'forbidden',
+        'Die Registrierung ist auf dieser Jotion-Instanz geschlossen',
+      );
+    if ((await this.prisma.client.user.count()) === 0)
+      throw new AppError('setup_required', 'Jotion ist noch nicht eingerichtet');
+    const passwordHash = await this.passwords.hash(input.password);
+    if (await this.prisma.client.user.findUnique({ where: { email: input.email } }))
+      throw new AppError('conflict', 'Für diese E-Mail gibt es schon ein Konto. Bitte anmelden.');
+    await this.prisma.client.user.create({
+      data: { email: input.email, name: input.name, passwordHash, approvedAt: null },
+    });
   }
 
   async me(user: AuthUser): Promise<MeDto> {
@@ -87,7 +122,11 @@ export class AuthService {
       include: { workspace: true },
       orderBy: { joinedAt: 'asc' },
     });
+    const pendingApprovals = user.isAdmin
+      ? await this.prisma.client.user.count({ where: { approvedAt: null, disabledAt: null } })
+      : undefined;
     return {
+      ...(pendingApprovals !== undefined ? { pendingApprovals } : {}),
       user: toUserDto(user),
       workspaces: memberships.map((m) => ({
         id: m.workspace.id,
@@ -154,8 +193,9 @@ export class AuthService {
           'Für diese E-Mail gibt es schon ein Konto. Bitte anmelden und die Einladung annehmen.',
         );
       }
+      // Über eine Einladung: sofort freigeschaltet
       const user = await tx.user.create({
-        data: { email: input.email, name: input.name, passwordHash },
+        data: { email: input.email, name: input.name, passwordHash, approvedAt: new Date() },
       });
       await tx.workspaceMember.create({
         data: { workspaceId: inv.workspaceId, userId: user.id, role: inv.role },

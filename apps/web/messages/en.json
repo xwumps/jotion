@@ -38,7 +38,15 @@
     "resetDone": "Your password has been changed. You can log in now.",
     "startTitle": "Create a new workspace",
     "startIntro": "You currently don't belong to any workspace.",
-    "startSubmit": "Create workspace"
+    "startSubmit": "Create workspace",
+    "noAccountSignup": "No account yet?",
+    "signupLink": "Create account",
+    "signupTitle": "Create account",
+    "signupIntro": "After you sign up, an admin approves your account. Then you get your own workspace.",
+    "signupSubmit": "Create account",
+    "signupPending": "Almost done. An admin still has to approve your account. Afterwards you can sign in with your email and password.",
+    "signupClosed": "Sign-up is currently closed on this Jotion instance. Please ask for an invitation link.",
+    "haveAccount": "Already have an account?"
   },
   "sidebar": {
     "search": "Search",
@@ -1684,6 +1692,16 @@
     "updateAvailable": "Jotion {version} is available",
     "updateHow": "Update on the server with scripts/update.sh (a backup is made first).",
     "updateHowHa": "Update in Home Assistant under Settings → Apps → Jotion (a backup is made first).",
-    "restoreHintHa": "Restore: in the Home Assistant app settings, enter latest or an archive name under “Restore backup” and restart the app."
+    "restoreHintHa": "Restore: in the Home Assistant app settings, enter latest or an archive name under “Restore backup” and restart the app.",
+    "registration": "Sign-up:",
+    "registrationApproval": "Open, approved by an admin",
+    "registrationClosed": "Closed (invitation links only)",
+    "registrationHint": "New accounts get their own workspace once approved. Invitation links always work.",
+    "pending": "Awaiting approval",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rejectConfirm": "Reject the sign-up of {name}? The account will be deleted.",
+    "approved": "Account approved",
+    "rejected": "Sign-up rejected"
   }
 }

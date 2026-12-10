@@ -80,7 +80,8 @@ export class ApiTokensService {
       where: { tokenHash: hash(raw) },
       include: { user: true },
     });
-    if (!t || t.user.disabledAt || (t.expiresAt && t.expiresAt <= new Date())) return null;
+    if (!t || t.user.disabledAt || !t.user.approvedAt || (t.expiresAt && t.expiresAt <= new Date()))
+      return null;
     await this.limits.hit(`api-token:${t.id}`, TOKEN_RATE_LIMIT, 60);
     if (!t.lastUsedAt || Date.now() - t.lastUsedAt.getTime() > TOUCH_MS)
       await this.prisma.client.apiToken.update({

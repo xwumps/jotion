@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Headers, HttpCode, Param, Patch, Post, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Res,
+} from '@nestjs/common';
 import type { FastifyReply } from 'fastify';
 import { CurrentUser, Public, type AuthUser } from '../common/request-context';
 import { UUID } from '../common/uuid.pipe';
@@ -27,6 +38,28 @@ export class AdminController {
   @Patch('admin/users/:id')
   updateUser(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string, @Body() body: unknown) {
     return this.admin.updateUser(u, id, body);
+  }
+
+  @Post('admin/users/:id/approve')
+  @HttpCode(200)
+  approve(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string) {
+    return this.admin.approveUser(u, id);
+  }
+
+  @Delete('admin/users/:id')
+  @HttpCode(204)
+  async reject(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string) {
+    await this.admin.rejectUser(u, id);
+  }
+
+  @Get('admin/settings')
+  settings(@CurrentUser() u: AuthUser) {
+    return this.admin.settings(u);
+  }
+
+  @Patch('admin/settings')
+  updateSettings(@CurrentUser() u: AuthUser, @Body() body: unknown) {
+    return this.admin.updateSettings(u, body);
   }
 
   /** Prometheus (Bearer JOTION_METRICS_TOKEN) */

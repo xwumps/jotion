@@ -19,6 +19,7 @@ export const ERROR_CODES = [
   'already_set_up',
   'invalid_credentials',
   'token_invalid',
+  'pending_approval',
   'cycle',
   'payload_too_large',
   'unsupported_media_type',
@@ -55,6 +56,13 @@ export const registerWithInviteSchema = z.object({
 });
 export type RegisterWithInviteInput = z.input<typeof registerWithInviteSchema>;
 
+/** 1.2: freie Registrierung (Konto wartet danach auf Freischaltung durch einen Admin) */
+export const signupSchema = z.object({ name: displayName, email, password });
+export type SignupInput = z.input<typeof signupSchema>;
+
+export const REGISTRATION_MODES = ['closed', 'approval'] as const;
+export type RegistrationMode = (typeof REGISTRATION_MODES)[number];
+
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1).max(256),
   newPassword: password,
@@ -87,10 +95,14 @@ export interface WorkspaceSummaryDto {
 export interface MeDto {
   user: UserDto;
   workspaces: WorkspaceSummaryDto[];
+  /** 1.2: nur für Instanz-Admins: Konten, die auf Freischaltung warten */
+  pendingApprovals?: number;
 }
 
 export interface SetupStatusDto {
   setupRequired: boolean;
+  /** 1.2: ob sich neue Personen selbst registrieren können */
+  registration: RegistrationMode;
 }
 
 // ---------- Workspaces ----------

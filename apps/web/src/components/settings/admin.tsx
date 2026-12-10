@@ -1,12 +1,12 @@
 'use client';
 
-import type { AdminStatusDto, AdminUserDto } from '@jotion/shared';
+import type { AdminSettingsDto, AdminStatusDto, AdminUserDto } from '@jotion/shared';
 import { cn } from '@jotion/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, DatabaseBackup, XCircle } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { apiGet, apiPatch, apiPost, errorMessage } from '@/lib/api-client';
+import { apiDelete, apiGet, apiPatch, apiPost, errorMessage } from '@/lib/api-client';
 import { useMe } from '../app/providers';
 
 const KEY = ['admin'] as const;
@@ -49,6 +49,25 @@ export function AdminSettings() {
     mutationFn: ({ id, body }: { id: string; body: object }) =>
       apiPatch(`/admin/users/${id}`, body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: KEY }),
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  const settings = useQuery({
+    queryKey: [...KEY, 'settings'],
+    queryFn: () => apiGet<AdminSettingsDto>('/admin/settings'),
+  });
+  const saveSettings = useMutation({
+    mutationFn: (body: AdminSettingsDto) => apiPatch('/admin/settings', body),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: KEY }),
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  const decide = useMutation({
+    mutationFn: ({ id, approve }: { id: string; approve: boolean }) =>
+      approve ? apiPost(`/admin/users/${id}/approve`) : apiDelete(`/admin/users/${id}`),
+    onSuccess: (_d, v) => {
+      toast.success(v.approve ? t('approved') : t('rejected'));
+      void qc.invalidateQueries({ queryKey: KEY });
+      void qc.invalidateQueries({ queryKey: ['me'] });
+    },
     onError: (e) => toast.error(errorMessage(e)),
   });
   const s = status.data;
@@ -176,6 +195,24 @@ export function AdminSettings() {
 
       <section>
         <h2 className="text-[15px] font-semibold">{t('users')}</h2>
+        <label className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
+          {t('registration')}
+          <select
+            className="h-7 rounded-md border border-border bg-bg px-2"
+            value={settings.data?.registration ?? 'approval'}
+            disabled={!settings.data || saveSettings.isPending}
+            onChange={(e) =>
+              saveSettings.mutate({
+                registration: e.target.value as AdminSettingsDto['registration'],
+              })
+            }
+            data-testid="admin-registration"
+          >
+            <option value="approval">{t('registrationApproval')}</option>
+            <option value="closed">{t('registrationClosed')}</option>
+          </select>
+        </label>
+        <p className="mt-1 text-[12px] text-fg-subtle">{t('registrationHint')}</p>
         <ul className="mt-3 divide-y divide-border rounded-md border border-border text-[13px]">
           {users.data?.map((u) => (
             <li
@@ -203,24 +240,57 @@ export function AdminSettings() {
                   {t('workspaces', { count: u.workspaces })}
                 </div>
               </div>
-              <label className="flex items-center gap-1.5">
-                <input
-                  type="checkbox"
-                  checked={u.isAdmin}
-                  disabled={u.id === me.user.id}
-                  onChange={(e) => update.mutate({ id: u.id, body: { isAdmin: e.target.checked } })}
-                />
-                {t('isAdmin')}
-              </label>
-              <button
-                type="button"
-                disabled={u.id === me.user.id}
-                onClick={() => update.mutate({ id: u.id, body: { disabled: !u.disabled } })}
-                className="h-7 rounded-md border border-border px-2 hover:bg-hover disabled:opacity-40"
-                data-testid="admin-user-toggle"
-              >
-                {u.disabled ? t('enable') : t('disable')}
-              </button>
+              {u.pending ? (
+                <>
+                  <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[12px] text-accent">
+                    {t('pending')}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={decide.isPending}
+                    onClick={() => decide.mutate({ id: u.id, approve: true })}
+                    className="h-7 rounded-md bg-accent px-2 text-white hover:opacity-90 disabled:opacity-40"
+                    data-testid="admin-user-approve"
+                  >
+                    {t('approve')}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={decide.isPending}
+                    onClick={() => {
+                      if (window.confirm(t('rejectConfirm', { name: u.name })))
+                        decide.mutate({ id: u.id, approve: false });
+                    }}
+                    className="h-7 rounded-md border border-border px-2 hover:bg-hover disabled:opacity-40"
+                    data-testid="admin-user-reject"
+                  >
+                    {t('reject')}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <label className="flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={u.isAdmin}
+                      disabled={u.id === me.user.id}
+                      onChange={(e) =>
+                        update.mutate({ id: u.id, body: { isAdmin: e.target.checked } })
+                      }
+                    />
+                    {t('isAdmin')}
+                  </label>
+                  <button
+                    type="button"
+                    disabled={u.id === me.user.id}
+                    onClick={() => update.mutate({ id: u.id, body: { disabled: !u.disabled } })}
+                    className="h-7 rounded-md border border-border px-2 hover:bg-hover disabled:opacity-40"
+                    data-testid="admin-user-toggle"
+                  >
+                    {u.disabled ? t('enable') : t('disable')}
+                  </button>
+                </>
+              )}
             </li>
           ))}
         </ul>

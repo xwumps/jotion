@@ -5,6 +5,7 @@ import {
   registerWithInviteSchema,
   resetPasswordSchema,
   setupSchema,
+  signupSchema,
   updateProfileSchema,
 } from '@jotion/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -95,6 +96,14 @@ export class AuthController {
     );
     this.setCookie(reply, token);
     return { ok: true };
+  }
+
+  @Public()
+  @Post('signup')
+  @HttpCode(202)
+  async signup(@Body() body: unknown, @Req() req: FastifyRequest) {
+    await this.auth.signup(parse(signupSchema, body), meta(req));
+    return { pending: true };
   }
 
   @Post('invitations/:token/accept')

@@ -38,7 +38,15 @@
     "resetDone": "Dein Passwort wurde geändert. Du kannst dich jetzt anmelden.",
     "startTitle": "Neuen Workspace anlegen",
     "startIntro": "Du gehörst gerade zu keinem Workspace.",
-    "startSubmit": "Workspace anlegen"
+    "startSubmit": "Workspace anlegen",
+    "noAccountSignup": "Noch kein Konto?",
+    "signupLink": "Konto erstellen",
+    "signupTitle": "Konto erstellen",
+    "signupIntro": "Nach der Registrierung schaltet ein Admin dein Konto frei. Danach bekommst du deinen eigenen Workspace.",
+    "signupSubmit": "Konto erstellen",
+    "signupPending": "Fast geschafft. Ein Admin muss dein Konto noch freischalten. Danach kannst du dich mit deiner E-Mail und deinem Passwort anmelden.",
+    "signupClosed": "Auf dieser Jotion-Instanz kann man sich gerade nicht selbst registrieren. Bitte lass dir einen Einladungslink geben.",
+    "haveAccount": "Schon ein Konto?"
   },
   "sidebar": {
     "search": "Suchen",
@@ -1684,6 +1692,16 @@
     "updateAvailable": "Jotion {version} ist verfügbar",
     "updateHow": "Aktualisieren auf dem Server mit scripts/update.sh (vorher wird automatisch gesichert).",
     "updateHowHa": "Aktualisieren in Home Assistant unter Einstellungen → Apps → Jotion (vorher wird automatisch gesichert).",
-    "restoreHintHa": "Wiederherstellen: in den Einstellungen der Home-Assistant-App bei „Sicherung wiederherstellen“ latest oder den Namen eines Archivs eintragen und die App neu starten."
+    "restoreHintHa": "Wiederherstellen: in den Einstellungen der Home-Assistant-App bei „Sicherung wiederherstellen“ latest oder den Namen eines Archivs eintragen und die App neu starten.",
+    "registration": "Registrierung:",
+    "registrationApproval": "Offen, mit Freischaltung durch einen Admin",
+    "registrationClosed": "Geschlossen (nur mit Einladungslink)",
+    "registrationHint": "Neue Konten bekommen nach der Freischaltung einen eigenen Workspace. Einladungslinks funktionieren immer.",
+    "pending": "Wartet auf Freischaltung",
+    "approve": "Freischalten",
+    "reject": "Ablehnen",
+    "rejectConfirm": "Registrierung von {name} ablehnen? Das Konto wird gelöscht.",
+    "approved": "Konto freigeschaltet",
+    "rejected": "Registrierung abgelehnt"
   }
 }

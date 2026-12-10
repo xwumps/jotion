@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { AuthShell } from '@/components/auth/auth-shell';
@@ -22,7 +23,16 @@ export default async function LoginPage() {
       <Suspense>
         <LoginForm />
       </Suspense>
-      <p className="mt-6 text-center text-[13px] text-fg-subtle">{t('noAccount')}</p>
+      {status?.registration === 'closed' ? (
+        <p className="mt-6 text-center text-[13px] text-fg-subtle">{t('noAccount')}</p>
+      ) : (
+        <p className="mt-6 text-center text-[13px] text-fg-subtle">
+          {t('noAccountSignup')}{' '}
+          <Link href="/signup" className="text-accent underline" data-testid="signup-link">
+            {t('signupLink')}
+          </Link>
+        </p>
+      )}
     </AuthShell>
   );
 }

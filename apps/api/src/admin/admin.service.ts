@@ -3,16 +3,19 @@ import { join } from 'node:path';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   runCheck,
+  updateAdminSettingsSchema,
   updateAdminUserSchema,
   WORKER_HEARTBEAT_KEY,
   isHeartbeatFresh,
   parseHeartbeat,
   type AdminBackupDto,
+  type AdminSettingsDto,
   type AdminStatusDto,
   type AdminUserDto,
 } from '@jotion/shared';
 import type { ServerEnv } from '@jotion/shared/env';
 import { AppError, forbidden, notFound } from '../common/errors';
+import { registrationMode, setRegistrationMode } from '../common/instance-settings';
 import type { AuthUser } from '../common/request-context';
 import { parse } from '../common/validation';
 import { SERVER_ENV } from '../config/config.module';
@@ -179,12 +182,15 @@ export class AdminService {
     const seen = await this.prisma.client.$queryRaw<{ user_id: string; at: Date }[]>`
       SELECT user_id::text, max(last_seen_at) AS at FROM sessions GROUP BY user_id`;
     const lastSeen = new Map(seen.map((s) => [s.user_id, s.at]));
+    // Wartende Konten zuerst, sonst nach Anlage
+    rows.sort((a, b) => Number(!!a.approvedAt) - Number(!!b.approvedAt));
     return rows.map((u) => ({
       id: u.id,
       name: u.name,
       email: u.email,
       isAdmin: u.isAdmin,
       disabled: !!u.disabledAt,
+      pending: !u.approvedAt,
       createdAt: u.createdAt.toISOString(),
       lastSeenAt: lastSeen.get(u.id)?.toISOString() ?? null,
       workspaces: u._count.memberships,
@@ -220,6 +226,52 @@ export class AdminService {
         throw new AppError('validation_failed', 'Es muss mindestens einen aktiven Admin geben');
     });
     return (await this.users(user)).find((u) => u.id === id)!;
+  }
+
+  /**
+   * 1.2: Konto freischalten. Es bekommt einen eigenen Workspace als Owner, wie bei der
+   * Ersteinrichtung; weitere Workspaces kann es selbst anlegen.
+   */
+  async approveUser(user: AuthUser, id: string): Promise<AdminUserDto> {
+    this.requireAdmin(user);
+    await this.prisma.client.$transaction(async (tx) => {
+      const rows = await tx.user.updateManyAndReturn({
+        where: { id, approvedAt: null },
+        data: { approvedAt: new Date() },
+      });
+      const target = rows[0];
+      if (!target) {
+        if (!(await tx.user.findUnique({ where: { id } }))) throw notFound('Konto');
+        return; // schon freigeschaltet
+      }
+      const locale = target.locale ?? this.env.JOTION_DEFAULT_LOCALE;
+      await tx.workspace.create({
+        data: {
+          name: locale === 'en' ? `${target.name}'s workspace` : `Workspace von ${target.name}`,
+          members: { create: { userId: target.id, role: 'OWNER' } },
+        },
+      });
+    });
+    return (await this.users(user)).find((u) => u.id === id)!;
+  }
+
+  /** 1.2: Registrierung ablehnen. Löscht nur Konten, die noch nie freigeschaltet waren. */
+  async rejectUser(user: AuthUser, id: string): Promise<void> {
+    this.requireAdmin(user);
+    const { count } = await this.prisma.client.user.deleteMany({ where: { id, approvedAt: null } });
+    if (!count) throw notFound('Wartendes Konto');
+  }
+
+  async settings(user: AuthUser): Promise<AdminSettingsDto> {
+    this.requireAdmin(user);
+    return { registration: await registrationMode(this.prisma) };
+  }
+
+  async updateSettings(user: AuthUser, body: unknown): Promise<AdminSettingsDto> {
+    this.requireAdmin(user);
+    const input = parse(updateAdminSettingsSchema, body);
+    await setRegistrationMode(this.prisma, input.registration);
+    return this.settings(user);
   }
 
   // ---------------------------------------------------------------- Metriken
