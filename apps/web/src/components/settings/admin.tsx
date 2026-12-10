@@ -8,6 +8,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { apiDelete, apiGet, apiPatch, apiPost, errorMessage } from '@/lib/api-client';
 import { useMe } from '../app/providers';
+import { AdminFeedback } from './admin-feedback';
 
 const KEY = ['admin'] as const;
 
@@ -295,6 +296,8 @@ export function AdminSettings() {
           ))}
         </ul>
       </section>
+
+      <AdminFeedback />
     </div>
   );
 }

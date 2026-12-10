@@ -97,6 +97,8 @@ export interface MeDto {
   workspaces: WorkspaceSummaryDto[];
   /** 1.2: nur für Instanz-Admins: Konten, die auf Freischaltung warten */
   pendingApprovals?: number;
+  /** 1.2: nur für Instanz-Admins: offenes Feedback */
+  openFeedback?: number;
 }
 
 export interface SetupStatusDto {
@@ -356,4 +358,39 @@ export interface RealtimeEvent {
   entityId: string;
   payload: Record<string, unknown>;
   actorId: string | null;
+}
+
+// ---------------------------------------------------------------- 1.2: Feedback
+
+export const FEEDBACK_KINDS = ['SUGGESTION', 'PROBLEM'] as const;
+export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
+
+export const createFeedbackSchema = z
+  .object({
+    kind: z.enum(FEEDBACK_KINDS),
+    text: z.string().trim().min(3).max(4000),
+    /** Pfad der aktuellen Seite (ohne Host und Query) */
+    path: z
+      .string()
+      .max(300)
+      .regex(/^\/[\w\-./]*$/)
+      .optional(),
+  })
+  .strict();
+
+export const updateFeedbackSchema = z.object({ done: z.boolean() }).strict();
+
+export interface FeedbackDto {
+  id: string;
+  kind: FeedbackKind;
+  text: string;
+  path: string | null;
+  appVersion: string;
+  browser: string | null;
+  /** Absender (nur im Admin-Bereich sichtbar, nie im GitHub-Issue) */
+  user: { name: string; email: string } | null;
+  createdAt: string;
+  doneAt: string | null;
+  /** Vorausgefülltes GitHub-Issue ohne Name und E-Mail */
+  issueUrl: string;
 }

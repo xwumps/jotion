@@ -122,11 +122,15 @@ export class AuthService {
       include: { workspace: true },
       orderBy: { joinedAt: 'asc' },
     });
-    const pendingApprovals = user.isAdmin
-      ? await this.prisma.client.user.count({ where: { approvedAt: null, disabledAt: null } })
-      : undefined;
+    const [pendingApprovals, openFeedback] = user.isAdmin
+      ? await Promise.all([
+          this.prisma.client.user.count({ where: { approvedAt: null, disabledAt: null } }),
+          this.prisma.client.feedback.count({ where: { doneAt: null } }),
+        ])
+      : [undefined, undefined];
     return {
       ...(pendingApprovals !== undefined ? { pendingApprovals } : {}),
+      ...(openFeedback !== undefined ? { openFeedback } : {}),
       user: toUserDto(user),
       workspaces: memberships.map((m) => ({
         id: m.workspace.id,

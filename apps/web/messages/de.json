@@ -83,7 +83,8 @@
     "templates": "Vorlagen",
     "shared": "Mit mir geteilt",
     "import": "Importieren",
-    "openMenu": "Menü öffnen"
+    "openMenu": "Menü öffnen",
+    "feedback": "Feedback senden"
   },
   "trash": {
     "title": "Papierkorb",
@@ -1715,6 +1716,30 @@
     "reject": "Ablehnen",
     "rejectConfirm": "Registrierung von {name} ablehnen? Das Konto wird gelöscht.",
     "approved": "Konto freigeschaltet",
-    "rejected": "Registrierung abgelehnt"
+    "rejected": "Registrierung abgelehnt",
+    "feedback": "Feedback",
+    "feedbackHint": "Vorschläge und Probleme aus Jotion. \"Als GitHub-Issue öffnen\" füllt ein Issue vor, ohne Name, E-Mail und Seitenpfad. Abgeschickt wird es erst auf GitHub.",
+    "feedbackOpen": "Offen",
+    "feedbackDone": "Erledigt",
+    "feedbackEmpty": "Kein Feedback.",
+    "feedbackIssue": "Als GitHub-Issue öffnen",
+    "feedbackMarkDone": "Erledigt",
+    "feedbackReopen": "Wieder öffnen",
+    "feedbackDelete": "Löschen",
+    "feedbackDeleteConfirm": "Dieses Feedback löschen?",
+    "feedbackDeletedUser": "Gelöschtes Konto"
+  },
+  "feedback": {
+    "title": "Feedback senden",
+    "intro": "Ein Vorschlag oder ein Problem? Die Admins dieser Jotion-Instanz sehen deine Nachricht.",
+    "kind": "Art",
+    "suggestion": "Vorschlag",
+    "problem": "Problem",
+    "text": "Nachricht",
+    "suggestionPlaceholder": "Was würde Jotion für dich besser machen?",
+    "problemPlaceholder": "Was ist passiert, und was hast du erwartet?",
+    "privacy": "Mitgeschickt werden die Jotion-Version, dein Browser und die aktuelle Seite. Admins können daraus ein öffentliches GitHub-Issue machen, dann ohne deinen Namen und deine E-Mail.",
+    "send": "Senden",
+    "thanks": "Danke für dein Feedback!"
   }
 }

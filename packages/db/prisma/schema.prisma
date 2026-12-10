@@ -63,6 +63,7 @@ model User {
   createdPages Page[]               @relation("PageCreatedBy")
   ownedPages   Page[]               @relation("PageOwner")
   apiTokens    ApiToken[]
+  feedback     Feedback[]
 
   @@map("users")
 }
@@ -101,11 +102,11 @@ model PasswordResetToken {
 }
 
 model Workspace {
-  id        String   @id @default(uuid(7)) @db.Uuid
+  id        String    @id @default(uuid(7)) @db.Uuid
   name      String
   icon      Json?
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   /// 1.2: im Papierkorb seit; nach WORKSPACE_TRASH_DAYS endgültig gelöscht
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
 
@@ -888,4 +889,29 @@ model ApiToken {
 
   @@index([userId])
   @@map("api_tokens")
+}
+
+enum FeedbackKind {
+  SUGGESTION
+  PROBLEM
+}
+
+/// 1.2: Verbesserungsvorschläge und Probleme aus Jotion heraus; Admins sehen sie im Admin-Bereich.
+model Feedback {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  kind       FeedbackKind
+  text       String
+  /// Pfad der Seite, auf der das Feedback geschrieben wurde (ohne Host und Query)
+  path       String?
+  appVersion String       @map("app_version")
+  /// Grobe Angabe wie "Safari auf iPhone", kein vollständiger User-Agent
+  browser    String?
+  userId     String?      @map("user_id") @db.Uuid
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  doneAt     DateTime?    @map("done_at") @db.Timestamptz(3)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([doneAt, createdAt])
+  @@map("feedback")
 }

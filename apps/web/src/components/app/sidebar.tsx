@@ -1,7 +1,16 @@
 'use client';
 
 import { cn } from '@jotion/ui';
-import { FileUp, Home, LayoutTemplate, Search, Settings, Star, Trash2 } from 'lucide-react';
+import {
+  FileUp,
+  Home,
+  LayoutTemplate,
+  MessageSquarePlus,
+  Search,
+  Settings,
+  Star,
+  Trash2,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -19,6 +28,7 @@ import { PageTreeDnd, SharedSection, TreeSection } from './page-tree';
 import { QuickSearch } from './quick-search';
 import { ShortcutsDialog } from './shortcuts-dialog';
 import { TemplateGallery } from './template-gallery';
+import { FeedbackDialog } from './feedback-dialog';
 import { ImportDialog } from './import-dialog';
 import { TrashDialog } from './trash-dialog';
 import { WorkspaceSwitcher } from './workspace-switcher';
@@ -94,12 +104,15 @@ export function Sidebar({ ws }: { ws: string }) {
   const t = useTranslations('sidebar');
   const tc = useTranslations('common');
   const me = useMe();
+  // 1.2: Admins sehen wartende Konten und offenes Feedback am Eintrag Einstellungen
+  const adminBadge = (me.pendingApprovals ?? 0) + (me.openFeedback ?? 0) || undefined;
   const pathname = usePathname();
   const sidebar = useSidebar(ws);
   const favorites = useFavorites(ws);
   const { create } = usePageActions(ws);
   const [trashOpen, setTrashOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [gallery, setGallery] = useState(false);
   useRealtime(ws);
   // Phase 12: auf schmalen Bildschirmen ausklappbar, schließt beim Seitenwechsel
@@ -154,10 +167,10 @@ export function Sidebar({ ws }: { ws: string }) {
             <NavItem
               icon={Settings}
               label={t('settings')}
-              href={me.pendingApprovals ? `/w/${ws}/settings/server` : `/w/${ws}/settings`}
+              href={adminBadge ? `/w/${ws}/settings/server` : `/w/${ws}/settings`}
               active={pathname.startsWith(`/w/${ws}/settings`)}
               testId="nav-settings"
-              badge={me.pendingApprovals}
+              badge={adminBadge}
             />
           </div>
 
@@ -215,6 +228,12 @@ export function Sidebar({ ws }: { ws: string }) {
               onClick={() => setImportOpen(true)}
               testId="nav-import"
             />
+            <NavItem
+              icon={MessageSquarePlus}
+              label={t('feedback')}
+              onClick={() => setFeedbackOpen(true)}
+              testId="nav-feedback"
+            />
           </div>
         </nav>
         <div className="space-y-1.5 border-t border-border p-2">
@@ -223,6 +242,7 @@ export function Sidebar({ ws }: { ws: string }) {
         </div>
         <TrashDialog ws={ws} open={trashOpen} onOpenChange={setTrashOpen} />
         <ImportDialog ws={ws} open={importOpen} onOpenChange={setImportOpen} />
+        <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
         <TemplateGallery ws={ws} open={gallery} onOpenChange={setGallery} />
         <QuickSearch ws={ws} />
         <ShortcutsDialog />
