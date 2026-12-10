@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { posix } from 'node:path';
+import { Readable } from 'node:stream';
 import { Injectable, Logger } from '@nestjs/common';
 import type { Page } from '@jotion/db';
 import { markdownToPm, pmToHtml, pmToMarkdown } from '@jotion/editor/markdown';
@@ -50,10 +51,16 @@ interface ImportCtx {
   pageByPath: Map<string, string>;
   /** Bildpfad im ZIP → URL nach dem Hochladen */
   imageUrls: Map<string, string | null>;
+  /** Dateipfad im ZIP → hochgeladene Datei (Datei-Spalten) */
+  fileRefs: Map<string, { fileId: string; name: string } | null>;
+  /** Inline-Datenbanken dieses Imports: Link im Text wird zum Datenbank-Block */
+  inlineDbs: Set<string>;
 }
 
 type ColumnType =
-  'text' | 'number' | 'checkbox' | 'date' | 'url' | 'email' | 'select' | 'multi_select';
+  'text' | 'number' | 'checkbox' | 'date' | 'url' | 'email' | 'select' | 'multi_select' | 'files';
+
+type TreeNode = { key: string; md?: string; csv?: string; children: TreeNode[] };
 
 const TRUE_WORDS = new Set(['yes', 'ja', 'true', 'wahr', 'x', '✓', '✔', '1']);
 const FALSE_WORDS = new Set(['no', 'nein', 'false', 'falsch', '', '0']);
@@ -71,8 +78,30 @@ const MONTHS = [
   'november',
   'december',
 ];
+const MONATE = [
+  'januar',
+  'februar',
+  'märz',
+  'april',
+  'mai',
+  'juni',
+  'juli',
+  'august',
+  'september',
+  'oktober',
+  'november',
+  'dezember',
+];
+const monthIndex = (name: string) => {
+  const n = name.toLowerCase().replace(/^maerz$/, 'märz');
+  const i = MONTHS.indexOf(n);
+  return i >= 0 ? i : MONATE.indexOf(n);
+};
 
-/** Datum aus ISO, deutschem Format oder Notion-Export ("November 9, 2026 3:00 PM") */
+/**
+ * Datum aus ISO, deutschem Format oder Notion-Export ("November 9, 2026 3:00 PM",
+ * deutsch "9. November 2026 15:00")
+ */
 export function parseDate(raw: string): { start: string; hasTime: boolean } | null {
   const v = raw
     .trim()
@@ -87,6 +116,17 @@ export function parseDate(raw: string): { start: string; hasTime: boolean } | nu
   m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:,?\s+(\d{1,2}):(\d{2}))?$/.exec(v);
   if (m) {
     const date = `${m[3]}-${m[2]!.padStart(2, '0')}-${m[1]!.padStart(2, '0')}`;
+    if (!m[4]) return { start: date, hasTime: false };
+    return {
+      start: new Date(`${date}T${m[4].padStart(2, '0')}:${m[5]}:00Z`).toISOString(),
+      hasTime: true,
+    };
+  }
+  m = /^(\d{1,2})\.\s*([A-Za-zÄäÖöÜü]+)\s+(\d{4})(?:,?\s+(\d{1,2}):(\d{2})(?:\s*Uhr)?)?$/.exec(v);
+  if (m) {
+    const mon = monthIndex(m[2]!);
+    if (mon < 0) return null;
+    const date = `${m[3]}-${String(mon + 1).padStart(2, '0')}-${m[1]!.padStart(2, '0')}`;
     if (!m[4]) return { start: date, hasTime: false };
     return {
       start: new Date(`${date}T${m[4].padStart(2, '0')}:${m[5]}:00Z`).toISOString(),
@@ -179,6 +219,8 @@ export class TransferService {
       result: { rootIds: [], pages: 0, databases: 0, rows: 0, images: 0, warnings: [] },
       pageByPath: new Map(),
       imageUrls: new Map(),
+      fileRefs: new Map(),
+      inlineDbs: new Set(),
     };
     const lower = fileName.toLowerCase();
     if (lower.endsWith('.zip')) this.unzip(data, ctx);
@@ -244,7 +286,7 @@ export class TransferService {
 
   /** Knoten: Markdown-Seite oder CSV-Datenbank; Kinder liegen im gleichnamigen Ordner. */
   private buildTree(files: Map<string, Uint8Array>) {
-    type Node = { key: string; md?: string; csv?: string; children: Node[] };
+    type Node = TreeNode;
     const nodes = new Map<string, Node>();
     for (const path of files.keys()) {
       const m = /^(.*)\.(md|csv)$/i.exec(path);
@@ -259,10 +301,17 @@ export class TransferService {
       } else n.md = path;
       nodes.set(key, n);
     }
+    // Neuere Notion-Exporte nennen den Ordner der Kinder ohne ID ("Titel/" neben "Titel <id>.md")
+    const byFolder = new Map<string, Node>();
+    for (const n of nodes.values()) {
+      const folder = posix.join(posix.dirname(n.key), stripId(posix.basename(n.key)));
+      if (folder !== n.key && !byFolder.has(folder)) byFolder.set(folder, n);
+    }
     const roots: Node[] = [];
     for (const n of [...nodes.values()].sort((a, b) => a.key.localeCompare(b.key))) {
-      const parent = nodes.get(posix.dirname(n.key));
-      if (parent && posix.dirname(n.key) !== '.') parent.children.push(n);
+      const dir = posix.dirname(n.key);
+      const parent = dir === '.' ? undefined : (nodes.get(dir) ?? byFolder.get(dir));
+      if (parent && parent !== n) parent.children.push(n);
       else roots.push(n);
     }
     return { roots, nodes };
@@ -271,8 +320,9 @@ export class TransferService {
   private async importNode(
     ctx: ImportCtx,
     tree: ReturnType<TransferService['buildTree']>,
-    node: ReturnType<TransferService['buildTree']>['roots'][number],
+    node: TreeNode,
     parentId: string | null,
+    inline = false,
   ): Promise<string | null> {
     if (ctx.result.pages + ctx.result.databases >= MAX_PAGES) {
       if (!ctx.result.warnings.includes('limit'))
@@ -281,7 +331,7 @@ export class TransferService {
     }
     const name = stripId(posix.basename(node.key));
     if (node.csv) {
-      const db = await this.importCsv(ctx, node.csv, name, parentId, node.children);
+      const db = await this.importCsv(ctx, node.csv, name, parentId, node.children, inline);
       ctx.pageByPath.set(node.key, db);
       return db;
     }
@@ -294,17 +344,25 @@ export class TransferService {
     });
     ctx.result.pages++;
     ctx.pageByPath.set(node.key, page.id);
-    const childIds: string[] = [];
+    // Notion: Datenbanken, auf die der Seitentext verlinkt, sind in die Seite eingebettet
+    const linked = linkTargets(md, node.md!);
+    const children: { id: string; inline: boolean }[] = [];
     for (const child of node.children) {
-      const id = await this.importNode(ctx, tree, child, page.id);
-      if (id) childIds.push(id);
+      const inline = !!child.csv && linked.has(child.key);
+      const id = await this.importNode(ctx, tree, child, page.id, inline);
+      if (id) children.push({ id, inline });
     }
     this.pendingContent.push(async () => {
-      const content = await this.markdownContent(ctx, md, node.md!);
+      const content = embedDatabases(await this.markdownContent(ctx, md, node.md!), ctx);
       // Unterseiten, auf die der Text nicht verlinkt, als Blöcke anhängen
-      const linked = JSON.stringify(content);
-      for (const id of childIds)
-        if (!linked.includes(id)) content.push({ type: 'subpage', attrs: { pageId: id } });
+      const text = JSON.stringify(content);
+      for (const c of children)
+        if (!text.includes(c.id))
+          content.push(
+            c.inline
+              ? { type: 'database', attrs: { databaseId: c.id } }
+              : { type: 'subpage', attrs: { pageId: c.id } },
+          );
       await this.writeDoc(page.id, content);
     });
     return page.id;
@@ -369,7 +427,8 @@ export class TransferService {
     path: string,
     name: string,
     parentId: string | null,
-    rowNodes: ReturnType<TransferService['buildTree']>['roots'],
+    rowNodes: TreeNode[],
+    inline = false,
   ): Promise<string> {
     const table = parseCsv(strFromU8(ctx.files.get(path)!), MAX_CSV_ROWS);
     if (!table.length)
@@ -386,10 +445,11 @@ export class TransferService {
     const db: DatabaseDto = await this.databases.create(ctx.user, ctx.workspaceId, {
       title: name,
       ...(parentId ? { parentId } : { scope: ctx.scope }),
-      inline: false,
+      inline: inline && !!parentId,
       insertBlock: false,
     });
     ctx.result.databases++;
+    if (inline && parentId) ctx.inlineDbs.add(db.id);
     const titleProp = db.properties.find((p) => p.type === 'title')!;
     await this.databases.updateProperty(ctx.user, db.id, titleProp.id, {
       name: header[titleIdx]!.slice(0, 200),
@@ -411,7 +471,12 @@ export class TransferService {
       while (used.has(colName.toLowerCase())) colName = `${colName} (2)`;
       used.add(colName.toLowerCase());
       const values = body.map((r) => r[i] ?? '');
-      const type = inferColumn(values);
+      // Notion: Datei-Spalten enthalten Pfade auf Dateien im Export
+      const filled = values.map((v) => v.trim()).filter(Boolean);
+      const type: ColumnType =
+        filled.length && filled.every((v) => this.zipFiles(ctx, v, path))
+          ? 'files'
+          : inferColumn(values);
       const options = new Map<string, string>();
       if (type === 'select' || type === 'multi_select') {
         const names = new Set(
@@ -440,16 +505,40 @@ export class TransferService {
       columns.push({ idx: i, prop, type, options });
     }
 
-    // Zeilen-Seiten (Notion: Markdown je Zeile im gleichnamigen Ordner) nach Titel zuordnen
-    const rowPages = new Map<string, string>();
-    for (const n of rowNodes)
-      if (n.md) rowPages.set(stripId(posix.basename(n.key)).toLowerCase(), n.md);
+    // Termine: zusätzlich eine Kalender-Ansicht (Notion exportiert seine Ansichten nicht)
+    const dateCol = columns.find((c) => c.type === 'date');
+    if (dateCol) {
+      const view = await this.databases.createView(ctx.user, db.id, {
+        name: ctx.user.locale === 'en' ? 'Calendar' : 'Kalender',
+        type: 'calendar',
+      });
+      await this.databases.updateView(ctx.user, db.id, view.id, {
+        config: { calendar: { datePropertyId: dateCol.prop.id } },
+      });
+    }
+
+    // Zeilen-Seiten (Notion: Markdown je Zeile im gleichnamigen Ordner). Titel aus der Überschrift,
+    // weil Notion lange Dateinamen kürzt; bei gleichem Titel entscheiden die Eigenschaften.
+    const keys = new Set(header);
+    const rowPages = new Map<string, RowPage[]>();
+    for (const n of rowNodes) {
+      if (!n.md) continue;
+      const md = strFromU8(ctx.files.get(n.md)!);
+      const head = parseRowPage(md, keys);
+      const title = (head.title ?? stripId(posix.basename(n.key))).trim().toLowerCase();
+      const list = rowPages.get(title) ?? [];
+      list.push({ path: n.md, md, props: head.props, used: false });
+      rowPages.set(title, list);
+    }
 
     for (const r of body) {
       const values: Record<string, unknown> = {};
       for (const c of columns) {
         const raw = (r[c.idx] ?? '').trim();
-        const v = this.cellValue(c.type, raw, c.options);
+        const v =
+          c.type === 'files'
+            ? await this.fileValues(ctx, raw, path)
+            : this.cellValue(c.type, raw, c.options);
         if (v !== null) values[c.prop.id] = v;
       }
       const title = (r[titleIdx] ?? '').trim().slice(0, 2000);
@@ -459,18 +548,69 @@ export class TransferService {
         templateId: 'none',
       });
       ctx.result.rows++;
-      const mdPath = rowPages.get(title.toLowerCase());
-      if (mdPath) {
-        const md = strFromU8(ctx.files.get(mdPath)!);
-        ctx.pageByPath.set(mdPath.replace(/\.md$/i, ''), row.id);
+      const page = pickRowPage(rowPages.get(title.toLowerCase()), header, r);
+      if (page) {
+        ctx.pageByPath.set(page.path.replace(/\.md$/i, ''), row.id);
         this.pendingContent.push(async () => {
-          // Notion schreibt die Eigenschaften der Zeile an den Anfang: nur Text nach der Tabelle
-          const content = await this.markdownContent(ctx, stripRowProperties(md), mdPath);
+          // Notion schreibt die Eigenschaften der Zeile an den Anfang: nur Text danach
+          const content = await this.markdownContent(
+            ctx,
+            parseRowPage(page.md, keys).body,
+            page.path,
+          );
           if (content.length) await this.writeDoc(row.id, content);
         });
       }
     }
     return db.id;
+  }
+
+  /** Pfade einer Datei-Zelle (Notion: URL-kodiert, relativ zum Export oder zur CSV) */
+  private zipFiles(ctx: ImportCtx, raw: string, csvPath: string): string[] | null {
+    const out: string[] = [];
+    for (const part of raw.split(/,\s+/)) {
+      let p: string;
+      try {
+        p = decodeURIComponent(part.trim());
+      } catch {
+        return null;
+      }
+      if (!p || /^[a-z]+:/i.test(p) || !posix.extname(p)) return null;
+      const candidates = [
+        posix.normalize(posix.join(posix.dirname(csvPath), p)),
+        posix.normalize(p),
+      ];
+      let hit = candidates.find((c) => !c.startsWith('..') && ctx.files.has(c));
+      hit ??= [...ctx.files.keys()].find((k) => k.endsWith(`/${p}`));
+      if (!hit) return null;
+      out.push(hit);
+    }
+    return out.length ? out : null;
+  }
+
+  private async fileValues(ctx: ImportCtx, raw: string, csvPath: string) {
+    if (!raw) return null;
+    const out: { type: 'file'; fileId: string; name: string }[] = [];
+    for (const p of this.zipFiles(ctx, raw, csvPath) ?? []) {
+      if (!ctx.fileRefs.has(p)) {
+        const name = posix.basename(p).slice(0, 255);
+        try {
+          const f = await this.files.uploadAny(
+            ctx.user,
+            ctx.workspaceId,
+            Readable.from([Buffer.from(ctx.files.get(p)!)]),
+            name,
+          );
+          ctx.fileRefs.set(p, { fileId: f.id, name });
+        } catch (err) {
+          ctx.fileRefs.set(p, null);
+          ctx.result.warnings.push(`Datei ${name} übersprungen: ${(err as Error).message}`);
+        }
+      }
+      const ref = ctx.fileRefs.get(p);
+      if (ref) out.push({ type: 'file', ...ref });
+    }
+    return out.length ? out : null;
   }
 
   private cellValue(type: ColumnType, raw: string, options: Map<string, string>): unknown {
@@ -659,11 +799,90 @@ export class TransferService {
   }
 }
 
-/** Notion-Zeilenseite: Titel und "Eigenschaft: Wert"-Zeilen am Anfang entfernen */
-function stripRowProperties(md: string): string {
+interface RowPage {
+  path: string;
+  md: string;
+  props: Map<string, string>;
+  used: boolean;
+}
+
+/**
+ * Notion-Zeilenseite zerlegen: "# Titel", dann ein Block "Eigenschaft: Wert"-Zeilen (nur Spalten
+ * der CSV), dann der eigentliche Inhalt.
+ */
+export function parseRowPage(md: string, columns: Set<string>) {
   const lines = md.replace(/\r\n?/g, '\n').split('\n');
+  const props = new Map<string, string>();
   let i = 0;
-  if (lines[i]?.startsWith('# ')) i++;
-  while (i < lines.length && (lines[i]!.trim() === '' || /^[^:\n]{1,60}:\s/.test(lines[i]!))) i++;
-  return lines.slice(i).join('\n');
+  while (i < lines.length && !lines[i]!.trim()) i++;
+  let title: string | null = null;
+  if (lines[i]?.startsWith('# ')) title = lines[i++]!.slice(2).trim();
+  let j = i;
+  while (j < lines.length && !lines[j]!.trim()) j++;
+  for (; j < lines.length; j++) {
+    const m = /^([^:\n]{1,200}):\s?(.*)$/.exec(lines[j]!);
+    if (!m || !columns.has(m[1]!.trim())) break;
+    props.set(m[1]!.trim(), m[2]!.trim());
+  }
+  return { title, props, body: lines.slice(props.size ? j : i).join('\n') };
+}
+
+/** Passende Zeilenseite für eine CSV-Zeile: gleicher Titel, möglichst viele gleiche Werte */
+function pickRowPage(
+  candidates: RowPage[] | undefined,
+  header: string[],
+  row: string[],
+): RowPage | null {
+  let best: RowPage | null = null;
+  let bestScore = -1;
+  for (const c of candidates ?? []) {
+    if (c.used) continue;
+    let score = 0;
+    header.forEach((h, i) => {
+      const v = c.props.get(h);
+      if (v !== undefined && v === (row[i] ?? '').trim()) score++;
+    });
+    if (score > bestScore) [best, bestScore] = [c, score];
+  }
+  if (best) best.used = true;
+  return best;
+}
+
+/** Ziele der relativen Links einer Markdown-Datei (Pfad ohne Endung, "_all" entfernt) */
+export function linkTargets(md: string, path: string): Set<string> {
+  const out = new Set<string>();
+  for (const m of md.matchAll(/\]\(([^)\s]+)\)/g)) {
+    const href = m[1]!;
+    if (/^[a-z]+:/i.test(href) || href.startsWith('/') || href.startsWith('#')) continue;
+    try {
+      const p = posix.normalize(posix.join(posix.dirname(path), decodeURIComponent(href)));
+      out.add(p.replace(/\.(md|csv)$/i, '').replace(/_all$/, ''));
+    } catch {
+      /* kaputter Link */
+    }
+  }
+  return out;
+}
+
+/** Absätze, die nur aus einem Link auf eine Inline-Datenbank bestehen, werden zum Datenbank-Block */
+function embedDatabases(content: PmNode[], ctx: ImportCtx): PmNode[] {
+  if (!ctx.inlineDbs.size) return content;
+  const byHref = new Map([...ctx.inlineDbs].map((id) => [`/w/${ctx.workspaceId}/p/${id}`, id]));
+  const placed = new Set<string>();
+  return content.map((n) => {
+    if (n.type !== 'paragraph' || !n.content?.length) return n;
+    let id: string | undefined;
+    for (const c of n.content) {
+      if (c.type !== 'text') return n;
+      const href = c.marks?.find((m) => m.type === 'link')?.attrs?.href;
+      if (typeof href === 'string') {
+        const target = byHref.get(href);
+        if (!target || (id && id !== target)) return n;
+        id = target;
+      } else if (c.text?.trim()) return n;
+    }
+    if (!id || placed.has(id)) return n;
+    placed.add(id);
+    return { type: 'database', attrs: { databaseId: id } };
+  });
 }
