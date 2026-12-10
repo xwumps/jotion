@@ -227,7 +227,20 @@
     "confirmRemove": "Really remove {name} from the workspace?",
     "confirmLeave": "Really leave this workspace? You will need a new invitation to come back.",
     "apiTokens": "API tokens",
-    "apiTokensHint": "For scripts and other programs. A token acts with your permissions; read-only tokens cannot change anything. Guide: docs/api.md"
+    "apiTokensHint": "For scripts and other programs. A token acts with your permissions; read-only tokens cannot change anything. Guide: docs/api.md",
+    "dangerZone": "Danger zone",
+    "deleteWorkspace": "Delete workspace",
+    "deleteWorkspaceHint": "The workspace disappears for all members right away. You can restore it under My account for 30 days, after that it is deleted for good with all pages and files.",
+    "deleteWorkspaceConfirm": "Type the name \"{name}\" to confirm.",
+    "deleteWorkspaceSubmit": "Move to trash",
+    "workspaceDeleted": "Workspace deleted",
+    "deletedWorkspaces": "Deleted workspaces",
+    "deletedWorkspacesHint": "Workspaces you deleted as owner. They can be restored for 30 days.",
+    "noDeletedWorkspaces": "No deleted workspaces.",
+    "purgeAt": "Will be deleted for good on {date}",
+    "restoreWorkspace": "Restore",
+    "workspaceRestored": "Workspace restored",
+    "cancel": "Cancel"
   },
   "theme": {
     "label": "Appearance",

@@ -132,6 +132,21 @@ export const createWorkspaceSchema = z.object({
 });
 export const updateWorkspaceSchema = createWorkspaceSchema.partial();
 
+/** 1.2: Löschen eines Workspace bestätigt man durch Eingabe seines Namens */
+export const deleteWorkspaceSchema = z.object({ confirmName: z.string().max(200) }).strict();
+
+/** 1.2: Tage, die ein gelöschter Workspace wiederherstellbar bleibt */
+export const WORKSPACE_TRASH_DAYS = 30;
+
+export interface DeletedWorkspaceDto {
+  id: string;
+  name: string;
+  icon: PageIcon | null;
+  deletedAt: string;
+  /** Zeitpunkt, ab dem der Workspace endgültig gelöscht wird */
+  purgeAt: string;
+}
+
 export const createInvitationSchema = z.object({
   role: z.enum(WORKSPACE_ROLES).default('MEMBER'),
   note: z.string().trim().max(200).optional(),

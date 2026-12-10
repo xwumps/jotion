@@ -6,6 +6,12 @@ Einstellungen → **Mitglieder**: Einladungslink erzeugen (Rolle, Ablauf, Anzahl
 
 Eine Person kann in mehreren Workspaces sein. Gewechselt wird oben in der Seitenleiste.
 
+## Workspace löschen
+
+Owner löschen einen Workspace unter **Einstellungen → Workspace → Gefahrenbereich**, zur Bestätigung tippt man seinen Namen ein. Der Workspace verschwindet sofort für alle Mitglieder, Lese-Links, Einladungen, Integrationen und Automatisierungen hören auf zu arbeiten.
+
+30 Tage lang lässt er sich unter **Einstellungen → Mein Konto → Gelöschte Workspaces** wiederherstellen (offene Einladungen bleiben widerrufen). Danach löscht Jotion ihn endgültig mit allen Seiten, Datenbanken und Dateien.
+
 ## Seiten teilen und Rechte
 
 **Teilen** oben rechts auf einer Seite. Zugriffsstufen:

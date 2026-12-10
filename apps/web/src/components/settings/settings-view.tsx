@@ -27,6 +27,7 @@ import { ApiTokens } from './api-tokens';
 import { IntegrationsSettings } from './integrations';
 import { IconButton } from '../ui/icon-button';
 import { Tooltip } from '../ui/tooltip';
+import { DeletedWorkspaces, DeleteWorkspace } from './workspace-trash';
 
 export type SettingsTab = 'account' | 'workspace' | 'members' | 'integrations' | 'server';
 const TABS: SettingsTab[] = ['account', 'workspace', 'members', 'integrations', 'server'];
@@ -186,6 +187,9 @@ function AccountSettings() {
       <Section title={t('apiTokens')} description={t('apiTokensHint')}>
         <ApiTokens />
       </Section>
+      <Section title={t('deletedWorkspaces')} description={t('deletedWorkspacesHint')}>
+        <DeletedWorkspaces />
+      </Section>
       <Section title={t('session')}>
         <button
           type="button"
@@ -220,52 +224,59 @@ function WorkspaceSettings({ ws }: { ws: string }) {
   });
 
   return (
-    <Section title={t('workspaceSection')} description={isOwner ? undefined : t('onlyOwner')}>
-      <div className="flex max-w-sm items-end gap-3">
-        <IconPicker
-          workspaceId={ws}
-          hasIcon={!!current.icon}
-          onSelect={(icon) => isOwner && save.mutate({ icon })}
-        >
-          <button
-            type="button"
-            disabled={!isOwner}
-            aria-label={t('workspaceIcon')}
-            className="flex size-9 items-center justify-center rounded-md border border-border hover:bg-hover disabled:opacity-60"
+    <>
+      <Section title={t('workspaceSection')} description={isOwner ? undefined : t('onlyOwner')}>
+        <div className="flex max-w-sm items-end gap-3">
+          <IconPicker
+            workspaceId={ws}
+            hasIcon={!!current.icon}
+            onSelect={(icon) => isOwner && save.mutate({ icon })}
           >
-            <PageIcon icon={current.icon} size={22} />
-          </button>
-        </IconPicker>
-        <form
-          method="post"
-          onSubmit={(e) => {
-            e.preventDefault();
-            save.mutate({ name });
-          }}
-          className="flex flex-1 items-end gap-2"
-        >
-          <div className="flex-1">
-            <Field
-              label={t('workspaceName')}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              disabled={!isOwner}
-              required
-              maxLength={100}
-            />
-          </div>
-          {isOwner && (
             <button
-              type="submit"
-              className={secondaryBtn}
-              disabled={save.isPending || !name.trim() || name === current.name}
+              type="button"
+              disabled={!isOwner}
+              aria-label={t('workspaceIcon')}
+              className="flex size-9 items-center justify-center rounded-md border border-border hover:bg-hover disabled:opacity-60"
             >
-              {t('save')}
+              <PageIcon icon={current.icon} size={22} />
             </button>
-          )}
-        </form>
-      </div>
-    </Section>
+          </IconPicker>
+          <form
+            method="post"
+            onSubmit={(e) => {
+              e.preventDefault();
+              save.mutate({ name });
+            }}
+            className="flex flex-1 items-end gap-2"
+          >
+            <div className="flex-1">
+              <Field
+                label={t('workspaceName')}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                disabled={!isOwner}
+                required
+                maxLength={100}
+              />
+            </div>
+            {isOwner && (
+              <button
+                type="submit"
+                className={secondaryBtn}
+                disabled={save.isPending || !name.trim() || name === current.name}
+              >
+                {t('save')}
+              </button>
+            )}
+          </form>
+        </div>
+      </Section>
+      {isOwner && (
+        <Section title={t('dangerZone')} description={t('deleteWorkspaceHint')}>
+          <DeleteWorkspace workspace={current} others={me.workspaces.filter((w) => w.id !== ws)} />
+        </Section>
+      )}
+    </>
   );
 }
 

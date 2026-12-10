@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@ne
 import {
   createInvitationSchema,
   createWorkspaceSchema,
+  deleteWorkspaceSchema,
   updateMemberSchema,
   updateWorkspaceSchema,
 } from '@jotion/shared';
@@ -17,6 +18,23 @@ export class WorkspacesController {
   @Post()
   create(@CurrentUser() user: AuthUser, @Body() body: unknown) {
     return this.workspaces.create(user, parse(createWorkspaceSchema, body));
+  }
+
+  /** 1.2: eigene gelöschte Workspaces (Owner), wiederherstellbar */
+  @Get('deleted')
+  deleted(@CurrentUser() user: AuthUser) {
+    return this.workspaces.deleted(user);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  remove(@CurrentUser() user: AuthUser, @Param('id', UUID) id: string, @Body() body: unknown) {
+    return this.workspaces.remove(user, id, parse(deleteWorkspaceSchema, body ?? {}));
+  }
+
+  @Post(':id/restore')
+  restore(@CurrentUser() user: AuthUser, @Param('id', UUID) id: string) {
+    return this.workspaces.restore(user, id);
   }
 
   @Get(':id')

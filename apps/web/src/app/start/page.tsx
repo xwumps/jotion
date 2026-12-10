@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { AuthShell } from '@/components/auth/auth-shell';
 import { CreateWorkspaceForm } from '@/components/auth/create-workspace-form';
+import { StartDeletedWorkspaces } from '@/components/settings/workspace-trash';
 import { getMe } from '@/lib/server-api';
 
 export const dynamic = 'force-dynamic';
@@ -15,6 +16,9 @@ export default async function StartPage() {
   return (
     <AuthShell title={t('startTitle')} intro={t('startIntro')}>
       <CreateWorkspaceForm />
+      <div className="mt-6">
+        <StartDeletedWorkspaces />
+      </div>
     </AuthShell>
   );
 }

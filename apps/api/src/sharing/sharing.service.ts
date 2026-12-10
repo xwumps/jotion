@@ -212,8 +212,11 @@ export class SharingService {
   async publicPage(token: string, pageId?: string): Promise<PublicPageDto> {
     const link = await this.prisma.client.pageShareLink.findUnique({ where: { token } });
     if (!link) throw notFound('Seite');
-    const root = await this.prisma.client.page.findUnique({ where: { id: link.pageId } });
-    if (!root || root.deletedAt) throw notFound('Seite');
+    const root = await this.prisma.client.page.findUnique({
+      where: { id: link.pageId },
+      include: { workspace: { select: { deletedAt: true } } },
+    });
+    if (!root || root.deletedAt || root.workspace.deletedAt) throw notFound('Seite');
     let page: Page | null = root;
     if (pageId && pageId !== root.id) {
       const [inside] = await this.prisma.client.$queryRaw<{ ok: boolean }[]>`

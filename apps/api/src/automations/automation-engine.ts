@@ -166,7 +166,7 @@ export class AutomationEngine implements OnModuleInit, OnModuleDestroy {
   private async onRowEvent(e: RowEvent) {
     if (e.kind === 'trashed') return;
     const autos = await this.prisma.client.automation.findMany({
-      where: { databaseId: e.databaseId, enabled: true },
+      where: { databaseId: e.databaseId, enabled: true, workspace: { deletedAt: null } },
     });
     const eventId = randomUUID();
     for (const a of autos) {
@@ -648,7 +648,7 @@ export class AutomationEngine implements OnModuleInit, OnModuleDestroy {
   async tick(now = Date.now()): Promise<{ automations: number; rows: number }> {
     const tz = this.compute.timeZone;
     const due = await this.prisma.client.automation.findMany({
-      where: { enabled: true, nextRunAt: { lte: new Date(now) } },
+      where: { enabled: true, nextRunAt: { lte: new Date(now) }, workspace: { deletedAt: null } },
       take: 100,
     });
     let dispatched = 0;

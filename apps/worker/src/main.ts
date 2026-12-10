@@ -45,11 +45,15 @@ async function main(): Promise<void> {
     { name: SYSTEM_JOBS.maintenance, opts: { removeOnComplete: 20, removeOnFail: 50 } },
   );
 
-  const systemWorker = new Worker(QUEUES.system, createSystemProcessor(redis, prisma), {
-    connection,
-    prefix: QUEUE_PREFIX,
-    concurrency: 1,
-  });
+  const systemWorker = new Worker(
+    QUEUES.system,
+    createSystemProcessor(redis, prisma, env.JOTION_FILES_DIR),
+    {
+      connection,
+      prefix: QUEUE_PREFIX,
+      concurrency: 1,
+    },
+  );
   systemWorker.on('completed', (job, result) => {
     if (job.name === SYSTEM_JOBS.maintenance) logger.info({ result }, 'Wartung abgeschlossen');
   });
