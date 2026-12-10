@@ -1,3 +1,6 @@
+import { mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createPrismaClient } from '@jotion/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { runMaintenance } from './maintenance';
@@ -50,5 +53,46 @@ describe('Wartung', () => {
 
     await db.workspace.delete({ where: { id: ws.id } });
     await db.user.delete({ where: { id: user.id } });
+  });
+
+  it('löscht Workspaces 30 Tage nach dem Löschen endgültig, samt Dateien', async () => {
+    const s = Date.now();
+    const files = await mkdtemp(join(tmpdir(), 'jotion-files-'));
+    const user = await db.user.create({
+      data: { email: `w-${s}@test.local`, name: 'W', passwordHash: 'x' },
+    });
+    const longAgo = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000);
+    const old = await db.workspace.create({
+      data: { name: 'alt', deletedAt: longAgo, members: { create: { userId: user.id } } },
+    });
+    const recent = await db.workspace.create({ data: { name: 'neu', deletedAt: new Date() } });
+    const alive = await db.workspace.create({ data: { name: 'lebt' } });
+    await db.page.create({
+      data: {
+        workspaceId: old.id,
+        position: 'a0',
+        scope: 'TEAM',
+        ownerId: user.id,
+        createdById: user.id,
+        lastEditedById: user.id,
+        title: 'weg',
+      },
+    });
+    for (const ws of [old, recent]) {
+      await mkdir(join(files, ws.id), { recursive: true });
+      await writeFile(join(files, ws.id, 'a.png'), 'x');
+    }
+
+    const result = await runMaintenance(db, new Date(), { filesDir: files });
+    expect(result.purgedWorkspaces).toBeGreaterThanOrEqual(1);
+    expect(await db.workspace.findUnique({ where: { id: old.id } })).toBeNull();
+    expect(await db.page.count({ where: { workspaceId: old.id } })).toBe(0);
+    expect(await db.workspace.findUnique({ where: { id: recent.id } })).not.toBeNull();
+    await expect(stat(join(files, old.id))).rejects.toThrow();
+    expect((await stat(join(files, recent.id))).isDirectory()).toBe(true);
+
+    await db.workspace.deleteMany({ where: { id: { in: [recent.id, alive.id] } } });
+    await db.user.delete({ where: { id: user.id } });
+    await rm(files, { recursive: true, force: true });
   });
 });

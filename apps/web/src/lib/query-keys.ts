@@ -1,5 +1,6 @@
 export const qk = {
   me: ['me'] as const,
+  deletedWorkspaces: ['deleted-workspaces'] as const,
   sidebar: (ws: string) => ['sidebar', ws] as const,
   children: (pageId: string) => ['children', pageId] as const,
   page: (pageId: string) => ['page', pageId] as const,

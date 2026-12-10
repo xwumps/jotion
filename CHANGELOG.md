@@ -13,6 +13,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Registrierung mit Freischaltung: Neue Personen legen auf der Anmeldeseite selbst ein Konto an,
   ein Admin schaltet es unter Einstellungen → Server frei oder lehnt es ab. Freigeschaltete Konten
   bekommen einen eigenen Workspace. Die Registrierung lässt sich dort auch ausschalten.
+- Workspaces löschen: Owner löschen einen Workspace in den Workspace-Einstellungen. Er bleibt 30
+  Tage unter Mein Konto wiederherstellbar und wird danach mit allen Seiten und Dateien endgültig
+  gelöscht.
 
 ## [1.1.0] - 2026-12-09
 

@@ -24,6 +24,7 @@ export const atLeast = (level: PermissionLevel, required: PermissionLevel) =>
  *    Rechte, private Seiten kein Zugriff.
  *  - Endgültig löschen: Owner der Seite, bei Team-Seiten zusätzlich Workspace-Owner und Ersteller.
  *  - Mitglieder, Einladungen und Workspace-Einstellungen verwaltet nur der Workspace-Owner.
+ *  - Gelöschte Workspaces (1.2, Papierkorb) gelten als nicht vorhanden.
  * Fehlender Lesezugriff wird als 404 gemeldet, damit keine Existenz verraten wird; wer lesen,
  * aber nicht ändern darf, bekommt 403.
  */
@@ -31,9 +32,10 @@ export const atLeast = (level: PermissionLevel, required: PermissionLevel) =>
 export class PermissionService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Rolle im Workspace; null ohne Mitgliedschaft oder wenn der Workspace gelöscht ist (1.2). */
   async memberRole(userId: string, workspaceId: string): Promise<WorkspaceRole | null> {
-    const m = await this.prisma.client.workspaceMember.findUnique({
-      where: { workspaceId_userId: { workspaceId, userId } },
+    const m = await this.prisma.client.workspaceMember.findFirst({
+      where: { workspaceId, userId, workspace: { deletedAt: null } },
       select: { role: true },
     });
     return m?.role ?? null;

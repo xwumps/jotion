@@ -97,7 +97,7 @@ export class Client {
     this.request('POST', url, body, headers);
   patch = (url: string, body: unknown = {}) => this.request('PATCH', url, body);
   put = (url: string, body: unknown = {}) => this.request('PUT', url, body);
-  del = (url: string) => this.request('DELETE', url);
+  del = (url: string, body?: unknown) => this.request('DELETE', url, body);
 }
 
 export const PASSWORD = 'sehr-geheimes-passwort';

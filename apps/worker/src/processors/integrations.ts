@@ -67,10 +67,12 @@ export function createIntegrationsProcessor(
     switch (job.name) {
       case INTEGRATION_JOBS.schedule: {
         const due = await prisma.$queryRaw<{ id: string }[]>`
-          SELECT id::text FROM integration_connections
-           WHERE status = 'active' AND sync_enabled AND (next_sync_at IS NULL OR next_sync_at <= now())
-             AND (sync_locked_until IS NULL OR sync_locked_until < now())
-           ORDER BY next_sync_at NULLS FIRST LIMIT ${SCHEDULE_BATCH}`;
+          SELECT c.id::text FROM integration_connections c
+            JOIN workspaces w ON w.id = c.workspace_id AND w.deleted_at IS NULL
+           WHERE c.status = 'active' AND c.sync_enabled
+             AND (c.next_sync_at IS NULL OR c.next_sync_at <= now())
+             AND (c.sync_locked_until IS NULL OR c.sync_locked_until < now())
+           ORDER BY c.next_sync_at NULLS FIRST LIMIT ${SCHEDULE_BATCH}`;
         for (const { id } of due) {
           const data: SyncJob = { connectionId: id, trigger: 'schedule' };
           await queue.add(INTEGRATION_JOBS.sync, data, {

@@ -227,7 +227,20 @@
     "confirmRemove": "{name} wirklich aus dem Workspace entfernen?",
     "confirmLeave": "Workspace wirklich verlassen? Du brauchst danach eine neue Einladung.",
     "apiTokens": "API-Tokens",
-    "apiTokensHint": "Für Skripte und andere Programme. Ein Token handelt mit deinen Rechten; nur lesende Tokens können nichts ändern. Anleitung: docs/api.md"
+    "apiTokensHint": "Für Skripte und andere Programme. Ein Token handelt mit deinen Rechten; nur lesende Tokens können nichts ändern. Anleitung: docs/api.md",
+    "dangerZone": "Gefahrenbereich",
+    "deleteWorkspace": "Workspace löschen",
+    "deleteWorkspaceHint": "Der Workspace verschwindet sofort für alle Mitglieder. Du kannst ihn 30 Tage lang unter Mein Konto wiederherstellen, danach wird er mit allen Seiten und Dateien endgültig gelöscht.",
+    "deleteWorkspaceConfirm": "Gib zur Bestätigung den Namen \"{name}\" ein.",
+    "deleteWorkspaceSubmit": "Workspace löschen",
+    "workspaceDeleted": "Workspace gelöscht",
+    "deletedWorkspaces": "Gelöschte Workspaces",
+    "deletedWorkspacesHint": "Workspaces, die du als Owner gelöscht hast. Sie bleiben 30 Tage wiederherstellbar.",
+    "noDeletedWorkspaces": "Keine gelöschten Workspaces.",
+    "purgeAt": "Wird am {date} endgültig gelöscht",
+    "restoreWorkspace": "Wiederherstellen",
+    "workspaceRestored": "Workspace wiederhergestellt",
+    "cancel": "Abbrechen"
   },
   "theme": {
     "label": "Darstellung",

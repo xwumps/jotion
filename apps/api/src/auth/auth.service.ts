@@ -118,7 +118,7 @@ export class AuthService {
 
   async me(user: AuthUser): Promise<MeDto> {
     const memberships = await this.prisma.client.workspaceMember.findMany({
-      where: { userId: user.id },
+      where: { userId: user.id, workspace: { deletedAt: null } },
       include: { workspace: true },
       orderBy: { joinedAt: 'asc' },
     });

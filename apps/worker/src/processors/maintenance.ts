@@ -1,17 +1,31 @@
+import { rm } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import type { PrismaClient } from '@jotion/db';
-import { EVENT_RETENTION_DAYS, TRASH_RETENTION_DAYS } from '@jotion/shared';
+import { EVENT_RETENTION_DAYS, TRASH_RETENTION_DAYS, WORKSPACE_TRASH_DAYS } from '@jotion/shared';
 
 export interface MaintenanceResult {
   purgedPages: number;
   expiredSessions: number;
   oldEvents: number;
   oldResetTokens: number;
+  purgedWorkspaces: number;
 }
 
-/** Aufräumen: alte Papierkorb-Einträge, abgelaufene Sessions, alte Ereignisse und Reset-Tokens. */
+export interface MaintenanceOptions {
+  /** Wurzel der Dateiablage; Dateien eines Workspace liegen unter <filesDir>/<workspaceId>/ */
+  filesDir?: string;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Aufräumen: alte Papierkorb-Einträge, abgelaufene Sessions, alte Ereignisse und Reset-Tokens,
+ * gelöschte Workspaces nach WORKSPACE_TRASH_DAYS samt ihrer Dateien (1.2).
+ */
 export async function runMaintenance(
   db: PrismaClient,
   now = new Date(),
+  opts: MaintenanceOptions = {},
 ): Promise<MaintenanceResult> {
   const day = 24 * 60 * 60 * 1000;
   const trashCutoff = new Date(now.getTime() - TRASH_RETENTION_DAYS * day);
@@ -30,5 +44,29 @@ export async function runMaintenance(
       where: { expiresAt: { lt: new Date(now.getTime() - 7 * day) } },
     })
   ).count;
-  return { purgedPages, expiredSessions, oldEvents, oldResetTokens };
+  const purgedWorkspaces = await purgeWorkspaces(
+    db,
+    new Date(now.getTime() - WORKSPACE_TRASH_DAYS * day),
+    opts.filesDir,
+  );
+  return { purgedPages, expiredSessions, oldEvents, oldResetTokens, purgedWorkspaces };
+}
+
+/** Endgültig löschen: Datenbank per ON DELETE CASCADE, danach das Dateiverzeichnis. */
+async function purgeWorkspaces(
+  db: PrismaClient,
+  cutoff: Date,
+  filesDir: string | undefined,
+): Promise<number> {
+  const due = await db.workspace.findMany({
+    where: { deletedAt: { lt: cutoff } },
+    select: { id: true },
+    take: 20,
+  });
+  for (const { id } of due) {
+    await db.workspace.delete({ where: { id } });
+    if (filesDir && UUID_RE.test(id))
+      await rm(join(resolve(filesDir), id), { recursive: true, force: true });
+  }
+  return due.length;
 }

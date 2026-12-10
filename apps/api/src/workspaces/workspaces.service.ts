@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { WORKSPACE_TRASH_DAYS } from '@jotion/shared';
 import type {
+  DeletedWorkspaceDto,
   InvitationDto,
   MemberDto,
   PageIcon,
@@ -7,6 +9,7 @@ import type {
   WorkspaceSummaryDto,
   createInvitationSchema,
   createWorkspaceSchema,
+  deleteWorkspaceSchema,
   updateMemberSchema,
   updateWorkspaceSchema,
 } from '@jotion/shared';
@@ -23,6 +26,7 @@ import { SessionService } from '../auth/session.service';
 import { CollabService } from '../collab/collab.service';
 
 const RESET_LINK_HOURS = 24;
+const DAY = 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class WorkspacesService {
@@ -75,6 +79,70 @@ export class WorkspacesService {
         actorId: user.id,
       });
       return ws;
+    });
+    return { id: ws.id, name: ws.name, icon: (ws.icon as PageIcon | null) ?? null, role: 'OWNER' };
+  }
+
+  /**
+   * 1.2: Workspace in den Papierkorb legen (nur Owner, Bestätigung mit dem Namen). Für alle
+   * Mitglieder sofort unsichtbar, Integrationen und Automatisierungen ruhen; nach
+   * WORKSPACE_TRASH_DAYS löscht der Worker ihn endgültig.
+   */
+  async remove(
+    user: AuthUser,
+    workspaceId: string,
+    input: z.output<typeof deleteWorkspaceSchema>,
+  ): Promise<void> {
+    await this.perms.requireOwner(user.id, workspaceId);
+    const ws = await this.prisma.client.workspace.findUniqueOrThrow({ where: { id: workspaceId } });
+    if (input.confirmName.trim() !== ws.name.trim())
+      throw new AppError('validation_failed', 'Der eingegebene Name stimmt nicht');
+    await this.prisma.client.$transaction(async (tx) => {
+      await tx.workspace.update({ where: { id: workspaceId }, data: { deletedAt: new Date() } });
+      await tx.invitation.updateMany({
+        where: { workspaceId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      await recordEvent(tx, {
+        workspaceId,
+        type: 'workspace.updated',
+        entityId: workspaceId,
+        actorId: user.id,
+      });
+    });
+    // Offene Editor-Verbindungen neu prüfen: sie verlieren den Zugriff
+    this.collab.revalidate();
+  }
+
+  /** 1.2: gelöschte Workspaces, in denen die Person Owner ist. */
+  async deleted(user: AuthUser): Promise<DeletedWorkspaceDto[]> {
+    const rows = await this.prisma.client.workspace.findMany({
+      where: {
+        deletedAt: { not: null },
+        members: { some: { userId: user.id, role: 'OWNER' } },
+      },
+      orderBy: { deletedAt: 'desc' },
+    });
+    return rows.map((w) => ({
+      id: w.id,
+      name: w.name,
+      icon: (w.icon as PageIcon | null) ?? null,
+      deletedAt: w.deletedAt!.toISOString(),
+      purgeAt: new Date(w.deletedAt!.getTime() + WORKSPACE_TRASH_DAYS * DAY).toISOString(),
+    }));
+  }
+
+  /** 1.2: Workspace aus dem Papierkorb holen (Owner). */
+  async restore(user: AuthUser, workspaceId: string): Promise<WorkspaceSummaryDto> {
+    const member = await this.prisma.client.workspaceMember.findUnique({
+      where: { workspaceId_userId: { workspaceId, userId: user.id } },
+      include: { workspace: true },
+    });
+    if (!member || !member.workspace.deletedAt) throw notFound('Workspace');
+    if (member.role !== 'OWNER') throw forbidden('Nur Workspace-Owner dürfen das');
+    const ws = await this.prisma.client.workspace.update({
+      where: { id: workspaceId },
+      data: { deletedAt: null },
     });
     return { id: ws.id, name: ws.name, icon: (ws.icon as PageIcon | null) ?? null, role: 'OWNER' };
   }
