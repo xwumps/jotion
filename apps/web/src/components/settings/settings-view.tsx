@@ -16,7 +16,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { apiDelete, apiGet, apiPatch, apiPost, errorMessage } from '@/lib/api-client';
+import { apiDelete, apiGet, apiPatch, apiPost, errorMessage, logout } from '@/lib/api-client';
 import { qk } from '@/lib/query-keys';
 import { useMe } from '../app/providers';
 import { IconPicker } from '../page/icon-picker';
@@ -194,9 +194,7 @@ function AccountSettings() {
         <button
           type="button"
           className={cn(secondaryBtn, 'inline-flex items-center gap-2')}
-          onClick={() =>
-            void apiPost('/auth/logout').finally(() => (window.location.href = '/login'))
-          }
+          onClick={() => void logout()}
         >
           <LogOut className="size-4" />
           {t('logout')}

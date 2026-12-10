@@ -16,7 +16,7 @@ import {
 } from '@dnd-kit/core';
 import type { PageScope, PageTreeNodeDto } from '@jotion/shared';
 import { cn } from '@jotion/ui';
-import { ChevronRight, Plus } from 'lucide-react';
+import { ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -163,6 +163,37 @@ export function PageTreeDnd({ ws, children }: { ws: string; children: ReactNode 
 }
 
 /** Abschnitt (Privat/Team) mit eigener Drop-Fläche für "ans Ende dieses Bereichs". */
+/** Überschrift eines Bereichs der Seitenleiste, per Klick ein- und ausklappbar (wie in Notion) */
+export function SectionHeader({
+  title,
+  folded,
+  onFold,
+  children,
+}: {
+  title: string;
+  folded: boolean;
+  onFold: () => void;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="group flex h-[28px] items-center px-2">
+      <button
+        type="button"
+        onClick={onFold}
+        aria-expanded={!folded}
+        className="-ml-1 flex items-center gap-1 rounded-md px-1 py-0.5 text-[13px] font-medium text-fg-subtle hover:bg-hover hover:text-fg-muted"
+      >
+        {title}
+        <ChevronDown
+          className={cn('size-3.5 transition-transform', folded && '-rotate-90')}
+          aria-hidden
+        />
+      </button>
+      {children}
+    </div>
+  );
+}
+
 export function TreeSection({
   scope,
   title,
@@ -179,10 +210,11 @@ export function TreeSection({
   const { setNodeRef } = useDroppable({ id: `section:${scope}`, data: { section: scope } });
   const isTarget = target?.kind === 'section' && target.scope === scope;
 
+  const [folded, setFolded] = useState(false);
+
   return (
     <div className="mt-4" data-testid={`section-${scope}`}>
-      <div className="group flex h-[26px] items-center px-2">
-        <span className="text-[12px] font-medium text-fg-subtle">{title}</span>
+      <SectionHeader title={title} folded={folded} onFold={() => setFolded((f) => !f)}>
         <IconButton
           onClick={onAdd}
           className="ml-auto size-5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100"
@@ -190,8 +222,8 @@ export function TreeSection({
         >
           <Plus />
         </IconButton>
-      </div>
-      <div role="tree" aria-label={title}>
+      </SectionHeader>
+      <div role="tree" aria-label={title} hidden={folded}>
         {nodes.map((n) => (
           <TreeItem key={n.id} node={n} depth={0} />
         ))}
@@ -339,13 +371,12 @@ function TreeItem({ node, depth }: { node: PageTreeNodeDto; depth: number }) {
 
 /** Phase 10: "Mit mir geteilt" (fremde Seiten mit Freigabe); erscheint nur, wenn es welche gibt. */
 export function SharedSection({ title, nodes }: { title: string; nodes: PageTreeNodeDto[] }) {
+  const [folded, setFolded] = useState(false);
   if (!nodes.length) return null;
   return (
     <div className="mt-4" data-testid="section-SHARED">
-      <div className="flex h-[26px] items-center px-2">
-        <span className="text-[12px] font-medium text-fg-subtle">{title}</span>
-      </div>
-      <div role="tree" aria-label={title}>
+      <SectionHeader title={title} folded={folded} onFold={() => setFolded((f) => !f)} />
+      <div role="tree" aria-label={title} hidden={folded}>
         {nodes.map((n) => (
           <TreeItem key={n.id} node={n} depth={0} />
         ))}

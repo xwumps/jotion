@@ -2,7 +2,7 @@ import { cn } from '@jotion/ui';
 import type { InputHTMLAttributes, ReactNode } from 'react';
 
 export const inputClass =
-  'h-9 w-full rounded-md border border-border bg-bg px-2.5 text-[14px] outline-none transition-shadow placeholder:text-fg-subtle focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:opacity-60';
+  'h-9 w-full rounded-lg border border-border bg-bg px-2.5 text-[14px] shadow-[var(--input-shadow)] outline-none transition-[border-color,box-shadow] placeholder:text-fg-subtle hover:border-[color-mix(in_srgb,var(--fg)_18%,transparent)] focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_18%,transparent)] disabled:opacity-60';
 
 export function Field({
   label,

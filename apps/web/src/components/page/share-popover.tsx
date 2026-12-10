@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { apiDelete, apiGet, apiPost, apiPut, errorMessage } from '@/lib/api-client';
 import { invalidateTree } from '@/lib/hooks';
+import { Share } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 
 const selectCls =
@@ -66,10 +67,12 @@ export function SharePopover({ page }: { page: PageDto }) {
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="h-7 rounded-md px-2 text-[14px] text-fg hover:bg-hover"
+          className="flex h-7 items-center gap-1.5 rounded-md px-2 text-[14px] text-fg hover:bg-hover touch:size-8 touch:justify-center touch:px-0"
+          aria-label={t('button')}
           data-testid="share-button"
         >
-          {t('button')}
+          <Share className="hidden size-[18px] touch:block" aria-hidden />
+          <span className="touch:hidden">{t('button')}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[380px] p-3 text-fg" data-testid="share-popover">

@@ -162,6 +162,8 @@ test('Papierkorb und Wiederherstellen als Einheit', async () => {
   await expect(page.getByTestId('trash-banner')).toBeVisible();
   await expect(treeItem('Projektplan')).toHaveCount(0);
 
+  // Papierkorb liegt im Profil-Menü
+  await page.getByTestId('workspace-switcher').click();
   await page.getByTestId('nav-trash').click();
   const dialog = page.getByRole('dialog', { name: 'Papierkorb' });
   await expect(dialog.getByTestId('trash-item')).toHaveCount(1);
@@ -186,13 +188,17 @@ test('Private Seite anlegen', async () => {
 });
 
 test('Dark Mode bleibt nach Reload erhalten', async () => {
+  await page.getByTestId('workspace-switcher').click();
   await page.getByRole('radio', { name: 'Dunkel' }).click();
+  await page.keyboard.press('Escape');
   await page.reload();
   await expect(page.locator('html')).toHaveClass(/dark/);
   await treeItem('Projektplan').locator('a').click();
   await expect(page.getByTestId('page-title')).toHaveValue('Projektplan');
   await snap('05-dark');
+  await page.getByTestId('workspace-switcher').click();
   await page.getByRole('radio', { name: 'Hell' }).click();
+  await page.keyboard.press('Escape');
 });
 
 test('Einladung: zweites Mitglied sieht Team-, aber keine privaten Seiten', async ({ browser }) => {
@@ -244,10 +250,13 @@ test('Abmelden und wieder anmelden', async () => {
 });
 
 test('Sprache wechselt auf Englisch', async () => {
+  // Sprache und Darstellung liegen im Profil-Menü
+  await page.getByTestId('workspace-switcher').click();
   await page.getByRole('radio', { name: 'en' }).click();
   await expect(page.getByTestId('nav-settings')).toHaveText('Settings');
   await page.getByRole('radio', { name: 'de' }).click();
   await expect(page.getByTestId('nav-settings')).toHaveText('Einstellungen');
+  await page.keyboard.press('Escape');
 });
 
 // ---------------------------------------------------------------------------

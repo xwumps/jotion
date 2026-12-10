@@ -6,6 +6,7 @@
 @import '@jotion/ui/styles/tokens.css';
 @import './../styles/editor.css';
 @import './../styles/content.css';
+@import './../styles/surfaces.css';
 
 @source '../../../../packages/ui/src';
 

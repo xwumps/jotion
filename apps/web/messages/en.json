@@ -84,7 +84,16 @@
     "shared": "Shared with me",
     "import": "Import",
     "openMenu": "Open menu",
-    "feedback": "Send feedback"
+    "feedback": "Send feedback",
+    "recent": "Recent",
+    "switchWorkspace": "Switch workspace",
+    "members": "Members",
+    "shortcuts": "Keyboard shortcuts",
+    "account": "Profile and settings",
+    "newPage": "New page",
+    "toggleSidebar": "Toggle sidebar",
+    "back": "Back",
+    "forward": "Forward"
   },
   "trash": {
     "title": "Trash",

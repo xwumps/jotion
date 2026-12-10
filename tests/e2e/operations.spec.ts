@@ -43,6 +43,7 @@ test.afterAll(async () => {
 });
 
 test('Markdown importieren und als ZIP exportieren', async () => {
+  await page.getByTestId('workspace-switcher').click();
   await page.getByTestId('nav-import').click();
   const dialog = page.getByTestId('import-dialog');
   await expect(dialog).toBeVisible();
@@ -105,6 +106,7 @@ test('Mobile Ansicht: Seitenleiste über das Menü', async ({ browser }) => {
   await expect(phone.getByTestId('mobile-menu')).toBeVisible();
   await phone.getByTestId('mobile-menu').click();
   await expect(sidebar).toHaveAttribute('data-open', 'true');
+  await phone.getByTestId('workspace-switcher').click();
   await phone.getByTestId('nav-settings').click();
   await phone.waitForURL(/\/settings\//);
   await expect(sidebar).toHaveAttribute('data-open', 'false');

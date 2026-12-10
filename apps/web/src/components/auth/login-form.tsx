@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { apiPost, errorMessage } from '@/lib/api-client';
 import { Field, FormError } from '../ui/field';
 import { submitClass } from './auth-shell';
@@ -17,6 +17,9 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
   const params = useSearchParams();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Erst nach dem Hydrieren absendbar, sonst lädt ein früher Klick die Seite neu und leert die Felder
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   return (
     <form
@@ -54,7 +57,7 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
         required
       />
       <FormError>{error}</FormError>
-      <button type="submit" className={submitClass} disabled={busy}>
+      <button type="submit" className={submitClass} disabled={busy || !ready}>
         {t('loginSubmit')}
       </button>
     </form>

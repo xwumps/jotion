@@ -11,12 +11,12 @@ export function AuthShell({
   children: ReactNode;
 }) {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-[340px]">
-        <div className="mb-8 flex justify-center">
-          <JotionLogo className="[&_svg]:size-8 [&>span]:text-[22px]" />
-        </div>
-        <h1 className="text-center text-[22px] font-semibold tracking-[-0.01em]">{title}</h1>
+    <main className="jt-auth-bg flex min-h-dvh flex-col items-center justify-center px-4 py-12">
+      <div className="mb-7 flex justify-center">
+        <JotionLogo className="[&_svg]:size-8 [&>span]:text-[22px]" />
+      </div>
+      <div className="w-full max-w-[380px] rounded-2xl border border-transparent bg-bg-elevated px-7 pb-7 pt-6 shadow-popover">
+        <h1 className="text-center text-[20px] font-semibold tracking-[-0.015em]">{title}</h1>
         {intro && <p className="mt-2 text-center text-[14px] text-fg-muted">{intro}</p>}
         <div className="mt-6">{children}</div>
       </div>
@@ -25,4 +25,4 @@ export function AuthShell({
 }
 
 export const submitClass =
-  'h-9 w-full rounded-md bg-accent text-[14px] font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-60';
+  'h-9 w-full rounded-lg bg-accent text-[14px] font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-60';
