@@ -226,7 +226,11 @@ test('Button-Block legt eine Zeile an', async () => {
   await page.keyboard.press('Escape');
   await expect(block).not.toHaveText('Button einrichten');
   await block.click();
-  await expect(page.getByText('Ausgeführt')).toBeVisible({ timeout: 10_000 });
+  // Der neue Eintrag öffnet sich direkt in der Seitenansicht
+  const peek = page.getByTestId('row-peek');
+  await expect(peek.getByTestId('page-title')).toHaveValue('Per Knopf', { timeout: 10_000 });
+  await page.keyboard.press('Escape');
+  await expect(peek).toHaveCount(0);
   await expect
     .poll(async () =>
       (await api('POST', `/databases/${s.d.id}/query`, {})).rows.map(

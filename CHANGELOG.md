@@ -17,6 +17,12 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   deutsche Datumsangaben wie "27. November 2026" werden erkannt. Datenbanken mit Datum bekommen
   zusätzlich eine Kalender-Ansicht.
 - Seitenleiste: Inline-Datenbanken erscheinen nicht mehr als eigene Einträge, nur ihre Seite.
+- Button-Block in Seiten: Legt die Automatisierung einen Eintrag an ("Zeile anlegen"), öffnet
+  er sich direkt in der Seitenansicht, wie bei einem "+ Hausaufgabe"-Knopf in Notion. Der Knopf
+  führt die Automatisierung dafür sofort aus statt über die Warteschlange.
+- Button-Block sieht feiner aus: leicht gläserner Knopf mit Lichtkante und weichem Schatten,
+  hebt sich beim Hovern und sinkt beim Klicken ein (hell und dunkel). Ein "+" am Anfang der
+  Beschriftung wird zum Plus-Symbol, das Zahnrad erscheint nur beim Darüberfahren.
 
 ## [1.2.0] - 2026-12-10
 

@@ -47,4 +47,4 @@ Automatisierungen laufen mit den Rechten der Person, die sie angelegt hat. Das *
 ## Buttons
 
 - **Button-Property** in einer Datenbank: ein Knopf in jeder Zeile, der eine Automatisierung mit Auslöser "Button geklickt" für diese Zeile startet.
-- **Button-Block** in einer Seite (`/button`): startet eine Automatisierung einer gewählten Datenbank, zum Beispiel "Neue Besprechung anlegen".
+- **Button-Block** in einer Seite (`/button`): startet eine Automatisierung einer gewählten Datenbank, zum Beispiel "Neue Besprechung anlegen". Legt die Automatisierung mit "Zeile anlegen" einen Eintrag an, öffnet er sich danach direkt in der Seitenansicht, so wie bei "+ Neu".
