@@ -112,7 +112,9 @@
       "search": "Seite suchen …",
       "noMatch": "Keine Treffer",
       "close": "Schließen"
-    }
+    },
+    "rename": "Umbenennen",
+    "openInNewTab": "In neuem Tab öffnen"
   },
   "trash": {
     "title": "Papierkorb",
@@ -191,7 +193,9 @@
     "undo": "Rückgängig",
     "nothingToUndo": "Nichts zum Rückgängigmachen",
     "moveTo": "Verschieben nach …",
-    "moved": "Verschoben"
+    "moved": "Verschoben",
+    "redo": "Wiederherstellen",
+    "nothingToRedo": "Nichts zum Wiederherstellen"
   },
   "home": {
     "greetingMorning": "Guten Morgen",
@@ -501,7 +505,7 @@
     "strike": "Durchgestrichen",
     "code": "Inline-Code",
     "undo": "Rückgängig",
-    "redo": "Wiederholen",
+    "redo": "Wiederherstellen",
     "heading": "Überschrift 1 bis 3",
     "numbered": "Nummerierte Liste",
     "bullet": "Aufzählung",
@@ -514,7 +518,29 @@
     "mdToggle": "Toggle",
     "mdQuote": "Zitat",
     "mdCode": "Codeblock",
-    "mdDivider": "Trennlinie"
+    "mdDivider": "Trennlinie",
+    "newPage": "Neue Seite",
+    "toggleSidebar": "Seitenleiste ein- und ausblenden",
+    "theme": "Hell und dunkel umschalten",
+    "copyLink": "Link der Seite kopieren",
+    "duplicatePage": "Seite duplizieren",
+    "parentPage": "Zur übergeordneten Seite",
+    "backForward": "Zurück und vor",
+    "print": "Drucken",
+    "shortcuts": "Diese Übersicht",
+    "treeMove": "Zum vorigen oder nächsten Eintrag",
+    "treeFold": "Zuklappen oder aufklappen",
+    "treeOpen": "Seite öffnen",
+    "rename": "Umbenennen",
+    "duplicate": "Duplizieren",
+    "reorder": "Nach oben oder unten verschieben",
+    "trash": "In den Papierkorb",
+    "duplicateBlock": "Block duplizieren",
+    "sections": {
+      "general": "Allgemein",
+      "sidebar": "Seitenleiste",
+      "editor": "Editor"
+    }
   },
   "contentBlocks": {
     "storedAsFile": "Als Datei gespeichert, das Format wird hier nicht angezeigt",

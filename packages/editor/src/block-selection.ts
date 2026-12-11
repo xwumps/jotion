@@ -1,6 +1,6 @@
 import { Extension } from '@tiptap/core';
-import type { Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
-import { Plugin, PluginKey, Selection, TextSelection } from '@tiptap/pm/state';
+import { Fragment, type Node as PMNode, type ResolvedPos } from '@tiptap/pm/model';
+import { Plugin, PluginKey, Selection, TextSelection, type EditorState } from '@tiptap/pm/state';
 import type { Mappable } from '@tiptap/pm/transform';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 
@@ -95,11 +95,61 @@ export function blockRangeByIndex(
 
 export const blockSelectionKey = new PluginKey('jotion-block-selection');
 
+type Json = { attrs?: Record<string, unknown>; content?: Json[]; [k: string]: unknown };
+
+/** Kopie ohne Block-IDs (die IDs vergibt der Editor für die Kopie neu). */
+function stripIds(json: Json): Json {
+  const { attrs, content, ...rest } = json;
+  return {
+    ...rest,
+    ...(attrs ? { attrs: { ...attrs, id: null } } : {}),
+    ...(content ? { content: content.map(stripIds) } : {}),
+  };
+}
+
+const LIST_ITEMS = new Set(['listItem', 'taskItem']);
+
+/**
+ * Dupliziert den Block mit dem Cursor (in Listen den ganzen Listenpunkt) bzw. alle markierten
+ * Blöcke und setzt die Kopie direkt darunter (Strg/⌘ + D wie in Notion).
+ */
+export function duplicateBlocks(state: EditorState) {
+  const sel = state.selection;
+  const schema = state.schema;
+  if (sel instanceof BlockRangeSelection) {
+    const json = (state.doc.slice(sel.from, sel.to).content.toJSON() ?? []) as Json[];
+    const copy = Fragment.fromJSON(schema, json.map(stripIds));
+    const tr = state.tr.insert(sel.to, copy);
+    const next = blockRangeBetween(tr.doc, sel.to, sel.to + copy.size);
+    if (next) tr.setSelection(next);
+    return tr;
+  }
+  const $from = sel.$from;
+  if ($from.depth < 1) return null;
+  let depth = $from.depth;
+  if (depth > 1 && LIST_ITEMS.has($from.node(depth - 1).type.name)) depth -= 1;
+  const node = $from.node(depth);
+  const end = $from.after(depth);
+  const copy = schema.nodeFromJSON(stripIds(node.toJSON() as Json));
+  const tr = state.tr.insert(end, copy);
+  // Cursor an dieselbe Stelle in der Kopie
+  const offset = sel.from - $from.before(depth);
+  tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(end + offset, tr.doc.content.size))));
+  return tr;
+}
+
 /** Hebt ausgewählte Blöcke hervor; Escape hebt die Auswahl auf. */
 export const BlockSelection = Extension.create({
   name: 'blockSelection',
   addKeyboardShortcuts() {
     return {
+      'Mod-d': ({ editor }) => {
+        if (!editor.isEditable) return false;
+        const tr = duplicateBlocks(editor.state);
+        if (!tr) return false;
+        editor.view.dispatch(tr.scrollIntoView());
+        return true;
+      },
       Escape: ({ editor }) => {
         const sel = editor.state.selection;
         if (!(sel instanceof BlockRangeSelection)) return false;

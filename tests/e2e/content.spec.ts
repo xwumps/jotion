@@ -375,13 +375,144 @@ test('Seitenmenü: Verschieben nach … und Rückgängig', async () => {
   await page.keyboard.type('Wird gleich zurückgenommen');
   await saved();
   await page.getByRole('button', { name: 'Seitenoptionen' }).click();
+  // Wiederherstellen ist ausgegraut, solange nichts zurückgenommen wurde
+  await expect(page.getByTestId('page-redo')).toBeDisabled();
   await page.getByTestId('page-undo').click();
   await expect(editor()).not.toContainText('zurückgenommen');
+  // Das Menü bleibt offen, Wiederherstellen holt den Text zurück
+  await page.getByTestId('page-redo').click();
+  await expect(editor()).toContainText('Wird gleich zurückgenommen');
+  await page.getByTestId('page-undo').click();
+  await expect(editor()).not.toContainText('zurückgenommen');
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Seitenoptionen' }).click();
   await page.getByTestId('page-move-to').click();
   await page.getByTestId('quick-search-input').fill('Umzugsziel');
   await page.getByTestId('quick-search-result').filter({ hasText: 'Umzugsziel' }).first().click();
   await expect(page.getByRole('navigation', { name: 'Pfad' })).toContainText('Umzugsziel');
+});
+
+const treeRow = (title: string) => page.locator(`[data-testid="tree-item"][data-title="${title}"]`);
+const treeLink = (title: string) => treeRow(title).locator('[data-tree-link]');
+
+test('Seitenleiste per Tastatur: Pfeile, F2, Strg+D, Verschieben, Strg+Entf mit Rückgängig', async () => {
+  const id = Date.now().toString(36).slice(-5);
+  const a = `Taste A ${id}`;
+  const b = `Taste B ${id}`;
+  await newTeamPage(a);
+  await saved();
+  // Klick auf den Eintrag setzt den Fokus, die Pfeile wandern durch den Baum
+  await treeLink(a).click();
+  await expect(treeLink(a)).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(treeLink(a)).not.toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(treeLink(a)).toBeFocused();
+
+  // F2: direkt in der Seitenleiste umbenennen
+  await page.keyboard.press('F2');
+  await page.getByTestId('tree-rename').fill(b);
+  await page.keyboard.press('Enter');
+  await expect(treeRow(b)).toBeVisible();
+  await expect(page).toHaveTitle(`${b} | Jotion`);
+  await expect(treeLink(b)).toBeFocused();
+
+  // Strg+Shift+↑ verschiebt die Seite vor ihr Geschwister
+  const titles = () =>
+    page
+      .getByTestId('section-TEAM')
+      .locator(':scope [role="tree"] > [role="treeitem"] > [data-testid="tree-item"]')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('data-title')));
+  const before = (await titles()).indexOf(b);
+  expect(before).toBeGreaterThan(0);
+  await page.keyboard.press('Control+Shift+ArrowUp');
+  await expect.poll(async () => (await titles()).indexOf(b)).toBe(before - 1);
+
+  // Strg+D dupliziert, ohne die Seite zu wechseln
+  const url = page.url();
+  await treeLink(b).focus();
+  await page.keyboard.press('Control+d');
+  await expect(treeRow(`${b} (Kopie)`)).toBeVisible();
+  expect(page.url()).toBe(url);
+
+  // Strg+Entf legt sie in den Papierkorb, „Rückgängig“ im Hinweis holt sie zurück
+  await treeLink(b).focus();
+  await page.keyboard.press('Control+Delete');
+  await expect(treeRow(b)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(treeRow(b)).toBeVisible();
+});
+
+test('Seitenleiste: Doppelklick benennt um, Menü mit Umbenennen, Duplizieren, Verschieben', async () => {
+  const id = Date.now().toString(36).slice(-5);
+  const a = `Doppel ${id}`;
+  await newTeamPage(a);
+  await saved();
+  // Escape bricht das Umbenennen ab
+  await treeLink(a).dblclick();
+  await page.getByTestId('tree-rename').fill('Wird verworfen');
+  await page.keyboard.press('Escape');
+  await expect(treeRow(a)).toBeVisible();
+  // Über das Menü „⋯“
+  await treeRow(a).hover();
+  await treeRow(a).getByRole('button', { name: 'Weitere Aktionen' }).click();
+  await expect(page.getByTestId('page-item-duplicate')).toContainText('Strg+D');
+  await expect(page.getByTestId('page-item-move')).toBeVisible();
+  await expect(page.getByTestId('page-item-new-tab')).toBeVisible();
+  await page.getByTestId('page-item-rename').click();
+  await page.getByTestId('tree-rename').fill(`${a} neu`);
+  await page.keyboard.press('Enter');
+  await expect(treeRow(`${a} neu`)).toBeVisible();
+});
+
+test('Editor: Strg+D dupliziert den Block', async () => {
+  await newTeamPage('Block doppelt');
+  await page.keyboard.type('Zeile eins');
+  await page.keyboard.press('Control+d');
+  await expect(editor().locator('p', { hasText: 'Zeile eins' })).toHaveCount(2);
+  // Der Cursor steht in der Kopie: Tippen landet in der zweiten Zeile
+  await page.keyboard.type(' kopiert');
+  await expect(editor().locator('p').nth(1)).toHaveText('Zeile eins kopiert');
+});
+
+test('Globale Kürzel: Übersicht, Theme, übergeordnete Seite, neue Seite', async () => {
+  const ws = workspaceUrl.split('/')[2]!;
+  const parent = await page.request.post(`/api/workspaces/${ws}/pages`, {
+    data: { title: 'Kürzel Eltern', scope: 'TEAM' },
+  });
+  const { id: parentId } = (await parent.json()) as { id: string };
+  const child = await page.request.post(`/api/workspaces/${ws}/pages`, {
+    data: { title: 'Kürzel Kind', parentId },
+  });
+  const { id: childId } = (await child.json()) as { id: string };
+  await page.goto(`${workspaceUrl}/p/${childId}`);
+  await expect(page).toHaveTitle('Kürzel Kind | Jotion');
+
+  // Strg+/ zeigt die Übersicht mit Abschnitten
+  await page.keyboard.press('Control+/');
+  const list = page.getByTestId('shortcuts-list');
+  await expect(list).toContainText('Seitenleiste');
+  await expect(list).toContainText('Block duplizieren');
+  await page.keyboard.press('Escape');
+
+  // Strg+Shift+L wechselt hell und dunkel
+  const dark = () => page.evaluate(() => document.documentElement.classList.contains('dark'));
+  const wasDark = await dark();
+  await page.keyboard.press('Control+Shift+L');
+  await expect.poll(dark).toBe(!wasDark);
+  await page.keyboard.press('Control+Shift+L');
+  await expect.poll(dark).toBe(wasDark);
+
+  // Strg+Shift+U springt zur übergeordneten Seite
+  await page.keyboard.press('Control+Shift+U');
+  await expect(page).toHaveTitle('Kürzel Eltern | Jotion');
+  expect(page.url()).toContain(parentId);
+
+  // Strg+Alt+N legt eine neue private Seite an
+  const before = page.url();
+  await page.keyboard.press('Control+Alt+N');
+  await expect(page).not.toHaveURL(before);
+  await expect(page.getByTestId('page-title')).toHaveValue('');
 });
 
 test('Knöpfe zeigen beim Drücken einen dunkleren Hintergrund', async () => {

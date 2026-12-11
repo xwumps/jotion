@@ -23,6 +23,7 @@ import {
   Trash2,
   Type,
   Undo2,
+  Redo2,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -35,7 +36,8 @@ import { invalidateTree } from '@/lib/hooks';
 import { toast } from 'sonner';
 import { pageHref, relativeTime } from '@/lib/format';
 import { usePageActions } from '@/lib/hooks';
-import { undoInPage } from '@/lib/editor-registry';
+import { historyState, redoInPage, undoInPage } from '@/lib/editor-registry';
+import { useKbd } from '@/lib/keys';
 import { pickPage } from '@/lib/quick-search-store';
 import { toggleSidebar } from '@/lib/sidebar-store';
 import { useIsTouch } from '@/lib/touch';
@@ -111,9 +113,45 @@ export function PageTopbar({ page }: { page: PageDto }) {
   const canUndo =
     page.kind !== 'DATABASE' && !page.deletedAt && !page.settings.locked && page.canEdit;
   const canMove = page.level === 'full' && (page.kind === 'PAGE' || page.kind === 'DATABASE');
+  const kbd = useKbd();
+  const [hist, setHist] = useState({ undo: false, redo: false });
+  const refreshHist = () => setHist(historyState(page.id));
   const undo = () => {
     if (!undoInPage(page.id)) toast.message(t('nothingToUndo'));
+    refreshHist();
   };
+  const redo = () => {
+    if (!redoInPage(page.id)) toast.message(t('nothingToRedo'));
+    refreshHist();
+  };
+  const historyButtons = (big: boolean) => (
+    <div className={cn(big ? 'grid grid-cols-2 gap-3 mb-3' : 'flex gap-1 px-1 pb-1')}>
+      {(
+        [
+          ['undo', Undo2, undo, hist.undo, 'Mod+Z'],
+          ['redo', Redo2, redo, hist.redo, 'Mod+Shift+Z'],
+        ] as const
+      ).map(([key, Icon, run, can, keys]) => (
+        <button
+          key={key}
+          type="button"
+          onClick={run}
+          disabled={!can}
+          title={`${t(key)} (${kbd(keys)})`}
+          className={cn(
+            'flex min-w-0 items-center justify-center gap-1 disabled:opacity-40',
+            big
+              ? 'h-12 rounded-xl bg-bg text-[16px] active:bg-pressed'
+              : 'h-8 flex-auto rounded-md px-1 text-[14px] hover:bg-hover',
+          )}
+          data-testid={`${big ? 'sheet' : 'page'}-${key}`}
+        >
+          <Icon className={cn('shrink-0', big ? 'size-5' : 'size-4')} />
+          <span className="truncate">{t(key)}</span>
+        </button>
+      ))}
+    </div>
+  );
   const moveTo = async () => {
     setSheetOpen(false);
     const target = await pickPage();
@@ -211,7 +249,10 @@ export function PageTopbar({ page }: { page: PageDto }) {
             <IconButton
               aria-label={t('menu')}
               className="size-7"
-              onClick={() => setSheetOpen(true)}
+              onClick={() => {
+                refreshHist();
+                setSheetOpen(true);
+              }}
               data-testid="page-menu-sheet-trigger"
             >
               <MoreHorizontal />
@@ -278,20 +319,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
                 </label>
               ))}
             </SheetGroup>
-            {canUndo && (
-              <SheetGroup>
-                <SheetItem
-                  icon={Undo2}
-                  onClick={() => {
-                    setSheetOpen(false);
-                    undo();
-                  }}
-                  testId="sheet-undo"
-                >
-                  {t('undo')}
-                </SheetItem>
-              </SheetGroup>
-            )}
+            {canUndo && historyButtons(true)}
             <SheetGroup>
               <SheetItem
                 icon={Star}
@@ -368,13 +396,19 @@ export function PageTopbar({ page }: { page: PageDto }) {
               </SheetItem>
             </SheetGroup>
           </Sheet>
-          <Menu>
+          <Menu onOpenChange={(o) => o && refreshHist()}>
             <MenuTrigger asChild>
               <IconButton aria-label={t('menu')} className={cn('size-7', touch && 'hidden')}>
                 <MoreHorizontal />
               </IconButton>
             </MenuTrigger>
-            <MenuContent align="end" className="w-[260px]">
+            <MenuContent align="end" className="w-[280px]">
+              {canUndo && (
+                <>
+                  {historyButtons(false)}
+                  <MenuSeparator />
+                </>
+              )}
               <MenuLabel>{t('style')}</MenuLabel>
               <div className="grid grid-cols-3 gap-1 px-1 pb-1">
                 {FONTS.map((f) => (
@@ -428,11 +462,6 @@ export function PageTopbar({ page }: { page: PageDto }) {
                 {t('showBacklinks')}
               </MenuCheckboxItem>
               <MenuSeparator />
-              {canUndo && (
-                <MenuItem icon={Undo2} shortcut="Strg+Z" onSelect={undo} data-testid="page-undo">
-                  {t('undo')}
-                </MenuItem>
-              )}
               <MenuItem icon={Link2} onSelect={() => void copyLink()}>
                 {t('copyLink')}
               </MenuItem>

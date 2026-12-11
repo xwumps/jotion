@@ -67,17 +67,7 @@ function PageBody({ page }: { page: PageDto }) {
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const editorRef = useRef<PageEditorHandle>(null);
 
-  // Strg/Cmd+P öffnet die Druckansicht (gleiche Daten, statisch, mit Druckoptionen)
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'p') {
-        e.preventDefault();
-        router.push(`/print/${page.id}`);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [router, page.id]);
+  // Strg/Cmd+P (Druckansicht) steckt in lib/shortcuts.ts
 
   return (
     <div className="flex min-h-full flex-col">

@@ -19,7 +19,7 @@ import { cn } from '@jotion/ui';
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import {
   createContext,
   useCallback,
@@ -32,6 +32,8 @@ import {
 } from 'react';
 import { pageHref } from '@/lib/format';
 import { useChildren, usePageActions } from '@/lib/hooks';
+import { isMod } from '@/lib/keys';
+import { usePageCommands } from '@/lib/page-commands';
 import { useLongPress } from '@/lib/touch';
 import { applySection, useSectionPref } from '@/lib/section-prefs';
 import { useExpanded } from '@/lib/use-expanded';
@@ -56,6 +58,7 @@ interface TreeCtx {
   dragId: string | null;
   target: DropTarget | null;
   register: (node: PageTreeNodeDto) => void;
+  nodeOf: (id: string) => PageTreeNodeDto | undefined;
 }
 
 const Ctx = createContext<TreeCtx | null>(null);
@@ -72,7 +75,9 @@ export function PageTreeDnd({ ws, children }: { ws: string; children: ReactNode 
   // 1.2: nur Maus und Tastatur ziehen; auf Touch-Geräten scrollt der Finger, langes Drücken öffnet das Menü
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor),
+    useSensor(KeyboardSensor, {
+      keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter'] },
+    }),
   );
 
   const register = useCallback((node: PageTreeNodeDto) => {
@@ -134,9 +139,10 @@ export function PageTreeDnd({ ws, children }: { ws: string; children: ReactNode 
     }
   };
 
+  const nodeOf = useCallback((id: string) => nodes.current.get(id), []);
   const ctx = useMemo<TreeCtx>(
-    () => ({ ws, activePageId: params.pageId, expanded, toggle, dragId, target, register }),
-    [ws, params.pageId, expanded, toggle, dragId, target, register],
+    () => ({ ws, activePageId: params.pageId, expanded, toggle, dragId, target, register, nodeOf }),
+    [ws, params.pageId, expanded, toggle, dragId, target, register, nodeOf],
   );
   const dragged = dragId ? nodes.current.get(dragId) : undefined;
 
@@ -254,11 +260,30 @@ export function TreeSection({
   );
 }
 
+/** Sichtbare Seiteneinträge der Seitenleiste in Lesereihenfolge (für die Pfeiltasten). */
+function visibleRows(from: HTMLElement): HTMLElement[] {
+  const root = from.closest('aside') ?? document;
+  return [...root.querySelectorAll<HTMLElement>('[data-testid="tree-item"]')].filter(
+    (el) => el.offsetParent !== null,
+  );
+}
+
+/** Fokus auf den Titel-Link eines Eintrags (dort greifen die Tasten des Eintrags). */
+function focusRow(row: Element | null | undefined) {
+  row?.querySelector<HTMLElement>('[data-tree-link]')?.focus();
+}
+
+/** Zeile eines Eintrags aus seinem treeitem-Element. */
+const rowOf = (item: Element | null | undefined) =>
+  item?.querySelector(':scope > [data-testid="tree-item"]') ?? null;
+
 function TreeItem({ node, depth }: { node: PageTreeNodeDto; depth: number }) {
   const t = useTranslations('sidebar');
   const tc = useTranslations('common');
-  const { ws, activePageId, expanded, toggle, dragId, target, register } = useTree();
-  const { create } = usePageActions(ws);
+  const { ws, activePageId, expanded, toggle, dragId, target, register, nodeOf } = useTree();
+  const { create, update, move } = usePageActions(ws);
+  const cmd = usePageCommands(ws);
+  const router = useRouter();
   const open = expanded.has(node.id);
   const children = useChildren(node.id, open);
   const drag = useDraggable({ id: node.id, data: { node } });
@@ -268,10 +293,83 @@ function TreeItem({ node, depth }: { node: PageTreeNodeDto; depth: number }) {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const longPress = useLongPress(() => setMenuOpen(true));
+  const [renaming, setRenaming] = useState(false);
+  const rowRef = useRef<HTMLDivElement | null>(null);
 
   const isTarget = target?.kind === 'row' && target.id === node.id;
   const active = activePageId === node.id;
   const indent = 8 + depth * 14;
+
+  // Nach dem Schließen eines Menüs holt Radix den Fokus zurück; erst danach umbenennen
+  const startRename = () => setTimeout(() => setRenaming(true), 0);
+  const finishRename = (title: string | null) => {
+    setRenaming(false);
+    if (title !== null && title.trim() !== node.title)
+      update.mutate({ id: node.id, title: title.trim() });
+    setTimeout(() => focusRow(rowRef.current), 0);
+  };
+
+  /** Verschiebt die Seite vor bzw. hinter das vorige bzw. nächste Geschwister. */
+  const moveAmongSiblings = (dir: -1 | 1) => {
+    const item = rowRef.current?.parentElement;
+    let sib = dir < 0 ? item?.previousElementSibling : item?.nextElementSibling;
+    while (sib && sib.getAttribute('role') !== 'treeitem')
+      sib = dir < 0 ? sib.previousElementSibling : sib.nextElementSibling;
+    const sibId = sib?.getAttribute('data-id');
+    const other = sibId ? nodeOf(sibId) : undefined;
+    if (!other) return;
+    move.mutate({
+      id: node.id,
+      parentId: other.parentId,
+      scope: other.scope,
+      ...(dir < 0 ? { beforeId: other.id } : { afterId: other.id }),
+    });
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    // Nur Tasten des Eintrags selbst, nicht aus Menüs oder dem Umbenennen-Feld
+    if (renaming || (e.target as HTMLElement).tagName === 'INPUT') return;
+    const row = rowRef.current;
+    if (!row) return;
+    const rows = visibleRows(row);
+    const i = rows.indexOf(row);
+    const handled = () => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    if (isMod(e) && e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      handled();
+      moveAmongSiblings(e.key === 'ArrowUp' ? -1 : 1);
+    } else if (e.key === 'ArrowDown' && !e.altKey) {
+      handled();
+      focusRow(rows[i + 1]);
+    } else if (e.key === 'ArrowUp' && !e.altKey) {
+      handled();
+      focusRow(rows[i - 1]);
+    } else if (e.key === 'ArrowRight') {
+      handled();
+      if (!open) toggle(node.id, true);
+      else focusRow(rowOf(row.parentElement?.querySelector('[role="group"] > [role="treeitem"]')));
+    } else if (e.key === 'ArrowLeft') {
+      handled();
+      if (open) toggle(node.id, false);
+      else focusRow(rowOf(row.parentElement?.parentElement?.closest('[role="treeitem"]')));
+    } else if (e.key === 'F2') {
+      handled();
+      setRenaming(true);
+    } else if (isMod(e) && !e.shiftKey && e.key.toLowerCase() === 'd') {
+      handled();
+      void cmd.duplicate(node.id, false);
+    } else if (isMod(e) && (e.key === 'Delete' || e.key === 'Backspace')) {
+      handled();
+      // Fokus vorher auf den Nachbarn, der Eintrag verschwindet gleich
+      focusRow(rows[i + 1] ?? rows[i - 1]);
+      cmd.trashWithUndo(node.id);
+    } else if (e.key === 'Enter' && (e.target as HTMLElement) === row) {
+      handled();
+      router.push(pageHref(ws, node.id));
+    }
+  };
 
   return (
     <div
@@ -279,19 +377,28 @@ function TreeItem({ node, depth }: { node: PageTreeNodeDto; depth: number }) {
       aria-expanded={open}
       aria-selected={active}
       aria-label={node.title || tc('untitled')}
+      data-id={node.id}
     >
       <div
         ref={(el) => {
           drag.setNodeRef(el);
           drop.setNodeRef(el);
+          rowRef.current = el;
         }}
         {...drag.listeners}
         {...drag.attributes}
         {...longPress}
+        // Tab landet auf dem Titel-Link, nicht zusätzlich auf der Zeile
+        tabIndex={-1}
+        onKeyDown={(e) => {
+          onKeyDown(e);
+          if (!e.defaultPrevented) drag.listeners?.onKeyDown?.(e);
+        }}
         role="presentation"
         className={cn(
           'group relative flex h-[30px] items-center touch:h-10 touch:select-none touch:[-webkit-touch-callout:none] gap-1 rounded-md pr-1 text-[14px] text-fg-muted transition-colors',
           active ? 'bg-active font-medium text-fg' : 'hover:bg-hover',
+          'has-[[data-tree-link]:focus-visible]:ring-2 has-[[data-tree-link]:focus-visible]:ring-accent/60',
           dragId === node.id && 'opacity-40',
           isTarget && target.position === 'inside' && 'bg-accent/15',
         )}
@@ -336,18 +443,35 @@ function TreeItem({ node, depth }: { node: PageTreeNodeDto; depth: number }) {
             )}
           />
         </button>
-        <Link
-          href={pageHref(ws, node.id)}
-          className="min-w-0 flex-1 truncate py-1"
-          draggable={false}
-        >
-          {node.title || <span className="text-fg-subtle">{tc('untitled')}</span>}
-        </Link>
+        {renaming ? (
+          <RenameInput initial={node.title} onDone={finishRename} />
+        ) : (
+          <Link
+            href={pageHref(ws, node.id)}
+            className="min-w-0 flex-1 truncate rounded-sm py-1 outline-none"
+            draggable={false}
+            data-tree-link
+            // Safari fokussiert Links beim Klicken nicht; die Tasten sollen danach trotzdem greifen
+            onClick={(e) => e.currentTarget.focus()}
+            onDoubleClick={(e) => {
+              e.preventDefault();
+              setRenaming(true);
+            }}
+          >
+            {node.title || <span className="text-fg-subtle">{tc('untitled')}</span>}
+          </Link>
+        )}
         <div
           className="flex items-center opacity-0 group-hover:opacity-100 has-[[data-state=open]]:opacity-100 touch:opacity-100"
           onPointerDown={(e) => e.stopPropagation()}
         >
-          <PageItemMenu ws={ws} node={node} open={menuOpen} onOpenChange={setMenuOpen} />
+          <PageItemMenu
+            ws={ws}
+            node={node}
+            open={menuOpen}
+            onOpenChange={setMenuOpen}
+            onRename={startRename}
+          />
           <IconButton
             aria-label={t('addSubpage')}
             onClick={() => {
@@ -375,6 +499,45 @@ function TreeItem({ node, depth }: { node: PageTreeNodeDto; depth: number }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** Eingabefeld zum Umbenennen direkt in der Seitenleiste (Enter speichert, Escape bricht ab). */
+function RenameInput({
+  initial,
+  onDone,
+}: {
+  initial: string;
+  onDone: (title: string | null) => void;
+}) {
+  const t = useTranslations('sidebar');
+  const ref = useRef<HTMLInputElement>(null);
+  const done = useRef(false);
+  const finish = (v: string | null) => {
+    if (done.current) return;
+    done.current = true;
+    onDone(v);
+  };
+  useEffect(() => {
+    ref.current?.focus();
+    ref.current?.select();
+  }, []);
+  return (
+    <input
+      ref={ref}
+      defaultValue={initial}
+      aria-label={t('rename')}
+      maxLength={500}
+      className="min-w-0 flex-1 rounded-sm bg-bg px-1 py-0.5 text-[14px] text-fg shadow-[0_0_0_1px_var(--border)] outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
+      data-testid="tree-rename"
+      onPointerDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') finish(e.currentTarget.value);
+        if (e.key === 'Escape') finish(null);
+      }}
+      onBlur={(e) => finish(e.currentTarget.value)}
+    />
   );
 }
 
