@@ -352,8 +352,14 @@ test('Seitenleiste: Abschnitt sortieren, kürzen und „Mehr“ öffnen', async 
   await expect(panel).toBeVisible();
   expect(await panel.getByTestId('section-panel-item').count()).toBeGreaterThan(5);
   await panel.getByTestId('section-panel-search').fill('Rückziel');
-  await expect(panel.getByTestId('section-panel-item')).toHaveCount(1);
-  await panel.getByTestId('section-panel-item').click();
+  // Nur Treffer mit dem Suchbegriff (bei wiederholten Läufen kann es mehrere geben)
+  await expect(panel.getByTestId('section-panel-item').first()).toHaveText('Rückziel');
+  expect(
+    await panel
+      .getByTestId('section-panel-item')
+      .evaluateAll((els) => els.every((e) => e.textContent === 'Rückziel')),
+  ).toBe(true);
+  await panel.getByTestId('section-panel-item').first().click();
   await expect(page).toHaveTitle('Rückziel | Jotion');
   await expect(panel).toHaveCount(0);
   // Bleibt nach dem Neuladen erhalten (im Browser gespeichert); danach zurücksetzen
