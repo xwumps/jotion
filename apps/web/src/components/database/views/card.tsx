@@ -124,11 +124,13 @@ export function Card({
       ) : null}
       <div className={cn('flex flex-col gap-1', size === 'small' ? 'px-2 py-1.5' : 'px-2.5 py-2')}>
         <div className="flex min-w-0 items-center gap-1.5 text-[14px] font-medium">
-          {row.icon ? (
-            <PageIcon icon={row.icon} size={16} />
-          ) : (
-            preview === 'none' && <FileText className="size-4 shrink-0 text-fg-subtle" />
-          )}
+          <span data-row-icon className="contents">
+            {row.icon ? (
+              <PageIcon icon={row.icon} size={16} />
+            ) : (
+              preview === 'none' && <FileText className="size-4 shrink-0 text-fg-subtle" />
+            )}
+          </span>
           <span className={cn('min-w-0 break-words', !row.title && 'text-fg-subtle')}>
             {row.title || t('untitled')}
           </span>

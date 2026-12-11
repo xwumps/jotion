@@ -277,6 +277,49 @@ export function ViewSettings({
           })}
         </div>
         <fieldset disabled={!editable || db.locked} className="disabled:opacity-60">
+          {/* Wie in Notion direkt unter dem Layout: Darstellung und wie Einträge öffnen */}
+          {view.type === 'table' && (
+            <>
+              <Row label={t('verticalLines')}>
+                <Toggle
+                  checked={cfg.verticalLines !== false}
+                  onChange={(v) => saveConfig({ verticalLines: v })}
+                  testId="opt-vertical-lines"
+                />
+              </Row>
+              <Row label={t('wrapAll')}>
+                <Toggle
+                  checked={cfg.wrapCells}
+                  onChange={(v) => saveConfig({ wrapCells: v })}
+                  testId="opt-wrap-all"
+                />
+              </Row>
+            </>
+          )}
+          {view.type !== 'chart' && (
+            <>
+              {view.type !== 'table' && (
+                <Row label={t('showPageIcon')}>
+                  <Toggle
+                    checked={cfg.showPageIcon !== false}
+                    onChange={(v) => saveConfig({ showPageIcon: v })}
+                    testId="opt-page-icon"
+                  />
+                </Row>
+              )}
+              <Row label={t('openPagesIn')}>
+                <Select
+                  value={cfg.openPagesIn ?? 'side'}
+                  onChange={(v) => saveConfig({ openPagesIn: v as ViewConfig['openPagesIn'] })}
+                  options={(['side', 'center', 'full'] as const).map((o) => ({
+                    value: o,
+                    label: t(`openIn.${o}`),
+                  }))}
+                  testId="opt-open-in"
+                />
+              </Row>
+            </>
+          )}
           {view.type !== 'calendar' && view.type !== 'chart' && (
             <>
               <Heading>{t('grouping')}</Heading>

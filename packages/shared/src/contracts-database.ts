@@ -1095,6 +1095,9 @@ export interface ChartDataDto {
   range: { from: string; to: string } | null;
 }
 
+export const OPEN_PAGES_IN = ['side', 'center', 'full'] as const;
+export type OpenPagesIn = (typeof OPEN_PAGES_IN)[number];
+
 export const viewConfigSchema = z
   .object({
     filter: filterSchema.nullable().default(null),
@@ -1105,6 +1108,12 @@ export const viewConfigSchema = z
     frozenColumns: z.number().int().min(0).max(5).default(1),
     calculations: z.record(z.string(), z.enum(CALCULATIONS)).default({}),
     wrapCells: z.boolean().default(false),
+    /** Tabelle: senkrechte Linien zwischen den Spalten */
+    verticalLines: z.boolean().default(true),
+    /** Seitensymbol vor dem Titel anzeigen */
+    showPageIcon: z.boolean().default(true),
+    /** Einträge öffnen als Seitenvorschau rechts, Fenster in der Mitte oder ganze Seite */
+    openPagesIn: z.enum(OPEN_PAGES_IN).default('side'),
     // Phase 5: Gruppierung und typspezifische Einstellungen
     groupBy: groupBySchema.nullable().default(null),
     /** Zweite Ebene (Swimlanes im Board, Untergruppen in Liste und Tabelle) */

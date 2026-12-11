@@ -3,6 +3,7 @@
 import * as D from '@radix-ui/react-dialog';
 import { useQueryClient } from '@tanstack/react-query';
 import { ChevronsRight, Maximize2 } from 'lucide-react';
+import { cn } from '@jotion/ui';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRef } from 'react';
@@ -24,11 +25,14 @@ export function RowPeek({
   dataId,
   rowId,
   onClose,
+  variant = 'side',
 }: {
   databaseId: string;
   dataId: string;
   rowId: string;
   onClose: () => void;
+  /** side: Seitenvorschau rechts, center: Fenster in der Mitte (Ansichtsoption) */
+  variant?: 'side' | 'center';
 }) {
   const t = useTranslations('database');
   const tp = useTranslations('page');
@@ -40,10 +44,19 @@ export function RowPeek({
   const editable = Boolean(page.data && !page.data.deletedAt && !page.data.settings.locked);
 
   return (
-    <D.Root open onOpenChange={(o) => !o && onClose()} modal={false}>
+    <D.Root open onOpenChange={(o) => !o && onClose()} modal={variant === 'center'}>
       <D.Portal>
+        {variant === 'center' && (
+          <D.Overlay className="jt-overlay fixed inset-0 z-40 bg-black/40" />
+        )}
         <D.Content
-          className="fixed bottom-0 right-0 top-0 z-40 flex w-[min(640px,100vw)] flex-col border-l border-border bg-bg shadow-popover outline-none"
+          className={cn(
+            'z-40 flex flex-col bg-bg shadow-popover outline-none',
+            variant === 'center'
+              ? 'fixed left-1/2 top-[6vh] h-[88vh] w-[min(900px,96vw)] -translate-x-1/2 overflow-hidden rounded-xl'
+              : 'fixed bottom-0 right-0 top-0 w-[min(640px,100vw)] border-l border-border',
+          )}
+          data-variant={variant}
           onInteractOutside={(e) => {
             // Klicks in Popovers (Zelleneditoren) schließen den Peek nicht
             const target = e.target as HTMLElement | null;

@@ -386,3 +386,8 @@ html {
 .dark .jt-card:is(:active, .jt-tapped) {
   background-color: color-mix(in srgb, var(--bg-elevated) 90%, #fff);
 }
+
+/* Ansichtsoption "Seitensymbol anzeigen" aus */
+[data-hide-icons] [data-row-icon] {
+  display: none;
+}
