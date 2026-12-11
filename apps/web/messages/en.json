@@ -543,8 +543,8 @@
       "tomorrow": "Tomorrow",
       "yesterday": "Yesterday",
       "newPage": "New page",
-      "newSubpage": "New sub-page \"{title}\"",
-      "newPrivatePage": "New page \"{title}\" in Private",
+      "newSubpage": "New sub-page “{title}”",
+      "newPrivatePage": "New page “{title}” in Private",
       "privateHint": "Private"
     }
   },
