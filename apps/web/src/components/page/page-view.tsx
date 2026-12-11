@@ -18,7 +18,8 @@ import { PageIcon } from './page-icon';
 import { PageTopbar } from './page-topbar';
 import { TitleEditor } from './title-editor';
 import { DatabaseView } from '../database/database-view';
-import { RowProperties } from '../database/row-properties';
+import { RowEmptyHint, RowProperties } from '../database/row-properties';
+import { Backlinks } from './backlinks';
 
 export function PageView({ pageId }: { pageId: string }) {
   const t = useTranslations('page');
@@ -240,8 +241,16 @@ function PageBody({ page }: { page: PageDto }) {
               />
             </div>
 
+            {page.kind !== 'DATABASE' && !page.settings.hideBacklinks && (
+              <Backlinks pageId={page.id} workspaceId={ws} />
+            )}
             {page.kind === 'DATABASE_ROW' && page.databaseId && (
-              <RowProperties databaseId={page.databaseId} rowId={page.id} editable={editable} />
+              <RowProperties
+                databaseId={page.databaseId}
+                rowId={page.id}
+                editable={editable}
+                onComment={canComment && comments ? () => comments.setOpen(true) : undefined}
+              />
             )}
             <div className="mt-2">
               {page.kind === 'DATABASE' ? (
@@ -252,6 +261,11 @@ function PageBody({ page }: { page: PageDto }) {
                   page={page}
                   editable={editable}
                   onComment={canComment ? comments?.startComment : undefined}
+                  emptyHint={
+                    page.kind === 'DATABASE_ROW' && page.databaseId ? (
+                      <RowEmptyHint databaseId={page.databaseId} workspaceId={ws} />
+                    ) : undefined
+                  }
                 />
               )}
             </div>

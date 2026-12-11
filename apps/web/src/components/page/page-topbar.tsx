@@ -8,6 +8,7 @@ import {
   ArrowRight,
   PanelLeft,
   ArrowRightLeft,
+  ArrowUpLeft,
   Copy,
   Download,
   History,
@@ -235,6 +236,13 @@ export function PageTopbar({ page }: { page: PageDto }) {
                 onCheckedChange={(v) => setSetting({ locked: v })}
               >
                 {t('lock')}
+              </MenuCheckboxItem>
+              <MenuCheckboxItem
+                icon={ArrowUpLeft}
+                checked={!page.settings.hideBacklinks}
+                onCheckedChange={(v) => setSetting({ hideBacklinks: !v })}
+              >
+                {t('showBacklinks')}
               </MenuCheckboxItem>
               <MenuSeparator />
               <MenuItem icon={Link2} onSelect={() => void copyLink()}>

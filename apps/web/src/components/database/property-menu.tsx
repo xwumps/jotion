@@ -64,15 +64,18 @@ function Item({
 export function TypeList({
   current,
   onPick,
+  simpleOnly,
 }: {
   current?: string;
   onPick: (t: CreatablePropertyType) => void;
+  /** Ohne Relation, Rollup und Formel (die brauchen erst Einstellungen) */
+  simpleOnly?: boolean;
 }) {
   const t = useTranslations('database');
   return (
     <div className="max-h-[320px] overflow-y-auto p-1" data-testid="type-list">
       {CREATABLE_PROPERTY_TYPES.filter(
-        (type) => !current || !['relation', 'rollup', 'formula'].includes(type),
+        (type) => (!current && !simpleOnly) || !['relation', 'rollup', 'formula'].includes(type),
       ).map((type) => (
         <Item
           key={type}

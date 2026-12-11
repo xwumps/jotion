@@ -50,8 +50,10 @@ import {
   Globe,
   ImageIcon,
   Lock,
+  Maximize2,
   Music,
   Sigma,
+  X,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -73,6 +75,7 @@ import { formatBytes, uploadFile } from '@/lib/upload';
 import { PageIcon } from '../page/page-icon';
 import { useEditorPage } from './editor-context';
 import { isUploadActive } from './media-paste';
+import { Dialog, DialogClose, DialogContent } from '../ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 
 // ------------------------------------------------------------------ Hilfen
@@ -608,6 +611,7 @@ function EmbedView({ node, updateAttributes, editor, selected }: NodeViewProps) 
   const resolved = useMemo(() => resolveEmbed(node.attrs.url), [node.attrs.url]);
   const url = safeExternalUrl(node.attrs.url);
   const [height, setHeight] = useState<number>(node.attrs.height ?? resolved?.height ?? 400);
+  const [expanded, setExpanded] = useState(false);
   useEffect(
     () => setHeight(node.attrs.height ?? resolved?.height ?? 400),
     [node.attrs.height, resolved],
@@ -669,7 +673,10 @@ function EmbedView({ node, updateAttributes, editor, selected }: NodeViewProps) 
   return (
     <NodeViewWrapper className="my-1" data-type="embed" contentEditable={false}>
       <div
-        className={cn('relative overflow-hidden rounded-md', selected && 'jt-media-selected')}
+        className={cn(
+          'group/embed relative overflow-hidden rounded-md',
+          selected && 'jt-media-selected',
+        )}
         data-testid="embed"
       >
         <iframe
@@ -682,6 +689,32 @@ function EmbedView({ node, updateAttributes, editor, selected }: NodeViewProps) 
           className="block w-full border-0 bg-hover"
           style={{ height }}
         />
+        {/* Wie in Notion: Anbieter und Vergrößern oben rechts beim Darüberfahren */}
+        <div className="absolute right-2 top-2 flex items-center gap-1 opacity-0 transition-opacity group-hover/embed:opacity-100 focus-within:opacity-100 touch:opacity-100 print:hidden">
+          <span className="rounded-md bg-[rgba(15,15,15,0.6)] px-1.5 py-0.5 text-[12px] font-medium text-white">
+            {EMBED_NAMES[resolved.provider] ?? resolved.provider}
+          </span>
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex size-6 items-center justify-center rounded-md bg-[rgba(15,15,15,0.6)] text-white hover:bg-[rgba(15,15,15,0.8)]"
+            aria-label={t('embedOpen')}
+            title={t('embedOpen')}
+          >
+            <ExternalLink className="size-3.5" />
+          </a>
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            className="flex size-6 items-center justify-center rounded-md bg-[rgba(15,15,15,0.6)] text-white hover:bg-[rgba(15,15,15,0.8)]"
+            aria-label={t('embedExpand')}
+            title={t('embedExpand')}
+            data-testid="embed-expand"
+          >
+            <Maximize2 className="size-3.5" />
+          </button>
+        </div>
         {editor.isEditable && (
           <span className="jt-resize-bottom print:hidden" onPointerDown={startResize} aria-hidden />
         )}
@@ -692,9 +725,42 @@ function EmbedView({ node, updateAttributes, editor, selected }: NodeViewProps) 
         onChange={(c) => updateAttributes({ caption: c })}
         placeholder={t('captionPlaceholder')}
       />
+      <Dialog open={expanded} onOpenChange={setExpanded}>
+        <DialogContent
+          title={EMBED_NAMES[resolved.provider] ?? resolved.provider}
+          className="top-[4vh] flex h-[92vh] max-w-[min(1400px,calc(100vw-32px))] flex-col p-4 [&>div:last-child]:mt-3 [&>div:last-child]:min-h-0 [&>div:last-child]:flex-1"
+          data-testid="embed-dialog"
+        >
+          <DialogClose
+            className="absolute right-3 top-3 flex size-7 items-center justify-center rounded-md text-fg-muted hover:bg-hover active:bg-pressed"
+            aria-label={t('embedClose')}
+            data-testid="embed-dialog-close"
+          >
+            <X className="size-4" />
+          </DialogClose>
+          <iframe
+            src={resolved.src}
+            title={resolved.provider}
+            sandbox={EMBED_SANDBOX}
+            allow="fullscreen; picture-in-picture; encrypted-media; clipboard-write"
+            referrerPolicy="strict-origin-when-cross-origin"
+            className="block size-full rounded-md border-0 bg-hover"
+          />
+        </DialogContent>
+      </Dialog>
     </NodeViewWrapper>
   );
 }
+
+const EMBED_NAMES: Record<string, string> = {
+  youtube: 'YouTube',
+  vimeo: 'Vimeo',
+  figma: 'Figma',
+  googleMaps: 'Google Maps',
+  loom: 'Loom',
+  codepen: 'CodePen',
+  spotify: 'Spotify',
+};
 
 // ------------------------------------------------------------------ Inhaltsverzeichnis, Breadcrumb
 

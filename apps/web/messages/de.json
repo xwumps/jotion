@@ -93,7 +93,26 @@
     "newPage": "Neue Seite",
     "toggleSidebar": "Seitenleiste ein-/ausblenden",
     "back": "Zurück",
-    "forward": "Vor"
+    "forward": "Vor",
+    "section": {
+      "options": "Optionen für {section}",
+      "sort": "Sortieren",
+      "sorts": {
+        "manual": "Manuell",
+        "alpha": "Alphabetisch",
+        "edited": "Zuletzt bearbeitet"
+      },
+      "show": "Anzeigen",
+      "all": "Alle",
+      "items": "{count} Einträge",
+      "moveUp": "Abschnitt nach oben",
+      "moveDown": "Abschnitt nach unten",
+      "more": "Mehr",
+      "newPage": "Neue Seite",
+      "search": "Seite suchen …",
+      "noMatch": "Keine Treffer",
+      "close": "Schließen"
+    }
   },
   "trash": {
     "title": "Papierkorb",
@@ -167,7 +186,8 @@
     "uploadHint": "JPEG, PNG, WebP oder GIF, höchstens 10 MB",
     "moveToWorkspace": "Verschieben nach {name}",
     "moveWorkspaceConfirm": "Seite samt Unterseiten nach {name} verschieben? Freigaben für Personen, die dort nicht Mitglied sind, entfallen.",
-    "movedWorkspace": "Nach {name} verschoben"
+    "movedWorkspace": "Nach {name} verschoben",
+    "showBacklinks": "Rückverweise anzeigen"
   },
   "home": {
     "greetingMorning": "Guten Morgen",
@@ -546,7 +566,10 @@
       "newSubpage": "Neue Unterseite „{title}“",
       "newPrivatePage": "Neue Seite „{title}“ in Privat",
       "privateHint": "Privat"
-    }
+    },
+    "embedExpand": "Vergrößern",
+    "embedOpen": "Im Browser öffnen",
+    "embedClose": "Schließen"
   },
   "contentPrint": {
     "notFound": "Seite nicht gefunden oder kein Zugriff",
@@ -844,7 +867,19 @@
       "newOption": "Neue Option"
     },
     "row": {
-      "properties": "Eigenschaften"
+      "properties": "Eigenschaften",
+      "showMore": "{count, plural, one {# weitere Eigenschaft} other {# weitere Eigenschaften}}",
+      "hideMore": "{count, plural, one {# Eigenschaft ausblenden} other {# Eigenschaften ausblenden}}",
+      "addComment": "Kommentar hinzufügen",
+      "visibility": {
+        "title": "Sichtbarkeit auf der Seite",
+        "show": "Immer anzeigen",
+        "hide_empty": "Bei leerem Wert ausblenden",
+        "hide": "Immer ausblenden"
+      },
+      "backlinks": "{count, plural, one {# Rückverweis} other {# Rückverweise}}",
+      "emptyHint": "Drücke Enter für eine leere Seite oder",
+      "emptyTemplate": "erstelle eine Vorlage"
     },
     "peek": {
       "close": "Schließen",

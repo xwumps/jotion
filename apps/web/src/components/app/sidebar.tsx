@@ -1,8 +1,9 @@
 'use client';
 
+import type { PageIcon as PageIconValue } from '@jotion/shared';
 import { cn } from '@jotion/ui';
 import { Home, LayoutTemplate, PanelLeft, Search, SquarePen } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ComponentType } from 'react';
@@ -10,6 +11,7 @@ import { pageHref } from '@/lib/format';
 import { setMobileNav, useMobileNav } from '@/lib/mobile-nav-store';
 import { openQuickSearch } from '@/lib/quick-search-store';
 import { useFavorites, usePageActions, useRealtime, useRecent, useSidebar } from '@/lib/hooks';
+import { applySection, useSectionOrder, useSectionPref, type SectionId } from '@/lib/section-prefs';
 import { toggleSidebar, useSidebarCollapsed } from '@/lib/sidebar-store';
 import { PageIcon } from '../page/page-icon';
 import { PendingIcon } from '../ui/pending';
@@ -23,6 +25,7 @@ import { FeedbackDialog } from './feedback-dialog';
 import { ImportDialog } from './import-dialog';
 import { TrashDialog } from './trash-dialog';
 import { AccountMenu } from './account-menu';
+import { SectionMenu, SectionMore } from './section-menu';
 
 /** Runder Knopf oben in der Seitenleiste (Startseite, Vorlagen), wie in Notion */
 function Pill({
@@ -67,20 +70,34 @@ function Pill({
   );
 }
 
-/** "Kürzlich verwendet": zuletzt geöffnete Seiten, einklappbar */
-function RecentSection({ ws }: { ws: string }) {
-  const t = useTranslations('sidebar');
+/** Einfacher Abschnitt mit Seitenlinks (Favoriten, Kürzlich verwendet), einklappbar */
+function LinkSection({
+  id,
+  ws,
+  title,
+  items,
+  sortable,
+}: {
+  id: SectionId;
+  ws: string;
+  title: string;
+  items: { id: string; title: string; icon: PageIconValue | null; lastEditedAt?: string }[];
+  sortable: boolean;
+}) {
   const tc = useTranslations('common');
+  const locale = useLocale();
   const pathname = usePathname();
-  const recent = useRecent(ws);
+  const pref = useSectionPref(id);
   const [folded, setFolded] = useState(false);
-  const items = (recent.data ?? []).slice(0, 8);
   if (!items.length) return null;
+  const { visible, hidden } = applySection(items, pref, locale);
   return (
-    <div className="mt-3" data-testid="section-recent">
-      <SectionHeader title={t('recent')} folded={folded} onFold={() => setFolded((f) => !f)} />
+    <div className="mt-3" data-testid={`section-${id}`}>
+      <SectionHeader title={title} folded={folded} onFold={() => setFolded((f) => !f)}>
+        <SectionMenu id={id} title={title} sortable={sortable} className="ml-auto" />
+      </SectionHeader>
       {!folded &&
-        items.map((r) => {
+        visible.map((r) => {
           const active = pathname === pageHref(ws, r.id);
           return (
             <Link
@@ -96,13 +113,22 @@ function RecentSection({ ws }: { ws: string }) {
             </Link>
           );
         })}
+      {!folded && (
+        <SectionMore
+          id={id}
+          ws={ws}
+          title={title}
+          items={items}
+          hidden={hidden}
+          sortable={sortable}
+        />
+      )}
     </div>
   );
 }
 
 export function Sidebar({ ws }: { ws: string }) {
   const t = useTranslations('sidebar');
-  const tc = useTranslations('common');
   const pathname = usePathname();
   const sidebar = useSidebar(ws);
   const favorites = useFavorites(ws);
@@ -111,7 +137,8 @@ export function Sidebar({ ws }: { ws: string }) {
   const [importOpen, setImportOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [gallery, setGallery] = useState(false);
-  const [favFolded, setFavFolded] = useState(false);
+  const recent = useRecent(ws);
+  const order = useSectionOrder();
   const collapsed = useSidebarCollapsed();
   useRealtime(ws);
   // Phase 12: auf schmalen Bildschirmen ausklappbar, schließt beim Seitenwechsel
@@ -172,49 +199,52 @@ export function Sidebar({ ws }: { ws: string }) {
           />
         </div>
         <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-2">
-          {(favorites.data?.length ?? 0) > 0 && (
-            <div className="mt-3">
-              <SectionHeader
-                title={t('favorites')}
-                folded={favFolded}
-                onFold={() => setFavFolded((f) => !f)}
-              />
-              {!favFolded &&
-                favorites.data!.map((f) => {
-                  const active = pathname === pageHref(ws, f.id);
-                  return (
-                    <Link
-                      key={f.id}
-                      href={pageHref(ws, f.id)}
-                      className={cn(
-                        'jt-side-item',
-                        active ? 'bg-active font-medium text-fg' : 'hover:bg-hover',
-                      )}
-                    >
-                      <PageIcon icon={f.icon} />
-                      <span className="truncate">{f.title || tc('untitled')}</span>
-                    </Link>
-                  );
-                })}
-            </div>
-          )}
-
-          <RecentSection ws={ws} />
-
           <PageTreeDnd ws={ws}>
-            <TreeSection
-              scope="TEAM"
-              title={t('team')}
-              nodes={sidebar.data?.team ?? []}
-              onAdd={() => create.mutate({ scope: 'TEAM' })}
-            />
-            <TreeSection
-              scope="PRIVATE"
-              title={t('private')}
-              nodes={sidebar.data?.private ?? []}
-              onAdd={() => create.mutate({ scope: 'PRIVATE' })}
-            />
-            <SharedSection title={t('shared')} nodes={sidebar.data?.shared ?? []} />
+            {order.map((id) => {
+              switch (id) {
+                case 'favorites':
+                  return (
+                    <LinkSection
+                      key={id}
+                      id={id}
+                      ws={ws}
+                      title={t('favorites')}
+                      items={favorites.data ?? []}
+                      sortable
+                    />
+                  );
+                case 'recent':
+                  return (
+                    <LinkSection
+                      key={id}
+                      id={id}
+                      ws={ws}
+                      title={t('recent')}
+                      items={recent.data ?? []}
+                      sortable={false}
+                    />
+                  );
+                case 'TEAM':
+                case 'PRIVATE':
+                  return (
+                    <TreeSection
+                      key={id}
+                      scope={id}
+                      title={t(id === 'TEAM' ? 'team' : 'private')}
+                      nodes={(id === 'TEAM' ? sidebar.data?.team : sidebar.data?.private) ?? []}
+                      onAdd={() => create.mutate({ scope: id })}
+                    />
+                  );
+                case 'SHARED':
+                  return (
+                    <SharedSection
+                      key={id}
+                      title={t('shared')}
+                      nodes={sidebar.data?.shared ?? []}
+                    />
+                  );
+              }
+            })}
           </PageTreeDnd>
         </nav>
         <div className="flex items-center gap-2 px-3 pb-3 pt-2">

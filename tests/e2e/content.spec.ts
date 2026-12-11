@@ -307,6 +307,61 @@ test('Erwähnung legt eine neue Unterseite an', async () => {
   await expect(page).toHaveTitle('Reiseplanung | Jotion');
 });
 
+test('Rückverweise: Erwähnung erscheint auf der Zielseite', async () => {
+  await newTeamPage('Rückziel');
+  await saved();
+  await newTeamPage('Verweisquelle');
+  await page.keyboard.type('Siehe @Rückziel');
+  await expect(page.getByTestId('mention-menu')).toContainText('Rückziel');
+  await page.keyboard.press('Enter');
+  await saved();
+  await editor().locator('a[data-testid="mention"]', { hasText: 'Rückziel' }).click();
+  await expect(page).toHaveTitle('Rückziel | Jotion');
+  const toggle = page.getByTestId('backlinks-toggle');
+  await expect(toggle).toHaveText('1 Rückverweis');
+  await toggle.click();
+  await expect(page.getByTestId('backlink')).toContainText('Verweisquelle');
+  // Im Seitenmenü ausblendbar
+  await page.getByRole('button', { name: 'Seitenoptionen' }).click();
+  await page.getByRole('menuitem', { name: 'Rückverweise anzeigen' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('backlinks')).toHaveCount(0);
+});
+
+test('Seitenleiste: Abschnitt sortieren, kürzen und „Mehr“ öffnen', async () => {
+  await page.goto(workspaceUrl);
+  await page.waitForLoadState('networkidle');
+  const team = page.getByTestId('section-TEAM');
+  const top = team.locator('[role="tree"] > [role="treeitem"]');
+  await team.hover();
+  await page.getByTestId('section-menu-TEAM').click();
+  await page.getByTestId('section-sort').click();
+  await page.getByTestId('section-sort-alpha').click();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  const titles = await top.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''));
+  const sorted = [...titles].sort((a, b) => a.localeCompare(b, 'de', { sensitivity: 'base' }));
+  expect(titles).toEqual(sorted);
+  // Nur 5 anzeigen: der Rest steckt unter „Mehr“
+  await team.hover();
+  await page.getByTestId('section-menu-TEAM').click();
+  await page.getByTestId('section-limit').click();
+  await page.getByTestId('section-limit-5').click();
+  await expect(top).toHaveCount(5);
+  await page.getByTestId('section-more-TEAM').click();
+  const panel = page.getByTestId('section-panel');
+  await expect(panel).toBeVisible();
+  expect(await panel.getByTestId('section-panel-item').count()).toBeGreaterThan(5);
+  await panel.getByTestId('section-panel-search').fill('Rückziel');
+  await expect(panel.getByTestId('section-panel-item')).toHaveCount(1);
+  await panel.getByTestId('section-panel-item').click();
+  await expect(page).toHaveTitle('Rückziel | Jotion');
+  await expect(panel).toHaveCount(0);
+  // Bleibt nach dem Neuladen erhalten (im Browser gespeichert); danach zurücksetzen
+  await page.reload();
+  await expect(top).toHaveCount(5);
+  await page.evaluate(() => localStorage.removeItem('jotion:sidebar-sections'));
+});
+
 test('Knöpfe zeigen beim Drücken einen dunkleren Hintergrund', async () => {
   await newTeamPage('Gedrückt');
   const btn = page.getByTestId('nav-search');
@@ -332,6 +387,16 @@ test('Einbettung nur von erlaubten Anbietern, Lesezeichen', async () => {
   await page.getByTestId('embed-url-input').press('Enter');
   const frame = page.getByTestId('embed').locator('iframe');
   await expect(frame).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
+  // Vergrößern öffnet die Einbettung groß in einem Fenster, mit Anbietername
+  await page.getByTestId('embed').hover();
+  await expect(page.getByTestId('embed')).toContainText('YouTube');
+  await page.getByTestId('embed-expand').click();
+  await expect(page.getByTestId('embed-dialog').locator('iframe')).toHaveAttribute(
+    'src',
+    'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+  );
+  await page.getByTestId('embed-dialog-close').click();
+  await expect(page.getByTestId('embed-dialog')).toHaveCount(0);
   await expect(frame).toHaveAttribute('sandbox', /allow-scripts/);
 
   await newLineAtEnd();

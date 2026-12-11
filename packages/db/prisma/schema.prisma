@@ -426,15 +426,17 @@ model Database {
 
 /// Spalte einer Datenbank. config je Typ, validiert mit den Zod-Schemas aus @jotion/shared.
 model DbProperty {
-  id         String       @id @default(uuid(7)) @db.Uuid
-  databaseId String       @map("database_id") @db.Uuid
-  type       PropertyType
-  name       String
+  id             String       @id @default(uuid(7)) @db.Uuid
+  databaseId     String       @map("database_id") @db.Uuid
+  type           PropertyType
+  name           String
   /// Fractional Index (COLLATE "C"), Standardreihenfolge der Spalten
-  position   String
-  config     Json         @default("{}")
-  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  position       String
+  config         Json         @default("{}")
+  /// Sichtbarkeit auf der Zeilenseite: show, hide_empty, hide (1.3.1)
+  pageVisibility String       @default("show") @map("page_visibility")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   database    Database               @relation(fields: [databaseId], references: [id], onDelete: Cascade)
   values      PropertyValue[]

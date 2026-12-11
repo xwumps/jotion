@@ -17,7 +17,7 @@ import {
 import type { PageScope, PageTreeNodeDto } from '@jotion/shared';
 import { cn } from '@jotion/ui';
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
@@ -33,10 +33,12 @@ import {
 import { pageHref } from '@/lib/format';
 import { useChildren, usePageActions } from '@/lib/hooks';
 import { useLongPress } from '@/lib/touch';
+import { applySection, useSectionPref } from '@/lib/section-prefs';
 import { useExpanded } from '@/lib/use-expanded';
 import { PageIcon } from '../page/page-icon';
 import { IconButton } from '../ui/icon-button';
 import { PageItemMenu } from './page-item-menu';
+import { SectionMenu, SectionMore } from './section-menu';
 
 type DropPosition = 'before' | 'after' | 'inside';
 interface DropTarget {
@@ -206,28 +208,35 @@ export function TreeSection({
   onAdd: () => void;
 }) {
   const t = useTranslations('sidebar');
-  const { target } = useTree();
+  const locale = useLocale();
+  const { ws, target } = useTree();
   const { setNodeRef } = useDroppable({ id: `section:${scope}`, data: { section: scope } });
   const isTarget = target?.kind === 'section' && target.scope === scope;
+  const pref = useSectionPref(scope);
+  const { visible, hidden } = applySection(nodes, pref, locale);
 
   const [folded, setFolded] = useState(false);
 
   return (
     <div className="mt-4" data-testid={`section-${scope}`}>
       <SectionHeader title={title} folded={folded} onFold={() => setFolded((f) => !f)}>
+        <SectionMenu id={scope} title={title} className="ml-auto" />
         <IconButton
           onClick={onAdd}
-          className="ml-auto size-5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100"
+          className="size-5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100"
           aria-label={t('addPageIn', { section: title })}
         >
           <Plus />
         </IconButton>
       </SectionHeader>
       <div role="tree" aria-label={title} hidden={folded}>
-        {nodes.map((n) => (
+        {visible.map((n) => (
           <TreeItem key={n.id} node={n} depth={0} />
         ))}
       </div>
+      {!folded && (
+        <SectionMore id={scope} ws={ws} title={title} items={nodes} hidden={hidden} onAdd={onAdd} />
+      )}
       <div ref={setNodeRef} className={cn('mx-1 h-3 rounded', isTarget && 'bg-accent/15')}>
         {nodes.length === 0 && !isTarget && <span className="sr-only">{t('emptyTree')}</span>}
       </div>
@@ -371,16 +380,23 @@ function TreeItem({ node, depth }: { node: PageTreeNodeDto; depth: number }) {
 
 /** Phase 10: "Mit mir geteilt" (fremde Seiten mit Freigabe); erscheint nur, wenn es welche gibt. */
 export function SharedSection({ title, nodes }: { title: string; nodes: PageTreeNodeDto[] }) {
+  const locale = useLocale();
+  const { ws } = useTree();
+  const pref = useSectionPref('SHARED');
   const [folded, setFolded] = useState(false);
   if (!nodes.length) return null;
+  const { visible, hidden } = applySection(nodes, pref, locale);
   return (
     <div className="mt-4" data-testid="section-SHARED">
-      <SectionHeader title={title} folded={folded} onFold={() => setFolded((f) => !f)} />
+      <SectionHeader title={title} folded={folded} onFold={() => setFolded((f) => !f)}>
+        <SectionMenu id="SHARED" title={title} className="ml-auto" />
+      </SectionHeader>
       <div role="tree" aria-label={title} hidden={folded}>
-        {nodes.map((n) => (
+        {visible.map((n) => (
           <TreeItem key={n.id} node={n} depth={0} />
         ))}
       </div>
+      {!folded && <SectionMore id="SHARED" ws={ws} title={title} items={nodes} hidden={hidden} />}
     </div>
   );
 }

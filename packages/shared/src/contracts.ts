@@ -199,6 +199,8 @@ export const pageSettingsSchema = z
     smallText: z.boolean().optional(),
     fullWidth: z.boolean().optional(),
     locked: z.boolean().optional(),
+    /** Rückverweise unter dem Titel ausblenden */
+    hideBacklinks: z.boolean().optional(),
   })
   .strict();
 export type PageSettings = z.infer<typeof pageSettingsSchema>;
@@ -239,6 +241,8 @@ export interface PageTreeNodeDto {
   icon: PageIcon | null;
   scope: PageScope;
   hasChildren: boolean;
+  /** Zuletzt bearbeitet (zum Sortieren der Abschnitte in der Seitenleiste) */
+  lastEditedAt?: string;
 }
 
 export interface BreadcrumbDto {
@@ -300,6 +304,15 @@ export interface TrashItemDto {
   canDeletePermanently: boolean;
 }
 
+/** Seite, die per Erwähnung oder Seitenlink auf eine andere verweist (Rückverweis). */
+export interface BacklinkDto {
+  id: string;
+  title: string;
+  icon: PageIcon | null;
+  /** Titel der Vorfahren, z. B. "Projekt / Planung" */
+  path: string;
+}
+
 export interface RecentPageDto {
   id: string;
   title: string;
@@ -313,6 +326,7 @@ export interface FavoriteDto {
   icon: PageIcon | null;
   position: string;
   hasChildren: boolean;
+  lastEditedAt?: string;
 }
 
 export const reorderFavoriteSchema = z.object({
