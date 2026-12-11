@@ -10,7 +10,15 @@ import { EditorContent, useEditor, type Editor } from '@tiptap/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { cn } from '@jotion/ui';
 import { useLocale, useTranslations } from 'next-intl';
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { toast } from 'sonner';
 import type { PageDto as CreatedPage } from '@jotion/shared';
 import { apiPost, errorMessage } from '@/lib/api-client';
@@ -44,11 +52,13 @@ interface Props {
   editable: boolean;
   /** Phase 10: Kommentar zur Auswahl beginnen (fehlt ohne Kommentarrecht) */
   onComment?: (blockId: string, quote: string) => void;
+  /** Hinweis unter einem leeren Dokument (z. B. Zeilen-Vorlage anlegen) */
+  emptyHint?: ReactNode;
 }
 
 /** Bindet eine Seite an ihr Yjs-Dokument. Neue Sitzung je Seite (key = pageId). */
 export const PageEditor = forwardRef<PageEditorHandle, Props>(function PageEditor(
-  { page, editable, onComment },
+  { page, editable, onComment, emptyHint },
   ref,
 ) {
   const [session, setSession] = useState<PageSession | null>(null);
@@ -75,13 +85,14 @@ export const PageEditor = forwardRef<PageEditorHandle, Props>(function PageEdito
       page={page}
       editable={editable}
       onComment={onComment}
+      emptyHint={emptyHint}
       session={session}
     />
   );
 });
 
 const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession }>(
-  function EditorInner({ page, editable, onComment, session }, ref) {
+  function EditorInner({ page, editable, onComment, emptyHint, session }, ref) {
     const t = useTranslations('editor');
     const tm = useTranslations('contentBlocks.mention');
     const locale = useLocale();
@@ -290,11 +301,31 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
           {editor && canWrite && <TableMenu editor={editor} />}
           {editor && canWrite && <BlockSelectionLayer editor={editor} />}
           <EditorContent editor={editor} />
+          {editor && canWrite && emptyHint && <EmptyHint editor={editor}>{emptyHint}</EmptyHint>}
         </div>
       </EditorPageContext.Provider>
     );
   },
 );
+
+/** Zeigt den Hinweis nur, solange das Dokument leer ist. */
+function EmptyHint({ editor, children }: { editor: Editor; children: ReactNode }) {
+  const [empty, setEmpty] = useState(editor.isEmpty);
+  useEffect(() => {
+    const update = () => setEmpty(editor.isEmpty);
+    update();
+    editor.on('update', update);
+    return () => {
+      editor.off('update', update);
+    };
+  }, [editor]);
+  if (!empty) return null;
+  return (
+    <div className="mt-1 px-0.5 text-[14px] text-fg-subtle" data-testid="empty-hint">
+      {children}
+    </div>
+  );
+}
 
 /** Phase 10: Personen auf der Seite aus dem Awareness-Zustand (ohne doppelte Tabs). */
 function usePresenceSync(pageId: string, session: PageSession) {

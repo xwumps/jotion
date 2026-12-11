@@ -1132,12 +1132,17 @@ export type ViewConfigInput = z.input<typeof viewConfigSchema>;
 
 // ---------------------------------------------------------------- DTOs
 
+export const PAGE_VISIBILITIES = ['show', 'hide_empty', 'hide'] as const;
+export type PageVisibility = (typeof PAGE_VISIBILITIES)[number];
+
 export interface PropertyDto {
   id: string;
   name: string;
   type: PropertyType;
   config: PropertyConfig;
   position: string;
+  /** Sichtbarkeit auf der Zeilenseite (gilt für alle Zeilen) */
+  pageVisibility: PageVisibility;
 }
 
 export interface ViewDto {
@@ -1247,6 +1252,7 @@ export const updatePropertySchema = z
     /** Typwechsel mit Konvertierung der Werte */
     type: z.enum(CREATABLE_PROPERTY_TYPES).optional(),
     config: z.record(z.string(), z.unknown()).optional(),
+    pageVisibility: z.enum(PAGE_VISIBILITIES).optional(),
   })
   .strict();
 export type UpdatePropertyInput = z.input<typeof updatePropertySchema>;

@@ -23,6 +23,21 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Neue Ansichtsoptionen: senkrechte Linien in Tabellen ein- und ausblenden, alle Spalten
   umbrechen, Seitensymbol anzeigen und "Seiten öffnen in" (Seitenvorschau, Mittelfenster oder
   ganze Seite).
+- Zeilenseiten wie in Notion: Ein Klick auf den Namen einer Eigenschaft wählt "Immer anzeigen",
+  "Bei leerem Wert ausblenden" oder "Immer ausblenden" (gilt für alle Zeilen der Datenbank).
+  Ausgeblendete Eigenschaften stecken unter "N weitere Eigenschaften". Darunter stehen
+  "+ Eigenschaft hinzufügen" und "Kommentar hinzufügen". Eine leere Zeile zeigt "Drücke Enter für
+  eine leere Seite oder erstelle eine Vorlage".
+- Rückverweise: Unter dem Titel steht "N Rückverweise", aufklappbar zur Liste der Seiten, die
+  diese Seite erwähnen oder verlinken. Seiten ohne Leserecht erscheinen nicht. Im Seitenmenü
+  lässt sich das mit "Rückverweise anzeigen" ausschalten.
+- Seitenleiste: Jeder Abschnitt (Favoriten, Kürzlich verwendet, Team, Privat, Geteilt) hat ein
+  Menü "⋯" mit Sortieren (manuell, alphabetisch, zuletzt bearbeitet), Anzeigen (5, 10, 15, 20
+  oder alle Einträge) und Abschnitt nach oben oder unten verschieben. Gekürzte Abschnitte enden
+  mit "Mehr", das die ganze Liste mit Suche neben der Seitenleiste öffnet. Die Einstellungen
+  bleiben im Browser gespeichert.
+- Einbettungen (YouTube, Figma und andere) zeigen beim Darüberfahren den Anbieter, einen Knopf
+  zum Öffnen im Browser und "Vergrößern" für ein großes Fenster.
 
 ### Verbessert
 

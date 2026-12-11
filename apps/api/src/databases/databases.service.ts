@@ -25,6 +25,8 @@ import {
   type ViewConfig,
   type ViewDto,
   type ViewType,
+  PAGE_VISIBILITIES,
+  type PageVisibility,
 } from '@jotion/shared';
 import { canConvert, convertProperty, fromStorage, toStorage } from '@jotion/query';
 import type { z } from 'zod';
@@ -300,6 +302,7 @@ export class DatabasesService {
       type: created.type as PropertyType,
       position: created.position,
       config: safeConfig(created.type as PropertyType, created.config),
+      pageVisibility: created.pageVisibility,
     });
   }
 
@@ -355,6 +358,7 @@ export class DatabasesService {
           data: {
             ...(input.name ? { name: input.name } : {}),
             ...(config ? { config: config as Prisma.InputJsonValue } : {}),
+            ...(input.pageVisibility ? { pageVisibility: input.pageVisibility } : {}),
           },
         });
         if (input.name && input.name !== prop.name)
@@ -414,6 +418,7 @@ export class DatabasesService {
       type: p.type as PropertyType,
       position: p.position,
       config: safeConfig(p.type as PropertyType, p.config),
+      pageVisibility: p.pageVisibility,
     });
   }
 
@@ -583,6 +588,7 @@ export class DatabasesService {
       type: p.type as PropertyType,
       position: p.position,
       config: safeConfig(p.type as PropertyType, p.config),
+      pageVisibility: p.pageVisibility,
     });
   }
 
@@ -838,7 +844,16 @@ export function columnOrder(cfg: ViewConfig, props: LoadedProperty[]): string[] 
 }
 
 export function propertyDto(p: LoadedProperty): PropertyDto {
-  return { id: p.id, name: p.name, type: p.type, config: p.config as never, position: p.position };
+  return {
+    id: p.id,
+    name: p.name,
+    type: p.type,
+    config: p.config as never,
+    position: p.position,
+    pageVisibility: (PAGE_VISIBILITIES as readonly string[]).includes(p.pageVisibility ?? '')
+      ? (p.pageVisibility as PageVisibility)
+      : 'show',
+  };
 }
 
 export function viewDto(v: DbView): ViewDto {

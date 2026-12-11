@@ -198,6 +198,7 @@ export class PageCopier {
               name: p.name,
               position: p.position,
               config: remapJson(p.config as Prisma.InputJsonValue, idMap),
+              pageVisibility: p.pageVisibility,
             })),
           });
         if (views.length)

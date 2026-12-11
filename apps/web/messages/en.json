@@ -93,7 +93,26 @@
     "newPage": "New page",
     "toggleSidebar": "Toggle sidebar",
     "back": "Back",
-    "forward": "Forward"
+    "forward": "Forward",
+    "section": {
+      "options": "Options for {section}",
+      "sort": "Sort",
+      "sorts": {
+        "manual": "Manual",
+        "alpha": "Alphabetical",
+        "edited": "Last edited"
+      },
+      "show": "Show",
+      "all": "All",
+      "items": "{count} items",
+      "moveUp": "Move section up",
+      "moveDown": "Move section down",
+      "more": "More",
+      "newPage": "New page",
+      "search": "Search pages …",
+      "noMatch": "No results",
+      "close": "Close"
+    }
   },
   "trash": {
     "title": "Trash",
@@ -167,7 +186,8 @@
     "uploadHint": "JPEG, PNG, WebP or GIF, up to 10 MB",
     "moveToWorkspace": "Move to {name}",
     "moveWorkspaceConfirm": "Move this page and its subpages to {name}? Sharing for people who are not members there is removed.",
-    "movedWorkspace": "Moved to {name}"
+    "movedWorkspace": "Moved to {name}",
+    "showBacklinks": "Show backlinks"
   },
   "home": {
     "greetingMorning": "Good morning",
@@ -546,7 +566,10 @@
       "newSubpage": "New sub-page “{title}”",
       "newPrivatePage": "New page “{title}” in Private",
       "privateHint": "Private"
-    }
+    },
+    "embedExpand": "Expand",
+    "embedOpen": "Open in browser",
+    "embedClose": "Close"
   },
   "contentPrint": {
     "notFound": "Page not found or no access",
@@ -844,7 +867,19 @@
       "newOption": "New option"
     },
     "row": {
-      "properties": "Properties"
+      "properties": "Properties",
+      "showMore": "{count, plural, one {# more property} other {# more properties}}",
+      "hideMore": "{count, plural, one {Hide # property} other {Hide # properties}}",
+      "addComment": "Add a comment",
+      "visibility": {
+        "title": "Visibility on the page",
+        "show": "Always show",
+        "hide_empty": "Hide when empty",
+        "hide": "Always hide"
+      },
+      "backlinks": "{count, plural, one {# backlink} other {# backlinks}}",
+      "emptyHint": "Press Enter to continue with an empty page, or",
+      "emptyTemplate": "create a template"
     },
     "peek": {
       "close": "Close",

@@ -69,6 +69,11 @@ export class PagesController {
     return this.pages.search(u, id, typeof q === 'string' ? q : '');
   }
 
+  @Get('pages/:id/backlinks')
+  backlinks(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string) {
+    return this.pages.backlinks(u, id);
+  }
+
   @Get('pages/:id/summary')
   summary(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string) {
     return this.pages.summary(u, id);

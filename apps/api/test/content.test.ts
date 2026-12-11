@@ -461,6 +461,41 @@ describe('Erwähnungen', () => {
     expect(JSON.stringify(content.body)).not.toContain('Streng geheim');
     expect((await member.get(`/api/pages/${priv.id}/summary`)).status).toBe(404);
   });
+
+  it('Rückverweise: Erwähnungen und Seitenlinks, ohne Unterseiten-Block und ohne private Seiten', async () => {
+    const target = await newPage(owner, { scope: 'TEAM', title: 'Ziel' });
+    const child = await newPage(owner, { parentId: target.id, title: 'Kind' });
+    const linker = await newPage(owner, { scope: 'TEAM', title: 'Verweist' });
+    const priv = await newPage(owner, { scope: 'PRIVATE', title: 'Privat verweist' });
+    const mention = (doc: Y.Doc) => {
+      const p = doc.getXmlFragment(DOC_FRAGMENT).get(0) as Y.XmlElement;
+      const m = new Y.XmlElement('mention');
+      p.push([m]);
+      m.setAttribute('kind', 'page');
+      m.setAttribute('targetId', target.id);
+    };
+    await writeContent(linker.id, [{ type: 'paragraph', id: 'p', text: 'Siehe ' }], mention);
+    await writeContent(priv.id, [{ type: 'paragraph', id: 'p', text: 'Auch ' }], mention);
+    // Seitenlink aus der Unterseite zählt, der Unterseiten-Block der Elternseite nicht
+    await writeContent(child.id, [{ type: 'pageLink', id: 'l', attrs: { pageId: target.id } }]);
+    await writeContent(target.id, [{ type: 'subpage', id: 's', attrs: { pageId: child.id } }]);
+
+    const mine = await owner.get(`/api/pages/${target.id}/backlinks`);
+    expect(mine.status).toBe(200);
+    expect(mine.body.map((b: { id: string }) => b.id).sort()).toEqual(
+      [linker.id, priv.id, child.id].sort(),
+    );
+    expect(mine.body.find((b: { id: string }) => b.id === child.id).path).toBe('Ziel');
+    // Kind verweist nicht zurück: Unterseiten-Block der Elternseite ist kein Rückverweis
+    expect((await owner.get(`/api/pages/${child.id}/backlinks`)).body).toEqual([]);
+
+    const theirs = await member.get(`/api/pages/${target.id}/backlinks`);
+    expect(theirs.body.map((b: { id: string }) => b.id).sort()).toEqual(
+      [linker.id, child.id].sort(),
+    );
+    expect(JSON.stringify(theirs.body)).not.toContain('Privat verweist');
+    expect((await member.get(`/api/pages/${priv.id}/backlinks`)).status).toBe(404);
+  });
 });
 
 // ---------------------------------------------------------------------------------------

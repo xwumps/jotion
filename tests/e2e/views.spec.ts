@@ -508,3 +508,37 @@ test('Performance: Board mit 2.000 Karten und 10 Spalten', async () => {
   await column(options[9]!.id).getByTestId('card').last().scrollIntoViewIfNeeded();
   await expect(column(options[9]!.id).getByTestId('card')).toHaveCount(200);
 });
+
+test('Zeilenseite: Sichtbarkeit, weitere Eigenschaften, neue Eigenschaft und Leer-Hinweis', async () => {
+  const { rows } = await setupDb('Zeilenseite');
+  await page.goto(`/w/${ws}/p/${rows['Einkaufen']!.id}`);
+  const props = page.getByTestId('row-properties');
+  const due = props.locator('[data-row-property="Fällig"]');
+  await expect(due).toBeVisible();
+  // Leere Zeile: Hinweis auf Enter und Vorlage
+  await expect(page.getByTestId('empty-hint')).toContainText('Drücke Enter');
+  // "Fällig" ist leer: bei leerem Wert ausblenden
+  await due.getByTestId('row-property-label').click();
+  await page.getByTestId('visibility-hide_empty').click();
+  await expect(due).toHaveCount(0);
+  const more = page.getByTestId('more-properties');
+  await expect(more).toHaveText('1 weitere Eigenschaft');
+  await more.click();
+  await expect(due).toBeVisible();
+  await expect(more).toHaveText('1 Eigenschaft ausblenden');
+  // Neue Eigenschaft direkt auf der Seite
+  await page.getByTestId('row-add-property').click();
+  await page.getByTestId('type-text').click();
+  await expect(props.locator('[data-row-property="Text"]')).toBeVisible();
+  // Gilt für alle Zeilen und bleibt nach dem Neuladen
+  await page.goto(`/w/${ws}/p/${rows['Steuer']!.id}`);
+  await expect(
+    page.getByTestId('row-properties').locator('[data-row-property="Fällig"]'),
+  ).toBeVisible();
+  await page.goto(`/w/${ws}/p/${rows['Einkaufen']!.id}`);
+  await expect(page.getByTestId('more-properties')).toHaveText('1 weitere Eigenschaft');
+  // Sobald der Inhalt nicht mehr leer ist, verschwindet der Hinweis
+  await page.getByTestId('editor').click();
+  await page.keyboard.type('Milch');
+  await expect(page.getByTestId('empty-hint')).toHaveCount(0);
+});
