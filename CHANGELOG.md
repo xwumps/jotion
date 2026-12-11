@@ -37,6 +37,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   umgekehrt.
 - Strg/⌘+D im Editor dupliziert den Block (bzw. alle markierten Blöcke). Das Blockmenü zeigte das
   Kürzel an, es war aber nicht verknüpft.
+- Ein über das Slash-Menü eingefügter Block (z. B. eine Datenbank) blieb blau markiert, auch wenn
+  man hineinklickte. Ein Klick in den Block hebt die Markierung jetzt auf.
+- Menüs und Aufklappfenster (z. B. die Ansichtsoptionen) wurden am Fensterrand abgeschnitten oder
+  ließen sich seitlich scrollen. Sie passen sich jetzt dem freien Platz an und scrollen bei Bedarf
+  nur noch nach unten.
 
 ## [1.3.1] - 2026-12-11
 

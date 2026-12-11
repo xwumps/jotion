@@ -673,7 +673,10 @@ function CalculationCell({
           )}
         </button>
       </PopoverTrigger>
-      <PopoverContent className="max-h-[320px] w-[200px] overflow-y-auto p-1" align="end">
+      <PopoverContent
+        className="max-h-[min(320px,var(--radix-popover-content-available-height))] w-[200px] overflow-y-auto p-1"
+        align="end"
+      >
         <button
           type="button"
           onClick={() => {

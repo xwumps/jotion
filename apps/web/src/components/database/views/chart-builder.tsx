@@ -125,7 +125,10 @@ export function ChartBuilder({
           {t('edit')}
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="max-h-[70vh] w-[320px] overflow-y-auto p-1">
+      <PopoverContent
+        align="end"
+        className="max-h-[min(70vh,var(--radix-popover-content-available-height))] w-[320px] overflow-y-auto p-1"
+      >
         <Heading>{t('type')}</Heading>
         <div className="grid grid-cols-2 gap-1 px-1 pb-1">
           {CHART_TYPES.map((type) => (

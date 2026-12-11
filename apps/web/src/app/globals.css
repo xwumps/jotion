@@ -34,6 +34,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Fieldsets wachsen sonst auf ihre Mindestbreite und erzwingen seitliches Scrollen */
+fieldset {
+  min-width: 0;
+}
+
 /* Gut sichtbarer Textcursor über Eingabefeldern und dem Editor: das System-I zeichnet sich je nach
    Betriebssystem invertiert und wirkt auf hellen Grautönen fast unsichtbar */
 :root {

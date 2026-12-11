@@ -75,7 +75,7 @@ export function InboxButton({ ws }: { ws: string }) {
       <PopoverContent
         side="bottom"
         align="start"
-        className="flex max-h-[70vh] w-[min(360px,calc(100vw-24px))] flex-col p-0 text-fg"
+        className="flex max-h-[min(70vh,var(--radix-popover-content-available-height))] w-[min(360px,calc(100vw-24px))] flex-col p-0 text-fg"
         data-testid="inbox-panel"
       >
         <div className="flex items-center border-b border-border px-3 py-2">

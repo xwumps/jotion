@@ -252,7 +252,10 @@ export function ViewSettings({
           <Settings2 className="size-4" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="max-h-[70vh] w-[300px] overflow-y-auto p-1">
+      <PopoverContent
+        align="end"
+        className="max-h-[min(70vh,var(--radix-popover-content-available-height))] w-[300px] overflow-y-auto p-1"
+      >
         <Heading>{t('layout')}</Heading>
         <div className="grid grid-cols-3 gap-1 px-1 pb-1">
           {CREATABLE_VIEW_TYPES.map((type) => {
