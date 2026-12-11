@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.2] - 2026-12-11
+
 ### Neu
 
 - Seitenleiste per Tastatur: Pfeiltasten wandern durch die Seiten, links und rechts klappen zu und
@@ -45,6 +47,12 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Menüs und Aufklappfenster (z. B. die Ansichtsoptionen) wurden am Fensterrand abgeschnitten oder
   ließen sich seitlich scrollen. Sie passen sich jetzt dem freien Platz an und scrollen bei Bedarf
   nur noch nach unten.
+
+### Update-Hinweise
+
+- Keine Handarbeit nötig. Es gibt keine Datenbank-Migration. Der neue Icon-Typ ist nur eine
+  Erweiterung, bestehende Icons bleiben unverändert. Im Board ist die Spalte "Kein Wert" nach dem
+  Update ausgeblendet; "Einträge ohne Wert anzeigen" in den Ansichtsoptionen holt sie zurück.
 
 ## [1.3.1] - 2026-12-11
 
