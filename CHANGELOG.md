@@ -8,6 +8,26 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Seitenleiste per Tastatur: Pfeiltasten wandern durch die Seiten, links und rechts klappen zu und
+  auf, Enter öffnet. F2 oder Doppelklick benennt direkt in der Leiste um, Strg/⌘+D dupliziert,
+  Strg/⌘+Shift+↑/↓ verschiebt unter Geschwistern und Strg/⌘+Entf legt die Seite in den Papierkorb.
+  Der Hinweis danach hat "Rückgängig".
+- Das Menü "⋯" einer Seite in der Seitenleiste hat jetzt auch Umbenennen, Duplizieren,
+  "Verschieben nach …" und "In neuem Tab öffnen", mit dem Kürzel rechts daneben.
+- Neue Tastenkürzel: Strg/⌘+Alt+N neue Seite, Strg/⌘+Shift+L hell und dunkel, Strg/⌘+L Link der
+  Seite kopieren, Strg/⌘+Shift+D Seite duplizieren, Strg/⌘+Shift+U zur übergeordneten Seite,
+  Strg/⌘+[ und ] zurück und vor. Die Übersicht (Strg/⌘+/) ist nach Allgemein, Seitenleiste und
+  Editor gegliedert und zeigt auf dem Mac ⌘.
+- Seitenmenü oben rechts und das Blatt auf dem Handy: Knöpfe für "Rückgängig" und
+  "Wiederherstellen". Sie sind ausgegraut, wenn es nichts zu tun gibt, und das Menü bleibt offen.
+
+### Behoben
+
+- Strg/⌘+D im Editor dupliziert den Block (bzw. alle markierten Blöcke). Das Blockmenü zeigte das
+  Kürzel an, es war aber nicht verknüpft.
+
 ## [1.3.1] - 2026-12-11
 
 ### Neu

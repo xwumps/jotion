@@ -20,6 +20,7 @@ import { InboxButton } from './inbox';
 import { PageTreeDnd, SectionHeader, SharedSection, TreeSection } from './page-tree';
 import { QuickSearch } from './quick-search';
 import { ShortcutsDialog } from './shortcuts-dialog';
+import { useGlobalShortcuts } from '@/lib/shortcuts';
 import { TemplateGallery } from './template-gallery';
 import { FeedbackDialog } from './feedback-dialog';
 import { ImportDialog } from './import-dialog';
@@ -144,17 +145,8 @@ export function Sidebar({ ws }: { ws: string }) {
   // Phase 12: auf schmalen Bildschirmen ausklappbar, schließt beim Seitenwechsel
   const mobileOpen = useMobileNav();
   useEffect(() => setMobileNav(false), [pathname]);
-  // Strg/Cmd + \ blendet die Seitenleiste ein und aus (wie in Notion)
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
-        e.preventDefault();
-        toggleSidebar();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  // Alle Tastenkürzel der App (u. a. Strg/Cmd + \\ für die Seitenleiste)
+  useGlobalShortcuts(ws);
 
   return (
     <>

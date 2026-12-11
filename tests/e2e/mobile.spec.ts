@@ -169,8 +169,14 @@ test('Handy: Seitenmenü als Blatt von unten, Werkzeugleiste über der Tastatur,
   await sheet.getByTestId('sheet-smallText').tap();
   await expect(sheet.getByTestId('sheet-smallText')).toBeChecked();
   await sheet.getByTestId('sheet-undo').tap();
-  await expect(sheet).toHaveCount(0);
   await expect(editor).not.toContainText('fett');
+  // Das Blatt bleibt offen, Wiederherstellen holt den Text zurück
+  await sheet.getByTestId('sheet-redo').tap();
+  await expect(editor).toContainText('fett');
+  await sheet.getByTestId('sheet-undo').tap();
+  await expect(editor).not.toContainText('fett');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
   // Wischen nach unten schließt das Blatt
   await page.getByTestId('page-menu-sheet-trigger').tap();
   const handle = page.getByTestId('sheet-handle');

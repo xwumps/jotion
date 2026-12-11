@@ -112,7 +112,9 @@
       "search": "Search pages …",
       "noMatch": "No results",
       "close": "Close"
-    }
+    },
+    "rename": "Rename",
+    "openInNewTab": "Open in new tab"
   },
   "trash": {
     "title": "Trash",
@@ -191,7 +193,9 @@
     "undo": "Undo",
     "nothingToUndo": "Nothing to undo",
     "moveTo": "Move to …",
-    "moved": "Moved"
+    "moved": "Moved",
+    "redo": "Redo",
+    "nothingToRedo": "Nothing to redo"
   },
   "home": {
     "greetingMorning": "Good morning",
@@ -514,7 +518,29 @@
     "mdToggle": "Toggle",
     "mdQuote": "Quote",
     "mdCode": "Code block",
-    "mdDivider": "Divider"
+    "mdDivider": "Divider",
+    "newPage": "New page",
+    "toggleSidebar": "Show or hide sidebar",
+    "theme": "Toggle light and dark",
+    "copyLink": "Copy page link",
+    "duplicatePage": "Duplicate page",
+    "parentPage": "Go to parent page",
+    "backForward": "Back and forward",
+    "print": "Print",
+    "shortcuts": "This overview",
+    "treeMove": "Previous or next item",
+    "treeFold": "Collapse or expand",
+    "treeOpen": "Open page",
+    "rename": "Rename",
+    "duplicate": "Duplicate",
+    "reorder": "Move up or down",
+    "trash": "Move to trash",
+    "duplicateBlock": "Duplicate block",
+    "sections": {
+      "general": "General",
+      "sidebar": "Sidebar",
+      "editor": "Editor"
+    }
   },
   "contentBlocks": {
     "storedAsFile": "Saved as a file, this format cannot be shown here",
