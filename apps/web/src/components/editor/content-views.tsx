@@ -117,14 +117,16 @@ function Caption({
       value={draft}
       maxLength={500}
       placeholder={placeholder}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={() => draft !== value && onChange(draft)}
+      // Sofort speichern: Wird der Block vor dem Verlassen neu aufgebaut (Sync), bliebe sonst nichts übrig
+      onChange={(e) => {
+        setDraft(e.target.value);
+        onChange(e.target.value);
+      }}
       // Tasten gehören dem Eingabefeld, nicht dem Editor (sonst ersetzt Enter den Block)
       onKeyDown={(e) => {
         e.stopPropagation();
         if (e.key === 'Enter' || e.key === 'Escape') {
           e.preventDefault();
-          if (draft !== value) onChange(draft);
           (e.target as HTMLInputElement).blur();
         }
       }}
