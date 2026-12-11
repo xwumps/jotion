@@ -12,6 +12,7 @@ import { openQuickSearch } from '@/lib/quick-search-store';
 import { useFavorites, usePageActions, useRealtime, useRecent, useSidebar } from '@/lib/hooks';
 import { toggleSidebar, useSidebarCollapsed } from '@/lib/sidebar-store';
 import { PageIcon } from '../page/page-icon';
+import { PendingIcon } from '../ui/pending';
 import { Tooltip } from '../ui/tooltip';
 import { InboxButton } from './inbox';
 import { PageTreeDnd, SectionHeader, SharedSection, TreeSection } from './page-tree';
@@ -232,12 +233,13 @@ export function Sidebar({ ws }: { ws: string }) {
           <Tooltip label={t('newPage')} side="top">
             <button
               type="button"
-              onClick={() => create.mutate({ scope: 'PRIVATE' })}
+              onClick={() => !create.isPending && create.mutate({ scope: 'PRIVATE' })}
+              aria-busy={create.isPending || undefined}
               className="jt-pill jt-pill-raised size-11"
               aria-label={t('newPage')}
               data-testid="nav-new-page"
             >
-              <SquarePen className="size-[19px]" />
+              <PendingIcon busy={create.isPending} icon={SquarePen} className="size-[19px]" />
             </button>
           </Tooltip>
         </div>

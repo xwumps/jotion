@@ -541,7 +541,11 @@
       "empty": "No results",
       "today": "Today",
       "tomorrow": "Tomorrow",
-      "yesterday": "Yesterday"
+      "yesterday": "Yesterday",
+      "newPage": "New page",
+      "newSubpage": "New sub-page “{title}”",
+      "newPrivatePage": "New page “{title}” in Private",
+      "privateHint": "Private"
     }
   },
   "contentPrint": {

@@ -7,18 +7,20 @@ import { PluginKey } from '@tiptap/pm/state';
 import { ReactRenderer } from '@tiptap/react';
 import Suggestion, { type SuggestionProps } from '@tiptap/suggestion';
 import { cn } from '@jotion/ui';
-import { Calendar, User } from 'lucide-react';
+import { Calendar, FilePlus, User } from 'lucide-react';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { apiGet } from '@/lib/api-client';
 import { PageIcon } from '../page/page-icon';
 
 export interface MentionItem {
   key: string;
-  group: 'people' | 'pages' | 'dates';
+  group: 'people' | 'pages' | 'dates' | 'newPage';
   label: string;
   hint?: string;
   icon?: PageIconValue | null;
   attrs: MentionAttrs;
+  /** Nur bei "Neue Seite": Seite erst anlegen, dann erwähnen */
+  create?: { where: 'child' | 'private'; title: string };
 }
 
 export interface MentionLabels {
@@ -30,7 +32,13 @@ export interface MentionLabels {
   tomorrow: string;
   yesterday: string;
   untitled: string;
+  newPage: string;
+  newSubpage: (title: string) => string;
+  newPrivatePage: (title: string) => string;
+  privateHint: string;
   formatDate: (iso: string) => string;
+  /** Legt die Seite an und gibt ihre ID zurück (null bei Fehler) */
+  createPage: (where: 'child' | 'private', title: string) => Promise<string | null>;
 }
 
 const isoDay = (d: Date) =>
@@ -87,6 +95,29 @@ function dateItems(query: string, labels: MentionLabels): MentionItem[] {
   return out;
 }
 
+/** "Neue Seite": Unterseite der aktuellen Seite oder private Seite mit dem eingegebenen Titel */
+function newPageItems(query: string, labels: MentionLabels): MentionItem[] {
+  const title = query.trim();
+  if (!title) return [];
+  return [
+    {
+      key: 'new-child',
+      group: 'newPage',
+      label: labels.newSubpage(title),
+      attrs: { kind: 'page', targetId: '' },
+      create: { where: 'child', title },
+    },
+    {
+      key: 'new-private',
+      group: 'newPage',
+      label: labels.newPrivatePage(title),
+      hint: labels.privateHint,
+      attrs: { kind: 'page', targetId: '' },
+      create: { where: 'private', title },
+    },
+  ];
+}
+
 interface ListProps {
   items: MentionItem[];
   labels: MentionLabels;
@@ -126,7 +157,7 @@ const MentionList = forwardRef<ListHandle, ListProps>(function MentionList(
       ref={listRef}
       role="listbox"
       data-testid="mention-menu"
-      className="max-h-[320px] w-[300px] overflow-y-auto rounded-lg bg-bg-elevated p-1 text-fg shadow-popover"
+      className="max-h-[320px] w-[300px] overflow-y-auto rounded-[10px] bg-bg-elevated p-1 text-fg shadow-popover"
     >
       {items.length === 0 && (
         <div className="px-2 py-2 text-[14px] text-fg-subtle">{labels.empty}</div>
@@ -137,7 +168,7 @@ const MentionList = forwardRef<ListHandle, ListProps>(function MentionList(
         return (
           <div key={item.key}>
             {header && (
-              <div className="px-2 pb-1 pt-2 text-[12px] font-medium text-fg-subtle">
+              <div className="px-2 pb-1 pt-2 text-[12px] font-medium text-fg-muted">
                 {labels[item.group]}
               </div>
             )}
@@ -152,7 +183,7 @@ const MentionList = forwardRef<ListHandle, ListProps>(function MentionList(
                 onSelect(item);
               }}
               className={cn(
-                'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[14px]',
+                'flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-[14px]',
                 i === index && 'bg-hover',
               )}
             >
@@ -162,6 +193,8 @@ const MentionList = forwardRef<ListHandle, ListProps>(function MentionList(
                 </span>
               ) : item.group === 'pages' ? (
                 <PageIcon icon={item.icon ?? null} size={18} />
+              ) : item.group === 'newPage' ? (
+                <FilePlus className="size-4 text-fg-muted" />
               ) : (
                 <Calendar className="size-4 text-fg-muted" />
               )}
@@ -218,15 +251,37 @@ export function createMentionSuggestion(ws: () => string, getLabels: () => Menti
                 icon: p.icon,
                 attrs: { kind: 'page', targetId: p.id },
               })),
+              ...newPageItems(query, labels),
             ];
           },
           command: ({ editor, range, props }) => {
-            (editor as Editor)
-              .chain()
+            const ed = editor as Editor;
+            const create = props.create;
+            if (!create) {
+              ed.chain()
+                .focus()
+                .deleteRange(range as Range)
+                .insertMention(props.attrs)
+                .run();
+              return;
+            }
+            // Erst den @-Text entfernen, dann nach dem Anlegen an derselben Stelle erwähnen
+            ed.chain()
               .focus()
               .deleteRange(range as Range)
-              .insertMention(props.attrs)
               .run();
+            const at = range.from;
+            void getLabels()
+              .createPage(create.where, create.title)
+              .then((id) => {
+                if (!id || ed.isDestroyed) return;
+                const pos = Math.min(at, ed.state.doc.content.size);
+                ed.chain()
+                  .focus()
+                  .setTextSelection(pos)
+                  .insertMention({ kind: 'page', targetId: id })
+                  .run();
+              });
           },
           render: () => {
             let renderer: ReactRenderer<ListHandle, ListProps> | null = null;

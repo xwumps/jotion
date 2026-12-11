@@ -20,7 +20,7 @@ export function MenuContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          'z-50 min-w-[220px] rounded-lg bg-bg-elevated p-1 text-fg shadow-popover outline-none',
+          'z-50 min-w-[220px] rounded-[10px] bg-bg-elevated p-1 text-fg shadow-popover outline-none',
           className,
         )}
         {...props}
@@ -47,7 +47,7 @@ export function MenuItem({
   return (
     <M.Item
       className={cn(
-        'flex h-8 cursor-pointer select-none items-center gap-2 rounded-md px-2 text-[14px] outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-hover',
+        'flex h-7 cursor-pointer select-none items-center gap-2 rounded-md px-2 text-[14px] touch:h-10 outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-hover',
         destructive && 'text-[var(--c-red)]',
         className,
       )}
@@ -77,7 +77,7 @@ export function MenuCheckboxItem({
         e.preventDefault();
         onCheckedChange(!checked);
       }}
-      className="flex h-8 cursor-pointer select-none items-center gap-2 rounded-md px-2 text-[14px] outline-none data-[highlighted]:bg-hover"
+      className="flex h-7 cursor-pointer select-none items-center gap-2 rounded-md px-2 text-[14px] touch:h-10 outline-none data-[highlighted]:bg-hover"
     >
       {Icon && <Icon className="size-4 shrink-0 opacity-80" />}
       <span className="flex-1">{children}</span>
@@ -85,13 +85,13 @@ export function MenuCheckboxItem({
         role="switch"
         aria-checked={checked}
         className={cn(
-          'relative h-[14px] w-[26px] rounded-full transition-colors',
-          checked ? 'bg-accent' : 'bg-active',
+          'relative h-[14px] w-[26px] shrink-0 rounded-full transition-colors duration-200',
+          checked ? 'bg-accent' : 'bg-[rgba(135,131,120,0.3)]',
         )}
       >
         <span
           className={cn(
-            'absolute top-[2px] size-[10px] rounded-full bg-white transition-all',
+            'absolute top-[2px] size-[10px] rounded-full bg-white shadow-[0_1px_2px_rgba(15,15,15,0.2)] transition-[left] duration-200',
             checked ? 'left-[14px]' : 'left-[2px]',
           )}
         />
@@ -106,7 +106,7 @@ export function MenuSeparator() {
 
 export function MenuLabel({ children }: { children: ReactNode }) {
   return (
-    <M.Label className="px-2 pb-1 pt-1.5 text-[12px] font-medium text-fg-subtle">
+    <M.Label className="px-2 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-[0.02em] text-fg-subtle">
       {children}
     </M.Label>
   );
@@ -126,7 +126,7 @@ export function MenuSubTrigger({
   return (
     <M.SubTrigger
       className={cn(
-        'flex h-8 cursor-pointer select-none items-center gap-2 rounded-md px-2 text-[14px] outline-none data-[highlighted]:bg-hover data-[state=open]:bg-hover',
+        'flex h-7 cursor-pointer select-none items-center gap-2 rounded-md px-2 text-[14px] touch:h-10 outline-none data-[highlighted]:bg-hover data-[state=open]:bg-hover',
         className,
       )}
       {...props}
@@ -144,7 +144,7 @@ export function MenuSubContent({ className, ...props }: ComponentProps<typeof M.
       <M.SubContent
         sideOffset={6}
         className={cn(
-          'z-50 min-w-[220px] rounded-lg bg-bg-elevated p-1 text-fg shadow-popover outline-none',
+          'z-50 min-w-[220px] rounded-[10px] bg-bg-elevated p-1 text-fg shadow-popover outline-none',
           className,
         )}
         {...props}

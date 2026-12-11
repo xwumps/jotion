@@ -541,7 +541,11 @@
       "empty": "Keine Treffer",
       "today": "Heute",
       "tomorrow": "Morgen",
-      "yesterday": "Gestern"
+      "yesterday": "Gestern",
+      "newPage": "Neue Seite",
+      "newSubpage": "Neue Unterseite „{title}“",
+      "newPrivatePage": "Neue Seite „{title}“ in Privat",
+      "privateHint": "Privat"
     }
   },
   "contentPrint": {

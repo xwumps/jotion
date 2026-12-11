@@ -122,6 +122,10 @@ const head = (key: string, p = page) =>
 
 /** Ziehen mit der Maus in kleinen Schritten (dnd-kit braucht Bewegung nach dem Drücken). */
 async function dragTo(source: Locator, target: Locator, yOffset = 0.5, p = page) {
+  // Wie ein Mensch: erst das Ziel sichtbar machen. Sonst landet der Zeiger außerhalb des
+  // Fensters und das Ergebnis hängt vom automatischen Scrollen beim Ziehen ab.
+  await target.scrollIntoViewIfNeeded();
+  await source.scrollIntoViewIfNeeded();
   const a = (await source.boundingBox())!;
   const b = (await target.boundingBox())!;
   await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2);

@@ -196,7 +196,7 @@ function DatabaseBody({
         </div>
       ) : (
         <>
-          <div className="flex min-h-[38px] flex-wrap items-center gap-1 border-b border-border">
+          <div className="flex min-h-[40px] flex-wrap items-center gap-1 border-b border-border">
             <ViewTabs
               db={db}
               current={view}
@@ -210,13 +210,14 @@ function DatabaseBody({
                   <button
                     type="button"
                     className={cn(
-                      'flex h-7 items-center gap-1 rounded-md px-1.5 text-[14px] hover:bg-hover',
+                      'flex h-7 min-w-7 items-center justify-center gap-1 rounded-md px-1.5 text-[14px] hover:bg-hover',
                       filterCount > 0 && 'text-accent',
                     )}
+                    aria-label={t('toolbar.filter')}
+                    title={t('toolbar.filter')}
                     data-testid="filter-button"
                   >
                     <ListFilter className="size-4" />
-                    <span className="hidden sm:inline">{t('toolbar.filter')}</span>
                     {filterCount > 0 && <span className="text-[12px]">{filterCount}</span>}
                   </button>
                 </PopoverTrigger>
@@ -234,13 +235,14 @@ function DatabaseBody({
                   <button
                     type="button"
                     className={cn(
-                      'flex h-7 items-center gap-1 rounded-md px-1.5 text-[14px] hover:bg-hover',
+                      'flex h-7 min-w-7 items-center justify-center gap-1 rounded-md px-1.5 text-[14px] hover:bg-hover',
                       cfg.sorts.length > 0 && 'text-accent',
                     )}
+                    aria-label={t('toolbar.sort')}
+                    title={t('toolbar.sort')}
                     data-testid="sort-button"
                   >
                     <ArrowUpDown className="size-4" />
-                    <span className="hidden sm:inline">{t('toolbar.sort')}</span>
                     {cfg.sorts.length > 0 && (
                       <span className="text-[12px]">{cfg.sorts.length}</span>
                     )}
@@ -283,6 +285,7 @@ function DatabaseBody({
                   type="button"
                   onClick={() => setSearchOpen(true)}
                   aria-label={t('toolbar.search')}
+                  title={t('toolbar.search')}
                   className="flex h-7 items-center rounded-md px-1.5 hover:bg-hover"
                   data-testid="search-button"
                 >
@@ -318,6 +321,7 @@ function DatabaseBody({
                     <button
                       type="button"
                       aria-label={t('toolbar.properties')}
+                      title={t('toolbar.properties')}
                       className="flex h-7 items-center rounded-md px-1.5 hover:bg-hover"
                       data-testid="properties-button"
                     >
@@ -489,7 +493,7 @@ function ViewTabs({
     <div
       role="tablist"
       aria-label={t('views.label')}
-      className="flex min-w-0 items-center gap-0.5 overflow-x-auto"
+      className="flex min-w-0 items-center gap-1 overflow-x-auto py-1.5"
     >
       {views.map((v) => {
         const active = v.id === current.id;
@@ -517,8 +521,8 @@ function ViewTabs({
           <div
             key={v.id}
             className={cn(
-              'group/tab flex h-[38px] shrink-0 items-center border-b-2',
-              active ? 'border-fg' : 'border-transparent',
+              'group/tab flex h-7 shrink-0 items-center rounded-md',
+              active && 'bg-hover',
             )}
           >
             <button
@@ -528,8 +532,8 @@ function ViewTabs({
               onClick={() => onSelect(v.id)}
               onDoubleClick={() => editable && setRenaming(v.id)}
               className={cn(
-                'flex h-7 items-center gap-1.5 rounded-md px-1.5 text-[14px] hover:bg-hover',
-                active ? 'font-medium text-fg' : 'text-fg-muted',
+                'flex h-7 items-center gap-1.5 rounded-md px-2 text-[14px]',
+                active ? 'font-medium text-fg' : 'text-fg-muted hover:bg-hover',
               )}
               data-testid="view-tab"
             >
@@ -542,7 +546,7 @@ function ViewTabs({
                   <button
                     type="button"
                     aria-label={t('views.menu')}
-                    className="rounded-md p-0.5 text-fg-subtle hover:bg-hover"
+                    className="-ml-1 mr-1 rounded-[4px] p-0.5 text-fg-subtle hover:bg-active"
                     data-testid="view-menu"
                   >
                     <MoreHorizontal className="size-3.5" />
