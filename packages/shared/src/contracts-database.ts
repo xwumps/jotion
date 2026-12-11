@@ -946,6 +946,8 @@ export const timelineConfigSchema = z
     zoom: z.enum(TIMELINE_ZOOMS).default('week'),
     showTable: z.boolean().default(true),
     tableWidth: z.number().int().min(160).max(800).default(280),
+    /** Abhängigkeiten: Selbstrelation "Blockiert durch" (Pfeile zwischen den Balken) */
+    dependencyPropertyId: id.nullable().default(null),
   })
   .strict();
 export type TimelineConfig = z.output<typeof timelineConfigSchema>;

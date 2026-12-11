@@ -38,6 +38,16 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   bleiben im Browser gespeichert.
 - Einbettungen (YouTube, Figma und andere) zeigen beim Darüberfahren den Anbieter, einen Knopf
   zum Öffnen im Browser und "Vergrößern" für ein großes Fenster.
+- Zeitleiste: Abhängigkeiten zwischen Einträgen. "Abhängigkeiten" legt die Relation
+  "Blockiert durch" (mit Gegenseite "Blockiert") an, danach verbindet man Einträge, indem man den
+  Punkt am Balkenende auf einen anderen Balken zieht. Pfeile zeigen die Abhängigkeit, rot, wenn ein
+  Eintrag vor dem Ende seines Vorgängers beginnt. Über der Heute-Linie steht das Datum im roten
+  Kreis.
+- Seitenmenü: "Rückgängig" und "Verschieben nach …" (Ziel über die Seitensuche).
+- Handy und Tablet: Das Seitenmenü "⋯" öffnet ein Blatt von unten mit Schrift-Kacheln, Schaltern,
+  "Rückgängig" und den Aktionen in Gruppen; nach unten wischen schließt es. Beim Schreiben sitzt
+  über der Tastatur eine Leiste mit Block einfügen, Bild, Erwähnung, Fett, Kursiv, Kommentar,
+  Rückgängig, Wiederholen und Tastatur schließen.
 
 ### Verbessert
 

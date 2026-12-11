@@ -125,3 +125,50 @@ test('Web-App für den Home-Bildschirm: Manifest, Symbole und iOS-Angaben', asyn
     /viewport-fit=cover/,
   );
 });
+
+test('Handy: Seitenmenü als Blatt von unten, Werkzeugleiste über der Tastatur, Rückgängig', async ({
+  page,
+}) => {
+  await login(page);
+  const ws = new URL(page.url()).pathname.split('/')[2]!;
+  const title = `Blatt ${Date.now().toString(36).slice(-5)}`;
+  const created = await page.request.post(`/api/workspaces/${ws}/pages`, {
+    data: { title, scope: 'TEAM' },
+  });
+  const { id } = (await created.json()) as { id: string };
+  await page.goto(`/w/${ws}/p/${id}`);
+
+  // Werkzeugleiste erscheint mit dem Fokus im Editor
+  const editor = page.locator('.jt-editor[contenteditable="true"]');
+  await editor.tap();
+  const toolbar = page.getByTestId('mobile-toolbar');
+  await expect(toolbar).toBeVisible();
+  await page.keyboard.type('Hallo');
+  await page.getByTestId('mobile-toolbar-bold').tap();
+  await page.keyboard.type(' fett');
+  await expect(editor.locator('strong')).toHaveText('fett');
+  await expect(editor).toBeFocused();
+  await page.getByTestId('mobile-toolbar-done').tap();
+  await expect(toolbar).toHaveCount(0);
+
+  // ⋯ öffnet das Blatt mit Gruppen, Schalter und Rückgängig
+  await page.getByTestId('page-menu-sheet-trigger').tap();
+  const sheet = page.getByTestId('page-sheet');
+  await expect(sheet.getByRole('dialog')).toBeVisible();
+  await expect(sheet).toContainText('In den Papierkorb');
+  await expect(sheet).toContainText('Verschieben nach');
+  await sheet.getByTestId('sheet-smallText').tap();
+  await expect(sheet.getByTestId('sheet-smallText')).toBeChecked();
+  await sheet.getByTestId('sheet-undo').tap();
+  await expect(sheet).toHaveCount(0);
+  await expect(editor).not.toContainText('fett');
+  // Wischen nach unten schließt das Blatt
+  await page.getByTestId('page-menu-sheet-trigger').tap();
+  const handle = page.getByTestId('sheet-handle');
+  const box = (await handle.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + 200, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByTestId('page-sheet')).toHaveCount(0);
+});

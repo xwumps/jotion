@@ -13,7 +13,7 @@ import {
   type ViewDto,
 } from '@jotion/shared';
 import { cn } from '@jotion/ui';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, GitBranch } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PageIcon } from '../../page/page-icon';
@@ -95,6 +95,7 @@ export function TimelineView({
     zoom: 'week' as TimelineZoom,
     showTable: true,
     tableWidth: 280,
+    dependencyPropertyId: null as string | null,
     ...view.config.timeline,
   };
   const startProp = db.properties.find((p) => p.id === tl.startPropertyId);
@@ -112,6 +113,8 @@ export function TimelineView({
       : null,
   );
   const [drag, setDrag] = useState<Drag | null>(null);
+  /** Abhängigkeit ziehen: von Balken (Ende) zu einem anderen Balken */
+  const [link, setLink] = useState<{ from: string; x: number; y: number } | null>(null);
   const [pending, setPending] = useState<Map<string, Record<string, DateValue>>>(new Map());
   const scroller = useRef<HTMLDivElement>(null);
   const fromN = dayNum(from);
@@ -159,6 +162,34 @@ export function TimelineView({
     );
 
   const canEdit = editable && startProp.type === 'date' && (!endProp || endProp.type === 'date');
+  const depProp = db.properties.find(
+    (p) => p.id === tl.dependencyPropertyId && p.type === 'relation',
+  );
+  const canSetupDeps = editable && db.canEdit && !db.locked && !depProp;
+  const setupDeps = () =>
+    actions.createProperty.mutate(
+      {
+        name: t('blockedBy'),
+        type: 'relation',
+        config: { targetDatabaseId: db.dataId, twoWay: true, reverseName: t('blocking') },
+      },
+      {
+        onSuccess: (prop) =>
+          saveConfig({
+            timeline: { ...tl, dependencyPropertyId: prop.id } as ViewConfig['timeline'],
+          }),
+      },
+    );
+  const depsOf = (r: RowDto): string[] =>
+    depProp && Array.isArray(r.values[depProp.id]) ? (r.values[depProp.id] as string[]) : [];
+  const addDependency = (blockerId: string, rowId: string) => {
+    if (!depProp || blockerId === rowId) return;
+    const row = rows.find((x) => x.id === rowId);
+    if (!row) return;
+    const current = depsOf(row);
+    if (current.includes(blockerId)) return;
+    actions.updateRow.mutate({ rowId, values: { [depProp.id]: [...current, blockerId] } });
+  };
   const unit = tl.zoom === 'hours' ? 1 / 24 : 1;
   const deltaOf = (dx: number) => Math.round(dx / px / unit) * unit;
 
@@ -212,6 +243,66 @@ export function TimelineView({
     window.addEventListener('pointerup', onUp);
   };
 
+  // Lage der Balken (für die Abhängigkeits-Pfeile)
+  const layout = new Map<string, { x1: number; x2: number; y: number }>();
+  {
+    let y = HEAD_H;
+    for (const sec of sections) {
+      if (sec.label) y += 32;
+      for (const r of sec.rows) {
+        const span = rowSpan(r, startProp, endProp);
+        if (span && !layout.has(r.id)) {
+          const x1 = (span.start - fromN) * px;
+          layout.set(r.id, { x1, x2: x1 + Math.max((span.end - span.start) * px, 8), y: y + 18 });
+        }
+        y += ROW_H;
+      }
+    }
+  }
+  const arrows: { key: string; d: string; late: boolean }[] = [];
+  if (depProp)
+    for (const r of rows) {
+      const to = layout.get(r.id);
+      if (!to) continue;
+      for (const b of depsOf(r)) {
+        const from = layout.get(b);
+        if (!from) continue;
+        const sx = from.x2;
+        const ex = to.x1;
+        const bend = Math.max(16, Math.abs(ex - sx) / 3);
+        arrows.push({
+          key: `${b}-${r.id}`,
+          d: `M ${sx} ${from.y} C ${sx + bend} ${from.y}, ${ex - bend} ${to.y}, ${ex - 2} ${to.y}`,
+          // Eintrag beginnt vor dem Ende seines Vorgängers
+          late: ex < sx - 0.5,
+        });
+      }
+    }
+
+  const startLink = (e: React.PointerEvent, row: RowDto) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const box = scroller.current!.firstElementChild!.getBoundingClientRect();
+    const at = (ev: { clientX: number; clientY: number }) => ({
+      x: ev.clientX - box.left,
+      y: ev.clientY - box.top,
+    });
+    setLink({ from: row.id, ...at(e) });
+    const onMove = (ev: PointerEvent) => setLink({ from: row.id, ...at(ev) });
+    const onUp = (ev: PointerEvent) => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      setLink(null);
+      const target = (document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null)
+        ?.closest('[data-testid="timeline-bar"]')
+        ?.getAttribute('data-row');
+      if (target) addDependency(row.id, target);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+
   const step = (n: number) => setAnchor((a) => addDays(a, Math.round((n * scale.days) / 3)));
   const cardProps = cardProperties(db, view.config).slice(0, 2);
   const tableW = tl.showTable ? tl.tableWidth : 0;
@@ -236,6 +327,18 @@ export function TimelineView({
             </option>
           ))}
         </select>
+        {canSetupDeps && (
+          <button
+            type="button"
+            onClick={() => !actions.createProperty.isPending && setupDeps()}
+            aria-busy={actions.createProperty.isPending || undefined}
+            className="flex h-7 items-center gap-1 rounded-md px-2 text-fg-muted hover:bg-hover"
+            data-testid="timeline-setup-deps"
+          >
+            <GitBranch className="size-4" />
+            {t('setupDependencies')}
+          </button>
+        )}
         <div className="ml-auto flex items-center gap-1">
           <button
             type="button"
@@ -323,11 +426,76 @@ export function TimelineView({
                   />
                 ))}
             {nowPos >= fromN && nowPos <= fromN + scale.days && (
-              <div
-                className="pointer-events-none absolute bottom-0 z-10 w-px bg-[var(--c-red)]"
-                style={{ top: HEAD_H - 6, left: (nowPos - fromN) * px }}
-                data-testid="timeline-today-line"
-              />
+              <>
+                <div
+                  className="pointer-events-none absolute bottom-0 z-10 w-px bg-[var(--c-red)]"
+                  style={{ top: HEAD_H - 6, left: (nowPos - fromN) * px }}
+                  data-testid="timeline-today-line"
+                />
+                {/* Wie in Notion: heutiges Datum im roten Kreis über der Linie */}
+                <div
+                  className="pointer-events-none absolute z-20 flex h-[18px] min-w-[18px] -translate-x-1/2 items-center justify-center rounded-full bg-[var(--c-red)] px-1 text-[11px] font-semibold leading-none text-white"
+                  style={{ top: HEAD_H - 22, left: (nowPos - fromN) * px }}
+                  data-testid="timeline-today-marker"
+                >
+                  {new Date().getDate()}
+                </div>
+              </>
+            )}
+            {(arrows.length > 0 || link) && (
+              <svg
+                className="pointer-events-none absolute left-0 top-0 z-[5] overflow-visible"
+                width={width}
+                height="100%"
+                aria-hidden
+                data-testid="timeline-arrows"
+              >
+                <defs>
+                  <marker
+                    id="jt-arrow"
+                    viewBox="0 0 8 8"
+                    refX="7"
+                    refY="4"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto"
+                  >
+                    <path d="M0,0 L8,4 L0,8 z" fill="var(--fg-subtle)" />
+                  </marker>
+                  <marker
+                    id="jt-arrow-late"
+                    viewBox="0 0 8 8"
+                    refX="7"
+                    refY="4"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto"
+                  >
+                    <path d="M0,0 L8,4 L0,8 z" fill="var(--c-red)" />
+                  </marker>
+                </defs>
+                {arrows.map((a) => (
+                  <path
+                    key={a.key}
+                    d={a.d}
+                    fill="none"
+                    stroke={a.late ? 'var(--c-red)' : 'var(--fg-subtle)'}
+                    strokeWidth={1.5}
+                    markerEnd={a.late ? 'url(#jt-arrow-late)' : 'url(#jt-arrow)'}
+                    data-testid="timeline-arrow"
+                    data-late={a.late || undefined}
+                  />
+                ))}
+                {link && layout.get(link.from) && (
+                  <path
+                    d={`M ${layout.get(link.from)!.x2} ${layout.get(link.from)!.y} L ${link.x} ${link.y}`}
+                    fill="none"
+                    stroke="var(--accent)"
+                    strokeWidth={1.5}
+                    strokeDasharray="4 3"
+                  />
+                )}
+              </svg>
             )}
             {sections.map((s) => (
               <div key={s.key}>
@@ -348,7 +516,7 @@ export function TimelineView({
                   return (
                     <div
                       key={r.id}
-                      className="relative border-b border-border/50"
+                      className="group/tl relative border-b border-border/50"
                       style={{ height: ROW_H }}
                     >
                       <div
@@ -389,6 +557,19 @@ export function TimelineView({
                           />
                         )}
                       </div>
+                      {depProp && editable && !d && (
+                        <span
+                          role="button"
+                          tabIndex={-1}
+                          aria-label={t('connect')}
+                          title={t('connect')}
+                          onPointerDown={(e) => startLink(e, r)}
+                          className="absolute top-[13px] z-10 size-2.5 cursor-crosshair rounded-full border-2 border-accent bg-bg opacity-0 transition-opacity hover:opacity-100 group-hover/tl:opacity-100 touch:opacity-100"
+                          style={{ left: left + w + 4 }}
+                          data-testid="timeline-connect"
+                          data-row={r.id}
+                        />
+                      )}
                     </div>
                   );
                 })}
