@@ -45,7 +45,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Kreis.
 - Seitenmenü: "Rückgängig" und "Verschieben nach …" (Ziel über die Seitensuche).
 - Handy und Tablet: Das Seitenmenü "⋯" öffnet ein Blatt von unten mit Schrift-Kacheln, Schaltern,
-  "Rückgängig" und den Aktionen in Gruppen; nach unten wischen schließt es. Beim Schreiben sitzt
+  "Rückgängig" und den Aktionen in Gruppen; nach unten wischen schließt es. Auch das "⋯" und das
+  lange Drücken auf eine Seite in der Seitenleiste öffnen ein solches Blatt. Beim Schreiben sitzt
   über der Tastatur eine Leiste mit Block einfügen, Bild, Erwähnung, Fett, Kursiv, Kommentar,
   Rückgängig, Wiederholen und Tastatur schließen.
 

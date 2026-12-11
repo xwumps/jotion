@@ -65,9 +65,18 @@ test('Seitenmenü per sichtbarem ⋯ und per langem Drücken, Blockmenü im Edit
   await page.waitForTimeout(400);
   const box = (await item.boundingBox())!;
   await longPress(page, box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page.getByRole('menuitem', { name: 'In den Papierkorb' })).toBeVisible();
+  // Auf dem Handy als Blatt von unten, mit dem Seitentitel oben
+  const sheet = page.getByTestId('page-item-sheet');
+  await expect(sheet).toContainText(title);
+  await expect(sheet.getByRole('button', { name: 'In den Papierkorb' })).toBeVisible();
   expect(page.url()).not.toContain(id);
   await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  // Das ⋯ öffnet dasselbe Blatt, Favorit setzen schließt es
+  await more.tap();
+  await sheet.getByRole('button', { name: 'Zu Favoriten hinzufügen' }).tap();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByTestId('section-favorites')).toContainText(title);
 
   // Editor: Blockgriff erscheint am Block mit dem Cursor, Antippen öffnet das Blockmenü
   await page.goto(`/w/${ws}/p/${id}`);
