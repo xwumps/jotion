@@ -1,7 +1,7 @@
 {
   "name": "jotion",
   "private": true,
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "Jotion: selbst gehostete Notion-Alternative",
   "packageManager": "pnpm@10.28.0",
   "engines": {
