@@ -125,7 +125,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
     refreshHist();
   };
   const historyButtons = (big: boolean) => (
-    <div className={cn('grid grid-cols-2', big ? 'gap-3 mb-3' : 'gap-1 px-1 pb-1')}>
+    <div className={cn(big ? 'grid grid-cols-2 gap-3 mb-3' : 'flex gap-1 px-1 pb-1')}>
       {(
         [
           ['undo', Undo2, undo, hist.undo, 'Mod+Z'],
@@ -139,15 +139,15 @@ export function PageTopbar({ page }: { page: PageDto }) {
           disabled={!can}
           title={`${t(key)} (${kbd(keys)})`}
           className={cn(
-            'flex items-center justify-center gap-1.5 disabled:opacity-40',
+            'flex min-w-0 items-center justify-center gap-1 disabled:opacity-40',
             big
               ? 'h-12 rounded-xl bg-bg text-[16px] active:bg-pressed'
-              : 'h-8 rounded-md text-[14px] hover:bg-hover',
+              : 'h-8 flex-auto rounded-md px-1 text-[14px] hover:bg-hover',
           )}
           data-testid={`${big ? 'sheet' : 'page'}-${key}`}
         >
-          <Icon className={big ? 'size-5' : 'size-4'} />
-          {t(key)}
+          <Icon className={cn('shrink-0', big ? 'size-5' : 'size-4')} />
+          <span className="truncate">{t(key)}</span>
         </button>
       ))}
     </div>
@@ -402,7 +402,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
                 <MoreHorizontal />
               </IconButton>
             </MenuTrigger>
-            <MenuContent align="end" className="w-[260px]">
+            <MenuContent align="end" className="w-[280px]">
               {canUndo && (
                 <>
                   {historyButtons(false)}
