@@ -542,3 +542,37 @@ test('Zeilenseite: Sichtbarkeit, weitere Eigenschaften, neue Eigenschaft und Lee
   await page.keyboard.type('Milch');
   await expect(page.getByTestId('empty-hint')).toHaveCount(0);
 });
+
+test('Zeitleiste: Abhängigkeiten einrichten und per Ziehen verknüpfen', async () => {
+  const { d } = await setupDb('Abhängigkeiten');
+  await openDb(d.id);
+  await addView('timeline');
+  await expect(page.getByTestId('timeline')).toBeVisible();
+  await page.getByTestId('timeline-zoom').selectOption('day');
+  // Heute: rote Linie mit dem Datum im Kreis
+  await expect(page.getByTestId('timeline-today-marker')).toHaveText(String(new Date().getDate()));
+  await page.getByTestId('timeline-setup-deps').click();
+  await expect(page.getByTestId('timeline-setup-deps')).toHaveCount(0);
+  const tax = page.locator('[data-testid="timeline-bar"]').filter({ hasText: 'Steuer' });
+  const trip = page.locator('[data-testid="timeline-bar"]').filter({ hasText: 'Urlaub planen' });
+  const rowId = await tax.getAttribute('data-row');
+  const connect = page.locator(`[data-testid="timeline-connect"][data-row="${rowId}"]`);
+  await tax.hover();
+  const from = (await connect.boundingBox())!;
+  const to = (await trip.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  // "Urlaub planen" beginnt am selben Tag, an dem "Steuer" endet: Pfeil rot (zu früh)
+  const arrow = page.getByTestId('timeline-arrow');
+  await expect(arrow).toHaveCount(1);
+  await expect(arrow).toHaveAttribute('data-late', 'true');
+  // Gespeichert als Relation "Blockiert durch" (und Gegenseite "Blockiert")
+  const db = await api('GET', `/databases/${d.id}`);
+  expect(db.properties.map((p: { name: string }) => p.name)).toEqual(
+    expect.arrayContaining(['Blockiert durch', 'Blockiert']),
+  );
+  await page.reload();
+  await expect(page.getByTestId('timeline-arrow')).toHaveCount(1);
+});

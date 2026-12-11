@@ -7,8 +7,10 @@ import {
   ArrowLeft,
   ArrowRight,
   PanelLeft,
+  ArrowLeftRight,
   ArrowRightLeft,
   ArrowUpLeft,
+  CornerDownRight,
   Copy,
   Download,
   History,
@@ -20,6 +22,7 @@ import {
   Star,
   Trash2,
   Type,
+  Undo2,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -32,8 +35,13 @@ import { invalidateTree } from '@/lib/hooks';
 import { toast } from 'sonner';
 import { pageHref, relativeTime } from '@/lib/format';
 import { usePageActions } from '@/lib/hooks';
+import { undoInPage } from '@/lib/editor-registry';
+import { pickPage } from '@/lib/quick-search-store';
 import { toggleSidebar } from '@/lib/sidebar-store';
+import { useIsTouch } from '@/lib/touch';
 import { IconButton } from '../ui/icon-button';
+import { Sheet, SheetGroup, SheetItem } from '../ui/sheet';
+import { Switch } from '../ui/switch';
 import {
   Menu,
   MenuCheckboxItem,
@@ -97,7 +105,21 @@ export function PageTopbar({ page }: { page: PageDto }) {
   const qc = useQueryClient();
   const locale = useLocale();
   const ws = page.workspaceId;
-  const { update, favorite, archive, trash } = usePageActions(ws);
+  const { update, favorite, archive, trash, move } = usePageActions(ws);
+  const touch = useIsTouch();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const canUndo =
+    page.kind !== 'DATABASE' && !page.deletedAt && !page.settings.locked && page.canEdit;
+  const canMove = page.level === 'full' && (page.kind === 'PAGE' || page.kind === 'DATABASE');
+  const undo = () => {
+    if (!undoInPage(page.id)) toast.message(t('nothingToUndo'));
+  };
+  const moveTo = async () => {
+    setSheetOpen(false);
+    const target = await pickPage();
+    if (!target || target === page.id) return;
+    move.mutate({ id: page.id, parentId: target }, { onSuccess: () => toast.success(t('moved')) });
+  };
   const setSetting = (patch: PageSettings) => update.mutate({ id: page.id, settings: patch });
   const th = useTranslations('history');
   const me = useMe();
@@ -185,9 +207,170 @@ export function PageTopbar({ page }: { page: PageDto }) {
               />
             </IconButton>
           </Tooltip>
+          {touch && (
+            <IconButton
+              aria-label={t('menu')}
+              className="size-7"
+              onClick={() => setSheetOpen(true)}
+              data-testid="page-menu-sheet-trigger"
+            >
+              <MoreHorizontal />
+            </IconButton>
+          )}
+          <Sheet
+            open={sheetOpen}
+            onClose={() => setSheetOpen(false)}
+            label={t('menu')}
+            testId="page-sheet"
+          >
+            <div className="mb-3 grid grid-cols-3 gap-2">
+              {FONTS.map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setSetting({ font: f })}
+                  className={cn(
+                    'flex flex-col items-center rounded-xl bg-bg py-2 active:bg-pressed',
+                    (page.settings.font ?? 'default') === f && 'text-accent ring-2 ring-accent',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'text-[24px] leading-tight',
+                      f === 'serif' && 'font-serif',
+                      f === 'mono' && 'font-mono',
+                    )}
+                  >
+                    Ag
+                  </span>
+                  <span className="text-[12px] text-fg-muted">{t(`font.${f}`)}</span>
+                </button>
+              ))}
+            </div>
+            <SheetGroup>
+              {(
+                [
+                  [
+                    'smallText',
+                    Type,
+                    !!page.settings.smallText,
+                    (v: boolean) => setSetting({ smallText: v }),
+                  ],
+                  [
+                    'fullWidth',
+                    ArrowLeftRight,
+                    !!page.settings.fullWidth,
+                    (v: boolean) => setSetting({ fullWidth: v }),
+                  ],
+                  ['lock', Lock, !!page.settings.locked, (v: boolean) => setSetting({ locked: v })],
+                  [
+                    'showBacklinks',
+                    ArrowUpLeft,
+                    !page.settings.hideBacklinks,
+                    (v: boolean) => setSetting({ hideBacklinks: !v }),
+                  ],
+                ] as const
+              ).map(([key, Icon, on, set]) => (
+                <label key={key} className="flex h-12 items-center gap-3 px-4 text-[16px]">
+                  <Icon className="size-5 shrink-0 opacity-80" />
+                  <span className="flex-1">{t(key)}</span>
+                  <Switch checked={on} onCheckedChange={set} data-testid={`sheet-${key}`} />
+                </label>
+              ))}
+            </SheetGroup>
+            {canUndo && (
+              <SheetGroup>
+                <SheetItem
+                  icon={Undo2}
+                  onClick={() => {
+                    setSheetOpen(false);
+                    undo();
+                  }}
+                  testId="sheet-undo"
+                >
+                  {t('undo')}
+                </SheetItem>
+              </SheetGroup>
+            )}
+            <SheetGroup>
+              <SheetItem
+                icon={Star}
+                onClick={() => favorite.mutate({ id: page.id, on: !page.isFavorite })}
+              >
+                {page.isFavorite ? t('unfavorite') : t('favorite')}
+              </SheetItem>
+              <SheetItem
+                icon={Link2}
+                onClick={() => {
+                  setSheetOpen(false);
+                  void copyLink();
+                }}
+              >
+                {t('copyLink')}
+              </SheetItem>
+              <SheetItem
+                icon={Copy}
+                onClick={() => {
+                  setSheetOpen(false);
+                  void duplicate();
+                }}
+              >
+                {tx('duplicate')}
+              </SheetItem>
+              {canMove && (
+                <SheetItem
+                  icon={CornerDownRight}
+                  onClick={() => void moveTo()}
+                  testId="sheet-move-to"
+                >
+                  {t('moveTo')}
+                </SheetItem>
+              )}
+              {page.kind !== 'DATABASE' && (
+                <SheetItem
+                  icon={History}
+                  onClick={() => {
+                    setSheetOpen(false);
+                    setHistoryOpen(true);
+                  }}
+                >
+                  {th('title')}
+                </SheetItem>
+              )}
+              <SheetItem
+                icon={Trash2}
+                destructive
+                onClick={() => {
+                  setSheetOpen(false);
+                  trash.mutate(page.id);
+                }}
+              >
+                {t('trash')}
+              </SheetItem>
+            </SheetGroup>
+            <SheetGroup>
+              <SheetItem
+                icon={Download}
+                onClick={() =>
+                  window.location.assign(`/api/pages/${page.id}/export?format=markdown`)
+                }
+              >
+                {tx('exportMarkdown')}
+              </SheetItem>
+              <SheetItem
+                icon={Download}
+                onClick={() => window.location.assign(`/api/pages/${page.id}/export?format=html`)}
+              >
+                {tx('exportHtml')}
+              </SheetItem>
+              <SheetItem icon={Printer} onClick={() => router.push(`/print/${page.id}`)}>
+                {tx('print')}
+              </SheetItem>
+            </SheetGroup>
+          </Sheet>
           <Menu>
             <MenuTrigger asChild>
-              <IconButton aria-label={t('menu')} className="size-7">
+              <IconButton aria-label={t('menu')} className={cn('size-7', touch && 'hidden')}>
                 <MoreHorizontal />
               </IconButton>
             </MenuTrigger>
@@ -245,9 +428,23 @@ export function PageTopbar({ page }: { page: PageDto }) {
                 {t('showBacklinks')}
               </MenuCheckboxItem>
               <MenuSeparator />
+              {canUndo && (
+                <MenuItem icon={Undo2} shortcut="Strg+Z" onSelect={undo} data-testid="page-undo">
+                  {t('undo')}
+                </MenuItem>
+              )}
               <MenuItem icon={Link2} onSelect={() => void copyLink()}>
                 {t('copyLink')}
               </MenuItem>
+              {canMove && (
+                <MenuItem
+                  icon={CornerDownRight}
+                  onSelect={() => void moveTo()}
+                  data-testid="page-move-to"
+                >
+                  {t('moveTo')}
+                </MenuItem>
+              )}
               {page.kind !== 'DATABASE' && (
                 <MenuItem icon={History} onSelect={() => setHistoryOpen(true)}>
                   {th('title')}

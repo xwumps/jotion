@@ -368,6 +368,22 @@ test('Seitenleiste: Abschnitt sortieren, kürzen und „Mehr“ öffnen', async 
   await page.evaluate(() => localStorage.removeItem('jotion:sidebar-sections'));
 });
 
+test('Seitenmenü: Verschieben nach … und Rückgängig', async () => {
+  await newTeamPage('Umzugsziel');
+  await saved();
+  await newTeamPage('Umzugsgut');
+  await page.keyboard.type('Wird gleich zurückgenommen');
+  await saved();
+  await page.getByRole('button', { name: 'Seitenoptionen' }).click();
+  await page.getByTestId('page-undo').click();
+  await expect(editor()).not.toContainText('zurückgenommen');
+  await page.getByRole('button', { name: 'Seitenoptionen' }).click();
+  await page.getByTestId('page-move-to').click();
+  await page.getByTestId('quick-search-input').fill('Umzugsziel');
+  await page.getByTestId('quick-search-result').filter({ hasText: 'Umzugsziel' }).first().click();
+  await expect(page.getByRole('navigation', { name: 'Pfad' })).toContainText('Umzugsziel');
+});
+
 test('Knöpfe zeigen beim Drücken einen dunkleren Hintergrund', async () => {
   await newTeamPage('Gedrückt');
   const btn = page.getByTestId('nav-search');

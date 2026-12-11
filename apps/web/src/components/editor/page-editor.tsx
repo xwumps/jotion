@@ -22,11 +22,13 @@ import {
 import { toast } from 'sonner';
 import type { PageDto as CreatedPage } from '@jotion/shared';
 import { apiPost, errorMessage } from '@/lib/api-client';
+import { registerEditor } from '@/lib/editor-registry';
 import { invalidateTree } from '@/lib/hooks';
 import { setPresence, userColor, type PresenceUser } from '@/lib/presence-store';
 import { useMe } from '../app/providers';
 import { pickPage } from '@/lib/quick-search-store';
 import { EditorBubbleMenu } from './bubble-menu';
+import { MobileToolbar } from './mobile-toolbar';
 import { BlockHandle } from './block-handle';
 import { openPageSession, type PageSession } from './collab-client';
 import type { CommandContext } from './commands';
@@ -280,6 +282,8 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
     );
 
     useScrollToHashBlock(editor, session);
+    // Für "Rückgängig" im Seitenmenü
+    useEffect(() => (editor ? registerEditor(page.id, editor) : undefined), [editor, page.id]);
 
     const pageCtx = useMemo(
       () => ({ workspaceId: page.workspaceId, pageId: page.id }),
@@ -299,6 +303,7 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
             <BlockHandle editor={editor} ctx={ctxRef.current} blockUrl={blockUrl} />
           )}
           {editor && canWrite && <TableMenu editor={editor} />}
+          {editor && canWrite && <MobileToolbar editor={editor} onComment={onComment} />}
           {editor && canWrite && <BlockSelectionLayer editor={editor} />}
           <EditorContent editor={editor} />
           {editor && canWrite && emptyHint && <EmptyHint editor={editor}>{emptyHint}</EmptyHint>}

@@ -187,7 +187,11 @@
     "moveToWorkspace": "Verschieben nach {name}",
     "moveWorkspaceConfirm": "Seite samt Unterseiten nach {name} verschieben? Freigaben für Personen, die dort nicht Mitglied sind, entfallen.",
     "movedWorkspace": "Nach {name} verschoben",
-    "showBacklinks": "Rückverweise anzeigen"
+    "showBacklinks": "Rückverweise anzeigen",
+    "undo": "Rückgängig",
+    "nothingToUndo": "Nichts zum Rückgängigmachen",
+    "moveTo": "Verschieben nach …",
+    "moved": "Verschoben"
   },
   "home": {
     "greetingMorning": "Guten Morgen",
@@ -465,7 +469,19 @@
       }
     },
     "chartViewName": "Diagramm",
-    "comment": "Kommentieren"
+    "comment": "Kommentieren",
+    "toolbar": {
+      "label": "Werkzeugleiste",
+      "insert": "Block einfügen",
+      "image": "Bild",
+      "mention": "Erwähnen",
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "comment": "Kommentieren",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "hideKeyboard": "Tastatur schließen"
+    }
   },
   "search": {
     "title": "Suchen",
@@ -1074,7 +1090,11 @@
       "side": "Seitenvorschau",
       "center": "Mittelfenster",
       "full": "Ganze Seite"
-    }
+    },
+    "blockedBy": "Blockiert durch",
+    "blocking": "Blockiert",
+    "setupDependencies": "Abhängigkeiten",
+    "connect": "Zum Verknüpfen auf einen anderen Eintrag ziehen"
   },
   "charts": {
     "edit": "Diagramm bearbeiten",
