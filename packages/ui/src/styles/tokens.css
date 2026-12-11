@@ -4,16 +4,20 @@
  */
 :root {
   --bg: #ffffff;
-  --bg-sidebar: #f8f8f6;
+  --bg-sidebar: #f8f8f7;
   --bg-elevated: #ffffff;
-  --fg: #2f2e2b;
-  --fg-muted: #78766f;
-  --fg-subtle: #a3a19a;
-  --border: #e9e8e4;
+  /* Werte wie in Notion (Text rgb(55,53,47) mit Abstufungen) */
+  --fg: #37352f;
+  --fg-muted: #787774;
+  --fg-subtle: #9b9a97;
+  --border: #e9e9e7;
   --hover: rgba(55, 53, 47, 0.06);
   --active: rgba(55, 53, 47, 0.1);
-  --accent: #2f76d2;
-  --accent-hover: #2867ba;
+  /* Gedrückt: sofort sichtbar beim Klicken oder Tippen */
+  --pressed: rgba(55, 53, 47, 0.16);
+  --accent: #2383e2;
+  --accent-hover: #0077d4;
+  --accent-pressed: #0067b8;
   --shadow-popover:
     0 0 0 1px rgba(15, 15, 15, 0.05), 0 3px 6px rgba(15, 15, 15, 0.1),
     0 9px 24px rgba(15, 15, 15, 0.2);
@@ -46,14 +50,16 @@
   --bg: #191919;
   --bg-sidebar: #202020;
   --bg-elevated: #252525;
-  --fg: #e6e5e3;
-  --fg-muted: #9b9a97;
-  --fg-subtle: #6f6e6b;
+  --fg: #d4d4d4;
+  --fg-muted: #9b9b9b;
+  --fg-subtle: #7f7f7f;
   --border: #2f2f2f;
   --hover: rgba(255, 255, 255, 0.055);
   --active: rgba(255, 255, 255, 0.09);
-  --accent: #3b88e0;
-  --accent-hover: #4c95e8;
+  --pressed: rgba(255, 255, 255, 0.13);
+  --accent: #2383e2;
+  --accent-hover: #3c91e6;
+  --accent-pressed: #1a74cc;
   --shadow-popover:
     0 0 0 1px rgba(255, 255, 255, 0.06), 0 3px 6px rgba(0, 0, 0, 0.3),
     0 9px 24px rgba(0, 0, 0, 0.45);
@@ -90,12 +96,16 @@
   --color-border: var(--border);
   --color-hover: var(--hover);
   --color-active: var(--active);
+  --color-pressed: var(--pressed);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-pressed: var(--accent-pressed);
   --shadow-popover: var(--shadow-popover);
 
   --font-sans:
-    var(--font-inter), ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI',
+    var(--font-inter), Helvetica, 'Apple Color Emoji', Arial, sans-serif, 'Segoe UI Emoji',
+    'Segoe UI Symbol';
   --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }

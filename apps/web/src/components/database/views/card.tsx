@@ -104,7 +104,7 @@ export function Card({
         }
       }}
       className={cn(
-        'group/card relative w-full cursor-pointer overflow-hidden rounded-md border border-border bg-bg-elevated text-left shadow-sm outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent',
+        'jt-card group/card relative w-full cursor-pointer overflow-hidden rounded-md bg-bg-elevated text-left outline-none focus-visible:ring-2 focus-visible:ring-accent',
         dragging && 'opacity-40',
       )}
       data-testid="card"

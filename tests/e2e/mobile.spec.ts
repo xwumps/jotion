@@ -78,6 +78,20 @@ test('Seitenmenü per sichtbarem ⋯ und per langem Drücken, Blockmenü im Edit
   await expect(page.getByRole('menuitem', { name: 'Duplizieren' })).toBeVisible();
 });
 
+test('Antippen zeigt den gedrückten Zustand auch bei kurzen Taps', async ({ page }) => {
+  await login(page);
+  const btn = page.getByTestId('mobile-menu');
+  await expect(btn).toBeVisible();
+  const box = (await btn.boundingBox())!;
+  const cdp = await page.context().newCDPSession(page);
+  const point = [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point });
+  await expect(btn).toHaveClass(/jt-tapped/);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  // Bleibt kurz sichtbar und verschwindet dann wieder
+  await expect(btn).not.toHaveClass(/jt-tapped/, { timeout: 1000 });
+});
+
 test('Web-App für den Home-Bildschirm: Manifest, Symbole und iOS-Angaben', async ({ page }) => {
   const res = await page.request.get('/manifest.webmanifest');
   expect(res.ok()).toBe(true);

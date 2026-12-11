@@ -294,6 +294,33 @@ test('Erwähnungen von Person, Seite und Datum', async () => {
   await expect(page).toHaveTitle('Medien | Jotion');
 });
 
+test('Erwähnung legt eine neue Unterseite an', async () => {
+  await newTeamPage('Mit Unterseite');
+  await page.keyboard.type('Plan: @Reiseplanung');
+  const menu = page.getByTestId('mention-menu');
+  await expect(menu).toContainText('Neue Seite');
+  await menu.getByRole('option', { name: /Neue Unterseite „Reiseplanung“/ }).click();
+  const mention = editor().locator('a[data-testid="mention"]', { hasText: 'Reiseplanung' });
+  await expect(mention).toBeVisible();
+  await saved();
+  await mention.click();
+  await expect(page).toHaveTitle('Reiseplanung | Jotion');
+});
+
+test('Knöpfe zeigen beim Drücken einen dunkleren Hintergrund', async () => {
+  await newTeamPage('Gedrückt');
+  const btn = page.getByTestId('nav-search');
+  const box = (await btn.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const hover = await btn.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await page.mouse.down();
+  const pressed = await btn.evaluate((el) => getComputedStyle(el).backgroundColor);
+  // Wegziehen vor dem Loslassen: kein Klick auslösen
+  await page.mouse.move(box.x + box.width / 2, box.y + 400);
+  await page.mouse.up();
+  expect(pressed).not.toBe(hover);
+});
+
 test('Einbettung nur von erlaubten Anbietern, Lesezeichen', async () => {
   await newTeamPage('Einbettungen');
   await slash('einbetten');

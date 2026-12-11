@@ -8,6 +8,29 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Erwähnungen (`@`) bieten einen Abschnitt "Neue Seite": "Neue Unterseite" legt eine Unterseite
+  der aktuellen Seite mit dem eingegebenen Titel an, "Neue Seite in Privat" eine private Seite.
+  Die neue Seite wird gleich erwähnt.
+
+### Verbessert
+
+- Sichtbares Klick-Feedback überall: Was beim Darüberfahren grau wird, wird beim Drücken sofort
+  dunkler, blaue Knöpfe werden dunkelblau. Auf iPad und Handy bleibt der gedrückte Zustand auch
+  bei kurzen Taps kurz sichtbar, der graue iOS-Kasten entfällt.
+- Knöpfe, die auf den Server warten ("Neu", "+ Neue Seite", "Neue Seite" in der Seitenleiste und
+  auf der Startseite), zeigen einen kleinen Kreisel und reagieren nicht doppelt. "Kopieren" beim
+  öffentlichen Link zeigt kurz einen Haken.
+- Aussehen näher an Notion: Notion-Farben für Text, Rahmen und Seitenleiste, Systemschrift wie in
+  Notion, flache Knöpfe und Button-Blöcke ohne Verlauf, Menüs mit 28 px hohen Einträgen und
+  Abschnittstiteln in Großbuchstaben, Karten im Board und in der Galerie mit weichem Schatten.
+- Datenbanken: Ansichts-Reiter als graue Pille statt Unterstrich, Filter, Sortieren, Suche und
+  Eigenschaften nur als Symbol (Text als Tooltip). Eine neue Tabelle zeigt
+  "+ Eigenschaft hinzufügen" im Kopf.
+- Schalter statt Häkchen in den Ansichtseinstellungen, beim öffentlichen Link, bei
+  Automatisierungen, Integrationen und in der Benutzerverwaltung.
+
 ## [1.3.0] - 2026-12-10
 
 ### Verbessert

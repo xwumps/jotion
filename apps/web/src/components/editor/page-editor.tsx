@@ -120,7 +120,24 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
       tomorrow: tm('tomorrow'),
       yesterday: tm('yesterday'),
       untitled: t('untitled'),
+      newPage: tm('newPage'),
+      newSubpage: (title) => tm('newSubpage', { title }),
+      newPrivatePage: (title) => tm('newPrivatePage', { title }),
+      privateHint: tm('privateHint'),
       formatDate: (iso) => formatMentionDate(iso, locale),
+      createPage: async (where, title) => {
+        try {
+          const created = await apiPost<{ id: string }>(
+            `/workspaces/${page.workspaceId}/pages`,
+            where === 'child' ? { parentId: page.id, title } : { scope: 'PRIVATE', title },
+          );
+          invalidateTree(qc, page.workspaceId);
+          return created.id;
+        } catch (err) {
+          toast.error(errorMessage(err));
+          return null;
+        }
+      },
     };
     const ctxRef = useRef<CommandContext>(null!);
     ctxRef.current = {

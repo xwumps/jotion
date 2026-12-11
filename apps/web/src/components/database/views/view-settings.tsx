@@ -32,6 +32,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { Switch } from '../../ui/switch';
 import type { ReactNode } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
 import { orderedProperties } from '../table-view';
@@ -93,15 +94,7 @@ function Toggle({
   onChange: (v: boolean) => void;
   testId?: string;
 }) {
-  return (
-    <input
-      type="checkbox"
-      checked={checked}
-      onChange={(e) => onChange(e.target.checked)}
-      className="size-4 accent-[var(--accent)]"
-      data-testid={testId}
-    />
-  );
+  return <Switch checked={checked} onCheckedChange={onChange} data-testid={testId} />;
 }
 
 function Heading({ children }: { children: ReactNode }) {

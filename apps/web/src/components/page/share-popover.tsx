@@ -7,13 +7,14 @@ import {
   type SharingDto,
 } from '@jotion/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Globe, Link2, Users } from 'lucide-react';
+import { Check, Globe, Link2, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { apiDelete, apiGet, apiPost, apiPut, errorMessage } from '@/lib/api-client';
 import { invalidateTree } from '@/lib/hooks';
 import { Share } from 'lucide-react';
+import { useFlash } from '../ui/pending';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 
 const selectCls =
@@ -29,6 +30,7 @@ export function SharePopover({ page }: { page: PageDto }) {
   const [open, setOpen] = useState(false);
   const [addUser, setAddUser] = useState('');
   const [addLevel, setAddLevel] = useState<PermissionLevel>('edit');
+  const [copied, flashCopied] = useFlash();
   const key = ['sharing', page.id] as const;
   const sharing = useQuery({
     queryKey: key,
@@ -201,6 +203,8 @@ export function SharePopover({ page }: { page: PageDto }) {
                   <span className="flex-1">{t('publicLink')}</span>
                   <input
                     type="checkbox"
+                    role="switch"
+                    className="jt-switch"
                     checked={!!d.shareLink}
                     onChange={(e) => link.mutate(e.target.checked)}
                     data-testid="share-link-toggle"
@@ -218,13 +222,18 @@ export function SharePopover({ page }: { page: PageDto }) {
                     <button
                       type="button"
                       onClick={() =>
-                        void navigator.clipboard
-                          .writeText(d.shareLink!.url)
-                          .then(() => toast.success(t('linkCopied')))
+                        void navigator.clipboard.writeText(d.shareLink!.url).then(() => {
+                          flashCopied();
+                          toast.success(t('linkCopied'));
+                        })
                       }
                       className="flex h-7 items-center gap-1 rounded-md border border-border px-2 text-[12px] hover:bg-hover"
                     >
-                      <Link2 className="size-3.5" />
+                      {copied ? (
+                        <Check className="size-3.5 text-[var(--c-green)]" />
+                      ) : (
+                        <Link2 className="size-3.5" />
+                      )}
                       {t('copy')}
                     </button>
                   </div>

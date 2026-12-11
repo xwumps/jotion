@@ -100,23 +100,23 @@
 
 /* ---------------------------------------------------------------- Knöpfe */
 
+/* Akzent-Knöpfe wie in Notion: flaches Blau, beim Hovern und Drücken dunkler */
 button.bg-accent.text-white,
 a.bg-accent.text-white {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0));
-  box-shadow: var(--btn-accent-shadow);
-  transition:
-    background-color 150ms ease,
-    box-shadow 150ms ease,
-    transform 100ms ease;
+  box-shadow:
+    inset 0 0 0 1px rgba(15, 15, 15, 0.1),
+    0 1px 2px rgba(15, 15, 15, 0.1);
+  transition: background-color 100ms ease-in;
 }
 button.bg-accent.text-white:hover:not(:disabled),
 a.bg-accent.text-white:hover {
   background-color: var(--accent-hover);
 }
 button.bg-accent.text-white:active:not(:disabled),
-a.bg-accent.text-white:active {
-  transform: translateY(0.5px);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+a.bg-accent.text-white:active,
+button.bg-accent.text-white.jt-tapped {
+  background-color: var(--accent-pressed);
+  transition: none;
 }
 
 button.border-border.bg-bg {
@@ -129,8 +129,66 @@ button.border-border.bg-bg {
 button.border-border.bg-bg:hover:not(:disabled) {
   background-image: var(--btn-secondary-bg-hover);
 }
-button.border-border.bg-bg:active:not(:disabled) {
+button.border-border.bg-bg:active:not(:disabled),
+button.border-border.bg-bg.jt-tapped {
+  background-image: none;
+  background-color: var(--pressed);
   box-shadow: inset 0 1px 2px rgba(15, 15, 15, 0.08);
+  transition: none;
+}
+
+/* ---------------------------------------------------------------- Gedrückt (Klick-Feedback)
+ * Alles, was beim Drüberfahren grau wird (hover:bg-*), wird beim Drücken sofort dunkler,
+ * wie in Notion. Ohne Übergang, damit es auch bei kurzen Klicks sichtbar ist.
+ * .jt-tapped setzt pressed-feedback.ts auf Touch-Geräten für mindestens 120 ms. */
+:is(
+    button,
+    a,
+    label,
+    summary,
+    [role='button'],
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [role='menuitemradio'],
+    [role='option'],
+    [role='tab'],
+    [role='treeitem'] > div
+  )[class*='hover:bg-']:is(:active, .jt-tapped):not(:disabled):not([aria-disabled='true']):not(
+    [class*='hover:bg-accent']
+  ),
+[role='menuitem']:is(:active, .jt-tapped):not([data-disabled]),
+[role='menuitemcheckbox']:is(:active, .jt-tapped):not([data-disabled]),
+[role='menuitemradio']:is(:active, .jt-tapped):not([data-disabled]),
+[role='option']:is(:active, .jt-tapped):not([aria-disabled='true']),
+.jt-side-item:is(:active, .jt-tapped),
+.jt-pill:is(:active, .jt-tapped) {
+  background-color: var(--pressed) !important;
+  transition: none !important;
+}
+
+/* Blaue Knöpfe werden beim Drücken dunkler statt grau */
+:is(button, a, [role='button'])[class*='hover:bg-accent']:is(:active, .jt-tapped):not(
+    :disabled
+  ):not([aria-disabled='true']) {
+  background-color: var(--accent-pressed) !important;
+  transition: none !important;
+}
+
+/* Kein grauer iOS-Kasten beim Tippen, unser eigener Zustand ersetzt ihn */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Fokusring nur bei Tastaturbedienung, wie in Notion */
+:is(button, a, [role='button'], [role='tab'], [role='switch']):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  outline-offset: 1px;
+}
+
+/* Knopf wartet auf den Server: leicht ausgegraut, keine Doppelklicks */
+[aria-busy='true']:is(button, a) {
+  cursor: progress;
+  opacity: 0.7;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -138,10 +196,6 @@ button.border-border.bg-bg:active:not(:disabled) {
   [role='dialog'].shadow-popover[data-state='open'],
   .jt-overlay[data-state='open'] {
     animation: none;
-  }
-  button.bg-accent.text-white:active:not(:disabled),
-  a.bg-accent.text-white:active {
-    transform: none;
   }
 }
 
@@ -254,4 +308,81 @@ button.border-border.bg-bg:active:not(:disabled) {
       color: var(--fg);
     }
   }
+}
+
+/* ---------------------------------------------------------------- Schalter (wie Notion) */
+
+.jt-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 14px;
+  margin: 0;
+  border-radius: 9999px;
+  background: rgba(135, 131, 120, 0.3);
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+.jt-switch::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 15, 15, 0.2);
+  transition: transform 200ms ease;
+}
+.jt-switch:checked {
+  background: var(--accent);
+}
+.jt-switch:checked::before {
+  transform: translateX(12px);
+}
+.jt-switch:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.jt-switch:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  outline-offset: 2px;
+}
+.dark .jt-switch:not(:checked) {
+  background: rgba(202, 204, 206, 0.3);
+}
+@media (prefers-reduced-motion: reduce) {
+  .jt-switch,
+  .jt-switch::before {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Karten (Board, Galerie) wie Notion */
+
+.jt-card {
+  box-shadow:
+    0 0 0 1px rgba(15, 15, 15, 0.08),
+    0 2px 4px rgba(15, 15, 15, 0.06);
+  transition: background-color 100ms ease-in;
+}
+.jt-card:hover {
+  background-color: color-mix(in srgb, var(--bg-elevated) 96%, #37352f);
+}
+.jt-card:is(:active, .jt-tapped) {
+  background-color: color-mix(in srgb, var(--bg-elevated) 92%, #37352f);
+  transition: none;
+}
+.dark .jt-card {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 2px 4px rgba(0, 0, 0, 0.3);
+}
+.dark .jt-card:hover {
+  background-color: color-mix(in srgb, var(--bg-elevated) 94%, #fff);
+}
+.dark .jt-card:is(:active, .jt-tapped) {
+  background-color: color-mix(in srgb, var(--bg-elevated) 90%, #fff);
 }

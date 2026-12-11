@@ -551,6 +551,8 @@ function ConnectionCard({ ws, conn }: { ws: string; conn: ConnectionDto }) {
           <label className="inline-flex items-center gap-1.5">
             <input
               type="checkbox"
+              role="switch"
+              className="jt-switch"
               checked={conn.syncEnabled}
               onChange={(e) => patch.mutate({ syncEnabled: e.target.checked })}
               data-testid="integration-auto"
@@ -815,6 +817,8 @@ function SourceRow({ ws, conn, source }: { ws: string; conn: ConnectionDto; sour
         <label className="inline-flex items-center gap-1.5 font-medium">
           <input
             type="checkbox"
+            role="switch"
+            className="jt-switch"
             checked={source.enabled}
             disabled={!source.targetDatabaseId}
             onChange={(e) => patch.mutate({ enabled: e.target.checked })}
