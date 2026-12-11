@@ -74,6 +74,8 @@ function axisBy(axis: NonNullable<ChartConfig['x']>): GroupBy {
   return {
     propertyId: axis.propertyId,
     hideEmpty: false,
+    showNoValue: true,
+    noValueLabel: null,
     dateBucket: axis.dateBucket,
     numberInterval: axis.numberInterval,
     sort: 'manual',

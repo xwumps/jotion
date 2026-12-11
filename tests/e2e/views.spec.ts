@@ -136,6 +136,34 @@ async function dragTo(source: Locator, target: Locator, yOffset = 0.5, p = page)
   await p.mouse.up();
 }
 
+test('Board: Spalte „Kein Wert“ ist ausgeblendet, bis man sie einschaltet', async () => {
+  const s = await setupDb('Board ohne Leer-Spalte');
+  await openDb(s.d.id);
+  await addView('board');
+  await expect(head(s.todo.id)).toBeVisible();
+  await expect(head('__empty__')).toHaveCount(0);
+  await expect(page.getByTestId('hidden-groups')).toHaveCount(0);
+  await page.getByTestId('view-settings').click();
+  await page.getByTestId('opt-show-no-value-groupBy').click();
+  await page.keyboard.press('Escape');
+  await expect(head('__empty__')).toBeVisible();
+  // Umbenennen gilt nur für diese Ansicht
+  await head('__empty__').hover();
+  await head('__empty__').getByTestId('column-menu').click();
+  await page.getByRole('menuitem', { name: 'Umbenennen' }).click();
+  await page.getByRole('textbox', { name: 'Umbenennen' }).fill('Ohne Status');
+  await page.keyboard.press('Enter');
+  await expect(head('__empty__')).toContainText('Ohne Status');
+  await page.reload();
+  await page.getByRole('tab', { name: 'Board' }).click();
+  await expect(head('__empty__')).toContainText('Ohne Status');
+  // Über das Spaltenmenü wieder ausblenden
+  await head('__empty__').hover();
+  await head('__empty__').getByTestId('column-menu').click();
+  await page.getByRole('menuitem', { name: 'Gruppe ausblenden' }).click();
+  await expect(head('__empty__')).toHaveCount(0);
+});
+
 test('Board: Spalten nach Status, Ziehen zwischen Spalten, zweiter Client sieht es live', async ({
   browser,
 }: {

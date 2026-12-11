@@ -870,6 +870,10 @@ export const groupBySchema = z
   .object({
     propertyId: id,
     hideEmpty: z.boolean().default(false),
+    /** Board: Spalte bzw. Swimlane für Einträge ohne Wert zeigen (sonst ausgeblendet) */
+    showNoValue: z.boolean().default(false),
+    /** Eigener Name für die Gruppe „Kein Wert“ (null = Standardtext) */
+    noValueLabel: z.string().trim().min(1).max(100).nullable().default(null),
     /** Datum: Zeitraum je Gruppe */
     dateBucket: z.enum(DATE_BUCKETS).default('month'),
     /** Zahl: Breite der Bereiche */

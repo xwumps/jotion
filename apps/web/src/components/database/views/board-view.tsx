@@ -98,6 +98,12 @@ interface Pending {
   beforeId?: string | null;
 }
 
+/** Im Board ist die Spalte „Kein Wert“ ausgeblendet, bis sie in den Optionen eingeschaltet wird. */
+function withNoValue<T extends { key: string; hidden: boolean }>(groups: T[], by: GroupBy): T[] {
+  if (by.showNoValue) return groups;
+  return groups.map((g) => (g.key === EMPTY_GROUP ? { ...g, hidden: true } : g));
+}
+
 export function useGroupLabels() {
   const t = useTranslations('views');
   return useMemo(
@@ -142,7 +148,10 @@ export function BoardView(props: BoardProps) {
   const subCountMap = subCounts(counts.data);
   const lanes: (GroupInfo | null)[] =
     subBy && subProp
-      ? buildGroups(subProp, subBy, subCountMap, members, locale, labels).filter((g) => !g.hidden)
+      ? withNoValue(
+          buildGroups(subProp, subBy, subCountMap, members, locale, labels),
+          subBy,
+        ).filter((g) => !g.hidden)
       : [null];
   // Zähler sofort an eine laufende Verschiebung anpassen
   const countMap = countsByKey(counts.data);
@@ -150,9 +159,13 @@ export function BoardView(props: BoardProps) {
     countMap.set(pending.fromKey, Math.max(0, (countMap.get(pending.fromKey) ?? 0) - 1));
     countMap.set(pending.toKey, (countMap.get(pending.toKey) ?? 0) + 1);
   }
-  const groups = buildGroups(prop, by, countMap, members, locale, labels);
+  const groups = withNoValue(buildGroups(prop, by, countMap, members, locale, labels), by);
   const visible = groups.filter((g) => !g.hidden);
-  const hidden = groups.filter((g) => g.hidden && !(by.hideEmpty && g.count === 0));
+  // „Kein Wert“ steht nicht in der Liste der ausgeblendeten Gruppen, der Schalter sitzt in den Optionen
+  const hidden = groups.filter(
+    (g) =>
+      g.hidden && !(by.hideEmpty && g.count === 0) && !(g.key === EMPTY_GROUP && !by.showNoValue),
+  );
   const board = {
     cardPreview: 'none',
     cardSize: 'medium',
@@ -262,7 +275,12 @@ export function BoardView(props: BoardProps) {
                 editable={editable}
                 canEditSchema={canEditSchema}
                 actions={props.actions}
-                onHide={() => saveGroupBy({ hidden: [...by.hidden, g.key] })}
+                onHide={() =>
+                  g.key === EMPTY_GROUP
+                    ? saveGroupBy({ showNoValue: false })
+                    : saveGroupBy({ hidden: [...by.hidden, g.key] })
+                }
+                onRenameNoValue={(label) => saveGroupBy({ noValueLabel: label })}
                 calc={
                   !subBy && board.columnCalculation?.propertyId
                     ? (board.columnCalculation as { propertyId: string; fn: never })
@@ -283,7 +301,11 @@ export function BoardView(props: BoardProps) {
               <HiddenGroups
                 groups={hidden}
                 onShow={(k) =>
-                  saveGroupBy({ hidden: by.hidden.filter((x) => x !== k), hideEmpty: by.hideEmpty })
+                  saveGroupBy({
+                    hidden: by.hidden.filter((x) => x !== k),
+                    hideEmpty: by.hideEmpty,
+                    ...(k === EMPTY_GROUP ? { showNoValue: true } : {}),
+                  })
                 }
               />
             )}
@@ -398,6 +420,7 @@ function ColumnHead({
   canEditSchema,
   actions,
   onHide,
+  onRenameNoValue,
   calc,
   colored,
 }: {
@@ -411,6 +434,7 @@ function ColumnHead({
   canEditSchema: boolean;
   actions: DatabaseActions;
   onHide: () => void;
+  onRenameNoValue: (label: string | null) => void;
   calc: { propertyId: string; fn: never } | null;
   colored: boolean;
 }) {
@@ -455,7 +479,10 @@ function ColumnHead({
             defaultValue={group.label}
             onBlur={(e) => {
               const name = e.target.value.trim();
-              if (name && name !== group.label) editOption({ name });
+              if (group.key === EMPTY_GROUP) {
+                // Leer lassen stellt den Standardnamen wieder her
+                if (name !== group.label) onRenameNoValue(name || null);
+              } else if (name && name !== group.label) editOption({ name });
               setRenaming(false);
             }}
             onKeyDown={(e) => {
@@ -495,6 +522,11 @@ function ColumnHead({
             <MenuItem icon={EyeOff} onSelect={onHide}>
               {t('hideGroup')}
             </MenuItem>
+            {group.key === EMPTY_GROUP && (
+              <MenuItem icon={Pencil} onSelect={() => setRenaming(true)}>
+                {t('renameGroup')}
+              </MenuItem>
+            )}
             {group.optionId && canEditSchema && (
               <>
                 <MenuItem icon={Pencil} onSelect={() => setRenaming(true)}>

@@ -29,6 +29,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Icon-Auswahl: neuer Reiter "Icons" mit über 7.000 Material Design Icons in zehn Farben, ein
   Suchfeld für Emojis und Icons (deutsch und englisch, "haus" findet auch das Icon "home"), alle
   Emojis nach Gruppen und eine Zeile "Zuletzt verwendet". Die Daten werden erst beim Öffnen geladen.
+- Board: Die Spalte "Kein Wert" ist standardmäßig ausgeblendet. In den Ansichtsoptionen schaltet
+  "Einträge ohne Wert anzeigen" sie wieder ein (auch für Swimlanes). Über das Spaltenmenü lässt sie
+  sich pro Ansicht umbenennen.
 
 ### Behoben
 

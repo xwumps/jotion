@@ -139,6 +139,8 @@ export function ViewSettings({
                   ? {
                       propertyId: id,
                       hideEmpty: false,
+                      showNoValue: false,
+                      noValueLabel: null,
                       dateBucket: 'month',
                       numberInterval: 10,
                       sort: 'manual',
@@ -200,6 +202,15 @@ export function ViewSettings({
                 onChange={(v) => saveConfig({ [key]: { ...by, hideEmpty: v } })}
               />
             </Row>
+            {view.type === 'board' && (
+              <Row label={t('showNoValue')}>
+                <Toggle
+                  checked={by.showNoValue}
+                  onChange={(v) => saveConfig({ [key]: { ...by, showNoValue: v } })}
+                  testId={`opt-show-no-value-${key}`}
+                />
+              </Row>
+            )}
           </>
         )}
       </>

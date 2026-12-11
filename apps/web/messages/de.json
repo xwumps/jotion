@@ -1050,6 +1050,7 @@
       "desc": "Absteigend"
     },
     "hideEmpty": "Leere Gruppen ausblenden",
+    "showNoValue": "Einträge ohne Wert anzeigen",
     "none": "Keine",
     "cards": "Karten",
     "cardPreview": "Kartenvorschau",

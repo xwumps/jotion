@@ -1050,6 +1050,7 @@
       "desc": "Descending"
     },
     "hideEmpty": "Hide empty groups",
+    "showNoValue": "Show items without a value",
     "none": "None",
     "cards": "Cards",
     "cardPreview": "Card preview",
