@@ -1,6 +1,13 @@
 // Erzeugt die Suchdaten der Icon-Auswahl (Emojis und Material Design Icons) in public/icon-data.
 // Läuft vor jedem Build und Start der Entwicklungsumgebung; die Dateien werden nicht eingecheckt.
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -60,5 +67,10 @@ const icons = meta
   })
   .filter((i) => i[1]);
 writeFileSync(join(out, 'mdi.json'), JSON.stringify(icons));
+
+// Lizenztexte der Quellen mitliefern (Apache 2.0 bzw. MIT)
+copyFileSync(join(mdiDir, 'LICENSE'), join(out, 'LICENSE-mdi.txt'));
+const emojiLicense = join(dirname(require.resolve('emojibase-data/package.json')), 'LICENSE');
+if (existsSync(emojiLicense)) copyFileSync(emojiLicense, join(out, 'LICENSE-emojibase.txt'));
 
 console.log(`icon-data: ${emojis.length} Emojis, ${icons.length} Icons`);
