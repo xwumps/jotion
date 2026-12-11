@@ -11,6 +11,7 @@ import type {
   PageTreeNodeDto,
   RecentPageDto,
   SearchResultDto,
+  BacklinkDto,
   TrashItemDto,
   createPageSchema,
   movePageSchema,
@@ -43,6 +44,7 @@ interface NodeRow {
   icon: PageIcon | null;
   scope: 'PRIVATE' | 'TEAM';
   has_children: boolean;
+  edited_at?: Date | null;
 }
 
 /** Seiten und ganzseitige Datenbanken; Inline-Datenbanken stehen im Inhalt ihrer Seite */
@@ -95,7 +97,7 @@ export class PagesService {
     await this.perms.requireMember(user.id, workspaceId);
     const visible = await this.visibility(user.id, workspaceId);
     const rows = await this.prisma.client.$queryRaw<NodeRow[]>`
-      SELECT p.id::text, NULL::text AS parent_id, p.position, p.title, p.icon, p.scope::text AS scope,
+      SELECT p.id::text, NULL::text AS parent_id, p.position, p.title, p.icon, p.scope::text AS scope, p.last_edited_at AS edited_at,
              ${hasVisibleChildren(visible)} AS has_children
         FROM pages p
        WHERE p.workspace_id = ${workspaceId}::uuid AND p.parent_id IS NULL
@@ -122,7 +124,7 @@ export class PagesService {
     });
     if (!any) return [];
     const rows = await this.prisma.client.$queryRaw<NodeRow[]>`
-      SELECT p.id::text, NULL::text AS parent_id, p.position, p.title, p.icon, p.scope::text AS scope,
+      SELECT p.id::text, NULL::text AS parent_id, p.position, p.title, p.icon, p.scope::text AS scope, p.last_edited_at AS edited_at,
              ${hasVisibleChildren((a) => PermissionService.visibleSql(user.id, a))} AS has_children
         FROM pages p LEFT JOIN pages q ON q.id = p.parent_id
        WHERE p.workspace_id = ${workspaceId}::uuid
@@ -140,7 +142,7 @@ export class PagesService {
     const { page } = await this.perms.requirePage(user.id, pageId);
     const visible = await this.visibility(user.id, page.workspaceId);
     const rows = await this.prisma.client.$queryRaw<NodeRow[]>`
-      SELECT p.id::text, p.parent_id::text, p.position, p.title, p.icon, p.scope::text AS scope,
+      SELECT p.id::text, p.parent_id::text, p.position, p.title, p.icon, p.scope::text AS scope, p.last_edited_at AS edited_at,
              ${hasVisibleChildren(visible)} AS has_children
         FROM pages p
        WHERE p.parent_id = ${pageId}::uuid AND p.deleted_at IS NULL AND p.archived_at IS NULL AND ${inTree('p')}
@@ -560,7 +562,7 @@ export class PagesService {
   async archiveList(user: AuthUser, workspaceId: string): Promise<PageTreeNodeDto[]> {
     await this.perms.requireMember(user.id, workspaceId);
     const rows = await this.prisma.client.$queryRaw<NodeRow[]>`
-      SELECT p.id::text, p.parent_id::text, p.position, p.title, p.icon, p.scope::text AS scope,
+      SELECT p.id::text, p.parent_id::text, p.position, p.title, p.icon, p.scope::text AS scope, p.last_edited_at AS edited_at,
              ${hasVisibleChildren((a) => PermissionService.visibleSql(user.id, a))} AS has_children
         FROM pages p
        WHERE p.workspace_id = ${workspaceId}::uuid AND p.archived_at IS NOT NULL AND p.deleted_at IS NULL
@@ -574,7 +576,7 @@ export class PagesService {
   async favorites(user: AuthUser, workspaceId: string): Promise<FavoriteDto[]> {
     await this.perms.requireMember(user.id, workspaceId);
     const rows = await this.prisma.client.$queryRaw<(NodeRow & { fav_position: string })[]>`
-      SELECT p.id::text, p.parent_id::text, f.position AS fav_position, p.position, p.title, p.icon, p.scope::text AS scope,
+      SELECT p.id::text, p.parent_id::text, f.position AS fav_position, p.position, p.title, p.icon, p.scope::text AS scope, p.last_edited_at AS edited_at,
              ${hasVisibleChildren((a) => PermissionService.visibleSql(user.id, a))} AS has_children
         FROM favorites f JOIN pages p ON p.id = f.page_id
        WHERE f.user_id = ${user.id}::uuid AND p.workspace_id = ${workspaceId}::uuid
@@ -586,6 +588,7 @@ export class PagesService {
       icon: r.icon,
       position: r.fav_position,
       hasChildren: r.has_children,
+      ...(r.edited_at ? { lastEditedAt: r.edited_at.toISOString() } : {}),
     }));
   }
 
@@ -642,6 +645,32 @@ export class PagesService {
         data: { position: keyBetween(prev, next) },
       });
     });
+  }
+
+  /**
+   * Rückverweise: sichtbare Seiten, die per Erwähnung oder Seitenlink auf diese Seite zeigen.
+   * Unterseiten-Blöcke und eingebettete Datenbanken der Elternseite zählen nicht (wie in Notion).
+   */
+  async backlinks(user: AuthUser, pageId: string): Promise<BacklinkDto[]> {
+    await this.perms.requirePage(user.id, pageId);
+    const rows = await this.prisma.client.$queryRaw<
+      { id: string; title: string; icon: PageIcon | null; path: string | null }[]
+    >`
+      SELECT p.id::text, p.title, p.icon,
+             (SELECT string_agg(NULLIF(a.title, ''), ' / ' ORDER BY nlevel(a.path))
+                FROM pages a WHERE a.path @> p.path AND a.id <> p.id AND ${PermissionService.visibleSql(user.id, 'a')}) AS path
+        FROM pages p
+       WHERE p.id IN (
+               SELECT r.page_id FROM block_references r
+                 LEFT JOIN blocks b ON b.page_id = r.page_id AND b.id = r.block_id
+                WHERE r.target_type = 'page' AND r.target_id = ${pageId}::uuid
+                  AND r.page_id <> ${pageId}::uuid
+                  AND COALESCE(b.type, '') NOT IN ('subpage', 'database', 'chart'))
+         AND p.deleted_at IS NULL AND p.kind NOT IN ('ROW_TEMPLATE', 'SYNCED_BLOCK')
+         AND ${PermissionService.visibleSql(user.id)}
+       ORDER BY p.last_edited_at DESC
+       LIMIT 100`;
+    return rows.map((r) => ({ id: r.id, title: r.title, icon: r.icon, path: r.path ?? '' }));
   }
 
   async recent(user: AuthUser, workspaceId: string): Promise<RecentPageDto[]> {
@@ -749,5 +778,6 @@ function toNode(r: NodeRow): PageTreeNodeDto {
     icon: r.icon,
     scope: r.scope,
     hasChildren: r.has_children,
+    ...(r.edited_at ? { lastEditedAt: r.edited_at.toISOString() } : {}),
   };
 }

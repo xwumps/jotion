@@ -32,7 +32,14 @@ import { RowsService } from '../databases/rows.service';
 import { PrismaService } from '../infra/prisma.service';
 import { PagesService } from '../pages/pages.service';
 import { PermissionService } from '../permissions/permission.service';
-import { BLUEPRINTS, blueprint, type Blueprint, type Lang, type RowValue } from './builtin';
+import {
+  BLUEPRINTS,
+  blueprint,
+  blueprintPreview,
+  type Blueprint,
+  type Lang,
+  type RowValue,
+} from './builtin';
 import { PageCopier } from './page-copier';
 
 const DAY_MS = 86_400_000;
@@ -122,6 +129,7 @@ export class TemplatesService {
         icon: { type: 'emoji' as const, value: b.icon },
         category: b.category,
         scope: null,
+        preview: blueprintPreview(b, l),
       })),
       ...visibleOwn.map((p) => ({
         id: p.id,
@@ -131,6 +139,7 @@ export class TemplatesService {
         icon: (p.icon as PageIcon | null) ?? null,
         category: 'custom' as const,
         scope: p.scope,
+        preview: null,
       })),
     ];
   }

@@ -7,3 +7,4 @@ docs
 **/migrations/**
 generated
 **/paste-fixtures/**
+apps/web/public/icon-data

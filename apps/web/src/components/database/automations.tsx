@@ -183,6 +183,8 @@ export function AutomationsDialog({
                   <label className="inline-flex items-center gap-1 text-[12px] text-fg-muted">
                     <input
                       type="checkbox"
+                      role="switch"
+                      className="jt-switch"
                       checked={a.enabled}
                       onChange={() => toggle.mutate(a)}
                       data-testid="automation-enabled"

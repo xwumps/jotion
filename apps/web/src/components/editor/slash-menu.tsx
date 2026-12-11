@@ -57,9 +57,9 @@ const CommandList = forwardRef<ListHandle, ListProps>(function CommandList(
       role="listbox"
       aria-label={labels.heading}
       data-testid="slash-menu"
-      className="max-h-[340px] w-[300px] overflow-y-auto rounded-lg bg-bg-elevated p-1 text-fg shadow-popover"
+      className="max-h-[340px] w-[324px] overflow-y-auto rounded-[10px] bg-bg-elevated p-1 text-fg shadow-popover"
     >
-      <div className="px-2 pb-1 pt-1.5 text-[12px] font-medium text-fg-subtle">
+      <div className="px-2 pb-1.5 pt-2 text-[11px] font-medium uppercase tracking-[0.02em] text-fg-subtle">
         {labels.heading}
       </div>
       {items.length === 0 && (
@@ -82,12 +82,12 @@ const CommandList = forwardRef<ListHandle, ListProps>(function CommandList(
             i === index && 'bg-hover',
           )}
         >
-          <span className="flex size-[46px] shrink-0 items-center justify-center rounded-md border border-border bg-bg">
-            <item.icon className="size-5 text-fg-muted" />
+          <span className="flex size-[46px] shrink-0 items-center justify-center rounded-[4px] bg-bg shadow-[0_0_0_1px_rgba(15,15,15,0.1)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]">
+            <item.icon className="size-6 text-fg-muted" strokeWidth={1.5} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[14px]">{labels.label(item.id)}</span>
-            <span className="block truncate text-[12px] text-fg-subtle">
+            <span className="block truncate text-[14px] leading-5">{labels.label(item.id)}</span>
+            <span className="block truncate text-[12px] leading-4 text-fg-muted">
               {labels.description(item.id)}
             </span>
           </span>

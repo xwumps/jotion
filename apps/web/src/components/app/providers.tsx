@@ -4,6 +4,7 @@ import type { MeDto } from '@jotion/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Toaster } from 'sonner';
+import { usePressedFeedback } from '@/lib/pressed-feedback';
 import { TooltipProvider } from '../ui/tooltip';
 
 const MeContext = createContext<MeDto | null>(null);
@@ -15,6 +16,7 @@ export function useMe(): MeDto {
 }
 
 export function AppProviders({ me, children }: { me: MeDto; children: ReactNode }) {
+  usePressedFeedback();
   const [client] = useState(
     () =>
       new QueryClient({

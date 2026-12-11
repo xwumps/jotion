@@ -8,6 +8,123 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.2] - 2026-12-11
+
+### Neu
+
+- Seitenleiste per Tastatur: Pfeiltasten wandern durch die Seiten, links und rechts klappen zu und
+  auf, Enter öffnet. F2 oder Doppelklick benennt direkt in der Leiste um, Strg/⌘+D dupliziert,
+  Strg/⌘+Shift+↑/↓ verschiebt unter Geschwistern und Strg/⌘+Entf legt die Seite in den Papierkorb.
+  Der Hinweis danach hat "Rückgängig".
+- Das Menü "⋯" einer Seite in der Seitenleiste hat jetzt auch Umbenennen, Duplizieren,
+  "Verschieben nach …" und "In neuem Tab öffnen", mit dem Kürzel rechts daneben.
+- Neue Tastenkürzel: Strg/⌘+Alt+N neue Seite, Strg/⌘+Shift+L hell und dunkel, Strg/⌘+L Link der
+  Seite kopieren, Strg/⌘+Shift+D Seite duplizieren, Strg/⌘+Shift+U zur übergeordneten Seite,
+  Strg/⌘+[ und ] zurück und vor. Die Übersicht (Strg/⌘+/) ist nach Allgemein, Seitenleiste und
+  Editor gegliedert und zeigt auf dem Mac ⌘.
+- Seitenmenü oben rechts und das Blatt auf dem Handy: Knöpfe für "Rückgängig" und
+  "Wiederherstellen". Sie sind ausgegraut, wenn es nichts zu tun gibt, und das Menü bleibt offen.
+- "Neue Seite" in der Seitenleiste öffnet einen Dialog wie in Notion: leere Seite oder leere
+  Datenbank, bestehende Datenquellen mit kleiner Tabellen-Vorschau (legt eine verknüpfte Ansicht
+  an) und Vorlagen mit Vorschau. Oben wählst du Privat oder Team und kannst suchen. Enter nimmt den
+  ersten Treffer, ohne Treffer entsteht eine leere Seite mit dem Suchtext als Titel.
+- Icon-Auswahl: neuer Reiter "Icons" mit über 7.000 Material Design Icons in zehn Farben, ein
+  Suchfeld für Emojis und Icons (deutsch und englisch, "haus" findet auch das Icon "home"), alle
+  Emojis nach Gruppen und eine Zeile "Zuletzt verwendet". Die Daten werden erst beim Öffnen geladen.
+- Board: Die Spalte "Kein Wert" ist standardmäßig ausgeblendet. In den Ansichtsoptionen schaltet
+  "Einträge ohne Wert anzeigen" sie wieder ein (auch für Swimlanes). Über das Spaltenmenü lässt sie
+  sich pro Ansicht umbenennen.
+
+### Behoben
+
+- Der Textcursor (das "I") über Eingabefeldern und im Editor war im hellen Modus je nach System
+  kaum zu sehen. Jotion zeichnet ihn jetzt selbst: dunkel mit hellem Rand, im dunklen Modus
+  umgekehrt.
+- Strg/⌘+D im Editor dupliziert den Block (bzw. alle markierten Blöcke). Das Blockmenü zeigte das
+  Kürzel an, es war aber nicht verknüpft.
+- Ein über das Slash-Menü eingefügter Block (z. B. eine Datenbank) blieb blau markiert, auch wenn
+  man hineinklickte. Ein Klick in den Block hebt die Markierung jetzt auf.
+- Menüs und Aufklappfenster (z. B. die Ansichtsoptionen) wurden am Fensterrand abgeschnitten oder
+  ließen sich seitlich scrollen. Sie passen sich jetzt dem freien Platz an und scrollen bei Bedarf
+  nur noch nach unten.
+
+### Update-Hinweise
+
+- Keine Handarbeit nötig. Es gibt keine Datenbank-Migration. Der neue Icon-Typ ist nur eine
+  Erweiterung, bestehende Icons bleiben unverändert. Im Board ist die Spalte "Kein Wert" nach dem
+  Update ausgeblendet; "Einträge ohne Wert anzeigen" in den Ansichtsoptionen holt sie zurück.
+
+## [1.3.1] - 2026-12-11
+
+### Neu
+
+- Erwähnungen (`@`) bieten einen Abschnitt "Neue Seite": "Neue Unterseite" legt eine Unterseite
+  der aktuellen Seite mit dem eingegebenen Titel an, "Neue Seite in Privat" eine private Seite.
+  Die neue Seite wird gleich erwähnt.
+- Datenbanken: Passen nicht alle Ansichts-Reiter in die Breite, erscheint "N weitere …" mit
+  einer Liste aller Ansichten. Sie lässt sich durchsuchen und per Ziehen umsortieren, jede Ansicht
+  hat ihr Menü (Umbenennen, Duplizieren, Löschen), unten steht "Neue Ansicht".
+- Filter- und Sortier-Chips unter den Reitern wie in Notion: ein Chip je Filterregel
+  ("Status: In Arbeit"), bei Gruppen ein Chip "N Regeln", dazu ein Chip für die Sortierung.
+  Ein Klick öffnet nur diese Regel, "+ Filter" legt eine neue an, "Filter löschen" und
+  "Sortierung löschen" räumen auf.
+- Neue Ansichtsoptionen: senkrechte Linien in Tabellen ein- und ausblenden, alle Spalten
+  umbrechen, Seitensymbol anzeigen und "Seiten öffnen in" (Seitenvorschau, Mittelfenster oder
+  ganze Seite).
+- Zeilenseiten wie in Notion: Ein Klick auf den Namen einer Eigenschaft wählt "Immer anzeigen",
+  "Bei leerem Wert ausblenden" oder "Immer ausblenden" (gilt für alle Zeilen der Datenbank).
+  Ausgeblendete Eigenschaften stecken unter "N weitere Eigenschaften". Darunter stehen
+  "+ Eigenschaft hinzufügen" und "Kommentar hinzufügen". Eine leere Zeile zeigt "Drücke Enter für
+  eine leere Seite oder erstelle eine Vorlage".
+- Rückverweise: Unter dem Titel steht "N Rückverweise", aufklappbar zur Liste der Seiten, die
+  diese Seite erwähnen oder verlinken. Seiten ohne Leserecht erscheinen nicht. Im Seitenmenü
+  lässt sich das mit "Rückverweise anzeigen" ausschalten.
+- Seitenleiste: Jeder Abschnitt (Favoriten, Kürzlich verwendet, Team, Privat, Geteilt) hat ein
+  Menü "⋯" mit Sortieren (manuell, alphabetisch, zuletzt bearbeitet), Anzeigen (5, 10, 15, 20
+  oder alle Einträge) und Abschnitt nach oben oder unten verschieben. Gekürzte Abschnitte enden
+  mit "Mehr", das die ganze Liste mit Suche neben der Seitenleiste öffnet. Die Einstellungen
+  bleiben im Browser gespeichert.
+- Einbettungen (YouTube, Figma und andere) zeigen beim Darüberfahren den Anbieter, einen Knopf
+  zum Öffnen im Browser und "Vergrößern" für ein großes Fenster.
+- Zeitleiste: Abhängigkeiten zwischen Einträgen. "Abhängigkeiten" legt die Relation
+  "Blockiert durch" (mit Gegenseite "Blockiert") an, danach verbindet man Einträge, indem man den
+  Punkt am Balkenende auf einen anderen Balken zieht. Pfeile zeigen die Abhängigkeit, rot, wenn ein
+  Eintrag vor dem Ende seines Vorgängers beginnt. Über der Heute-Linie steht das Datum im roten
+  Kreis.
+- Seitenmenü: "Rückgängig" und "Verschieben nach …" (Ziel über die Seitensuche).
+- Handy und Tablet: Das Seitenmenü "⋯" öffnet ein Blatt von unten mit Schrift-Kacheln, Schaltern,
+  "Rückgängig" und den Aktionen in Gruppen; nach unten wischen schließt es. Auch das "⋯" und das
+  lange Drücken auf eine Seite in der Seitenleiste öffnen ein solches Blatt. Beim Schreiben sitzt
+  über der Tastatur eine Leiste mit Block einfügen, Bild, Erwähnung, Fett, Kursiv, Kommentar,
+  Rückgängig, Wiederholen und Tastatur schließen.
+
+### Verbessert
+
+- Sichtbares Klick-Feedback überall: Was beim Darüberfahren grau wird, wird beim Drücken sofort
+  dunkler, blaue Knöpfe werden dunkelblau. Auf iPad und Handy bleibt der gedrückte Zustand auch
+  bei kurzen Taps kurz sichtbar, der graue iOS-Kasten entfällt.
+- Knöpfe, die auf den Server warten ("Neu", "+ Neue Seite", "Neue Seite" in der Seitenleiste und
+  auf der Startseite), zeigen einen kleinen Kreisel und reagieren nicht doppelt. "Kopieren" beim
+  öffentlichen Link zeigt kurz einen Haken.
+- Aussehen näher an Notion: Notion-Farben für Text, Rahmen und Seitenleiste, Systemschrift wie in
+  Notion, flache Knöpfe und Button-Blöcke ohne Verlauf, Menüs mit 28 px hohen Einträgen und
+  Abschnittstiteln in Großbuchstaben, Karten im Board und in der Galerie mit weichem Schatten.
+- Datenbanken: Ansichts-Reiter als graue Pille statt Unterstrich, Filter, Sortieren, Suche und
+  Eigenschaften nur als Symbol (Text als Tooltip). Eine neue Tabelle zeigt
+  "+ Eigenschaft hinzufügen" im Kopf.
+- Schalter statt Häkchen in den Ansichtseinstellungen, beim öffentlichen Link, bei
+  Automatisierungen, Integrationen und in der Benutzerverwaltung.
+
+### Behoben
+
+- Die Beschriftung von Bildern, Videos und Dateien wird beim Tippen gespeichert und geht nicht mehr
+  verloren, wenn der Block vor dem Verlassen des Feldes neu aufgebaut wird.
+
+### Update-Hinweise
+
+- Keine Handarbeit nötig. Beim Start läuft automatisch eine Datenbank-Migration, die für
+  Eigenschaften die Sichtbarkeit auf der Zeilenseite ergänzt (Standard: "Immer anzeigen").
+
 ## [1.3.0] - 2026-12-10
 
 ### Verbessert

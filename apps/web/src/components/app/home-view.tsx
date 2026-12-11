@@ -10,6 +10,7 @@ import { Dashboard } from '../dashboard/dashboard';
 import { Greeting } from '../greeting';
 import { PageIcon } from '../page/page-icon';
 import { useMe } from './providers';
+import { PendingIcon } from '../ui/pending';
 
 export function HomeView({ ws, status }: { ws: string; status: ReactNode }) {
   const t = useTranslations('home');
@@ -54,11 +55,12 @@ export function HomeView({ ws, status }: { ws: string; status: ReactNode }) {
           ))}
           <button
             type="button"
-            onClick={() => create.mutate({ scope: 'PRIVATE' })}
+            onClick={() => !create.isPending && create.mutate({ scope: 'PRIVATE' })}
+            aria-busy={create.isPending || undefined}
             className="flex h-[136px] w-[144px] shrink-0 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border text-[14px] text-fg-muted hover:bg-hover"
             data-testid="home-new-page"
           >
-            <Plus className="size-5" />
+            <PendingIcon busy={create.isPending} icon={Plus} className="size-5" />
             {t('newPage')}
           </button>
         </div>

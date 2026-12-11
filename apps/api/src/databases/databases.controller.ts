@@ -36,8 +36,13 @@ export class DatabasesController {
   }
 
   @Get('workspaces/:id/databases')
-  search(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string, @Query('q') q?: string) {
-    return this.dbs.search(u, id, typeof q === 'string' ? q : '');
+  search(
+    @CurrentUser() u: AuthUser,
+    @Param('id', UUID) id: string,
+    @Query('q') q?: string,
+    @Query('preview') preview?: string,
+  ) {
+    return this.dbs.search(u, id, typeof q === 'string' ? q : '', preview === '1');
   }
 
   @Get('databases/:id')

@@ -8,6 +8,8 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { apiDelete, apiGet, apiPatch, apiPost, errorMessage } from '@/lib/api-client';
+import { PageIcon } from '../page/page-icon';
+import { PendingIcon } from '../ui/pending';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import type { DatabaseActions } from './use-database';
 
@@ -55,14 +57,15 @@ export function NewRowButton({
   const hasDefault = list.some((x) => x.isDefault);
 
   return (
-    <div className="ml-1 flex h-7 items-stretch overflow-hidden rounded-md bg-accent text-white">
+    <div className="ml-1 flex h-7 items-stretch overflow-hidden rounded-md bg-accent text-white shadow-[inset_0_0_0_1px_rgba(15,15,15,0.1),0_1px_2px_rgba(15,15,15,0.1)]">
       <button
         type="button"
-        onClick={() => create()}
+        onClick={() => !actions.createRow.isPending && create()}
+        aria-busy={actions.createRow.isPending || undefined}
         className="flex items-center gap-1 px-2 text-[14px] font-medium hover:bg-accent-hover"
         data-testid="new-row"
       >
-        <Plus className="size-4" />
+        <PendingIcon busy={actions.createRow.isPending} icon={Plus} className="size-4" />
         {t('toolbar.new')}
       </button>
       <Popover
@@ -180,13 +183,7 @@ function TemplateItem({
         onClick={onUse}
         className="flex h-8 min-w-0 flex-1 items-center gap-2 px-2 text-left text-[14px]"
       >
-        <span className="shrink-0">
-          {tpl.icon?.type === 'emoji' ? (
-            tpl.icon.value
-          ) : (
-            <FileText className="size-4 text-fg-muted" />
-          )}
-        </span>
+        <PageIcon icon={tpl.icon} size={16} />
         <span className="truncate">{tpl.title || tt('untitled')}</span>
         {tpl.isDefault && (
           <span

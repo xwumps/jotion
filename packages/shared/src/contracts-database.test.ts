@@ -218,4 +218,17 @@ describe('Filter und Ansichten', () => {
     expect(viewConfigSchema.safeParse({ calculations: { x: 'sum' } }).success).toBe(true);
     expect(viewConfigSchema.safeParse({ calculations: { x: 'evil' } }).success).toBe(false);
   });
+
+  it('kennt die Ansichtsoptionen Linien, Seitensymbol und Öffnen in', () => {
+    // Alte Ansichten ohne die Felder bekommen die bisherigen Standardwerte
+    expect(viewConfigSchema.parse({})).toMatchObject({
+      verticalLines: true,
+      showPageIcon: true,
+      openPagesIn: 'side',
+    });
+    const c = viewConfigSchema.parse({ verticalLines: false, openPagesIn: 'center' });
+    expect(c.verticalLines).toBe(false);
+    expect(c.openPagesIn).toBe('center');
+    expect(viewConfigSchema.safeParse({ openPagesIn: 'popup' }).success).toBe(false);
+  });
 });

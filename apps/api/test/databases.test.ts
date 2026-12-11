@@ -207,6 +207,29 @@ describe('Properties und Werte', () => {
     expect(await db.propertyValue.count({ where: { rowId: row.id } })).toBe(3);
   });
 
+  it('speichert die Sichtbarkeit auf der Zeilenseite', async () => {
+    const d = await createDb(owner);
+    const tags = d.properties[1];
+    expect(tags.pageVisibility).toBe('show');
+    const res = await owner.patch(`/api/databases/${d.id}/properties/${tags.id}`, {
+      pageVisibility: 'hide_empty',
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.pageVisibility).toBe('hide_empty');
+    expect(res.body.name).toBe(tags.name);
+    const again = await owner.get(`/api/databases/${d.id}`);
+    expect(again.body.properties.find((p: { id: string }) => p.id === tags.id).pageVisibility).toBe(
+      'hide_empty',
+    );
+    expect(
+      (
+        await owner.patch(`/api/databases/${d.id}/properties/${tags.id}`, {
+          pageVisibility: 'never',
+        })
+      ).status,
+    ).toBe(422);
+  });
+
   it('entfernt gelöschte Optionen aus den Werten und schützt die Titel-Spalte', async () => {
     const d = await createDb(owner);
     const tags = d.properties[1];

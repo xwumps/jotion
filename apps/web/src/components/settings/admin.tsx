@@ -273,6 +273,8 @@ export function AdminSettings() {
                   <label className="flex items-center gap-1.5">
                     <input
                       type="checkbox"
+                      role="switch"
+                      className="jt-switch"
                       checked={u.isAdmin}
                       disabled={u.id === me.user.id}
                       onChange={(e) =>

@@ -22,6 +22,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { GripVertical, Maximize2, Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { PendingIcon } from '../ui/pending';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { ValueEditor, type CellContext } from './cells';
 import { formatInstant, formatNumber, PROPERTY_ICONS } from './property-meta';
@@ -323,7 +324,8 @@ export function TableView({
                   key={col.id}
                   role="columnheader"
                   className={cn(
-                    'group/header relative flex shrink-0 items-center border-r border-border bg-bg',
+                    'group/header relative flex shrink-0 items-center bg-bg',
+                    cfg.verticalLines !== false && 'border-r border-border',
                     left !== null && 'sticky z-30',
                     dragCol && dragCol !== col.id && 'data-[over=true]:bg-hover',
                   )}
@@ -422,10 +424,16 @@ export function TableView({
                   <button
                     type="button"
                     aria-label={t('table.addProperty')}
-                    className="flex w-10 shrink-0 items-center justify-center hover:bg-hover"
+                    title={t('table.addProperty')}
+                    className={cn(
+                      'flex shrink-0 items-center gap-1.5 text-[14px] text-fg-subtle hover:bg-hover',
+                      visible.length <= 1 ? 'px-2' : 'w-10 justify-center',
+                    )}
                     data-testid="add-property"
                   >
                     <Plus className="size-4" />
+                    {/* Wie in Notion: bei einer neuen Tabelle steht der Text daneben */}
+                    {visible.length <= 1 && <span>{t('table.addProperty')}</span>}
                   </button>
                 </PopoverTrigger>
                 <PopoverContent className="w-[240px] p-0" align="end">
@@ -514,7 +522,8 @@ export function TableView({
                         key={col.id}
                         role="gridcell"
                         className={cn(
-                          'relative shrink-0 border-r border-border',
+                          'relative shrink-0',
+                          cfg.verticalLines !== false && 'border-r border-border',
                           left !== null &&
                             cn(
                               'sticky z-10',
@@ -556,12 +565,13 @@ export function TableView({
           {ctx.editable && (
             <button
               type="button"
-              onClick={() => actions.createRow.mutate({})}
+              onClick={() => !actions.createRow.isPending && actions.createRow.mutate({})}
+              aria-busy={actions.createRow.isPending || undefined}
               className="flex h-[34px] w-full items-center gap-1.5 border-b border-border px-3 text-[14px] text-fg-subtle hover:bg-hover"
               style={{ paddingLeft: GUTTER + 8 }}
               data-testid="add-row"
             >
-              <Plus className="size-4" />
+              <PendingIcon busy={actions.createRow.isPending} icon={Plus} className="size-4" />
               {t('table.newRow')}
             </button>
           )}
@@ -663,7 +673,10 @@ function CalculationCell({
           )}
         </button>
       </PopoverTrigger>
-      <PopoverContent className="max-h-[320px] w-[200px] overflow-y-auto p-1" align="end">
+      <PopoverContent
+        className="max-h-[min(320px,var(--radix-popover-content-available-height))] w-[200px] overflow-y-auto p-1"
+        align="end"
+      >
         <button
           type="button"
           onClick={() => {

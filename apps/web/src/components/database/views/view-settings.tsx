@@ -32,6 +32,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { Switch } from '../../ui/switch';
 import type { ReactNode } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
 import { orderedProperties } from '../table-view';
@@ -93,15 +94,7 @@ function Toggle({
   onChange: (v: boolean) => void;
   testId?: string;
 }) {
-  return (
-    <input
-      type="checkbox"
-      checked={checked}
-      onChange={(e) => onChange(e.target.checked)}
-      className="size-4 accent-[var(--accent)]"
-      data-testid={testId}
-    />
-  );
+  return <Switch checked={checked} onCheckedChange={onChange} data-testid={testId} />;
 }
 
 function Heading({ children }: { children: ReactNode }) {
@@ -146,6 +139,8 @@ export function ViewSettings({
                   ? {
                       propertyId: id,
                       hideEmpty: false,
+                      showNoValue: false,
+                      noValueLabel: null,
                       dateBucket: 'month',
                       numberInterval: 10,
                       sort: 'manual',
@@ -207,6 +202,15 @@ export function ViewSettings({
                 onChange={(v) => saveConfig({ [key]: { ...by, hideEmpty: v } })}
               />
             </Row>
+            {view.type === 'board' && (
+              <Row label={t('showNoValue')}>
+                <Toggle
+                  checked={by.showNoValue}
+                  onChange={(v) => saveConfig({ [key]: { ...by, showNoValue: v } })}
+                  testId={`opt-show-no-value-${key}`}
+                />
+              </Row>
+            )}
           </>
         )}
       </>
@@ -259,7 +263,10 @@ export function ViewSettings({
           <Settings2 className="size-4" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="max-h-[70vh] w-[300px] overflow-y-auto p-1">
+      <PopoverContent
+        align="end"
+        className="max-h-[min(70vh,var(--radix-popover-content-available-height))] w-[300px] overflow-y-auto p-1"
+      >
         <Heading>{t('layout')}</Heading>
         <div className="grid grid-cols-3 gap-1 px-1 pb-1">
           {CREATABLE_VIEW_TYPES.map((type) => {
@@ -284,6 +291,49 @@ export function ViewSettings({
           })}
         </div>
         <fieldset disabled={!editable || db.locked} className="disabled:opacity-60">
+          {/* Wie in Notion direkt unter dem Layout: Darstellung und wie Einträge öffnen */}
+          {view.type === 'table' && (
+            <>
+              <Row label={t('verticalLines')}>
+                <Toggle
+                  checked={cfg.verticalLines !== false}
+                  onChange={(v) => saveConfig({ verticalLines: v })}
+                  testId="opt-vertical-lines"
+                />
+              </Row>
+              <Row label={t('wrapAll')}>
+                <Toggle
+                  checked={cfg.wrapCells}
+                  onChange={(v) => saveConfig({ wrapCells: v })}
+                  testId="opt-wrap-all"
+                />
+              </Row>
+            </>
+          )}
+          {view.type !== 'chart' && (
+            <>
+              {view.type !== 'table' && (
+                <Row label={t('showPageIcon')}>
+                  <Toggle
+                    checked={cfg.showPageIcon !== false}
+                    onChange={(v) => saveConfig({ showPageIcon: v })}
+                    testId="opt-page-icon"
+                  />
+                </Row>
+              )}
+              <Row label={t('openPagesIn')}>
+                <Select
+                  value={cfg.openPagesIn ?? 'side'}
+                  onChange={(v) => saveConfig({ openPagesIn: v as ViewConfig['openPagesIn'] })}
+                  options={(['side', 'center', 'full'] as const).map((o) => ({
+                    value: o,
+                    label: t(`openIn.${o}`),
+                  }))}
+                  testId="opt-open-in"
+                />
+              </Row>
+            </>
+          )}
           {view.type !== 'calendar' && view.type !== 'chart' && (
             <>
               <Heading>{t('grouping')}</Heading>

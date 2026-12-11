@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { pageIconSchema } from './contracts';
+import type { TablePreviewDto } from './contracts-database';
 
 /** Phase 9: Vorlagen (Galerie, eigene Vorlagen, Zeilen-Vorlagen von Datenbanken). */
 
@@ -18,6 +19,8 @@ export interface TemplateDto {
   category: TemplateCategory;
   /** Eigene Vorlagen: Bereich der Vorlage */
   scope: 'PRIVATE' | 'TEAM' | null;
+  /** Vorschau der ersten Datenbank der Vorlage (mitgelieferte Vorlagen) */
+  preview: TablePreviewDto | null;
 }
 
 export const useTemplateSchema = z

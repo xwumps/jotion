@@ -65,9 +65,18 @@ test('Seitenmenü per sichtbarem ⋯ und per langem Drücken, Blockmenü im Edit
   await page.waitForTimeout(400);
   const box = (await item.boundingBox())!;
   await longPress(page, box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page.getByRole('menuitem', { name: 'In den Papierkorb' })).toBeVisible();
+  // Auf dem Handy als Blatt von unten, mit dem Seitentitel oben
+  const sheet = page.getByTestId('page-item-sheet');
+  await expect(sheet).toContainText(title);
+  await expect(sheet.getByRole('button', { name: 'In den Papierkorb' })).toBeVisible();
   expect(page.url()).not.toContain(id);
   await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  // Das ⋯ öffnet dasselbe Blatt, Favorit setzen schließt es
+  await more.tap();
+  await sheet.getByRole('button', { name: 'Zu Favoriten hinzufügen' }).tap();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByTestId('section-favorites')).toContainText(title);
 
   // Editor: Blockgriff erscheint am Block mit dem Cursor, Antippen öffnet das Blockmenü
   await page.goto(`/w/${ws}/p/${id}`);
@@ -76,6 +85,20 @@ test('Seitenmenü per sichtbarem ⋯ und per langem Drücken, Blockmenü im Edit
   await page.keyboard.type('Erster Absatz');
   await page.getByTestId('block-menu-trigger').tap();
   await expect(page.getByRole('menuitem', { name: 'Duplizieren' })).toBeVisible();
+});
+
+test('Antippen zeigt den gedrückten Zustand auch bei kurzen Taps', async ({ page }) => {
+  await login(page);
+  const btn = page.getByTestId('mobile-menu');
+  await expect(btn).toBeVisible();
+  const box = (await btn.boundingBox())!;
+  const cdp = await page.context().newCDPSession(page);
+  const point = [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point });
+  await expect(btn).toHaveClass(/jt-tapped/);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  // Bleibt kurz sichtbar und verschwindet dann wieder
+  await expect(btn).not.toHaveClass(/jt-tapped/, { timeout: 1000 });
 });
 
 test('Web-App für den Home-Bildschirm: Manifest, Symbole und iOS-Angaben', async ({ page }) => {
@@ -110,4 +133,57 @@ test('Web-App für den Home-Bildschirm: Manifest, Symbole und iOS-Angaben', asyn
     'content',
     /viewport-fit=cover/,
   );
+});
+
+test('Handy: Seitenmenü als Blatt von unten, Werkzeugleiste über der Tastatur, Rückgängig', async ({
+  page,
+}) => {
+  await login(page);
+  const ws = new URL(page.url()).pathname.split('/')[2]!;
+  const title = `Blatt ${Date.now().toString(36).slice(-5)}`;
+  const created = await page.request.post(`/api/workspaces/${ws}/pages`, {
+    data: { title, scope: 'TEAM' },
+  });
+  const { id } = (await created.json()) as { id: string };
+  await page.goto(`/w/${ws}/p/${id}`);
+
+  // Werkzeugleiste erscheint mit dem Fokus im Editor
+  const editor = page.locator('.jt-editor[contenteditable="true"]');
+  await editor.tap();
+  const toolbar = page.getByTestId('mobile-toolbar');
+  await expect(toolbar).toBeVisible();
+  await page.keyboard.type('Hallo');
+  await page.getByTestId('mobile-toolbar-bold').tap();
+  await page.keyboard.type(' fett');
+  await expect(editor.locator('strong')).toHaveText('fett');
+  await expect(editor).toBeFocused();
+  await page.getByTestId('mobile-toolbar-done').tap();
+  await expect(toolbar).toHaveCount(0);
+
+  // ⋯ öffnet das Blatt mit Gruppen, Schalter und Rückgängig
+  await page.getByTestId('page-menu-sheet-trigger').tap();
+  const sheet = page.getByTestId('page-sheet');
+  await expect(sheet.getByRole('dialog')).toBeVisible();
+  await expect(sheet).toContainText('In den Papierkorb');
+  await expect(sheet).toContainText('Verschieben nach');
+  await sheet.getByTestId('sheet-smallText').tap();
+  await expect(sheet.getByTestId('sheet-smallText')).toBeChecked();
+  await sheet.getByTestId('sheet-undo').tap();
+  await expect(editor).not.toContainText('fett');
+  // Das Blatt bleibt offen, Wiederherstellen holt den Text zurück
+  await sheet.getByTestId('sheet-redo').tap();
+  await expect(editor).toContainText('fett');
+  await sheet.getByTestId('sheet-undo').tap();
+  await expect(editor).not.toContainText('fett');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  // Wischen nach unten schließt das Blatt
+  await page.getByTestId('page-menu-sheet-trigger').tap();
+  const handle = page.getByTestId('sheet-handle');
+  const box = (await handle.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + 200, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByTestId('page-sheet')).toHaveCount(0);
 });

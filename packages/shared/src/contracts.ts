@@ -111,9 +111,38 @@ export interface SetupStatusDto {
 export const WORKSPACE_ROLES = ['OWNER', 'MEMBER'] as const;
 export type WorkspaceRole = (typeof WORKSPACE_ROLES)[number];
 
+/** Farben für Icons (wie die Optionsfarben in Datenbanken) */
+export const PAGE_ICON_COLORS = [
+  'default',
+  'gray',
+  'brown',
+  'orange',
+  'yellow',
+  'green',
+  'blue',
+  'purple',
+  'pink',
+  'red',
+] as const;
+export type PageIconColor = (typeof PAGE_ICON_COLORS)[number];
+
 export const pageIconSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('emoji'), value: z.string().min(1).max(16) }),
   z.object({ type: z.literal('file'), fileId: uuid }),
+  /** Material Design Icon: Name, SVG-Pfad (24er Raster) und Farbe */
+  z.object({
+    type: z.literal('icon'),
+    name: z
+      .string()
+      .max(80)
+      .regex(/^[a-z0-9-]+$/),
+    path: z
+      .string()
+      .min(1)
+      .max(8000)
+      .regex(/^[MmLlHhVvCcSsQqTtAaZz0-9.,\s-]+$/),
+    color: z.enum(PAGE_ICON_COLORS).default('default'),
+  }),
 ]);
 export type PageIcon = z.infer<typeof pageIconSchema>;
 
@@ -199,6 +228,8 @@ export const pageSettingsSchema = z
     smallText: z.boolean().optional(),
     fullWidth: z.boolean().optional(),
     locked: z.boolean().optional(),
+    /** Rückverweise unter dem Titel ausblenden */
+    hideBacklinks: z.boolean().optional(),
   })
   .strict();
 export type PageSettings = z.infer<typeof pageSettingsSchema>;
@@ -239,6 +270,8 @@ export interface PageTreeNodeDto {
   icon: PageIcon | null;
   scope: PageScope;
   hasChildren: boolean;
+  /** Zuletzt bearbeitet (zum Sortieren der Abschnitte in der Seitenleiste) */
+  lastEditedAt?: string;
 }
 
 export interface BreadcrumbDto {
@@ -300,6 +333,15 @@ export interface TrashItemDto {
   canDeletePermanently: boolean;
 }
 
+/** Seite, die per Erwähnung oder Seitenlink auf eine andere verweist (Rückverweis). */
+export interface BacklinkDto {
+  id: string;
+  title: string;
+  icon: PageIcon | null;
+  /** Titel der Vorfahren, z. B. "Projekt / Planung" */
+  path: string;
+}
+
 export interface RecentPageDto {
   id: string;
   title: string;
@@ -313,6 +355,7 @@ export interface FavoriteDto {
   icon: PageIcon | null;
   position: string;
   hasChildren: boolean;
+  lastEditedAt?: string;
 }
 
 export const reorderFavoriteSchema = z.object({

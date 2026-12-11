@@ -16,6 +16,8 @@ import {
   type createViewSchema,
   type DatabaseDto,
   type DatabaseSearchResultDto,
+  type OptionColor,
+  type TablePreviewDto,
   type PageIcon,
   type PropertyDto,
   type PropertyType,
@@ -25,6 +27,8 @@ import {
   type ViewConfig,
   type ViewDto,
   type ViewType,
+  PAGE_VISIBILITIES,
+  type PageVisibility,
 } from '@jotion/shared';
 import { canConvert, convertProperty, fromStorage, toStorage } from '@jotion/query';
 import type { z } from 'zod';
@@ -199,7 +203,12 @@ export class DatabasesService {
   }
 
   /** Datenbanken für die Auswahl einer Linked Database (nur sichtbare, keine verknüpften). */
-  async search(user: AuthUser, workspaceId: string, q: string): Promise<DatabaseSearchResultDto[]> {
+  async search(
+    user: AuthUser,
+    workspaceId: string,
+    q: string,
+    withPreview = false,
+  ): Promise<DatabaseSearchResultDto[]> {
     await this.perms.requireMember(user.id, workspaceId);
     const query = q.trim().slice(0, 200);
     const like = `%${query.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
@@ -214,7 +223,65 @@ export class DatabasesService {
          AND p.deleted_at IS NULL AND ${PermissionService.visibleSql(user.id)}
          ${query ? Prisma.sql`AND p.title ILIKE ${like}` : Prisma.empty}
        ORDER BY p.last_edited_at DESC LIMIT 20`;
-    return rows.map((r) => ({ id: r.id, title: r.title, icon: r.icon, path: r.path ?? '' }));
+    const result = rows.map((r) => ({
+      id: r.id,
+      title: r.title,
+      icon: r.icon,
+      path: r.path ?? '',
+    }));
+    if (!withPreview || !result.length) return result;
+    const previews = await this.previews(result.map((r) => r.id));
+    return result.map((r) => ({ ...r, preview: previews.get(r.id) }));
+  }
+
+  /** Vorschau je Datenbank: die ersten drei Spalten und Zeilen, Auswahlwerte als Chips. */
+  private async previews(ids: string[]): Promise<Map<string, TablePreviewDto>> {
+    const db = this.prisma.client;
+    const props = await db.dbProperty.findMany({
+      where: { databaseId: { in: ids } },
+      orderBy: { position: 'asc' },
+      select: { id: true, databaseId: true, name: true, type: true, config: true },
+    });
+    const byDb = new Map<string, typeof props>();
+    for (const p of props) {
+      const list = byDb.get(p.databaseId) ?? [];
+      if (list.length < 3) list.push(p);
+      byDb.set(p.databaseId, list);
+    }
+    const firstRows = await db.$queryRaw<{ id: string; database_id: string }[]>`
+      SELECT id::text, database_id::text FROM (
+        SELECT id, database_id,
+               row_number() OVER (PARTITION BY database_id ORDER BY position COLLATE "C", id) AS n
+          FROM pages
+         WHERE database_id = ANY(${ids}::uuid[]) AND deleted_at IS NULL
+      ) x WHERE n <= 3`;
+    const shown = [...byDb.values()].flat().map((p) => p.id);
+    const values = firstRows.length
+      ? await db.propertyValue.findMany({
+          where: { rowId: { in: firstRows.map((r) => r.id) }, propertyId: { in: shown } },
+          select: { rowId: true, propertyId: true, vOptionIds: true },
+        })
+      : [];
+    const valueOf = new Map(values.map((v) => [`${v.rowId}:${v.propertyId}`, v.vOptionIds]));
+    const out = new Map<string, TablePreviewDto>();
+    for (const id of ids) {
+      const cols = byDb.get(id) ?? [];
+      const chip = (p: (typeof cols)[number], rowId: string) => {
+        const options = (
+          p.config as { options?: { id: string; name: string; color: OptionColor }[] }
+        )?.options;
+        const first = valueOf.get(`${rowId}:${p.id}`)?.[0];
+        const o = first && Array.isArray(options) ? options.find((x) => x.id === first) : null;
+        return o ? { name: o.name, color: o.color } : null;
+      };
+      out.set(id, {
+        columns: cols.map((p) => p.name),
+        rows: firstRows
+          .filter((r) => r.database_id === id)
+          .map((r) => cols.map((p) => (p.type === 'title' ? null : chip(p, r.id)))),
+      });
+    }
+    return out;
   }
 
   // ---------------------------------------------------------------- Properties
@@ -300,6 +367,7 @@ export class DatabasesService {
       type: created.type as PropertyType,
       position: created.position,
       config: safeConfig(created.type as PropertyType, created.config),
+      pageVisibility: created.pageVisibility,
     });
   }
 
@@ -355,6 +423,7 @@ export class DatabasesService {
           data: {
             ...(input.name ? { name: input.name } : {}),
             ...(config ? { config: config as Prisma.InputJsonValue } : {}),
+            ...(input.pageVisibility ? { pageVisibility: input.pageVisibility } : {}),
           },
         });
         if (input.name && input.name !== prop.name)
@@ -414,6 +483,7 @@ export class DatabasesService {
       type: p.type as PropertyType,
       position: p.position,
       config: safeConfig(p.type as PropertyType, p.config),
+      pageVisibility: p.pageVisibility,
     });
   }
 
@@ -583,6 +653,7 @@ export class DatabasesService {
       type: p.type as PropertyType,
       position: p.position,
       config: safeConfig(p.type as PropertyType, p.config),
+      pageVisibility: p.pageVisibility,
     });
   }
 
@@ -838,7 +909,16 @@ export function columnOrder(cfg: ViewConfig, props: LoadedProperty[]): string[] 
 }
 
 export function propertyDto(p: LoadedProperty): PropertyDto {
-  return { id: p.id, name: p.name, type: p.type, config: p.config as never, position: p.position };
+  return {
+    id: p.id,
+    name: p.name,
+    type: p.type,
+    config: p.config as never,
+    position: p.position,
+    pageVisibility: (PAGE_VISIBILITIES as readonly string[]).includes(p.pageVisibility ?? '')
+      ? (p.pageVisibility as PageVisibility)
+      : 'show',
+  };
 }
 
 export function viewDto(v: DbView): ViewDto {

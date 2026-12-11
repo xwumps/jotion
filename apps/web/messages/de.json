@@ -93,7 +93,28 @@
     "newPage": "Neue Seite",
     "toggleSidebar": "Seitenleiste ein-/ausblenden",
     "back": "Zurück",
-    "forward": "Vor"
+    "forward": "Vor",
+    "section": {
+      "options": "Optionen für {section}",
+      "sort": "Sortieren",
+      "sorts": {
+        "manual": "Manuell",
+        "alpha": "Alphabetisch",
+        "edited": "Zuletzt bearbeitet"
+      },
+      "show": "Anzeigen",
+      "all": "Alle",
+      "items": "{count} Einträge",
+      "moveUp": "Abschnitt nach oben",
+      "moveDown": "Abschnitt nach unten",
+      "more": "Mehr",
+      "newPage": "Neue Seite",
+      "search": "Seite suchen …",
+      "noMatch": "Keine Treffer",
+      "close": "Schließen"
+    },
+    "rename": "Umbenennen",
+    "openInNewTab": "In neuem Tab öffnen"
   },
   "trash": {
     "title": "Papierkorb",
@@ -151,15 +172,24 @@
     "emojiTab": "Emoji",
     "uploadTab": "Hochladen",
     "randomEmoji": "Zufällig",
-    "emojiGroups": {
-      "smileys": "Smileys",
-      "people": "Menschen",
-      "nature": "Natur",
-      "food": "Essen und Trinken",
-      "activities": "Aktivitäten",
-      "travel": "Orte und Reisen",
-      "objects": "Gegenstände",
-      "symbols": "Symbole"
+    "iconsTab": "Icons",
+    "iconSearch": "Suchen …",
+    "recent": "Zuletzt verwendet",
+    "noIconResults": "Nichts gefunden",
+    "iconsLoading": "Wird geladen …",
+    "iconsLoadError": "Icons konnten nicht geladen werden",
+    "iconColor": "Farbe",
+    "colors": {
+      "default": "Standard",
+      "gray": "Grau",
+      "brown": "Braun",
+      "orange": "Orange",
+      "yellow": "Gelb",
+      "green": "Grün",
+      "blue": "Blau",
+      "purple": "Lila",
+      "pink": "Pink",
+      "red": "Rot"
     },
     "gradients": "Farbverläufe",
     "uploadImage": "Bild hochladen",
@@ -167,7 +197,14 @@
     "uploadHint": "JPEG, PNG, WebP oder GIF, höchstens 10 MB",
     "moveToWorkspace": "Verschieben nach {name}",
     "moveWorkspaceConfirm": "Seite samt Unterseiten nach {name} verschieben? Freigaben für Personen, die dort nicht Mitglied sind, entfallen.",
-    "movedWorkspace": "Nach {name} verschoben"
+    "movedWorkspace": "Nach {name} verschoben",
+    "showBacklinks": "Rückverweise anzeigen",
+    "undo": "Rückgängig",
+    "nothingToUndo": "Nichts zum Rückgängigmachen",
+    "moveTo": "Verschieben nach …",
+    "moved": "Verschoben",
+    "redo": "Wiederherstellen",
+    "nothingToRedo": "Nichts zum Wiederherstellen"
   },
   "home": {
     "greetingMorning": "Guten Morgen",
@@ -445,7 +482,19 @@
       }
     },
     "chartViewName": "Diagramm",
-    "comment": "Kommentieren"
+    "comment": "Kommentieren",
+    "toolbar": {
+      "label": "Werkzeugleiste",
+      "insert": "Block einfügen",
+      "image": "Bild",
+      "mention": "Erwähnen",
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "comment": "Kommentieren",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "hideKeyboard": "Tastatur schließen"
+    }
   },
   "search": {
     "title": "Suchen",
@@ -465,7 +514,7 @@
     "strike": "Durchgestrichen",
     "code": "Inline-Code",
     "undo": "Rückgängig",
-    "redo": "Wiederholen",
+    "redo": "Wiederherstellen",
     "heading": "Überschrift 1 bis 3",
     "numbered": "Nummerierte Liste",
     "bullet": "Aufzählung",
@@ -478,7 +527,29 @@
     "mdToggle": "Toggle",
     "mdQuote": "Zitat",
     "mdCode": "Codeblock",
-    "mdDivider": "Trennlinie"
+    "mdDivider": "Trennlinie",
+    "newPage": "Neue Seite",
+    "toggleSidebar": "Seitenleiste ein- und ausblenden",
+    "theme": "Hell und dunkel umschalten",
+    "copyLink": "Link der Seite kopieren",
+    "duplicatePage": "Seite duplizieren",
+    "parentPage": "Zur übergeordneten Seite",
+    "backForward": "Zurück und vor",
+    "print": "Drucken",
+    "shortcuts": "Diese Übersicht",
+    "treeMove": "Zum vorigen oder nächsten Eintrag",
+    "treeFold": "Zuklappen oder aufklappen",
+    "treeOpen": "Seite öffnen",
+    "rename": "Umbenennen",
+    "duplicate": "Duplizieren",
+    "reorder": "Nach oben oder unten verschieben",
+    "trash": "In den Papierkorb",
+    "duplicateBlock": "Block duplizieren",
+    "sections": {
+      "general": "Allgemein",
+      "sidebar": "Seitenleiste",
+      "editor": "Editor"
+    }
   },
   "contentBlocks": {
     "storedAsFile": "Als Datei gespeichert, das Format wird hier nicht angezeigt",
@@ -541,8 +612,15 @@
       "empty": "Keine Treffer",
       "today": "Heute",
       "tomorrow": "Morgen",
-      "yesterday": "Gestern"
-    }
+      "yesterday": "Gestern",
+      "newPage": "Neue Seite",
+      "newSubpage": "Neue Unterseite „{title}“",
+      "newPrivatePage": "Neue Seite „{title}“ in Privat",
+      "privateHint": "Privat"
+    },
+    "embedExpand": "Vergrößern",
+    "embedOpen": "Im Browser öffnen",
+    "embedClose": "Schließen"
   },
   "contentPrint": {
     "notFound": "Seite nicht gefunden oder kein Zugriff",
@@ -763,7 +841,8 @@
       "unchecked": "Nicht angehakt",
       "date": "Datum",
       "remove": "Regel entfernen",
-      "deletedProperty": "Gelöschte Eigenschaft"
+      "deletedProperty": "Gelöschte Eigenschaft",
+      "removeRule": "Filter löschen"
     },
     "sort": {
       "empty": "Keine Sortierung. Ohne Sortierung gilt die manuelle Reihenfolge.",
@@ -774,7 +853,8 @@
       "direction": "Richtung",
       "up": "Nach oben",
       "down": "Nach unten",
-      "remove": "Sortierung entfernen"
+      "remove": "Sortierung entfernen",
+      "clear": "Sortierung löschen"
     },
     "toolbar": {
       "filter": "Filter",
@@ -793,7 +873,11 @@
       "rename": "Umbenennen",
       "duplicate": "Duplizieren",
       "delete": "Ansicht löschen",
-      "defaultName": "Tabelle {n}"
+      "defaultName": "Tabelle {n}",
+      "more": "{count} weitere …",
+      "search": "Ansicht suchen …",
+      "noMatch": "Keine Ansicht gefunden",
+      "new": "Neue Ansicht"
     },
     "table": {
       "selected": "{count, plural, one {# Zeile ausgewählt} other {# Zeilen ausgewählt}}",
@@ -834,7 +918,19 @@
       "newOption": "Neue Option"
     },
     "row": {
-      "properties": "Eigenschaften"
+      "properties": "Eigenschaften",
+      "showMore": "{count, plural, one {# weitere Eigenschaft} other {# weitere Eigenschaften}}",
+      "hideMore": "{count, plural, one {# Eigenschaft ausblenden} other {# Eigenschaften ausblenden}}",
+      "addComment": "Kommentar hinzufügen",
+      "visibility": {
+        "title": "Sichtbarkeit auf der Seite",
+        "show": "Immer anzeigen",
+        "hide_empty": "Bei leerem Wert ausblenden",
+        "hide": "Immer ausblenden"
+      },
+      "backlinks": "{count, plural, one {# Rückverweis} other {# Rückverweise}}",
+      "emptyHint": "Drücke Enter für eine leere Seite oder",
+      "emptyTemplate": "erstelle eine Vorlage"
     },
     "peek": {
       "close": "Schließen",
@@ -901,6 +997,12 @@
       "unchecked": "Nicht angehakt",
       "percent_checked": "Prozent angehakt",
       "percent_unchecked": "Prozent nicht angehakt"
+    },
+    "chips": {
+      "sorts": "{count, plural, one {# Sortierung} other {# Sortierungen}}",
+      "rules": "{count, plural, one {# Regel} other {# Regeln}}",
+      "filter": "Filter",
+      "filterBy": "Filtern nach …"
     }
   },
   "databaseCommands": {
@@ -948,6 +1050,7 @@
       "desc": "Absteigend"
     },
     "hideEmpty": "Leere Gruppen ausblenden",
+    "showNoValue": "Einträge ohne Wert anzeigen",
     "none": "Keine",
     "cards": "Karten",
     "cardPreview": "Kartenvorschau",
@@ -1014,7 +1117,20 @@
       "month": "Monat",
       "quarter": "Quartal",
       "year": "Jahr"
-    }
+    },
+    "verticalLines": "Senkrechte Linien",
+    "wrapAll": "Alle Spalten umbrechen",
+    "showPageIcon": "Seitensymbol anzeigen",
+    "openPagesIn": "Seiten öffnen in",
+    "openIn": {
+      "side": "Seitenvorschau",
+      "center": "Mittelfenster",
+      "full": "Ganze Seite"
+    },
+    "blockedBy": "Blockiert durch",
+    "blocking": "Blockiert",
+    "setupDependencies": "Abhängigkeiten",
+    "connect": "Zum Verknüpfen auf einen anderen Eintrag ziehen"
   },
   "charts": {
     "edit": "Diagramm bearbeiten",
@@ -1750,5 +1866,21 @@
     "privacy": "Mitgeschickt werden die Jotion-Version, dein Browser und die aktuelle Seite. Admins können daraus ein öffentliches GitHub-Issue machen, dann ohne deinen Namen und deine E-Mail.",
     "send": "Senden",
     "thanks": "Danke für dein Feedback!"
+  },
+  "newPage": {
+    "title": "Neue Seite",
+    "description": "Leere Seite oder Datenbank anlegen, eine bestehende Datenquelle einbinden oder eine Vorlage verwenden.",
+    "close": "Schließen",
+    "addTo": "Hinzufügen zu",
+    "private": "Privat",
+    "team": "Team",
+    "search": "Suchen",
+    "blankPage": "Leere Seite",
+    "blankDatabase": "Leere Datenbank",
+    "dataSources": "Bestehende Datenquellen",
+    "templates": "Vorlagen",
+    "untitled": "Ohne Titel",
+    "enterHint": "Enter legt die Seite „{title}“ an",
+    "showAll": "Alle {count} anzeigen"
   }
 }

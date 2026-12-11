@@ -870,6 +870,10 @@ export const groupBySchema = z
   .object({
     propertyId: id,
     hideEmpty: z.boolean().default(false),
+    /** Board: Spalte bzw. Swimlane für Einträge ohne Wert zeigen (sonst ausgeblendet) */
+    showNoValue: z.boolean().default(false),
+    /** Eigener Name für die Gruppe „Kein Wert“ (null = Standardtext) */
+    noValueLabel: z.string().trim().min(1).max(100).nullable().default(null),
     /** Datum: Zeitraum je Gruppe */
     dateBucket: z.enum(DATE_BUCKETS).default('month'),
     /** Zahl: Breite der Bereiche */
@@ -946,6 +950,8 @@ export const timelineConfigSchema = z
     zoom: z.enum(TIMELINE_ZOOMS).default('week'),
     showTable: z.boolean().default(true),
     tableWidth: z.number().int().min(160).max(800).default(280),
+    /** Abhängigkeiten: Selbstrelation "Blockiert durch" (Pfeile zwischen den Balken) */
+    dependencyPropertyId: id.nullable().default(null),
   })
   .strict();
 export type TimelineConfig = z.output<typeof timelineConfigSchema>;
@@ -1095,6 +1101,9 @@ export interface ChartDataDto {
   range: { from: string; to: string } | null;
 }
 
+export const OPEN_PAGES_IN = ['side', 'center', 'full'] as const;
+export type OpenPagesIn = (typeof OPEN_PAGES_IN)[number];
+
 export const viewConfigSchema = z
   .object({
     filter: filterSchema.nullable().default(null),
@@ -1105,6 +1114,12 @@ export const viewConfigSchema = z
     frozenColumns: z.number().int().min(0).max(5).default(1),
     calculations: z.record(z.string(), z.enum(CALCULATIONS)).default({}),
     wrapCells: z.boolean().default(false),
+    /** Tabelle: senkrechte Linien zwischen den Spalten */
+    verticalLines: z.boolean().default(true),
+    /** Seitensymbol vor dem Titel anzeigen */
+    showPageIcon: z.boolean().default(true),
+    /** Einträge öffnen als Seitenvorschau rechts, Fenster in der Mitte oder ganze Seite */
+    openPagesIn: z.enum(OPEN_PAGES_IN).default('side'),
     // Phase 5: Gruppierung und typspezifische Einstellungen
     groupBy: groupBySchema.nullable().default(null),
     /** Zweite Ebene (Swimlanes im Board, Untergruppen in Liste und Tabelle) */
@@ -1123,12 +1138,17 @@ export type ViewConfigInput = z.input<typeof viewConfigSchema>;
 
 // ---------------------------------------------------------------- DTOs
 
+export const PAGE_VISIBILITIES = ['show', 'hide_empty', 'hide'] as const;
+export type PageVisibility = (typeof PAGE_VISIBILITIES)[number];
+
 export interface PropertyDto {
   id: string;
   name: string;
   type: PropertyType;
   config: PropertyConfig;
   position: string;
+  /** Sichtbarkeit auf der Zeilenseite (gilt für alle Zeilen) */
+  pageVisibility: PageVisibility;
 }
 
 export interface ViewDto {
@@ -1188,11 +1208,20 @@ export interface RowQueryResultDto {
 
 export type CalculationResultDto = Record<string, number | string | null>;
 
+/** Kleine Tabellen-Vorschau (Dialog „Neue Seite“): Spaltennamen und Auswahl-Chips je Zelle */
+export interface TablePreviewDto {
+  columns: string[];
+  /** Zeilen mit je einer Zelle pro Spalte; null zeigt einen grauen Platzhalter */
+  rows: ({ name: string; color: OptionColor } | null)[][];
+}
+
 export interface DatabaseSearchResultDto {
   id: string;
   title: string;
   icon: PageIcon | null;
   path: string;
+  /** Nur mit ?preview=1 */
+  preview?: TablePreviewDto;
 }
 
 // ---------------------------------------------------------------- Eingaben
@@ -1238,6 +1267,7 @@ export const updatePropertySchema = z
     /** Typwechsel mit Konvertierung der Werte */
     type: z.enum(CREATABLE_PROPERTY_TYPES).optional(),
     config: z.record(z.string(), z.unknown()).optional(),
+    pageVisibility: z.enum(PAGE_VISIBILITIES).optional(),
   })
   .strict();
 export type UpdatePropertyInput = z.input<typeof updatePropertySchema>;

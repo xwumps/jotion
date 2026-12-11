@@ -3,10 +3,11 @@
 import { jotionExtensions } from '@jotion/editor';
 import type { PublicPageDto } from '@jotion/shared';
 import { EditorContent, useEditor } from '@tiptap/react';
-import { ArrowLeft, FileText } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useMemo } from 'react';
+import { PageIcon } from './page-icon';
 
 /**
  * Phase 10: Öffentliche Leseansicht. Ohne Node-Views der App (die angemeldete Abfragen brauchen),
@@ -27,7 +28,8 @@ export function PublicPageView({ token, data }: { token: string; data: PublicPag
   );
   const href = (id: string | null) =>
     id && id !== data.rootId ? `/share/${token}?page=${id}` : `/share/${token}`;
-  const icon = data.page.icon?.type === 'emoji' ? data.page.icon.value : null;
+  // Hochgeladene Bilder sind ohne Anmeldung nicht abrufbar, darum nur Emoji und Icon
+  const icon = data.page.icon?.type === 'file' ? null : data.page.icon;
 
   return (
     <div className="min-h-dvh bg-bg" data-testid="public-page">
@@ -44,7 +46,7 @@ export function PublicPageView({ token, data }: { token: string; data: PublicPag
         <span className="ml-auto">{t('readOnly')}</span>
       </div>
       <article className="mx-auto w-full max-w-[800px] px-6 py-10">
-        {icon && <div className="mb-2 text-[56px] leading-none">{icon}</div>}
+        {icon && <PageIcon icon={icon} size={64} className="mb-2" />}
         <h1 className="mb-4 text-[40px] font-bold leading-tight" data-testid="public-title">
           {data.page.title || t('untitled')}
         </h1>
@@ -63,11 +65,7 @@ export function PublicPageView({ token, data }: { token: string; data: PublicPag
                     className="flex items-center gap-2 rounded-md px-2 py-1 text-[15px] hover:bg-hover"
                     data-testid="public-child"
                   >
-                    {c.icon?.type === 'emoji' ? (
-                      <span>{c.icon.value}</span>
-                    ) : (
-                      <FileText className="size-4 text-fg-muted" />
-                    )}
+                    <PageIcon icon={c.icon?.type === 'file' ? null : c.icon} size={16} />
                     <span className="underline decoration-border underline-offset-4">
                       {c.title || t('untitled')}
                     </span>

@@ -93,7 +93,28 @@
     "newPage": "New page",
     "toggleSidebar": "Toggle sidebar",
     "back": "Back",
-    "forward": "Forward"
+    "forward": "Forward",
+    "section": {
+      "options": "Options for {section}",
+      "sort": "Sort",
+      "sorts": {
+        "manual": "Manual",
+        "alpha": "Alphabetical",
+        "edited": "Last edited"
+      },
+      "show": "Show",
+      "all": "All",
+      "items": "{count} items",
+      "moveUp": "Move section up",
+      "moveDown": "Move section down",
+      "more": "More",
+      "newPage": "New page",
+      "search": "Search pages …",
+      "noMatch": "No results",
+      "close": "Close"
+    },
+    "rename": "Rename",
+    "openInNewTab": "Open in new tab"
   },
   "trash": {
     "title": "Trash",
@@ -151,15 +172,24 @@
     "emojiTab": "Emoji",
     "uploadTab": "Upload",
     "randomEmoji": "Random",
-    "emojiGroups": {
-      "smileys": "Smileys",
-      "people": "People",
-      "nature": "Nature",
-      "food": "Food and drink",
-      "activities": "Activities",
-      "travel": "Travel and places",
-      "objects": "Objects",
-      "symbols": "Symbols"
+    "iconsTab": "Icons",
+    "iconSearch": "Search …",
+    "recent": "Recent",
+    "noIconResults": "No results",
+    "iconsLoading": "Loading …",
+    "iconsLoadError": "Icons could not be loaded",
+    "iconColor": "Color",
+    "colors": {
+      "default": "Default",
+      "gray": "Gray",
+      "brown": "Brown",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "purple": "Purple",
+      "pink": "Pink",
+      "red": "Red"
     },
     "gradients": "Gradients",
     "uploadImage": "Upload image",
@@ -167,7 +197,14 @@
     "uploadHint": "JPEG, PNG, WebP or GIF, up to 10 MB",
     "moveToWorkspace": "Move to {name}",
     "moveWorkspaceConfirm": "Move this page and its subpages to {name}? Sharing for people who are not members there is removed.",
-    "movedWorkspace": "Moved to {name}"
+    "movedWorkspace": "Moved to {name}",
+    "showBacklinks": "Show backlinks",
+    "undo": "Undo",
+    "nothingToUndo": "Nothing to undo",
+    "moveTo": "Move to …",
+    "moved": "Moved",
+    "redo": "Redo",
+    "nothingToRedo": "Nothing to redo"
   },
   "home": {
     "greetingMorning": "Good morning",
@@ -445,7 +482,19 @@
       }
     },
     "chartViewName": "Chart",
-    "comment": "Comment"
+    "comment": "Comment",
+    "toolbar": {
+      "label": "Toolbar",
+      "insert": "Insert block",
+      "image": "Image",
+      "mention": "Mention",
+      "bold": "Bold",
+      "italic": "Italic",
+      "comment": "Comment",
+      "undo": "Undo",
+      "redo": "Redo",
+      "hideKeyboard": "Hide keyboard"
+    }
   },
   "search": {
     "title": "Search",
@@ -478,7 +527,29 @@
     "mdToggle": "Toggle",
     "mdQuote": "Quote",
     "mdCode": "Code block",
-    "mdDivider": "Divider"
+    "mdDivider": "Divider",
+    "newPage": "New page",
+    "toggleSidebar": "Show or hide sidebar",
+    "theme": "Toggle light and dark",
+    "copyLink": "Copy page link",
+    "duplicatePage": "Duplicate page",
+    "parentPage": "Go to parent page",
+    "backForward": "Back and forward",
+    "print": "Print",
+    "shortcuts": "This overview",
+    "treeMove": "Previous or next item",
+    "treeFold": "Collapse or expand",
+    "treeOpen": "Open page",
+    "rename": "Rename",
+    "duplicate": "Duplicate",
+    "reorder": "Move up or down",
+    "trash": "Move to trash",
+    "duplicateBlock": "Duplicate block",
+    "sections": {
+      "general": "General",
+      "sidebar": "Sidebar",
+      "editor": "Editor"
+    }
   },
   "contentBlocks": {
     "storedAsFile": "Saved as a file, this format cannot be shown here",
@@ -541,8 +612,15 @@
       "empty": "No results",
       "today": "Today",
       "tomorrow": "Tomorrow",
-      "yesterday": "Yesterday"
-    }
+      "yesterday": "Yesterday",
+      "newPage": "New page",
+      "newSubpage": "New sub-page “{title}”",
+      "newPrivatePage": "New page “{title}” in Private",
+      "privateHint": "Private"
+    },
+    "embedExpand": "Expand",
+    "embedOpen": "Open in browser",
+    "embedClose": "Close"
   },
   "contentPrint": {
     "notFound": "Page not found or no access",
@@ -763,7 +841,8 @@
       "unchecked": "Unchecked",
       "date": "Date",
       "remove": "Remove rule",
-      "deletedProperty": "Deleted property"
+      "deletedProperty": "Deleted property",
+      "removeRule": "Delete filter"
     },
     "sort": {
       "empty": "No sorts. Without sorts the manual order applies.",
@@ -774,7 +853,8 @@
       "direction": "Direction",
       "up": "Move up",
       "down": "Move down",
-      "remove": "Remove sort"
+      "remove": "Remove sort",
+      "clear": "Delete sort"
     },
     "toolbar": {
       "filter": "Filter",
@@ -793,7 +873,11 @@
       "rename": "Rename",
       "duplicate": "Duplicate",
       "delete": "Delete view",
-      "defaultName": "Table {n}"
+      "defaultName": "Table {n}",
+      "more": "{count} more …",
+      "search": "Search views …",
+      "noMatch": "No views found",
+      "new": "New view"
     },
     "table": {
       "selected": "{count, plural, one {# row selected} other {# rows selected}}",
@@ -834,7 +918,19 @@
       "newOption": "New option"
     },
     "row": {
-      "properties": "Properties"
+      "properties": "Properties",
+      "showMore": "{count, plural, one {# more property} other {# more properties}}",
+      "hideMore": "{count, plural, one {Hide # property} other {Hide # properties}}",
+      "addComment": "Add a comment",
+      "visibility": {
+        "title": "Visibility on the page",
+        "show": "Always show",
+        "hide_empty": "Hide when empty",
+        "hide": "Always hide"
+      },
+      "backlinks": "{count, plural, one {# backlink} other {# backlinks}}",
+      "emptyHint": "Press Enter to continue with an empty page, or",
+      "emptyTemplate": "create a template"
     },
     "peek": {
       "close": "Close",
@@ -901,6 +997,12 @@
       "unchecked": "Unchecked",
       "percent_checked": "Percent checked",
       "percent_unchecked": "Percent unchecked"
+    },
+    "chips": {
+      "sorts": "{count, plural, one {# sort} other {# sorts}}",
+      "rules": "{count, plural, one {# rule} other {# rules}}",
+      "filter": "Filter",
+      "filterBy": "Filter by …"
     }
   },
   "databaseCommands": {
@@ -948,6 +1050,7 @@
       "desc": "Descending"
     },
     "hideEmpty": "Hide empty groups",
+    "showNoValue": "Show items without a value",
     "none": "None",
     "cards": "Cards",
     "cardPreview": "Card preview",
@@ -1014,7 +1117,20 @@
       "month": "Month",
       "quarter": "Quarter",
       "year": "Year"
-    }
+    },
+    "verticalLines": "Vertical lines",
+    "wrapAll": "Wrap all columns",
+    "showPageIcon": "Show page icon",
+    "openPagesIn": "Open pages in",
+    "openIn": {
+      "side": "Side peek",
+      "center": "Center peek",
+      "full": "Full page"
+    },
+    "blockedBy": "Blocked by",
+    "blocking": "Blocking",
+    "setupDependencies": "Dependencies",
+    "connect": "Drag onto another item to link"
   },
   "charts": {
     "edit": "Edit chart",
@@ -1750,5 +1866,21 @@
     "privacy": "The Jotion version, your browser and the current page are included. Admins can turn it into a public GitHub issue, without your name and email.",
     "send": "Send",
     "thanks": "Thanks for your feedback!"
+  },
+  "newPage": {
+    "title": "New page",
+    "description": "Create a blank page or database, add an existing data source or use a template.",
+    "close": "Close",
+    "addTo": "Add to",
+    "private": "Private",
+    "team": "Team",
+    "search": "Search",
+    "blankPage": "Blank page",
+    "blankDatabase": "Blank database",
+    "dataSources": "Existing data sources",
+    "templates": "Templates",
+    "untitled": "Untitled",
+    "enterHint": "Press Enter to create the page “{title}”",
+    "showAll": "Show all {count}"
   }
 }

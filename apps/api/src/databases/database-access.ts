@@ -23,6 +23,7 @@ export interface DatabaseAccess {
 export interface LoadedProperty extends QueryProperty {
   name: string;
   position: string;
+  pageVisibility?: string;
 }
 
 /**
@@ -113,6 +114,7 @@ export class DatabaseAccessService {
       type: p.type as PropertyType,
       position: p.position,
       config: safeConfig(p.type as PropertyType, p.config),
+      pageVisibility: p.pageVisibility,
     }));
   }
 

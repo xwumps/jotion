@@ -122,6 +122,10 @@ const head = (key: string, p = page) =>
 
 /** Ziehen mit der Maus in kleinen Schritten (dnd-kit braucht Bewegung nach dem Drücken). */
 async function dragTo(source: Locator, target: Locator, yOffset = 0.5, p = page) {
+  // Wie ein Mensch: erst das Ziel sichtbar machen. Sonst landet der Zeiger außerhalb des
+  // Fensters und das Ergebnis hängt vom automatischen Scrollen beim Ziehen ab.
+  await target.scrollIntoViewIfNeeded();
+  await source.scrollIntoViewIfNeeded();
   const a = (await source.boundingBox())!;
   const b = (await target.boundingBox())!;
   await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
@@ -131,6 +135,34 @@ async function dragTo(source: Locator, target: Locator, yOffset = 0.5, p = page)
   await p.mouse.move(b.x + b.width / 2, b.y + b.height * yOffset + 2, { steps: 2 });
   await p.mouse.up();
 }
+
+test('Board: Spalte „Kein Wert“ ist ausgeblendet, bis man sie einschaltet', async () => {
+  const s = await setupDb('Board ohne Leer-Spalte');
+  await openDb(s.d.id);
+  await addView('board');
+  await expect(head(s.todo.id)).toBeVisible();
+  await expect(head('__empty__')).toHaveCount(0);
+  await expect(page.getByTestId('hidden-groups')).toHaveCount(0);
+  await page.getByTestId('view-settings').click();
+  await page.getByTestId('opt-show-no-value-groupBy').click();
+  await page.keyboard.press('Escape');
+  await expect(head('__empty__')).toBeVisible();
+  // Umbenennen gilt nur für diese Ansicht
+  await head('__empty__').hover();
+  await head('__empty__').getByTestId('column-menu').click();
+  await page.getByRole('menuitem', { name: 'Umbenennen' }).click();
+  await page.getByRole('textbox', { name: 'Umbenennen' }).fill('Ohne Status');
+  await page.keyboard.press('Enter');
+  await expect(head('__empty__')).toContainText('Ohne Status');
+  await page.reload();
+  await page.getByRole('tab', { name: 'Board' }).click();
+  await expect(head('__empty__')).toContainText('Ohne Status');
+  // Über das Spaltenmenü wieder ausblenden
+  await head('__empty__').hover();
+  await head('__empty__').getByTestId('column-menu').click();
+  await page.getByRole('menuitem', { name: 'Gruppe ausblenden' }).click();
+  await expect(head('__empty__')).toHaveCount(0);
+});
 
 test('Board: Spalten nach Status, Ziehen zwischen Spalten, zweiter Client sieht es live', async ({
   browser,
@@ -371,6 +403,84 @@ test('Gesperrte Datenbank: Ansichten fest, Einträge bearbeitbar', async () => {
   await expect(page.getByTestId('new-row')).toBeVisible();
 });
 
+test('Ansichten: Überlauf mit Suche, Filter-Chips und Ansichtsoptionen', async () => {
+  const s = await setupDb('Viele Ansichten');
+  const first = s.d.views[0].id as string;
+  for (let i = 1; i <= 8; i++)
+    await api('POST', `/databases/${s.d.id}/views`, { name: `Planung Nummer ${i}`, type: 'table' });
+  await openDb(s.d.id);
+
+  // Nicht alle Reiter passen: "N weitere …" öffnet die durchsuchbare Liste
+  const more = page.getByTestId('more-views');
+  await expect(more).toBeVisible();
+  await more.click();
+  await expect(page.getByTestId('all-views-row')).toHaveCount(9);
+  await page.getByTestId('views-search').fill('Nummer 8');
+  await expect(page.getByTestId('all-views-row')).toHaveCount(1);
+  await page.getByTestId('all-views-row').getByRole('button', { name: 'Planung Nummer 8' }).click();
+  // Die gewählte Ansicht ist sichtbar und aktiv, auch wenn sie sonst im Überlauf läge
+  await expect(page.getByRole('tab', { name: 'Planung Nummer 8' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+
+  // Filter- und Sortier-Chips: zurück zur ersten Ansicht, Filter per API setzen
+  await page.getByRole('tab', { name: 'Tabelle' }).click();
+  await expect(page.getByRole('tab', { name: 'Tabelle' })).toHaveAttribute('aria-selected', 'true');
+  await api('PATCH', `/databases/${s.d.id}/views/${first}`, {
+    config: {
+      filter: {
+        type: 'group',
+        op: 'and',
+        children: [
+          { type: 'condition', propertyId: s.status.id, operator: 'is', value: s.todo.id },
+        ],
+      },
+      sorts: [{ propertyId: s.points.id, direction: 'desc' }],
+    },
+  });
+  await page.reload();
+  const chips = page.getByTestId('filter-chips');
+  await expect(chips.getByTestId('filter-chip')).toHaveText(`Status: ${s.todo.name}`);
+  await expect(chips.getByTestId('sort-chip')).toHaveText('Punkte');
+  await expect(page.getByTestId('open-row')).toHaveCount(2);
+  // Klick auf den Chip öffnet nur diese Regel, "Filter löschen" entfernt sie
+  await chips.getByTestId('filter-chip').click();
+  await expect(page.getByTestId('single-filter')).toBeVisible();
+  await page.getByTestId('remove-single-filter').click();
+  await expect(chips.getByTestId('filter-chip')).toHaveCount(0);
+  await expect(page.getByTestId('open-row')).toHaveCount(3);
+  // "+ Filter" legt über die Eigenschaft eine neue Regel an
+  await chips.getByTestId('chips-add-filter').click();
+  await page.getByTestId('chips-filter-property').filter({ hasText: 'Punkte' }).click();
+  await expect(chips.getByTestId('filter-chip')).toContainText('Punkte');
+  // Sortierung löschen lässt die Chip-Zeile verschwinden, sobald auch der Filter weg ist
+  await chips.getByTestId('sort-chip').click();
+  await page.getByTestId('clear-sorts').click();
+  await page.keyboard.press('Escape');
+  await chips.getByTestId('filter-chip').click();
+  await page.getByTestId('remove-single-filter').click();
+  await expect(page.getByTestId('filter-chips')).toHaveCount(0);
+
+  // Ansichtsoptionen: senkrechte Linien aus, Einträge im Mittelfenster öffnen
+  await page.getByTestId('view-settings').click();
+  await page.getByTestId('opt-vertical-lines').click();
+  await expect(page.getByTestId('opt-vertical-lines')).not.toBeChecked();
+  await page.getByTestId('opt-open-in').selectOption('center');
+  await page.keyboard.press('Escape');
+  const cell = page.getByRole('gridcell').first();
+  await expect(cell).toHaveCSS('border-right-width', '0px');
+  await page.getByTestId('open-row').first().click();
+  await expect(page.getByTestId('row-peek')).toHaveAttribute('data-variant', 'center');
+  await page.keyboard.press('Escape');
+  // Ganze Seite: navigiert zur Zeile
+  await page.getByTestId('view-settings').click();
+  await page.getByTestId('opt-open-in').selectOption('full');
+  await page.keyboard.press('Escape');
+  await page.getByTestId('open-row').first().click();
+  await expect(page).toHaveURL(new RegExp(`/p/(?!${s.d.id})`));
+});
+
 test('Performance: Board mit 2.000 Karten und 10 Spalten', async () => {
   test.setTimeout(180_000);
   const d = await api('POST', `/workspaces/${ws}/databases`, {
@@ -425,4 +535,72 @@ test('Performance: Board mit 2.000 Karten und 10 Spalten', async () => {
   // Nachladen beim Scrollen ans Ende einer Spalte
   await column(options[9]!.id).getByTestId('card').last().scrollIntoViewIfNeeded();
   await expect(column(options[9]!.id).getByTestId('card')).toHaveCount(200);
+});
+
+test('Zeilenseite: Sichtbarkeit, weitere Eigenschaften, neue Eigenschaft und Leer-Hinweis', async () => {
+  const { rows } = await setupDb('Zeilenseite');
+  await page.goto(`/w/${ws}/p/${rows['Einkaufen']!.id}`);
+  const props = page.getByTestId('row-properties');
+  const due = props.locator('[data-row-property="Fällig"]');
+  await expect(due).toBeVisible();
+  // Leere Zeile: Hinweis auf Enter und Vorlage
+  await expect(page.getByTestId('empty-hint')).toContainText('Drücke Enter');
+  // "Fällig" ist leer: bei leerem Wert ausblenden
+  await due.getByTestId('row-property-label').click();
+  await page.getByTestId('visibility-hide_empty').click();
+  await expect(due).toHaveCount(0);
+  const more = page.getByTestId('more-properties');
+  await expect(more).toHaveText('1 weitere Eigenschaft');
+  await more.click();
+  await expect(due).toBeVisible();
+  await expect(more).toHaveText('1 Eigenschaft ausblenden');
+  // Neue Eigenschaft direkt auf der Seite
+  await page.getByTestId('row-add-property').click();
+  await page.getByTestId('type-text').click();
+  await expect(props.locator('[data-row-property="Text"]')).toBeVisible();
+  // Gilt für alle Zeilen und bleibt nach dem Neuladen
+  await page.goto(`/w/${ws}/p/${rows['Steuer']!.id}`);
+  await expect(
+    page.getByTestId('row-properties').locator('[data-row-property="Fällig"]'),
+  ).toBeVisible();
+  await page.goto(`/w/${ws}/p/${rows['Einkaufen']!.id}`);
+  await expect(page.getByTestId('more-properties')).toHaveText('1 weitere Eigenschaft');
+  // Sobald der Inhalt nicht mehr leer ist, verschwindet der Hinweis
+  await page.getByTestId('editor').click();
+  await page.keyboard.type('Milch');
+  await expect(page.getByTestId('empty-hint')).toHaveCount(0);
+});
+
+test('Zeitleiste: Abhängigkeiten einrichten und per Ziehen verknüpfen', async () => {
+  const { d } = await setupDb('Abhängigkeiten');
+  await openDb(d.id);
+  await addView('timeline');
+  await expect(page.getByTestId('timeline')).toBeVisible();
+  await page.getByTestId('timeline-zoom').selectOption('day');
+  // Heute: rote Linie mit dem Datum im Kreis
+  await expect(page.getByTestId('timeline-today-marker')).toHaveText(String(new Date().getDate()));
+  await page.getByTestId('timeline-setup-deps').click();
+  await expect(page.getByTestId('timeline-setup-deps')).toHaveCount(0);
+  const tax = page.locator('[data-testid="timeline-bar"]').filter({ hasText: 'Steuer' });
+  const trip = page.locator('[data-testid="timeline-bar"]').filter({ hasText: 'Urlaub planen' });
+  const rowId = await tax.getAttribute('data-row');
+  const connect = page.locator(`[data-testid="timeline-connect"][data-row="${rowId}"]`);
+  await tax.hover();
+  const from = (await connect.boundingBox())!;
+  const to = (await trip.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  // "Urlaub planen" beginnt am selben Tag, an dem "Steuer" endet: Pfeil rot (zu früh)
+  const arrow = page.getByTestId('timeline-arrow');
+  await expect(arrow).toHaveCount(1);
+  await expect(arrow).toHaveAttribute('data-late', 'true');
+  // Gespeichert als Relation "Blockiert durch" (und Gegenseite "Blockiert")
+  const db = await api('GET', `/databases/${d.id}`);
+  expect(db.properties.map((p: { name: string }) => p.name)).toEqual(
+    expect.arrayContaining(['Blockiert durch', 'Blockiert']),
+  );
+  await page.reload();
+  await expect(page.getByTestId('timeline-arrow')).toHaveCount(1);
 });

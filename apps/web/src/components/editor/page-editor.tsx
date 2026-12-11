@@ -10,15 +10,25 @@ import { EditorContent, useEditor, type Editor } from '@tiptap/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { cn } from '@jotion/ui';
 import { useLocale, useTranslations } from 'next-intl';
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { toast } from 'sonner';
 import type { PageDto as CreatedPage } from '@jotion/shared';
 import { apiPost, errorMessage } from '@/lib/api-client';
+import { registerEditor } from '@/lib/editor-registry';
 import { invalidateTree } from '@/lib/hooks';
 import { setPresence, userColor, type PresenceUser } from '@/lib/presence-store';
 import { useMe } from '../app/providers';
 import { pickPage } from '@/lib/quick-search-store';
 import { EditorBubbleMenu } from './bubble-menu';
+import { MobileToolbar } from './mobile-toolbar';
 import { BlockHandle } from './block-handle';
 import { openPageSession, type PageSession } from './collab-client';
 import type { CommandContext } from './commands';
@@ -44,11 +54,13 @@ interface Props {
   editable: boolean;
   /** Phase 10: Kommentar zur Auswahl beginnen (fehlt ohne Kommentarrecht) */
   onComment?: (blockId: string, quote: string) => void;
+  /** Hinweis unter einem leeren Dokument (z. B. Zeilen-Vorlage anlegen) */
+  emptyHint?: ReactNode;
 }
 
 /** Bindet eine Seite an ihr Yjs-Dokument. Neue Sitzung je Seite (key = pageId). */
 export const PageEditor = forwardRef<PageEditorHandle, Props>(function PageEditor(
-  { page, editable, onComment },
+  { page, editable, onComment, emptyHint },
   ref,
 ) {
   const [session, setSession] = useState<PageSession | null>(null);
@@ -75,13 +87,14 @@ export const PageEditor = forwardRef<PageEditorHandle, Props>(function PageEdito
       page={page}
       editable={editable}
       onComment={onComment}
+      emptyHint={emptyHint}
       session={session}
     />
   );
 });
 
 const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession }>(
-  function EditorInner({ page, editable, onComment, session }, ref) {
+  function EditorInner({ page, editable, onComment, emptyHint, session }, ref) {
     const t = useTranslations('editor');
     const tm = useTranslations('contentBlocks.mention');
     const locale = useLocale();
@@ -120,7 +133,24 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
       tomorrow: tm('tomorrow'),
       yesterday: tm('yesterday'),
       untitled: t('untitled'),
+      newPage: tm('newPage'),
+      newSubpage: (title) => tm('newSubpage', { title }),
+      newPrivatePage: (title) => tm('newPrivatePage', { title }),
+      privateHint: tm('privateHint'),
       formatDate: (iso) => formatMentionDate(iso, locale),
+      createPage: async (where, title) => {
+        try {
+          const created = await apiPost<{ id: string }>(
+            `/workspaces/${page.workspaceId}/pages`,
+            where === 'child' ? { parentId: page.id, title } : { scope: 'PRIVATE', title },
+          );
+          invalidateTree(qc, page.workspaceId);
+          return created.id;
+        } catch (err) {
+          toast.error(errorMessage(err));
+          return null;
+        }
+      },
     };
     const ctxRef = useRef<CommandContext>(null!);
     ctxRef.current = {
@@ -252,6 +282,8 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
     );
 
     useScrollToHashBlock(editor, session);
+    // Für "Rückgängig" im Seitenmenü
+    useEffect(() => (editor ? registerEditor(page.id, editor) : undefined), [editor, page.id]);
 
     const pageCtx = useMemo(
       () => ({ workspaceId: page.workspaceId, pageId: page.id }),
@@ -271,13 +303,34 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
             <BlockHandle editor={editor} ctx={ctxRef.current} blockUrl={blockUrl} />
           )}
           {editor && canWrite && <TableMenu editor={editor} />}
+          {editor && canWrite && <MobileToolbar editor={editor} onComment={onComment} />}
           {editor && canWrite && <BlockSelectionLayer editor={editor} />}
           <EditorContent editor={editor} />
+          {editor && canWrite && emptyHint && <EmptyHint editor={editor}>{emptyHint}</EmptyHint>}
         </div>
       </EditorPageContext.Provider>
     );
   },
 );
+
+/** Zeigt den Hinweis nur, solange das Dokument leer ist. */
+function EmptyHint({ editor, children }: { editor: Editor; children: ReactNode }) {
+  const [empty, setEmpty] = useState(editor.isEmpty);
+  useEffect(() => {
+    const update = () => setEmpty(editor.isEmpty);
+    update();
+    editor.on('update', update);
+    return () => {
+      editor.off('update', update);
+    };
+  }, [editor]);
+  if (!empty) return null;
+  return (
+    <div className="mt-1 px-0.5 text-[14px] text-fg-subtle" data-testid="empty-hint">
+      {children}
+    </div>
+  );
+}
 
 /** Phase 10: Personen auf der Seite aus dem Awareness-Zustand (ohne doppelte Tabs). */
 function usePresenceSync(pageId: string, session: PageSession) {

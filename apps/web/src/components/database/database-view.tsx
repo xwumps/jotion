@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  CREATABLE_VIEW_TYPES,
   operatorsFor,
   type DatabaseDto,
   type FilterGroup,
@@ -11,27 +10,23 @@ import {
 import { cn } from '@jotion/ui';
 import {
   ArrowUpDown,
-  Copy,
   Database as DatabaseIcon,
   Eye,
   ListFilter,
   Lock,
   MoreHorizontal,
-  Pencil,
-  Plus,
   Search,
   Table2,
-  Trash2,
   WrapText,
   X,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { pageHref } from '@/lib/format';
 import { usePageActions } from '@/lib/hooks';
 import { PageIcon } from '../page/page-icon';
-import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '../ui/menu';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { countConditions, FilterEditor, SortEditor } from './filter-editor';
 import { RowPeek } from './row-peek';
@@ -43,7 +38,9 @@ import { CalendarView } from './views/calendar-view';
 import { ChartView } from './views/chart-view';
 import { ListGalleryView } from './views/list-gallery';
 import { TimelineView } from './views/timeline-view';
-import { VIEW_ICONS, ViewSettings } from './views/view-settings';
+import { FilterChips } from './views/filter-chips';
+import { ViewSettings } from './views/view-settings';
+import { ViewTabs } from './view-tabs';
 import {
   useCalculations,
   useDatabase,
@@ -122,6 +119,7 @@ function DatabaseBody({
   const [searchOpen, setSearchOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [peek, setPeek] = useState<string | null>(null);
+  const router = useRouter();
 
   const members = useMembers(db.workspaceId);
   const actions = useDatabaseActions(db);
@@ -158,6 +156,9 @@ function DatabaseBody({
     setFilterOpen(true);
   };
   const filterCount = countConditions(cfg.filter);
+  // Ansichtsoption "Seiten öffnen in": Vorschau rechts, Fenster in der Mitte oder ganze Seite
+  const openRow = (rowId: string) =>
+    cfg.openPagesIn === 'full' ? router.push(pageHref(db.workspaceId, rowId)) : setPeek(rowId);
   const viewProps = {
     db,
     view,
@@ -165,7 +166,7 @@ function DatabaseBody({
     members: members.data ?? [],
     actions,
     editable,
-    onOpenRow: setPeek,
+    onOpenRow: openRow,
     saveConfig: (patch: Partial<typeof cfg>) => saveConfig(patch),
   };
   const setLock = (locked: boolean) =>
@@ -178,6 +179,7 @@ function DatabaseBody({
     <div
       className={cn('flex min-w-0 flex-col', mode === 'inline' && 'my-2')}
       data-testid="database-view"
+      data-hide-icons={cfg.showPageIcon === false || undefined}
     >
       {mode === 'inline' && (
         <InlineHeader
@@ -196,7 +198,7 @@ function DatabaseBody({
         </div>
       ) : (
         <>
-          <div className="flex min-h-[38px] flex-wrap items-center gap-1 border-b border-border">
+          <div className="flex min-h-[40px] items-center gap-1 border-b border-border">
             <ViewTabs
               db={db}
               current={view}
@@ -204,19 +206,20 @@ function DatabaseBody({
               onSelect={selectView}
               actions={actions}
             />
-            <div className="ml-auto flex items-center gap-0.5 text-fg-muted">
+            <div className="ml-auto flex shrink-0 items-center gap-0.5 text-fg-muted">
               <Popover open={filterOpen} onOpenChange={setFilterOpen}>
                 <PopoverTrigger asChild>
                   <button
                     type="button"
                     className={cn(
-                      'flex h-7 items-center gap-1 rounded-md px-1.5 text-[14px] hover:bg-hover',
+                      'flex h-7 min-w-7 items-center justify-center gap-1 rounded-md px-1.5 text-[14px] hover:bg-hover',
                       filterCount > 0 && 'text-accent',
                     )}
+                    aria-label={t('toolbar.filter')}
+                    title={t('toolbar.filter')}
                     data-testid="filter-button"
                   >
                     <ListFilter className="size-4" />
-                    <span className="hidden sm:inline">{t('toolbar.filter')}</span>
                     {filterCount > 0 && <span className="text-[12px]">{filterCount}</span>}
                   </button>
                 </PopoverTrigger>
@@ -234,13 +237,14 @@ function DatabaseBody({
                   <button
                     type="button"
                     className={cn(
-                      'flex h-7 items-center gap-1 rounded-md px-1.5 text-[14px] hover:bg-hover',
+                      'flex h-7 min-w-7 items-center justify-center gap-1 rounded-md px-1.5 text-[14px] hover:bg-hover',
                       cfg.sorts.length > 0 && 'text-accent',
                     )}
+                    aria-label={t('toolbar.sort')}
+                    title={t('toolbar.sort')}
                     data-testid="sort-button"
                   >
                     <ArrowUpDown className="size-4" />
-                    <span className="hidden sm:inline">{t('toolbar.sort')}</span>
                     {cfg.sorts.length > 0 && (
                       <span className="text-[12px]">{cfg.sorts.length}</span>
                     )}
@@ -283,6 +287,7 @@ function DatabaseBody({
                   type="button"
                   onClick={() => setSearchOpen(true)}
                   aria-label={t('toolbar.search')}
+                  title={t('toolbar.search')}
                   className="flex h-7 items-center rounded-md px-1.5 hover:bg-hover"
                   data-testid="search-button"
                 >
@@ -318,6 +323,7 @@ function DatabaseBody({
                     <button
                       type="button"
                       aria-label={t('toolbar.properties')}
+                      title={t('toolbar.properties')}
                       className="flex h-7 items-center rounded-md px-1.5 hover:bg-hover"
                       data-testid="properties-button"
                     >
@@ -374,9 +380,20 @@ function DatabaseBody({
                 </Popover>
               )}
               {editable && <AutomationsButton db={db} />}
-              {editable && <NewRowButton db={db} actions={actions} onOpen={setPeek} />}
+              {editable && <NewRowButton db={db} actions={actions} onOpen={openRow} />}
             </div>
           </div>
+          {(filterCount > 0 || cfg.sorts.length > 0) && (
+            <FilterChips
+              props={props}
+              members={members.data ?? []}
+              filter={cfg.filter}
+              sorts={cfg.sorts}
+              editable={canEditStructure}
+              onFilter={(filter) => saveConfig({ filter })}
+              onSorts={(sorts) => saveConfig({ sorts })}
+            />
+          )}
           {view.type === 'board' ? (
             <BoardView {...viewProps} canEditSchema={canEditSchema} />
           ) : view.type === 'list' || view.type === 'gallery' ? (
@@ -400,7 +417,7 @@ function DatabaseBody({
               ctx={{ workspaceId: db.workspaceId, members: members.data ?? [], actions, editable }}
               actions={actions}
               canEditSchema={canEditSchema}
-              onOpenRow={setPeek}
+              onOpenRow={openRow}
               maxHeight={mode === 'page' ? 'calc(100vh - 220px)' : '520px'}
               onFilterBy={filterBy}
             />
@@ -408,7 +425,13 @@ function DatabaseBody({
         </>
       )}
       {peek && (
-        <RowPeek databaseId={db.id} dataId={db.dataId} rowId={peek} onClose={() => setPeek(null)} />
+        <RowPeek
+          databaseId={db.id}
+          dataId={db.dataId}
+          rowId={peek}
+          onClose={() => setPeek(null)}
+          variant={cfg.openPagesIn === 'center' ? 'center' : 'side'}
+        />
       )}
     </div>
   );
@@ -465,156 +488,4 @@ function InlineHeader({
       )}
     </div>
   );
-}
-
-function ViewTabs({
-  db,
-  current,
-  editable,
-  onSelect,
-  actions,
-}: {
-  db: DatabaseDto;
-  current: ViewDto;
-  editable: boolean;
-  onSelect: (id: string) => void;
-  actions: ReturnType<typeof useDatabaseActions>;
-}) {
-  const t = useTranslations('database');
-  const tv = useTranslations('views');
-  const [renaming, setRenaming] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const views = useMemo(() => db.views, [db.views]);
-  return (
-    <div
-      role="tablist"
-      aria-label={t('views.label')}
-      className="flex min-w-0 items-center gap-0.5 overflow-x-auto"
-    >
-      {views.map((v) => {
-        const active = v.id === current.id;
-        if (renaming === v.id)
-          return (
-            <input
-              key={v.id}
-              ref={inputRef}
-              autoFocus
-              defaultValue={v.name}
-              onBlur={(e) => {
-                const name = e.target.value.trim();
-                if (name && name !== v.name) actions.updateView.mutate({ id: v.id, name });
-                setRenaming(null);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') (e.currentTarget as HTMLInputElement).blur();
-                if (e.key === 'Escape') setRenaming(null);
-              }}
-              className="h-7 w-[120px] rounded-md border border-accent bg-bg px-1.5 text-[14px] outline-none"
-              aria-label={t('views.rename')}
-            />
-          );
-        return (
-          <div
-            key={v.id}
-            className={cn(
-              'group/tab flex h-[38px] shrink-0 items-center border-b-2',
-              active ? 'border-fg' : 'border-transparent',
-            )}
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => onSelect(v.id)}
-              onDoubleClick={() => editable && setRenaming(v.id)}
-              className={cn(
-                'flex h-7 items-center gap-1.5 rounded-md px-1.5 text-[14px] hover:bg-hover',
-                active ? 'font-medium text-fg' : 'text-fg-muted',
-              )}
-              data-testid="view-tab"
-            >
-              <ViewIcon type={v.type} />
-              {v.name}
-            </button>
-            {editable && active && !db.locked && (
-              <Menu>
-                <MenuTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label={t('views.menu')}
-                    className="rounded-md p-0.5 text-fg-subtle hover:bg-hover"
-                    data-testid="view-menu"
-                  >
-                    <MoreHorizontal className="size-3.5" />
-                  </button>
-                </MenuTrigger>
-                <MenuContent>
-                  <MenuItem icon={Pencil} onSelect={() => setRenaming(v.id)}>
-                    {t('views.rename')}
-                  </MenuItem>
-                  <MenuItem
-                    icon={Copy}
-                    onSelect={() =>
-                      actions.createView.mutate(
-                        { name: `${v.name} (2)`, duplicateOf: v.id, afterId: v.id },
-                        { onSuccess: (nv) => onSelect(nv.id) },
-                      )
-                    }
-                  >
-                    {t('views.duplicate')}
-                  </MenuItem>
-                  <MenuSeparator />
-                  <MenuItem
-                    icon={Trash2}
-                    destructive
-                    disabled={views.length <= 1}
-                    onSelect={() => actions.deleteView.mutate(v.id)}
-                  >
-                    {t('views.delete')}
-                  </MenuItem>
-                </MenuContent>
-              </Menu>
-            )}
-          </div>
-        );
-      })}
-      {editable && !db.locked && (
-        <Menu>
-          <MenuTrigger asChild>
-            <button
-              type="button"
-              aria-label={t('views.add')}
-              className="ml-0.5 flex h-7 shrink-0 items-center rounded-md px-1 text-fg-subtle hover:bg-hover"
-              data-testid="add-view"
-            >
-              <Plus className="size-4" />
-            </button>
-          </MenuTrigger>
-          <MenuContent>
-            {CREATABLE_VIEW_TYPES.map((type) => (
-              <MenuItem
-                key={type}
-                icon={VIEW_ICONS[type]}
-                onSelect={() =>
-                  actions.createView.mutate(
-                    { name: tv(`layouts.${type}`), type },
-                    { onSuccess: (v) => onSelect(v.id) },
-                  )
-                }
-                data-testid="add-view-type"
-                data-layout={type}
-              >
-                {tv(`layouts.${type}`)}
-              </MenuItem>
-            ))}
-          </MenuContent>
-        </Menu>
-      )}
-    </div>
-  );
-}
-
-function ViewIcon({ type }: { type: ViewType }) {
-  const Icon = VIEW_ICONS[type] ?? Table2;
-  return <Icon className="size-4" />;
 }

@@ -30,7 +30,7 @@ const selectCls =
 
 const NO_VALUE: FilterOperator[] = ['is_empty', 'is_not_empty'];
 
-function defaultCondition(prop: PropertyDto): FilterCondition {
+export function defaultCondition(prop: PropertyDto): FilterCondition {
   const op = operatorsFor(prop.type)[0]!;
   const value =
     prop.type === 'checkbox'
@@ -48,7 +48,7 @@ export function countConditions(g: FilterGroup | null | undefined): number {
 }
 
 /** Formeln und Rollups filtern wie ihr Ergebnistyp (Zahl, Text, Datum, Wahrheitswert). */
-const filterable = (props: PropertyDto[]) =>
+export const filterable = (props: PropertyDto[]) =>
   props
     .map((p) => ({ ...p, type: effectiveType(p.type, p.config) }))
     .filter((p) => operatorsFor(p.type).length > 0);
@@ -120,6 +120,68 @@ export function FilterEditor({
           </button>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Kurztext einer Bedingung für den Chip, z. B. "Status: In Arbeit" */
+export function conditionSummary(
+  cond: FilterCondition,
+  prop: PropertyDto | undefined,
+  members: MemberDto[],
+  t: (key: string) => string,
+): { name: string; value: string } {
+  if (!prop) return { name: t('filter.deletedProperty'), value: '' };
+  if (NO_VALUE.includes(cond.operator))
+    return { name: prop.name, value: t(`operators.${cond.operator}`) };
+  const v = cond.value;
+  if (v === undefined || v === null || v === '') return { name: prop.name, value: '' };
+  if (typeof v === 'boolean')
+    return { name: prop.name, value: t(v ? 'filter.checked' : 'filter.unchecked') };
+  if (typeof v === 'string') {
+    const opt = optionsOf(prop).find((o) => o.id === v);
+    if (opt) return { name: prop.name, value: opt.name };
+    const m = members.find((x) => x.userId === v);
+    if (m) return { name: prop.name, value: m.name };
+    if (cond.operator === 'is_within') return { name: prop.name, value: t(`dateRanges.${v}`) };
+    return { name: prop.name, value: v };
+  }
+  if (typeof v === 'number') return { name: prop.name, value: String(v) };
+  if (typeof v === 'object' && 'kind' in v)
+    return {
+      name: prop.name,
+      value: v.kind === 'relative' ? t(`relativeDates.${v.preset}`) : v.date,
+    };
+  return { name: prop.name, value: '' };
+}
+
+/** Nur eine Regel bearbeiten (Klick auf einen Filter-Chip), wie in Notion. */
+export function SingleConditionEditor({
+  props,
+  members,
+  cond,
+  onChange,
+  onRemove,
+}: {
+  props: PropertyDto[];
+  members: MemberDto[];
+  cond: FilterCondition;
+  onChange: (c: FilterCondition) => void;
+  onRemove: () => void;
+}) {
+  const t = useTranslations('database');
+  return (
+    <div className="flex w-[min(420px,92vw)] flex-col gap-2 p-2" data-testid="single-filter">
+      <ConditionRow cond={cond} props={filterable(props)} members={members} onChange={onChange} />
+      <button
+        type="button"
+        onClick={onRemove}
+        className="flex h-7 w-fit items-center gap-1.5 rounded-md px-2 text-[13px] text-fg-muted hover:bg-hover"
+        data-testid="remove-single-filter"
+      >
+        <Trash2 className="size-3.5" />
+        {t('filter.removeRule')}
+      </button>
     </div>
   );
 }
@@ -574,17 +636,30 @@ export function SortEditor({
           </button>
         </div>
       ))}
-      {unused[0] && (
-        <button
-          type="button"
-          onClick={() => onChange([...sorts, { propertyId: unused[0]!.id, direction: 'asc' }])}
-          className="flex h-7 w-fit items-center gap-1 rounded-md px-2 text-[13px] text-fg-muted hover:bg-hover"
-          data-testid="add-sort"
-        >
-          <Plus className="size-3.5" />
-          {t('sort.add')}
-        </button>
-      )}
+      <div className="flex gap-1">
+        {unused[0] && (
+          <button
+            type="button"
+            onClick={() => onChange([...sorts, { propertyId: unused[0]!.id, direction: 'asc' }])}
+            className="flex h-7 w-fit items-center gap-1 rounded-md px-2 text-[13px] text-fg-muted hover:bg-hover"
+            data-testid="add-sort"
+          >
+            <Plus className="size-3.5" />
+            {t('sort.add')}
+          </button>
+        )}
+        {sorts.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onChange([])}
+            className="flex h-7 w-fit items-center gap-1 rounded-md px-2 text-[13px] text-fg-muted hover:bg-hover"
+            data-testid="clear-sorts"
+          >
+            <Trash2 className="size-3.5" />
+            {t('sort.clear')}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,10 +1,10 @@
 {
   "name": "@jotion/web",
-  "version": "1.3.0",
+  "version": "1.3.2",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3000",
-    "build": "next build",
+    "dev": "node scripts/icon-data.mjs && next dev -p 3000",
+    "build": "node scripts/icon-data.mjs && next build",
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
@@ -66,10 +66,12 @@
   },
   "devDependencies": {
     "@jotion/config": "workspace:*",
+    "@mdi/svg": "7.4.47",
     "@tailwindcss/postcss": "4.3.3",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@types/react-grid-layout": "1.3.5",
+    "emojibase-data": "17.0.0",
     "tailwindcss": "4.3.3",
     "vitest": "3.2.7"
   }
