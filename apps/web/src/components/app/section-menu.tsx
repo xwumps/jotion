@@ -16,6 +16,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { pageHref } from '@/lib/format';
 import {
   applySection,
@@ -241,7 +242,8 @@ function SectionPanel<T extends PanelItem>({
     ? all.filter((i) => (i.title || tc('untitled')).toLowerCase().includes(needle))
     : all;
 
-  return (
+  // Portal: die Seitenleiste hat eine Transformation, darin läge das Panel unter dem Inhalt
+  return createPortal(
     <div
       ref={ref}
       role="dialog"
@@ -294,6 +296,7 @@ function SectionPanel<T extends PanelItem>({
         })}
         {!list.length && <div className="px-2 py-3 text-[14px] text-fg-subtle">{t('noMatch')}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -153,7 +153,7 @@ function RowPropertiesInner({
             key={p.id}
             className="flex min-h-[34px] items-start gap-1"
             data-testid="row-property"
-            data-property={p.name}
+            data-row-property={p.name}
           >
             {canEditSchema ? (
               <Menu>

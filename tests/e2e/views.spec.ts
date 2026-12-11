@@ -513,7 +513,7 @@ test('Zeilenseite: Sichtbarkeit, weitere Eigenschaften, neue Eigenschaft und Lee
   const { rows } = await setupDb('Zeilenseite');
   await page.goto(`/w/${ws}/p/${rows['Einkaufen']!.id}`);
   const props = page.getByTestId('row-properties');
-  const due = props.locator('[data-testid="row-property"][data-property="Fällig"]');
+  const due = props.locator('[data-row-property="Fällig"]');
   await expect(due).toBeVisible();
   // Leere Zeile: Hinweis auf Enter und Vorlage
   await expect(page.getByTestId('empty-hint')).toContainText('Drücke Enter');
@@ -529,13 +529,11 @@ test('Zeilenseite: Sichtbarkeit, weitere Eigenschaften, neue Eigenschaft und Lee
   // Neue Eigenschaft direkt auf der Seite
   await page.getByTestId('row-add-property').click();
   await page.getByTestId('type-text').click();
-  await expect(props.locator('[data-testid="row-property"][data-property="Text"]')).toBeVisible();
+  await expect(props.locator('[data-row-property="Text"]')).toBeVisible();
   // Gilt für alle Zeilen und bleibt nach dem Neuladen
   await page.goto(`/w/${ws}/p/${rows['Steuer']!.id}`);
   await expect(
-    page
-      .getByTestId('row-properties')
-      .locator('[data-testid="row-property"][data-property="Fällig"]'),
+    page.getByTestId('row-properties').locator('[data-row-property="Fällig"]'),
   ).toBeVisible();
   await page.goto(`/w/${ws}/p/${rows['Einkaufen']!.id}`);
   await expect(page.getByTestId('more-properties')).toHaveText('1 weitere Eigenschaft');
