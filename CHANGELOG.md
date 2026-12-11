@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.1] - 2026-12-11
+
 ### Neu
 
 - Erwähnungen (`@`) bieten einen Abschnitt "Neue Seite": "Neue Unterseite" legt eine Unterseite
@@ -66,6 +68,16 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   "+ Eigenschaft hinzufügen" im Kopf.
 - Schalter statt Häkchen in den Ansichtseinstellungen, beim öffentlichen Link, bei
   Automatisierungen, Integrationen und in der Benutzerverwaltung.
+
+### Behoben
+
+- Die Beschriftung von Bildern, Videos und Dateien wird beim Tippen gespeichert und geht nicht mehr
+  verloren, wenn der Block vor dem Verlassen des Feldes neu aufgebaut wird.
+
+### Update-Hinweise
+
+- Keine Handarbeit nötig. Beim Start läuft automatisch eine Datenbank-Migration, die für
+  Eigenschaften die Sichtbarkeit auf der Zeilenseite ergänzt (Standard: "Immer anzeigen").
 
 ## [1.3.0] - 2026-12-10
 
