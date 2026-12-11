@@ -184,11 +184,13 @@ function Section({
           data-testid="list-row"
           data-row={row.id}
         >
-          {row.icon ? (
-            <PageIcon icon={row.icon} size={16} />
-          ) : (
-            <FileText className="size-4 shrink-0 text-fg-subtle" />
-          )}
+          <span data-row-icon className="contents">
+            {row.icon ? (
+              <PageIcon icon={row.icon} size={16} />
+            ) : (
+              <FileText className="size-4 shrink-0 text-fg-subtle" />
+            )}
+          </span>
           <span
             className={cn('min-w-0 flex-1 truncate text-[14px]', !row.title && 'text-fg-subtle')}
           >

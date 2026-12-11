@@ -13,6 +13,16 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Erwähnungen (`@`) bieten einen Abschnitt "Neue Seite": "Neue Unterseite" legt eine Unterseite
   der aktuellen Seite mit dem eingegebenen Titel an, "Neue Seite in Privat" eine private Seite.
   Die neue Seite wird gleich erwähnt.
+- Datenbanken: Passen nicht alle Ansichts-Reiter in die Breite, erscheint "N weitere …" mit
+  einer Liste aller Ansichten. Sie lässt sich durchsuchen und per Ziehen umsortieren, jede Ansicht
+  hat ihr Menü (Umbenennen, Duplizieren, Löschen), unten steht "Neue Ansicht".
+- Filter- und Sortier-Chips unter den Reitern wie in Notion: ein Chip je Filterregel
+  ("Status: In Arbeit"), bei Gruppen ein Chip "N Regeln", dazu ein Chip für die Sortierung.
+  Ein Klick öffnet nur diese Regel, "+ Filter" legt eine neue an, "Filter löschen" und
+  "Sortierung löschen" räumen auf.
+- Neue Ansichtsoptionen: senkrechte Linien in Tabellen ein- und ausblenden, alle Spalten
+  umbrechen, Seitensymbol anzeigen und "Seiten öffnen in" (Seitenvorschau, Mittelfenster oder
+  ganze Seite).
 
 ### Verbessert
 

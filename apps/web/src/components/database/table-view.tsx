@@ -324,7 +324,8 @@ export function TableView({
                   key={col.id}
                   role="columnheader"
                   className={cn(
-                    'group/header relative flex shrink-0 items-center border-r border-border bg-bg',
+                    'group/header relative flex shrink-0 items-center bg-bg',
+                    cfg.verticalLines !== false && 'border-r border-border',
                     left !== null && 'sticky z-30',
                     dragCol && dragCol !== col.id && 'data-[over=true]:bg-hover',
                   )}
@@ -521,7 +522,8 @@ export function TableView({
                         key={col.id}
                         role="gridcell"
                         className={cn(
-                          'relative shrink-0 border-r border-border',
+                          'relative shrink-0',
+                          cfg.verticalLines !== false && 'border-r border-border',
                           left !== null &&
                             cn(
                               'sticky z-10',

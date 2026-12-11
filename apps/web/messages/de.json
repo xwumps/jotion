@@ -767,7 +767,8 @@
       "unchecked": "Nicht angehakt",
       "date": "Datum",
       "remove": "Regel entfernen",
-      "deletedProperty": "Gelöschte Eigenschaft"
+      "deletedProperty": "Gelöschte Eigenschaft",
+      "removeRule": "Filter löschen"
     },
     "sort": {
       "empty": "Keine Sortierung. Ohne Sortierung gilt die manuelle Reihenfolge.",
@@ -778,7 +779,8 @@
       "direction": "Richtung",
       "up": "Nach oben",
       "down": "Nach unten",
-      "remove": "Sortierung entfernen"
+      "remove": "Sortierung entfernen",
+      "clear": "Sortierung löschen"
     },
     "toolbar": {
       "filter": "Filter",
@@ -797,7 +799,11 @@
       "rename": "Umbenennen",
       "duplicate": "Duplizieren",
       "delete": "Ansicht löschen",
-      "defaultName": "Tabelle {n}"
+      "defaultName": "Tabelle {n}",
+      "more": "{count} weitere …",
+      "search": "Ansicht suchen …",
+      "noMatch": "Keine Ansicht gefunden",
+      "new": "Neue Ansicht"
     },
     "table": {
       "selected": "{count, plural, one {# Zeile ausgewählt} other {# Zeilen ausgewählt}}",
@@ -905,6 +911,12 @@
       "unchecked": "Nicht angehakt",
       "percent_checked": "Prozent angehakt",
       "percent_unchecked": "Prozent nicht angehakt"
+    },
+    "chips": {
+      "sorts": "{count, plural, one {# Sortierung} other {# Sortierungen}}",
+      "rules": "{count, plural, one {# Regel} other {# Regeln}}",
+      "filter": "Filter",
+      "filterBy": "Filtern nach …"
     }
   },
   "databaseCommands": {
@@ -1018,6 +1030,15 @@
       "month": "Monat",
       "quarter": "Quartal",
       "year": "Jahr"
+    },
+    "verticalLines": "Senkrechte Linien",
+    "wrapAll": "Alle Spalten umbrechen",
+    "showPageIcon": "Seitensymbol anzeigen",
+    "openPagesIn": "Seiten öffnen in",
+    "openIn": {
+      "side": "Seitenvorschau",
+      "center": "Mittelfenster",
+      "full": "Ganze Seite"
     }
   },
   "charts": {

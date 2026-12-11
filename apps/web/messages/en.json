@@ -767,7 +767,8 @@
       "unchecked": "Unchecked",
       "date": "Date",
       "remove": "Remove rule",
-      "deletedProperty": "Deleted property"
+      "deletedProperty": "Deleted property",
+      "removeRule": "Delete filter"
     },
     "sort": {
       "empty": "No sorts. Without sorts the manual order applies.",
@@ -778,7 +779,8 @@
       "direction": "Direction",
       "up": "Move up",
       "down": "Move down",
-      "remove": "Remove sort"
+      "remove": "Remove sort",
+      "clear": "Delete sort"
     },
     "toolbar": {
       "filter": "Filter",
@@ -797,7 +799,11 @@
       "rename": "Rename",
       "duplicate": "Duplicate",
       "delete": "Delete view",
-      "defaultName": "Table {n}"
+      "defaultName": "Table {n}",
+      "more": "{count} more …",
+      "search": "Search views …",
+      "noMatch": "No views found",
+      "new": "New view"
     },
     "table": {
       "selected": "{count, plural, one {# row selected} other {# rows selected}}",
@@ -905,6 +911,12 @@
       "unchecked": "Unchecked",
       "percent_checked": "Percent checked",
       "percent_unchecked": "Percent unchecked"
+    },
+    "chips": {
+      "sorts": "{count, plural, one {# sort} other {# sorts}}",
+      "rules": "{count, plural, one {# rule} other {# rules}}",
+      "filter": "Filter",
+      "filterBy": "Filter by …"
     }
   },
   "databaseCommands": {
@@ -1018,6 +1030,15 @@
       "month": "Month",
       "quarter": "Quarter",
       "year": "Year"
+    },
+    "verticalLines": "Vertical lines",
+    "wrapAll": "Wrap all columns",
+    "showPageIcon": "Show page icon",
+    "openPagesIn": "Open pages in",
+    "openIn": {
+      "side": "Side peek",
+      "center": "Center peek",
+      "full": "Full page"
     }
   },
   "charts": {
