@@ -125,6 +125,10 @@ beforeAll(async () => {
     INSERT INTO relation_links (database_id, property_id, from_row_id, to_row_id, position)
     SELECT ${ids.companies}::uuid, ${ids.crel}::uuid, ${company}::uuid, p, 'a0' FROM unnest(${projects}::text[]::uuid[]) p`;
 
+  // Statistiken sofort auffrischen: sonst hängt der Abfrageplan davon ab, ob Autoanalyze schon
+  // gelaufen ist. In CI lagen sie einmal bei 3 statt 10.104 Seiten und der Lauf brauchte 54 s.
+  await db.$executeRawUnsafe('ANALYZE pages, relation_links, property_values');
+
   // Ausgangszustand berechnen
   const engine = new ComputeEngine(db, { timeZone: 'Europe/Berlin' });
   await engine.recomputeRows(ids.projects);
