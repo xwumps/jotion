@@ -86,7 +86,7 @@ test('Teamseite anlegen, benennen, Icon und Cover setzen', async () => {
 
   await page.getByTestId('page-title').hover();
   await page.getByRole('button', { name: 'Icon hinzufügen' }).click();
-  await page.getByRole('button', { name: '🚀' }).click();
+  await page.getByRole('button', { name: 'Rakete', exact: true }).click();
   await expect(page.getByTestId('page-icon')).toContainText('🚀');
 
   await page.getByTestId('page-title').hover();

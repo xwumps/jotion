@@ -172,15 +172,24 @@
     "emojiTab": "Emoji",
     "uploadTab": "Hochladen",
     "randomEmoji": "Zufällig",
-    "emojiGroups": {
-      "smileys": "Smileys",
-      "people": "Menschen",
-      "nature": "Natur",
-      "food": "Essen und Trinken",
-      "activities": "Aktivitäten",
-      "travel": "Orte und Reisen",
-      "objects": "Gegenstände",
-      "symbols": "Symbole"
+    "iconsTab": "Icons",
+    "iconSearch": "Suchen …",
+    "recent": "Zuletzt verwendet",
+    "noIconResults": "Nichts gefunden",
+    "iconsLoading": "Wird geladen …",
+    "iconsLoadError": "Icons konnten nicht geladen werden",
+    "iconColor": "Farbe",
+    "colors": {
+      "default": "Standard",
+      "gray": "Grau",
+      "brown": "Braun",
+      "orange": "Orange",
+      "yellow": "Gelb",
+      "green": "Grün",
+      "blue": "Blau",
+      "purple": "Lila",
+      "pink": "Pink",
+      "red": "Rot"
     },
     "gradients": "Farbverläufe",
     "uploadImage": "Bild hochladen",
@@ -1041,6 +1050,7 @@
       "desc": "Absteigend"
     },
     "hideEmpty": "Leere Gruppen ausblenden",
+    "showNoValue": "Einträge ohne Wert anzeigen",
     "none": "Keine",
     "cards": "Karten",
     "cardPreview": "Kartenvorschau",
@@ -1856,5 +1866,21 @@
     "privacy": "Mitgeschickt werden die Jotion-Version, dein Browser und die aktuelle Seite. Admins können daraus ein öffentliches GitHub-Issue machen, dann ohne deinen Namen und deine E-Mail.",
     "send": "Senden",
     "thanks": "Danke für dein Feedback!"
+  },
+  "newPage": {
+    "title": "Neue Seite",
+    "description": "Leere Seite oder Datenbank anlegen, eine bestehende Datenquelle einbinden oder eine Vorlage verwenden.",
+    "close": "Schließen",
+    "addTo": "Hinzufügen zu",
+    "private": "Privat",
+    "team": "Team",
+    "search": "Suchen",
+    "blankPage": "Leere Seite",
+    "blankDatabase": "Leere Datenbank",
+    "dataSources": "Bestehende Datenquellen",
+    "templates": "Vorlagen",
+    "untitled": "Ohne Titel",
+    "enterHint": "Enter legt die Seite „{title}“ an",
+    "showAll": "Alle {count} anzeigen"
   }
 }

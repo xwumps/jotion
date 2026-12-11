@@ -101,7 +101,7 @@ function CalloutView({ node, updateAttributes, editor }: NodeViewProps) {
             {icon}
           </button>
         </PopoverTrigger>
-        <PopoverContent className="max-h-[280px] w-[320px] overflow-y-auto p-2">
+        <PopoverContent className="max-h-[min(280px,var(--radix-popover-content-available-height))] w-[320px] overflow-y-auto p-2">
           <div className="grid grid-cols-9">
             {EMOJI_GROUPS.flatMap((g) => g.emojis).map((e) => (
               <button

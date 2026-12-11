@@ -200,7 +200,7 @@ export function groupLabel(
   locale: string,
   l: Labels,
 ): string {
-  if (key === EMPTY_GROUP) return l.empty(original);
+  if (key === EMPTY_GROUP) return by.noValueLabel ?? l.empty(original);
   // Formeln und Rollups gruppieren nach ihrem Ergebnistyp
   const prop = { ...original, type: effectiveType(original.type, original.config) };
   switch (prop.type) {

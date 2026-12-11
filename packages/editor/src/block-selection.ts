@@ -1,6 +1,14 @@
 import { Extension } from '@tiptap/core';
 import { Fragment, type Node as PMNode, type ResolvedPos } from '@tiptap/pm/model';
-import { Plugin, PluginKey, Selection, TextSelection, type EditorState } from '@tiptap/pm/state';
+import {
+  NodeSelection,
+  Plugin,
+  PluginKey,
+  Selection,
+  TextSelection,
+  type EditorState,
+} from '@tiptap/pm/state';
+import type { EditorView } from '@tiptap/pm/view';
 import type { Mappable } from '@tiptap/pm/transform';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 
@@ -95,6 +103,29 @@ export function blockRangeByIndex(
 
 export const blockSelectionKey = new PluginKey('jotion-block-selection');
 
+/** Hebt die Auswahl eines ganzen Blocks auf, wenn in dessen Inhalt geklickt wird. */
+function clearNodeSelectionOnInnerClick(view: EditorView, e: Event): void {
+  const sel = view.state.selection;
+  if (!(sel instanceof NodeSelection) && !(sel instanceof BlockRangeSelection)) return;
+  const target = e.target as Node | null;
+  if (!target) return;
+  let inside = false;
+  if (sel instanceof NodeSelection) {
+    const dom = view.nodeDOM(sel.from);
+    inside = dom instanceof Node && dom !== target && dom.contains(target);
+  } else {
+    view.state.doc.nodesBetween(sel.from, sel.to, (_n, pos) => {
+      const dom = view.nodeDOM(pos);
+      if (dom instanceof Node && dom.contains(target)) inside = true;
+      return false;
+    });
+  }
+  if (!inside) return;
+  const $end = view.state.doc.resolve(sel.to);
+  const next = TextSelection.findFrom($end, 1, true) ?? TextSelection.findFrom($end, -1, true);
+  if (next) view.dispatch(view.state.tr.setSelection(next).setMeta('addToHistory', false));
+}
+
 type Json = { attrs?: Record<string, unknown>; content?: Json[]; [k: string]: unknown };
 
 /** Kopie ohne Block-IDs (die IDs vergibt der Editor für die Kopie neu). */
@@ -164,6 +195,19 @@ export const BlockSelection = Extension.create({
     return [
       new Plugin({
         key: blockSelectionKey,
+        // Klicks in Blöcke mit eigener Bedienung (Datenbank, Diagramm, Einbettung) erreichen
+        // ProseMirror nicht. Ohne das bliebe der Block nach dem Einfügen blau markiert.
+        view: (view) => {
+          const onDown = (e: Event) => clearNodeSelectionOnInnerClick(view, e);
+          view.dom.addEventListener('mousedown', onDown, true);
+          view.dom.addEventListener('touchstart', onDown, { capture: true, passive: true });
+          return {
+            destroy: () => {
+              view.dom.removeEventListener('mousedown', onDown, true);
+              view.dom.removeEventListener('touchstart', onDown, true);
+            },
+          };
+        },
         props: {
           decorations: (state) => {
             const sel = state.selection;

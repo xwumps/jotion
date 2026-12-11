@@ -13,6 +13,7 @@ export function PopoverContent({
   className,
   align = 'start',
   sideOffset = 6,
+  collisionPadding = 8,
   ...props
 }: ComponentProps<typeof P.Content>) {
   return (
@@ -20,8 +21,10 @@ export function PopoverContent({
       <P.Content
         align={align}
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         className={cn(
-          'z-50 rounded-[10px] bg-bg-elevated text-fg shadow-popover outline-none',
+          // Nie größer als der freie Platz im Fenster: lieber innen scrollen als abschneiden
+          'z-50 max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-16px)] overflow-y-auto overflow-x-hidden rounded-[10px] bg-bg-elevated text-fg shadow-popover outline-none',
           className,
         )}
         {...props}

@@ -172,15 +172,24 @@
     "emojiTab": "Emoji",
     "uploadTab": "Upload",
     "randomEmoji": "Random",
-    "emojiGroups": {
-      "smileys": "Smileys",
-      "people": "People",
-      "nature": "Nature",
-      "food": "Food and drink",
-      "activities": "Activities",
-      "travel": "Travel and places",
-      "objects": "Objects",
-      "symbols": "Symbols"
+    "iconsTab": "Icons",
+    "iconSearch": "Search …",
+    "recent": "Recent",
+    "noIconResults": "No results",
+    "iconsLoading": "Loading …",
+    "iconsLoadError": "Icons could not be loaded",
+    "iconColor": "Color",
+    "colors": {
+      "default": "Default",
+      "gray": "Gray",
+      "brown": "Brown",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "purple": "Purple",
+      "pink": "Pink",
+      "red": "Red"
     },
     "gradients": "Gradients",
     "uploadImage": "Upload image",
@@ -1041,6 +1050,7 @@
       "desc": "Descending"
     },
     "hideEmpty": "Hide empty groups",
+    "showNoValue": "Show items without a value",
     "none": "None",
     "cards": "Cards",
     "cardPreview": "Card preview",
@@ -1856,5 +1866,21 @@
     "privacy": "The Jotion version, your browser and the current page are included. Admins can turn it into a public GitHub issue, without your name and email.",
     "send": "Send",
     "thanks": "Thanks for your feedback!"
+  },
+  "newPage": {
+    "title": "New page",
+    "description": "Create a blank page or database, add an existing data source or use a template.",
+    "close": "Close",
+    "addTo": "Add to",
+    "private": "Private",
+    "team": "Team",
+    "search": "Search",
+    "blankPage": "Blank page",
+    "blankDatabase": "Blank database",
+    "dataSources": "Existing data sources",
+    "templates": "Templates",
+    "untitled": "Untitled",
+    "enterHint": "Press Enter to create the page “{title}”",
+    "showAll": "Show all {count}"
   }
 }

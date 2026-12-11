@@ -1,5 +1,10 @@
 import type { PmNode } from '@jotion/editor/projection';
-import type { CreatablePropertyType, OptionColor, StatusGroup } from '@jotion/shared';
+import type {
+  CreatablePropertyType,
+  OptionColor,
+  StatusGroup,
+  TablePreviewDto,
+} from '@jotion/shared';
 
 /**
  * Phase 9: Mitgelieferte Vorlagen als Baupläne. Inhalt im ProseMirror-JSON-Format, Datenbanken
@@ -507,4 +512,20 @@ export const BLUEPRINTS: Blueprint[] = [
 
 export function blueprint(key: string): Blueprint | undefined {
   return BLUEPRINTS.find((b) => b.key === key);
+}
+
+/** Tabellen-Vorschau der ersten Datenbank eines Bauplans (Titel und zwei weitere Spalten). */
+export function blueprintPreview(b: Blueprint, l: Lang): TablePreviewDto | null {
+  const db = b.databases[0];
+  if (!db) return null;
+  const props = db.properties.slice(0, 2);
+  const chip = (prop: PropBlueprint, v: RowValue | undefined) => {
+    if (!prop.options || !v || typeof v !== 'object' || !('de' in v)) return null;
+    const o = prop.options.find((x) => x.name.de === v.de);
+    return o ? { name: o.name[l], color: o.color } : null;
+  };
+  return {
+    columns: [(db.titleName ?? t('Name', 'Name'))[l], ...props.map((p) => p.name[l])],
+    rows: db.rows.slice(0, 3).map((r) => [null, ...props.map((p) => chip(p, r.values?.[p.ref]))]),
+  };
 }

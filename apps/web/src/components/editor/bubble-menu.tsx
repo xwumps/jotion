@@ -259,7 +259,7 @@ export function EditorBubbleMenu({
                 <ChevronDown className="size-3" />
               </button>
             </PopoverTrigger>
-            <PopoverContent className="max-h-[360px] overflow-y-auto p-0">
+            <PopoverContent className="max-h-[min(360px,var(--radix-popover-content-available-height))] overflow-y-auto p-0">
               <ColorGrid
                 onText={(c) =>
                   editor

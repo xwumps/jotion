@@ -22,11 +22,29 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Editor gegliedert und zeigt auf dem Mac ⌘.
 - Seitenmenü oben rechts und das Blatt auf dem Handy: Knöpfe für "Rückgängig" und
   "Wiederherstellen". Sie sind ausgegraut, wenn es nichts zu tun gibt, und das Menü bleibt offen.
+- "Neue Seite" in der Seitenleiste öffnet einen Dialog wie in Notion: leere Seite oder leere
+  Datenbank, bestehende Datenquellen mit kleiner Tabellen-Vorschau (legt eine verknüpfte Ansicht
+  an) und Vorlagen mit Vorschau. Oben wählst du Privat oder Team und kannst suchen. Enter nimmt den
+  ersten Treffer, ohne Treffer entsteht eine leere Seite mit dem Suchtext als Titel.
+- Icon-Auswahl: neuer Reiter "Icons" mit über 7.000 Material Design Icons in zehn Farben, ein
+  Suchfeld für Emojis und Icons (deutsch und englisch, "haus" findet auch das Icon "home"), alle
+  Emojis nach Gruppen und eine Zeile "Zuletzt verwendet". Die Daten werden erst beim Öffnen geladen.
+- Board: Die Spalte "Kein Wert" ist standardmäßig ausgeblendet. In den Ansichtsoptionen schaltet
+  "Einträge ohne Wert anzeigen" sie wieder ein (auch für Swimlanes). Über das Spaltenmenü lässt sie
+  sich pro Ansicht umbenennen.
 
 ### Behoben
 
+- Der Textcursor (das "I") über Eingabefeldern und im Editor war im hellen Modus je nach System
+  kaum zu sehen. Jotion zeichnet ihn jetzt selbst: dunkel mit hellem Rand, im dunklen Modus
+  umgekehrt.
 - Strg/⌘+D im Editor dupliziert den Block (bzw. alle markierten Blöcke). Das Blockmenü zeigte das
   Kürzel an, es war aber nicht verknüpft.
+- Ein über das Slash-Menü eingefügter Block (z. B. eine Datenbank) blieb blau markiert, auch wenn
+  man hineinklickte. Ein Klick in den Block hebt die Markierung jetzt auf.
+- Menüs und Aufklappfenster (z. B. die Ansichtsoptionen) wurden am Fensterrand abgeschnitten oder
+  ließen sich seitlich scrollen. Sie passen sich jetzt dem freien Platz an und scrollen bei Bedarf
+  nur noch nach unten.
 
 ## [1.3.1] - 2026-12-11
 

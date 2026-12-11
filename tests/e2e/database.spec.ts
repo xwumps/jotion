@@ -90,6 +90,14 @@ test('Inline-Datenbank über das Slash-Menü, Zeilen und Werte bearbeiten', asyn
   await page.keyboard.press('Enter');
   await expect(db()).toBeVisible();
   await expect(header('Name')).toBeVisible();
+  // Nach dem Einfügen ist der Block markiert, ein Klick hinein hebt die Markierung auf
+  const marked = page.locator(
+    '.jt-editor .ProseMirror-selectednode, .jt-editor .jt-block-selected',
+  );
+  await expect(marked.first()).toBeVisible();
+  await header('Name').click();
+  await expect(marked).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await db().getByTestId('database-title').fill('Einkäufe');
   await db().getByTestId('database-title').press('Enter');
 
@@ -288,4 +296,25 @@ test('Dark Mode zeigt die Tabelle lesbar', async () => {
   expect(bg).not.toBe('rgb(255, 255, 255)');
   await page.evaluate(() => document.documentElement.classList.remove('dark'));
   await page.emulateMedia({ colorScheme: 'light' });
+});
+
+test('Ansichtsoptionen passen auch in ein niedriges Fenster', async () => {
+  await page.setViewportSize({ width: 1000, height: 480 });
+  await newTeamPage('Niedriges Fenster');
+  await page.keyboard.type('/datenbank');
+  await page.keyboard.press('Enter');
+  await expect(header('Name')).toBeVisible();
+  await db().getByTestId('view-settings').click();
+  const panel = page.locator('[data-radix-popper-content-wrapper] > *').first();
+  await expect(page.getByTestId('layout-option').first()).toBeVisible();
+  const box = await panel.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom, cw: el.clientWidth, sw: el.scrollWidth };
+  });
+  // Nicht abgeschnitten und ohne seitliches Scrollen
+  expect(box.top).toBeGreaterThanOrEqual(0);
+  expect(box.bottom).toBeLessThanOrEqual(480);
+  expect(box.sw).toBeLessThanOrEqual(box.cw);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1280, height: 720 });
 });
