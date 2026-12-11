@@ -32,6 +32,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Behoben
 
+- Der Textcursor (das "I") über Eingabefeldern und im Editor war im hellen Modus je nach System
+  kaum zu sehen. Jotion zeichnet ihn jetzt selbst: dunkel mit hellem Rand, im dunklen Modus
+  umgekehrt.
 - Strg/⌘+D im Editor dupliziert den Block (bzw. alle markierten Blöcke). Das Blockmenü zeigte das
   Kürzel an, es war aber nicht verknüpft.
 
