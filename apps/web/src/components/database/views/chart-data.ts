@@ -5,9 +5,9 @@ import {
   type DatabaseDto,
   type GroupBy,
   type MemberDto,
-  type OptionColor,
   type PropertyDto,
 } from '@jotion/shared';
+import { OPTION_HEX } from '@/lib/option-colors';
 import { optionsOf } from '../property-meta';
 import { groupLabel } from './use-views';
 
@@ -61,20 +61,6 @@ export const PALETTES: Record<string, string[]> = {
     '#5856d6',
   ],
   mono: ['#37352f', '#55534e', '#73726e', '#91908c', '#afaeaa', '#cdccc8'],
-};
-
-/** Optionsfarben (Notion-Farbtöne, gut lesbar in hell und dunkel). */
-export const OPTION_HEX: Record<OptionColor, string> = {
-  default: '#9b9a97',
-  gray: '#787774',
-  brown: '#9f6b53',
-  orange: '#d9730d',
-  yellow: '#cb912f',
-  green: '#448361',
-  blue: '#337ea9',
-  purple: '#9065b0',
-  pink: '#c14c8a',
-  red: '#d44c47',
 };
 
 interface Labels {

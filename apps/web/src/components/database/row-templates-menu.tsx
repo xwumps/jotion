@@ -8,6 +8,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { apiDelete, apiGet, apiPatch, apiPost, errorMessage } from '@/lib/api-client';
+import { PageIcon } from '../page/page-icon';
 import { PendingIcon } from '../ui/pending';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import type { DatabaseActions } from './use-database';
@@ -182,13 +183,7 @@ function TemplateItem({
         onClick={onUse}
         className="flex h-8 min-w-0 flex-1 items-center gap-2 px-2 text-left text-[14px]"
       >
-        <span className="shrink-0">
-          {tpl.icon?.type === 'emoji' ? (
-            tpl.icon.value
-          ) : (
-            <FileText className="size-4 text-fg-muted" />
-          )}
-        </span>
+        <PageIcon icon={tpl.icon} size={16} />
         <span className="truncate">{tpl.title || tt('untitled')}</span>
         {tpl.isDefault && (
           <span

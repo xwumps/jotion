@@ -1204,11 +1204,20 @@ export interface RowQueryResultDto {
 
 export type CalculationResultDto = Record<string, number | string | null>;
 
+/** Kleine Tabellen-Vorschau (Dialog „Neue Seite“): Spaltennamen und Auswahl-Chips je Zelle */
+export interface TablePreviewDto {
+  columns: string[];
+  /** Zeilen mit je einer Zelle pro Spalte; null zeigt einen grauen Platzhalter */
+  rows: ({ name: string; color: OptionColor } | null)[][];
+}
+
 export interface DatabaseSearchResultDto {
   id: string;
   title: string;
   icon: PageIcon | null;
   path: string;
+  /** Nur mit ?preview=1 */
+  preview?: TablePreviewDto;
 }
 
 // ---------------------------------------------------------------- Eingaben

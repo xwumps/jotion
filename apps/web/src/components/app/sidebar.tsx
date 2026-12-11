@@ -14,13 +14,13 @@ import { useFavorites, usePageActions, useRealtime, useRecent, useSidebar } from
 import { applySection, useSectionOrder, useSectionPref, type SectionId } from '@/lib/section-prefs';
 import { toggleSidebar, useSidebarCollapsed } from '@/lib/sidebar-store';
 import { PageIcon } from '../page/page-icon';
-import { PendingIcon } from '../ui/pending';
 import { Tooltip } from '../ui/tooltip';
 import { InboxButton } from './inbox';
 import { PageTreeDnd, SectionHeader, SharedSection, TreeSection } from './page-tree';
 import { QuickSearch } from './quick-search';
 import { ShortcutsDialog } from './shortcuts-dialog';
 import { useGlobalShortcuts } from '@/lib/shortcuts';
+import { NewPageDialog } from './new-page-dialog';
 import { TemplateGallery } from './template-gallery';
 import { FeedbackDialog } from './feedback-dialog';
 import { ImportDialog } from './import-dialog';
@@ -138,6 +138,7 @@ export function Sidebar({ ws }: { ws: string }) {
   const [importOpen, setImportOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [gallery, setGallery] = useState(false);
+  const [newPage, setNewPage] = useState(false);
   const recent = useRecent(ws);
   const order = useSectionOrder();
   const collapsed = useSidebarCollapsed();
@@ -255,13 +256,12 @@ export function Sidebar({ ws }: { ws: string }) {
           <Tooltip label={t('newPage')} side="top">
             <button
               type="button"
-              onClick={() => !create.isPending && create.mutate({ scope: 'PRIVATE' })}
-              aria-busy={create.isPending || undefined}
+              onClick={() => setNewPage(true)}
               className="jt-pill jt-pill-raised size-11"
               aria-label={t('newPage')}
               data-testid="nav-new-page"
             >
-              <PendingIcon busy={create.isPending} icon={SquarePen} className="size-[19px]" />
+              <SquarePen className="size-[19px]" />
             </button>
           </Tooltip>
         </div>
@@ -269,6 +269,7 @@ export function Sidebar({ ws }: { ws: string }) {
         <ImportDialog ws={ws} open={importOpen} onOpenChange={setImportOpen} />
         <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
         <TemplateGallery ws={ws} open={gallery} onOpenChange={setGallery} />
+        <NewPageDialog ws={ws} open={newPage} onOpenChange={setNewPage} />
         <QuickSearch ws={ws} />
         <ShortcutsDialog />
       </aside>
