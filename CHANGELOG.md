@@ -18,6 +18,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   normale Überschrift daraus. Markdown- und HTML-Export behalten die Stufe.
 - Blocktyp-Kürzel wie in Notion: Strg/⌘+Alt+4 To-do, 5 Aufzählung, 6 nummerierte Liste,
   7 Toggle, 8 Codeblock (0 und 1 bis 3 gab es schon). Die Kürzel-Übersicht listet sie.
+- Blöcke per Tastatur verschieben wie in Notion: Strg/⌘+Shift+↑/↓ schiebt den Block am Cursor
+  (oder die markierten Blöcke) eine Stelle nach oben oder unten. Toggles und Listenpunkte wandern
+  als Ganzes, der Cursor bleibt im Block.
 
 ### Behoben
 

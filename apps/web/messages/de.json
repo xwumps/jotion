@@ -564,6 +564,7 @@
     "reorder": "Nach oben oder unten verschieben",
     "trash": "In den Papierkorb",
     "duplicateBlock": "Block duplizieren",
+    "moveBlock": "Block nach oben oder unten verschieben",
     "sections": {
       "general": "Allgemein",
       "sidebar": "Seitenleiste",

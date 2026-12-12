@@ -564,6 +564,7 @@
     "reorder": "Move up or down",
     "trash": "Move to trash",
     "duplicateBlock": "Duplicate block",
+    "moveBlock": "Move block up or down",
     "sections": {
       "general": "General",
       "sidebar": "Sidebar",

@@ -1,4 +1,4 @@
-import { Extension } from '@tiptap/core';
+import { Extension, type Editor } from '@tiptap/core';
 import { Fragment, type Node as PMNode, type ResolvedPos } from '@tiptap/pm/model';
 import {
   NodeSelection,
@@ -169,6 +169,59 @@ export function duplicateBlocks(state: EditorState) {
   return tr;
 }
 
+/**
+ * Verschiebt den Block am Cursor (oder die markierten Blöcke) um eine Stelle nach oben oder
+ * unten, innerhalb desselben Elternblocks (Strg/⌘ + Shift + ↑/↓ wie in Notion). Listenpunkte
+ * wandern als ganzer Punkt. Liefert null, wenn es dort nicht weitergeht.
+ */
+export function moveBlocks(state: EditorState, dir: -1 | 1) {
+  const sel = state.selection;
+  let start: number;
+  let end: number;
+  if (sel instanceof BlockRangeSelection) {
+    start = sel.from;
+    end = sel.to;
+  } else {
+    const $from = sel.$from;
+    if ($from.depth < 1) return null;
+    let depth = $from.depth;
+    // Im Toggle-Titel oder in einer Tabellenzelle: den ganzen umgebenden Block verschieben
+    while (depth > 1 && !$from.node(depth - 1).type.spec.content?.includes('block')) depth -= 1;
+    if (depth > 1 && LIST_ITEMS.has($from.node(depth - 1).type.name)) depth -= 1;
+    start = $from.before(depth);
+    end = $from.after(depth);
+  }
+  const $start = state.doc.resolve(start);
+  const $end = state.doc.resolve(end);
+  const neighbor = dir < 0 ? $start.nodeBefore : $end.nodeAfter;
+  if (!neighbor) return null;
+  const moved = state.doc.slice(start, end).content;
+  const tr = state.tr;
+  let shift: number;
+  if (dir < 0) {
+    tr.replaceWith(start - neighbor.nodeSize, end, moved.append(Fragment.from(neighbor)));
+    shift = -neighbor.nodeSize;
+  } else {
+    tr.replaceWith(start, end + neighbor.nodeSize, Fragment.from(neighbor).append(moved));
+    shift = neighbor.nodeSize;
+  }
+  if (sel instanceof BlockRangeSelection) {
+    const next = blockRangeBetween(tr.doc, start + shift, end + shift);
+    if (next) tr.setSelection(next);
+  } else {
+    tr.setSelection(TextSelection.create(tr.doc, sel.anchor + shift, sel.head + shift));
+  }
+  return tr;
+}
+
+function move(editor: Editor, dir: -1 | 1): boolean {
+  if (!editor.isEditable) return false;
+  const tr = moveBlocks(editor.state, dir);
+  // Am Rand trotzdem schlucken, sonst erweitert der Browser die Textauswahl
+  if (tr) editor.view.dispatch(tr.scrollIntoView());
+  return true;
+}
+
 /** Hebt ausgewählte Blöcke hervor; Escape hebt die Auswahl auf. */
 export const BlockSelection = Extension.create({
   name: 'blockSelection',
@@ -181,6 +234,8 @@ export const BlockSelection = Extension.create({
         editor.view.dispatch(tr.scrollIntoView());
         return true;
       },
+      'Mod-Shift-ArrowUp': ({ editor }) => move(editor, -1),
+      'Mod-Shift-ArrowDown': ({ editor }) => move(editor, 1),
       Escape: ({ editor }) => {
         const sel = editor.state.selection;
         if (!(sel instanceof BlockRangeSelection)) return false;

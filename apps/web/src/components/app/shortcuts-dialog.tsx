@@ -45,6 +45,7 @@ const SECTIONS: { id: string; items: { keys: string; id: string }[] }[] = [
       { keys: 'Mod+Z', id: 'undo' },
       { keys: 'Mod+Shift+Z', id: 'redo' },
       { keys: 'Mod+D', id: 'duplicateBlock' },
+      { keys: 'Mod+Shift+↑ / ↓', id: 'moveBlock' },
       { keys: 'Mod+Alt+0', id: 'text' },
       { keys: 'Mod+Alt+1/2/3', id: 'heading' },
       { keys: 'Mod+Alt+4', id: 'todoAlt' },

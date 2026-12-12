@@ -758,3 +758,25 @@ test('Blocktyp-Kürzel wie in Notion: Strg+Alt+4 bis 8', async () => {
   await k.press('Control+Alt+7');
   await expect(editor().locator('.jt-toggle')).toContainText('Aufgabe');
 });
+
+test('Block verschieben mit Strg+Shift+Pfeil wie in Notion', async () => {
+  await newTeamPage('Verschieben');
+  const k = page.keyboard;
+  await k.type('Eins');
+  await k.press('Enter');
+  await k.type('Zwei');
+  await k.press('Enter');
+  await k.type('Drei');
+  const paras = editor().locator('> p');
+  await expect(paras).toHaveText(['Eins', 'Zwei', 'Drei']);
+  await k.press('Control+Shift+ArrowUp');
+  await expect(paras).toHaveText(['Eins', 'Drei', 'Zwei']);
+  await k.press('Control+Shift+ArrowUp');
+  await expect(paras).toHaveText(['Drei', 'Eins', 'Zwei']);
+  // Am Anfang passiert nichts, Tippen landet weiter im verschobenen Block
+  await k.press('Control+Shift+ArrowUp');
+  await k.type('!');
+  await expect(paras).toHaveText(['Drei!', 'Eins', 'Zwei']);
+  await k.press('Control+Shift+ArrowDown');
+  await expect(paras).toHaveText(['Eins', 'Drei!', 'Zwei']);
+});
