@@ -14,6 +14,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   die Relation "Übergeordnetes Element" mit der Gegenseite "Unterelemente" an (oder nimmt eine
   vorhandene einseitige Selbst-Relation). Einträge erscheinen eingerückt unter ihrem Eltern-Eintrag,
   lassen sich auf- und zuklappen, und "Neues Unterelement" legt direkt darunter einen an.
+- Zahlen als Balken oder Ring anzeigen wie in Notion: im Menü der Zahlen-Eigenschaft unter
+  "Anzeigen als", mit Farbe, "Teilen durch" (Wert für einen vollen Balken) und "Zahl anzeigen".
 - Emojis im Text wie in Notion: ":" und mindestens zwei Buchstaben (z. B. ":rak") schlagen passende
   Emojis vor, auf Deutsch und Englisch. Enter oder Tab fügt das gewählte ein. Uhrzeiten wie "10:30"
   öffnen kein Menü.

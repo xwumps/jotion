@@ -2,9 +2,12 @@
 
 import {
   CREATABLE_PROPERTY_TYPES,
+  NUMBER_DISPLAYS,
   NUMBER_FORMATS,
   OPTION_COLORS,
   type CreatablePropertyType,
+  type NumberConfig,
+  type NumberDisplay,
   type OptionColor,
   type PropertyDto,
 } from '@jotion/shared';
@@ -213,6 +216,12 @@ export function PropertyMenu({
           </select>
         </label>
       )}
+      {canEditSchema && prop.type === 'number' && (
+        <NumberDisplaySettings
+          config={prop.config as NumberConfig}
+          onChange={(patch) => actions.updateConfig({ ...prop.config, ...patch })}
+        />
+      )}
       {canEditSchema && prop.type === 'unique_id' && (
         <label className="flex h-8 items-center gap-2 px-2 text-[14px]">
           <span className="flex-1">{t('propertyMenu.prefix')}</span>
@@ -387,5 +396,81 @@ function OptionsEditor({
         </div>
       )}
     </div>
+  );
+}
+
+/** "Anzeigen als" für Zahlen wie in Notion: Zahl, Balken oder Ring mit Farbe und Teiler. */
+function NumberDisplaySettings({
+  config,
+  onChange,
+}: {
+  config: NumberConfig;
+  onChange: (patch: Partial<NumberConfig>) => void;
+}) {
+  const t = useTranslations('database');
+  const display = config.display ?? 'number';
+  const selectCls = 'h-7 rounded-md border border-border bg-bg px-1 text-[13px]';
+  return (
+    <>
+      <label className="flex h-8 items-center gap-2 px-2 text-[14px]">
+        <span className="flex-1">{t('propertyMenu.numberDisplay')}</span>
+        <select
+          value={display}
+          onChange={(e) => onChange({ display: e.target.value as NumberDisplay })}
+          className={selectCls}
+          data-testid="number-display"
+        >
+          {NUMBER_DISPLAYS.map((d) => (
+            <option key={d} value={d}>
+              {t(`numberDisplays.${d}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {display !== 'number' && (
+        <>
+          <label className="flex h-8 items-center gap-2 px-2 text-[14px]">
+            <span className="flex-1">{t('propertyMenu.numberColor')}</span>
+            <select
+              value={config.displayColor ?? 'green'}
+              onChange={(e) => onChange({ displayColor: e.target.value as OptionColor })}
+              className={selectCls}
+              data-testid="number-display-color"
+            >
+              {OPTION_COLORS.filter((c) => c !== 'default').map((c) => (
+                <option key={c} value={c}>
+                  {t(`colors.${c}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex h-8 items-center gap-2 px-2 text-[14px]">
+            <span className="flex-1">{t('propertyMenu.divideBy')}</span>
+            <input
+              type="number"
+              min={0}
+              step="any"
+              defaultValue={config.divideBy ?? 100}
+              onBlur={(e) => {
+                const n = Number(e.target.value);
+                if (Number.isFinite(n) && n > 0 && n !== config.divideBy) onChange({ divideBy: n });
+              }}
+              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              className="h-7 w-[90px] rounded-md border border-border bg-bg px-1 text-[13px]"
+              data-testid="number-divide-by"
+            />
+          </label>
+          <label className="flex h-8 items-center gap-2 px-2 text-[14px]">
+            <span className="flex-1">{t('propertyMenu.showNumber')}</span>
+            <input
+              type="checkbox"
+              checked={config.showNumber !== false}
+              onChange={(e) => onChange({ showNumber: e.target.checked })}
+              data-testid="number-show-number"
+            />
+          </label>
+        </>
+      )}
+    </>
   );
 }

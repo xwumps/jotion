@@ -35,7 +35,15 @@ const bad = (prop: PropertyLike, v: unknown) =>
 
 describe('Property-Konfiguration', () => {
   it('ergänzt Standardwerte und lehnt Unbekanntes ab', () => {
-    expect(parsePropertyConfig('number', {})).toEqual({ format: 'number', precision: null });
+    expect(parsePropertyConfig('number', {})).toEqual({
+      format: 'number',
+      precision: null,
+      display: 'number',
+      displayColor: 'green',
+      divideBy: 100,
+      showNumber: true,
+    });
+    expect(() => parsePropertyConfig('number', { display: 'ring', divideBy: 0 })).toThrow();
     expect(parsePropertyConfig('unique_id', {})).toEqual({ prefix: null, nextValue: 1 });
     expect(() => parsePropertyConfig('text', { evil: true })).toThrow();
     expect(() =>
