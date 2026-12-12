@@ -381,6 +381,18 @@
         "label": "Toggle",
         "description": "Show or hide content"
       },
+      "toggleH1": {
+        "label": "Toggle heading 1",
+        "description": "Heading that shows or hides content"
+      },
+      "toggleH2": {
+        "label": "Toggle heading 2",
+        "description": "Heading that shows or hides content"
+      },
+      "toggleH3": {
+        "label": "Toggle heading 3",
+        "description": "Heading that shows or hides content"
+      },
       "quote": {
         "label": "Quote",
         "description": "Capture a quote"

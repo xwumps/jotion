@@ -57,10 +57,19 @@ const detailsExt: TokenizerExtension = {
         src,
       );
     if (!m) return undefined;
+    // Toggle-Überschrift: <summary><h2>Titel</h2></summary>
+    let title = m[1]!.trim();
+    let level = 0;
+    const h = /^<h([1-3])>([\s\S]*)<\/h\1>$/i.exec(title);
+    if (h) {
+      level = Number(h[1]);
+      title = h[2]!.trim();
+    }
     return {
       type: 'jtDetails',
       raw: m[0],
-      summary: this.lexer.inlineTokens(m[1]!.trim(), []),
+      level,
+      summary: this.lexer.inlineTokens(title, []),
       inner: this.lexer.blockTokens(m[2]!.trim(), []),
     } as JtToken;
   },
@@ -280,7 +289,11 @@ function blocks(tokens: Token[], o: MarkdownImportOptions): PmNode[] {
         out.push({
           type: 'details',
           content: [
-            { type: 'detailsSummary', content: inline(t.summary, [], o) },
+            {
+              type: 'detailsSummary',
+              ...(t.level ? { attrs: { level: t.level } } : {}),
+              content: inline(t.summary, [], o),
+            },
             { type: 'detailsContent', content: nonEmpty(blocks(t.inner ?? [], o)) },
           ],
         });
@@ -457,7 +470,11 @@ function mdBlocks(nodes: PmNode[], o: ExportOptions, indent = ''): string[] {
         const summary = n.content?.find((c) => c.type === 'detailsSummary');
         const body = n.content?.find((c) => c.type === 'detailsContent');
         out.push(`${indent}<details>`);
-        out.push(`${indent}<summary>${mdInline(summary?.content, o)}</summary>`);
+        const title = mdInline(summary?.content, o);
+        const level = Number(summary?.attrs?.level) || 0;
+        out.push(
+          `${indent}<summary>${level ? `<h${level}>${title}</h${level}>` : title}</summary>`,
+        );
         out.push('');
         out.push(...mdBlocks(body?.content ?? [], o, indent));
         out.push(`${indent}</details>`);
@@ -566,7 +583,9 @@ function htmlBlocks(nodes: PmNode[], o: ExportOptions): string {
         case 'details':
           return `<details open>${inner()}</details>`;
         case 'detailsSummary':
-          return `<summary>${htmlInline(n.content, o)}</summary>`;
+          return Number(a.level) >= 1 && Number(a.level) <= 3
+            ? `<summary><h${Number(a.level)}>${htmlInline(n.content, o)}</h${Number(a.level)}></summary>`
+            : `<summary>${htmlInline(n.content, o)}</summary>`;
         case 'detailsContent':
           return inner();
         case 'image': {

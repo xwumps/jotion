@@ -700,3 +700,42 @@ test('Performance: Seite mit 5.000 Blöcken öffnen', async () => {
   // Regressionsschutz: Ziel p95 < 16 ms wird auf der Test-VM nicht erreicht (siehe Roadmap)
   expect(latency.p95).toBeLessThan(100);
 });
+
+test('Toggle-Überschriften: per Slash und "> " in einer Überschrift, Backspace macht sie zurück', async () => {
+  await newTeamPage('Toggle-Überschriften');
+  const k = page.keyboard;
+  // "### " und dann "> " ergibt eine Toggle-Überschrift 3
+  await k.type('### ');
+  await k.type('> ');
+  await k.type('Drei');
+  await expect(editor().locator('summary[data-level="3"]')).toHaveText('Drei');
+  // Backspace am Anfang macht wieder eine normale Überschrift daraus
+  // Im Tempo eines Menschen: ProseMirror übernimmt die Auswahl aus dem DOM verzögert
+  for (let i = 0; i < 4; i++) {
+    await k.press('ArrowLeft');
+    await page.waitForTimeout(150);
+  }
+  await k.press('Backspace');
+  await expect(editor().locator('h3')).toHaveText('Drei');
+  await expect(editor().locator('summary[data-level="3"]')).toHaveCount(0);
+
+  // Per Slash: Toggle-Überschrift 2 mit Inhalt
+  await k.press('End');
+  await page.waitForTimeout(150);
+  await k.press('Enter');
+  await slash('toggle überschrift 2');
+  await expect(editor().locator('summary[data-level="2"]')).toBeVisible();
+  await k.type('Kapitel');
+  await k.press('Enter');
+  await k.type('Innen');
+  await expect(editor().getByText('Innen')).toBeVisible();
+  // Zuklappen versteckt den Inhalt
+  await editor().locator('.jt-toggle > button').first().click();
+  await expect(editor().getByText('Innen')).toBeHidden();
+
+  await saved();
+  await page.reload();
+  await expect(editor().locator('summary[data-level="2"]')).toHaveText('Kapitel');
+  await expect(editor().getByText('Innen')).toBeHidden();
+  await expect(editor().locator('h3')).toHaveText('Drei');
+});

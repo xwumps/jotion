@@ -1,5 +1,6 @@
 import type { AnyExtension } from '@tiptap/core';
 import { Extension, InputRule, wrappingInputRule } from '@tiptap/core';
+import type { Node as PmNode } from '@tiptap/pm/model';
 import { TextSelection } from '@tiptap/pm/state';
 import Blockquote from '@tiptap/extension-blockquote';
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
@@ -38,7 +39,16 @@ const Toggle = Details.extend({
     return [
       new InputRule({
         find: /^>\s$/,
-        handler: ({ range, chain }) => {
+        handler: ({ state, range, chain }) => {
+          // "> " in einer Überschrift macht daraus eine Toggle-Überschrift (wie bei Notion)
+          const parent = state.doc.resolve(range.from).parent;
+          if (parent.type.name === 'heading') {
+            chain()
+              .deleteRange(range)
+              .setToggleHeading(Number(parent.attrs.level) || 1)
+              .run();
+            return;
+          }
           // Wie bei Notion: neuer Toggle startet aufgeklappt, Enter im Titel führt in den Inhalt
           chain().deleteRange(range).setDetails().updateAttributes('details', { open: true }).run();
         },
@@ -51,7 +61,107 @@ const Toggle = Details.extend({
   addProseMirrorPlugins() {
     return [];
   },
+  addCommands() {
+    return {
+      ...this.parent?.(),
+      setToggleHeading:
+        (level) =>
+        ({ state, tr, dispatch }) => {
+          const { schema, selection } = state;
+          const { $from } = selection;
+          const lvl = Math.min(3, Math.max(0, Math.round(level)));
+          const summaryType = schema.nodes.detailsSummary!;
+          // Schon ein Toggle: nur die Stufe des Titels ändern
+          if ($from.parent.type === summaryType) {
+            if (dispatch) tr.setNodeMarkup($from.before(), undefined, { level: lvl });
+            return true;
+          }
+          const block = $from.parent;
+          if (!block.isTextblock || block.type.spec.code) return false;
+          // Der Titel nimmt nur Text auf; Inline-Knoten wie Erwähnungen werden zu ihrem Text
+          const texts: PmNode[] = [];
+          block.forEach((child) => {
+            if (child.isText) texts.push(child);
+            else if (child.textContent) texts.push(schema.text(child.textContent, child.marks));
+          });
+          const details = schema.nodes.details!.create({ open: true }, [
+            summaryType.create({ level: lvl }, texts),
+            schema.nodes.detailsContent!.create(null, schema.nodes.paragraph!.create()),
+          ]);
+          const from = $from.before();
+          const to = $from.after();
+          if (!$from.node(-1).canReplaceWith($from.index(-1), $from.index(-1) + 1, details.type))
+            return false;
+          if (dispatch) {
+            tr.replaceWith(from, to, details);
+            const end = from + 2 + details.firstChild!.content.size;
+            tr.setSelection(TextSelection.create(tr.doc, end)).scrollIntoView();
+          }
+          return true;
+        },
+    };
+  },
 }).configure({ persist: true, HTMLAttributes: { class: 'jt-toggle' } });
+
+/** Toggle-Titel. level 1 bis 3 macht daraus eine Toggle-Überschrift wie bei Notion. */
+const ToggleSummary = DetailsSummary.extend({
+  // Vor dem Backspace des Toggles, der sonst jeden Toggle zum Absatz macht
+  priority: 101,
+  addAttributes() {
+    return {
+      level: {
+        default: 0,
+        parseHTML: (el) => {
+          const n = Number(el.getAttribute('data-level'));
+          return n >= 1 && n <= 3 ? n : 0;
+        },
+        renderHTML: ({ level }) => (level ? { 'data-level': String(level) } : {}),
+      },
+    };
+  },
+  addKeyboardShortcuts() {
+    return {
+      // Backspace am Anfang einer Toggle-Überschrift macht wieder eine normale Überschrift daraus,
+      // der Inhalt rückt darunter (das Original macht aus jedem Toggle einen Absatz)
+      Backspace: ({ editor }) => {
+        const { state } = editor;
+        const { selection, schema } = state;
+        const { $from, empty } = selection;
+        if (!empty || $from.parent.type !== this.type || $from.parentOffset !== 0) return false;
+        const level = Number($from.parent.attrs.level) || 0;
+        if (!level) return false;
+        const details = $from.node(-1);
+        if (details.type.name !== 'details') return false;
+        const pos = $from.before(-1);
+        const heading = schema.nodes.heading!.create({ level }, $from.parent.content);
+        const body: PmNode[] = [];
+        details.forEach((child) => {
+          if (child.type.name !== 'detailsContent') return;
+          child.forEach((b) => {
+            if (!(b.type.name === 'paragraph' && b.content.size === 0)) body.push(b);
+          });
+        });
+        return editor
+          .chain()
+          .command(({ tr }) => {
+            tr.replaceWith(pos, pos + details.nodeSize, [heading, ...body]);
+            tr.setSelection(TextSelection.create(tr.doc, pos + 1));
+            return true;
+          })
+          .run();
+      },
+    };
+  },
+});
+
+declare module '@tiptap/core' {
+  interface Commands<ReturnType> {
+    toggleHeading: {
+      /** Macht den Block (oder den Titel des Toggles) zur Toggle-Überschrift der Stufe 1 bis 3. */
+      setToggleHeading: (level: number) => ReturnType;
+    };
+  }
+}
 
 /**
  * Toggle-Inhalt: Sichtbarkeit wird aus dem Dokumentzustand (open) gesetzt statt umgeschaltet.
@@ -79,6 +189,9 @@ const ToggleContent = DetailsContent.extend({
         dom.hidden = !open;
       };
       dom.hidden = !parentOpen();
+      // Beim Einfügen eines ganzen Toggles (z. B. Toggle-Überschrift) entsteht die Ansicht, bevor
+      // der neue Zustand im Editor steht; parentOpen() sieht dann noch das alte Dokument
+      setTimeout(sync, 0);
       dom.addEventListener('toggleDetailsContent', () => {
         const details = dom.parentElement?.parentElement;
         dom.hidden = details ? !details.classList.contains('is-open') : !parentOpen();
@@ -167,7 +280,7 @@ export function jotionExtensions(options: ExtensionOptions = {}): AnyExtension[]
     TaskItem.configure({ nested: true }),
     Toggle,
     ToggleEnter,
-    DetailsSummary,
+    ToggleSummary,
     ToggleContent,
     Callout,
     Subpage,

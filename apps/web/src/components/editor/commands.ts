@@ -129,6 +129,19 @@ export const BLOCK_COMMANDS: BlockCommand[] = [
     run: (e, r) =>
       void chainAt(e, r).setDetails().updateAttributes('details', { open: true }).run(),
   },
+  ...([1, 2, 3] as const).map<BlockCommand>((n) => ({
+    id: `toggleH${n}`,
+    icon: n === 1 ? Heading1 : n === 2 ? Heading2 : Heading3,
+    aliases: [
+      `toggle überschrift ${n}`,
+      `toggle heading ${n}`,
+      `toggle h${n}`,
+      'toggle überschrift',
+      'toggle heading',
+    ],
+    turnInto: true,
+    run: (e, r) => void chainAt(e, r).setToggleHeading(n).run(),
+  })),
   {
     id: 'quote',
     icon: Quote,

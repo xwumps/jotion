@@ -381,6 +381,18 @@
         "label": "Toggle",
         "description": "Inhalt auf- und zuklappen"
       },
+      "toggleH1": {
+        "label": "Toggle-Überschrift 1",
+        "description": "Überschrift zum Auf- und Zuklappen"
+      },
+      "toggleH2": {
+        "label": "Toggle-Überschrift 2",
+        "description": "Überschrift zum Auf- und Zuklappen"
+      },
+      "toggleH3": {
+        "label": "Toggle-Überschrift 3",
+        "description": "Überschrift zum Auf- und Zuklappen"
+      },
       "quote": {
         "label": "Zitat",
         "description": "Zitat hervorheben"

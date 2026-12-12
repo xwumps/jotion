@@ -223,6 +223,38 @@
 .jt-editor .jt-toggle [data-type='detailsContent'] {
   padding-left: 2px;
 }
+/* Toggle-Überschrift: Titel wie h1 bis h3, Pfeil mittig zur ersten Zeile */
+.jt-editor .jt-toggle summary[data-level] {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.jt-editor .jt-toggle summary[data-level='1'] {
+  font-size: 1.875em;
+}
+.jt-editor .jt-toggle summary[data-level='2'] {
+  font-size: 1.5em;
+}
+.jt-editor .jt-toggle summary[data-level='3'] {
+  font-size: 1.25em;
+}
+.jt-editor .jt-toggle:has(> div > summary[data-level='1']) {
+  margin-top: 1.4em;
+}
+.jt-editor .jt-toggle:has(> div > summary[data-level='2']) {
+  margin-top: 1.1em;
+}
+.jt-editor .jt-toggle:has(> div > summary[data-level='3']) {
+  margin-top: 1em;
+}
+.jt-editor .jt-toggle:has(> div > summary[data-level='1']) > button {
+  margin-top: 10px;
+}
+.jt-editor .jt-toggle:has(> div > summary[data-level='2']) > button {
+  margin-top: 7px;
+}
+.jt-editor .jt-toggle:has(> div > summary[data-level='3']) > button {
+  margin-top: 5px;
+}
 
 /* Callout */
 .jt-editor .jt-callout {
