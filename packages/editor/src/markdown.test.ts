@@ -105,4 +105,91 @@ describe('Markdown', () => {
     expect(html).toContain('&lt;b&gt;fett&lt;/b&gt;');
     expect(html).not.toContain('javascript');
   });
+
+  it('Notion-Export: Callouts, Toggles und Formeln werden zu echten Blöcken', () => {
+    const notion = [
+      '<aside>',
+      '💡 Merke dir **das** hier',
+      '',
+      'Zweiter Absatz',
+      '',
+      '</aside>',
+      '',
+      '<aside>',
+      '<img src="https://example.com/icon.png" alt="x" width="40px" />',
+      'Mit Bild-Icon',
+      '</aside>',
+      '',
+      '<details>',
+      '<summary>Mehr anzeigen</summary>',
+      '',
+      '- Punkt eins',
+      '',
+      '</details>',
+      '',
+      '$$',
+      'E = mc^2',
+      '$$',
+      '',
+      'Inline $a^2 + b^2$ und Preise 5 $ bis 10 $ bleiben Text.',
+    ].join('\n');
+    const { content } = markdownToPm(notion);
+    expect(() => valid(content)).not.toThrow();
+    expect(content.map((n) => n.type)).toEqual([
+      'callout',
+      'callout',
+      'details',
+      'mathBlock',
+      'paragraph',
+    ]);
+    expect(content[0]!.attrs).toEqual({ icon: '💡' });
+    expect(content[0]!.content!.map((n) => n.type)).toEqual(['paragraph', 'paragraph']);
+    expect(JSON.stringify(content[0])).toContain('"bold"');
+    expect(content[1]!.attrs).toEqual({ icon: '💡' });
+    expect(JSON.stringify(content[1])).not.toContain('img');
+    expect(JSON.stringify(content[2])).toContain('Mehr anzeigen');
+    expect(content[3]!.attrs).toEqual({ latex: 'E = mc^2' });
+    const inl = content[4]!.content!;
+    expect(inl.filter((n) => n.type === 'mathInline').map((n) => n.attrs?.latex)).toEqual([
+      'a^2 + b^2',
+    ]);
+    expect(JSON.stringify(inl)).toContain('5 $ bis 10 $');
+  });
+
+  it('Callouts, Toggles und Formeln überleben Export und Import', () => {
+    const content = [
+      {
+        type: 'callout',
+        attrs: { icon: '🚀' },
+        content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Start' }] }],
+      },
+      {
+        type: 'details',
+        content: [
+          { type: 'detailsSummary', content: [{ type: 'text', text: 'Zusammenfassung' }] },
+          {
+            type: 'detailsContent',
+            content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Innen' }] }],
+          },
+        ],
+      },
+      { type: 'mathBlock', attrs: { latex: '\\sum_{i=1}^n i' } },
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: 'Kostet $5, ' },
+          { type: 'mathInline', attrs: { latex: 'x_1' } },
+        ],
+      },
+    ];
+    expect(() => valid(content)).not.toThrow();
+    const md = pmToMarkdown('Test', content);
+    const again = markdownToPm(md, { titleFromHeading: true }).content;
+    expect(() => valid(again)).not.toThrow();
+    expect(again.map((n) => n.type)).toEqual(['callout', 'details', 'mathBlock', 'paragraph']);
+    expect(again[0]!.attrs).toEqual({ icon: '🚀' });
+    expect(again[2]!.attrs).toEqual({ latex: '\\sum_{i=1}^n i' });
+    expect(JSON.stringify(again[3])).toContain('Kostet $5, ');
+    expect(again[3]!.content!.at(-1)).toEqual({ type: 'mathInline', attrs: { latex: 'x_1' } });
+  });
 });
