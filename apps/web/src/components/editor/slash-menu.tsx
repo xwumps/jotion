@@ -85,7 +85,17 @@ const CommandList = forwardRef<ListHandle, ListProps>(function CommandList(
           )}
         >
           <span className="flex size-[46px] shrink-0 items-center justify-center rounded-[4px] bg-bg shadow-[0_0_0_1px_rgba(15,15,15,0.1)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]">
-            <item.icon className="size-6 text-fg-muted" strokeWidth={1.5} />
+            {item.swatch ? (
+              item.swatch.background ? (
+                <span className="size-6 rounded border border-border" data-bg={item.swatch.color} />
+              ) : (
+                <span className="text-[20px] font-medium" data-color={item.swatch.color}>
+                  A
+                </span>
+              )
+            ) : (
+              <item.icon className="size-6 text-fg-muted" strokeWidth={1.5} />
+            )}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14px] leading-5">{labels.label(item.id)}</span>

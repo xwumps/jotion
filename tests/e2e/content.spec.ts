@@ -780,3 +780,52 @@ test('Block verschieben mit Strg+Shift+Pfeil wie in Notion', async () => {
   await k.press('Control+Shift+ArrowDown');
   await expect(paras).toHaveText(['Eins', 'Drei!', 'Zwei']);
 });
+
+test('Farben im Slash-Menü: "/rot" und "/blau hintergrund" färben den Block', async () => {
+  await newTeamPage('Farben');
+  const k = page.keyboard;
+  await k.type('Warnung ');
+  await slash('rot');
+  await expect(editor().locator('p[data-block-color="red"]')).toHaveText('Warnung');
+  await k.press('Enter');
+  await k.type('Hinweis ');
+  await k.type('/blau hintergrund');
+  await expect(page.getByTestId('slash-menu').getByRole('option')).toHaveCount(1);
+  await k.press('Enter');
+  await expect(editor().locator('p[data-block-color="blue_background"]')).toHaveText('Hinweis');
+  await saved();
+});
+
+test('"[[" wie in Notion: Seite suchen und verlinken', async () => {
+  await newTeamPage('Klammern');
+  await page.keyboard.type('Mehr dazu[[Medi');
+  const menu = page.getByTestId('mention-menu');
+  await expect(menu).toContainText('Medien');
+  // Nur Seiten, keine Personen oder Datumsangaben
+  await expect(menu).not.toContainText('Heute');
+  await page.keyboard.press('Enter');
+  await expect(editor().locator('a[data-testid="mention"]')).toContainText('Medien');
+  await expect(editor()).not.toContainText('[[');
+  await expect(editor()).toContainText('Mehr dazu');
+});
+
+test('Strg+Enter hakt To-dos ab und klappt Toggles auf und zu', async () => {
+  await newTeamPage('Strg Enter');
+  const k = page.keyboard;
+  await k.type('[] Einkaufen');
+  const item = editor().locator('ul[data-type="taskList"] > li');
+  await expect(item).toHaveAttribute('data-checked', 'false');
+  await k.press('Control+Enter');
+  await expect(item).toHaveAttribute('data-checked', 'true');
+  await k.press('Control+Enter');
+  await expect(item).toHaveAttribute('data-checked', 'false');
+
+  await k.press('Enter');
+  await k.press('Enter');
+  await k.type('> Mehr');
+  await k.press('Enter');
+  await k.type('Inhalt');
+  await expect(editor().getByText('Inhalt')).toBeVisible();
+  await k.press('Control+Enter');
+  await expect(editor().getByText('Inhalt')).toBeHidden();
+});

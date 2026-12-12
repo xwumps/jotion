@@ -328,6 +328,9 @@
     "color": "Farbe",
     "textColor": "Textfarbe",
     "backgroundColor": "Hintergrund",
+    "colorCommandBackground": "{color} (Hintergrund)",
+    "colorCommandText": "Textfarbe des Blocks",
+    "colorCommandBackgroundHint": "Hintergrund des Blocks",
     "colors": {
       "default": "Standard",
       "gray": "Grau",
@@ -534,6 +537,7 @@
     "numberedAlt": "Nummerierte Liste (wie Notion)",
     "toggle": "Toggle",
     "codeBlock": "Codeblock",
+    "checkOrToggle": "To-do abhaken, Toggle auf- und zuklappen",
     "heading": "Überschrift 1 bis 3",
     "numbered": "Nummerierte Liste",
     "bullet": "Aufzählung",
