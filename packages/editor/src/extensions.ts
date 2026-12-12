@@ -215,7 +215,7 @@ const ToggleContent = DetailsContent.extend({
 
 /**
  * Blocktyp-Kürzel wie in Notion: Strg/⌘+Alt+4 To-do, 5 Aufzählung, 6 Nummeriert, 7 Toggle,
- * 8 Code. 0 (Text) und 1 bis 3 (Überschriften) bringt Tiptap schon mit.
+ * 8 Code. 0 (Text) und 1 bis 3 (Überschriften) bringt Tiptap schon mit. Dazu Strg/⌘+Enter.
  */
 const NotionBlockShortcuts = Extension.create({
   name: 'notionBlockShortcuts',
@@ -231,6 +231,23 @@ const NotionBlockShortcuts = Extension.create({
         return this.editor.chain().setDetails().updateAttributes('details', { open: true }).run();
       },
       'Mod-Alt-8': () => this.editor.commands.toggleCodeBlock(),
+      // Strg/⌘+Enter: To-do abhaken bzw. Toggle auf- und zuklappen (der innerste Block zählt)
+      'Mod-Enter': () => {
+        const { state } = this.editor;
+        const { $from } = state.selection;
+        for (let d = $from.depth; d > 0; d--) {
+          const node = $from.node(d);
+          const name = node.type.name;
+          if (name !== 'taskItem' && name !== 'details') continue;
+          const attr = name === 'taskItem' ? 'checked' : 'open';
+          const pos = $from.before(d);
+          this.editor.view.dispatch(
+            state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, [attr]: !node.attrs[attr] }),
+          );
+          return true;
+        }
+        return false;
+      },
     };
   },
 });

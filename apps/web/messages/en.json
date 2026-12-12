@@ -537,6 +537,7 @@
     "numberedAlt": "Numbered list (like Notion)",
     "toggle": "Toggle",
     "codeBlock": "Code block",
+    "checkOrToggle": "Check a to-do, open or close a toggle",
     "heading": "Heading 1 to 3",
     "numbered": "Numbered list",
     "bullet": "Bulleted list",

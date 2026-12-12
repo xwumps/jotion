@@ -808,3 +808,24 @@ test('"[[" wie in Notion: Seite suchen und verlinken', async () => {
   await expect(editor()).not.toContainText('[[');
   await expect(editor()).toContainText('Mehr dazu');
 });
+
+test('Strg+Enter hakt To-dos ab und klappt Toggles auf und zu', async () => {
+  await newTeamPage('Strg Enter');
+  const k = page.keyboard;
+  await k.type('[] Einkaufen');
+  const item = editor().locator('ul[data-type="taskList"] > li');
+  await expect(item).toHaveAttribute('data-checked', 'false');
+  await k.press('Control+Enter');
+  await expect(item).toHaveAttribute('data-checked', 'true');
+  await k.press('Control+Enter');
+  await expect(item).toHaveAttribute('data-checked', 'false');
+
+  await k.press('Enter');
+  await k.press('Enter');
+  await k.type('> Mehr');
+  await k.press('Enter');
+  await k.type('Inhalt');
+  await expect(editor().getByText('Inhalt')).toBeVisible();
+  await k.press('Control+Enter');
+  await expect(editor().getByText('Inhalt')).toBeHidden();
+});

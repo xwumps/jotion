@@ -53,6 +53,7 @@ const SECTIONS: { id: string; items: { keys: string; id: string }[] }[] = [
       { keys: 'Mod+Alt+6', id: 'numberedAlt' },
       { keys: 'Mod+Alt+7', id: 'toggle' },
       { keys: 'Mod+Alt+8', id: 'codeBlock' },
+      { keys: 'Mod+Enter', id: 'checkOrToggle' },
       { keys: 'Mod+Shift+7', id: 'numbered' },
       { keys: 'Mod+Shift+8', id: 'bullet' },
       { keys: 'Mod+Shift+9', id: 'todo' },
