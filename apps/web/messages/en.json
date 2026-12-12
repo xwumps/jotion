@@ -328,6 +328,9 @@
     "color": "Color",
     "textColor": "Text color",
     "backgroundColor": "Background",
+    "colorCommandBackground": "{color} background",
+    "colorCommandText": "Block text color",
+    "colorCommandBackgroundHint": "Block background",
     "colors": {
       "default": "Default",
       "gray": "Gray",

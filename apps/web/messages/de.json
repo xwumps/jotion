@@ -328,6 +328,9 @@
     "color": "Farbe",
     "textColor": "Textfarbe",
     "backgroundColor": "Hintergrund",
+    "colorCommandBackground": "{color} (Hintergrund)",
+    "colorCommandText": "Textfarbe des Blocks",
+    "colorCommandBackgroundHint": "Hintergrund des Blocks",
     "colors": {
       "default": "Standard",
       "gray": "Grau",

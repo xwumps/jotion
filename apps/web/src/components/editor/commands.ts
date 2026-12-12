@@ -1,4 +1,5 @@
 import type { Editor, Range } from '@tiptap/core';
+import { CONTENT_COLOR_NAMES } from '@jotion/editor';
 import {
   BarChart3,
   MousePointerClick,
@@ -28,6 +29,7 @@ import {
   Link2,
   List,
   ListOrdered,
+  Palette,
   Lightbulb,
   Minus,
   Quote,
@@ -57,6 +59,8 @@ export interface BlockCommand {
   turnInto?: boolean;
   /** Markdown-Kürzel zur Anzeige */
   shortcut?: string;
+  /** Farbbefehl: zeigt statt des Icons ein Farbmuster (Text- oder Hintergrundfarbe) */
+  swatch?: { color: string; background: boolean };
   run: (editor: Editor, range: Range | null, ctx: CommandContext) => void | Promise<void>;
 }
 
@@ -331,6 +335,27 @@ export const BLOCK_COMMANDS: BlockCommand[] = [
       if (viewId) e.chain().focus().insertChart(db, viewId).run();
     },
   },
+  // Farben wie in Notion: "/rot", "/blau hintergrund" färben den Block
+  ...CONTENT_COLOR_NAMES.map<BlockCommand>((c) => ({
+    id: `color-${c}`,
+    icon: Palette,
+    aliases: [c, 'farbe', 'color', 'textfarbe', 'text color'],
+    swatch: { color: c, background: false },
+    run: (e, r) =>
+      void chainAt(e, r)
+        .setBlockColor(c === 'default' ? null : c)
+        .run(),
+  })),
+  ...CONTENT_COLOR_NAMES.map<BlockCommand>((c) => ({
+    id: `bg-${c}`,
+    icon: Palette,
+    aliases: [`${c} background`, 'hintergrund', 'background', 'farbe', 'color'],
+    swatch: { color: c, background: true },
+    run: (e, r) =>
+      void chainAt(e, r)
+        .setBlockColor(c === 'default' ? null : `${c}_background`)
+        .run(),
+  })),
 ];
 
 const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -338,7 +363,12 @@ const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-�
 export function filterCommands(query: string, label: (id: string) => string): BlockCommand[] {
   const q = normalize(query.trim());
   if (!q) return BLOCK_COMMANDS;
+  // Wortweise: "blau hintergrund" findet "Blau (Hintergrund)"
+  const words = q.split(/\s+/);
   return BLOCK_COMMANDS.filter((c) =>
-    [label(c.id), ...c.aliases].some((a) => normalize(a).includes(q)),
+    [label(c.id), ...c.aliases].some((a) => {
+      const n = normalize(a);
+      return n.includes(q) || words.every((w) => n.includes(w));
+    }),
   );
 }

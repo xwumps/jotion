@@ -780,3 +780,18 @@ test('Block verschieben mit Strg+Shift+Pfeil wie in Notion', async () => {
   await k.press('Control+Shift+ArrowDown');
   await expect(paras).toHaveText(['Eins', 'Drei!', 'Zwei']);
 });
+
+test('Farben im Slash-Menü: "/rot" und "/blau hintergrund" färben den Block', async () => {
+  await newTeamPage('Farben');
+  const k = page.keyboard;
+  await k.type('Warnung ');
+  await slash('rot');
+  await expect(editor().locator('p[data-block-color="red"]')).toHaveText('Warnung');
+  await k.press('Enter');
+  await k.type('Hinweis ');
+  await k.type('/blau hintergrund');
+  await expect(page.getByTestId('slash-menu').getByRole('option')).toHaveCount(1);
+  await k.press('Enter');
+  await expect(editor().locator('p[data-block-color="blue_background"]')).toHaveText('Hinweis');
+  await saved();
+});

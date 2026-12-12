@@ -118,9 +118,22 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
     const labelsRef = useRef<SlashLabels>(null!);
     labelsRef.current = {
       // Datenbank-Befehle (Phase 4) haben eigene Übersetzungen im Namespace databaseCommands
-      label: (id) => (id.startsWith('database') ? tdb(`${id}.label`) : t(`commands.${id}.label`)),
-      description: (id) =>
-        id.startsWith('database') ? tdb(`${id}.description`) : t(`commands.${id}.description`),
+      label: (id) => {
+        if (id.startsWith('database')) return tdb(`${id}.label`);
+        // Farbbefehle: "color-red" bzw. "bg-red"
+        const color = /^(color|bg)-(\w+)$/.exec(id);
+        if (color)
+          return color[1] === 'bg'
+            ? t('colorCommandBackground', { color: t(`colors.${color[2]}`) })
+            : t(`colors.${color[2]}`);
+        return t(`commands.${id}.label`);
+      },
+      description: (id) => {
+        if (id.startsWith('database')) return tdb(`${id}.description`);
+        if (id.startsWith('color-')) return t('colorCommandText');
+        if (id.startsWith('bg-')) return t('colorCommandBackgroundHint');
+        return t(`commands.${id}.description`);
+      },
       empty: t('noCommands'),
       heading: t('blocks'),
     };

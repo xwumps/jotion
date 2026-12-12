@@ -21,6 +21,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Blöcke per Tastatur verschieben wie in Notion: Strg/⌘+Shift+↑/↓ schiebt den Block am Cursor
   (oder die markierten Blöcke) eine Stelle nach oben oder unten. Toggles und Listenpunkte wandern
   als Ganzes, der Cursor bleibt im Block.
+- Farben im Slash-Menü wie in Notion: "/rot" färbt den Text des Blocks, "/blau hintergrund" setzt
+  den Hintergrund ("/farbe" listet alle). Die Slash-Suche vergleicht dafür jetzt wortweise.
 
 ### Behoben
 
