@@ -8,6 +8,14 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Verbessert
+
+- Import aus Notion: Callouts (`<aside>` mit Icon), Toggles (`<details>`) und Formeln (`$$…$$` als
+  Block, `$…$` im Text) werden zu echten Blöcken statt zu rohem Text. Beträge wie "5 $ bis 10 $"
+  bleiben normaler Text.
+- Der Markdown-Export schreibt Callouts und Toggles im selben Format, sodass Export und erneuter
+  Import nichts mehr verlieren. Ein `$` im Text wird dabei maskiert.
+
 ## [1.3.2] - 2026-12-11
 
 ### Neu

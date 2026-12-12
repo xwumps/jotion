@@ -120,6 +120,36 @@ describe('Import', () => {
     expect(c).toContain('Backen');
   });
 
+  it('Notion-Markdown: Callout, Toggle und Formeln werden echte Blöcke', async () => {
+    const md = [
+      '# Lernzettel',
+      '',
+      '<aside>',
+      '📌 Wichtig für die Prüfung',
+      '',
+      '</aside>',
+      '',
+      '<details>',
+      '<summary>Lösung</summary>',
+      '',
+      'Antwort steht hier',
+      '',
+      '</details>',
+      '',
+      '$$',
+      'a^2 + b^2 = c^2',
+      '$$',
+    ].join('\n');
+    const r = await importFile(owner, Buffer.from(md), 'Lernzettel.md');
+    expect(r.status).toBe(201);
+    const c = await content(r.body.rootIds[0]);
+    expect(c).toContain('"type":"callout"');
+    expect(c).toContain('📌');
+    expect(c).toContain('"type":"details"');
+    expect(c).toContain('"type":"mathBlock"');
+    expect(c).not.toContain('<aside>');
+  });
+
   it('CSV wird zur Datenbank mit erkannten Spaltentypen', async () => {
     const csv =
       'Aufgabe,Fällig,Erledigt,Fach,Punkte\nVokabeln,2026-11-10,Yes,Englisch,3\nReferat,12.11.2026,No,Deutsch,5\nKlausur,2026-11-20,No,Englisch,\n';

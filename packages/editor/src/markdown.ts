@@ -1,4 +1,4 @@
-import { marked, type Token, type Tokens } from 'marked';
+import { Marked, type Token, type TokenizerExtension, type Tokens } from 'marked';
 import type { PmNode } from './projection';
 
 /**
@@ -17,6 +17,80 @@ export interface MarkdownImportOptions {
 }
 
 const SAFE_URL = /^(https?:|mailto:|tel:|\/)/i;
+
+// Notion-Export und eigener Export: Callouts als <aside>, Toggles als <details>, Formeln als $…$
+type JtToken = Tokens.Generic & {
+  inner?: Token[];
+  summary?: Token[];
+  icon?: string;
+  latex?: string;
+};
+const ICON =
+  /^(?:<img\b[^>]*>\s*|((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍(?:\p{Extended_Pictographic}|\p{Regional_Indicator})|\p{Emoji_Modifier}|\p{Regional_Indicator})*)\s*)/u;
+
+const asideExt: TokenizerExtension = {
+  name: 'jtAside',
+  level: 'block',
+  start: (src) => src.match(/<aside>/i)?.index,
+  tokenizer(src) {
+    const m = /^ {0,3}<aside>([\s\S]*?)<\/aside>[^\n]*(?:\n+|$)/i.exec(src);
+    if (!m) return undefined;
+    let body = m[1]!.replace(/^\s*\n/, '').trim();
+    const icon = ICON.exec(body);
+    if (icon) body = body.slice(icon[0].length);
+    return {
+      type: 'jtAside',
+      raw: m[0],
+      icon: icon?.[1],
+      inner: this.lexer.blockTokens(body, []),
+    } as JtToken;
+  },
+};
+
+const detailsExt: TokenizerExtension = {
+  name: 'jtDetails',
+  level: 'block',
+  start: (src) => src.match(/<details>/i)?.index,
+  tokenizer(src) {
+    const m =
+      /^ {0,3}<details(?:\s+open)?>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>[^\n]*(?:\n+|$)/i.exec(
+        src,
+      );
+    if (!m) return undefined;
+    return {
+      type: 'jtDetails',
+      raw: m[0],
+      summary: this.lexer.inlineTokens(m[1]!.trim(), []),
+      inner: this.lexer.blockTokens(m[2]!.trim(), []),
+    } as JtToken;
+  },
+};
+
+const mathBlockExt: TokenizerExtension = {
+  name: 'jtMathBlock',
+  level: 'block',
+  start: (src) => src.match(/\$\$/)?.index,
+  tokenizer(src) {
+    const m = /^ {0,3}\$\$([\s\S]+?)\$\$[ \t]*(?:\n+|$)/.exec(src);
+    if (!m) return undefined;
+    return { type: 'jtMathBlock', raw: m[0], latex: m[1]!.trim() } as JtToken;
+  },
+};
+
+const mathInlineExt: TokenizerExtension = {
+  name: 'jtMathInline',
+  level: 'inline',
+  start: (src) => (src.indexOf('$') >= 0 ? src.indexOf('$') : undefined),
+  tokenizer(src) {
+    // Kein Leerzeichen innen am Rand und keine Ziffer danach: "5 $ und 10 $" bleibt Text
+    const m = /^\$(?!\s)([^$\n]*?[^\s\\])\$(?!\d)/.exec(src);
+    if (!m) return undefined;
+    return { type: 'jtMathInline', raw: m[0], latex: m[1] } as JtToken;
+  },
+};
+
+const parser = new Marked({ gfm: true });
+parser.use({ extensions: [asideExt, detailsExt, mathBlockExt, mathInlineExt] });
 
 function inline(tokens: Token[] | undefined, marks: Mark[], o: MarkdownImportOptions): PmNode[] {
   const out: PmNode[] = [];
@@ -58,6 +132,9 @@ function inline(tokens: Token[] | undefined, marks: Mark[], o: MarkdownImportOpt
         );
         break;
       }
+      case 'jtMathInline':
+        out.push({ type: 'mathInline', attrs: { latex: (tok as JtToken).latex ?? '' } });
+        break;
       case 'image':
         // Bilder im Fließtext: als Text (Bilder sind Blöcke, siehe paragraph)
         text(tok.text || tok.href, marks);
@@ -68,6 +145,22 @@ function inline(tokens: Token[] | undefined, marks: Mark[], o: MarkdownImportOpt
       default:
         if ('text' in tok && typeof tok.text === 'string') text(decode(tok.text), marks);
     }
+  }
+  return mergeText(out);
+}
+
+/** Benachbarte Textstücke mit gleichen Marks zusammenfassen (z. B. nach "\$"). */
+function mergeText(nodes: PmNode[]): PmNode[] {
+  const out: PmNode[] = [];
+  for (const n of nodes) {
+    const prev = out.at(-1);
+    if (
+      prev?.type === 'text' &&
+      n.type === 'text' &&
+      JSON.stringify(prev.marks ?? []) === JSON.stringify(n.marks ?? [])
+    )
+      out[out.length - 1] = { ...prev, text: (prev.text ?? '') + (n.text ?? '') };
+    else out.push(n);
   }
   return out;
 }
@@ -173,6 +266,29 @@ function blocks(tokens: Token[], o: MarkdownImportOptions): PmNode[] {
         });
         break;
       }
+      case 'jtAside': {
+        const t = tok as JtToken;
+        out.push({
+          type: 'callout',
+          attrs: { icon: t.icon || '💡' },
+          content: nonEmpty(blocks(t.inner ?? [], o)),
+        });
+        break;
+      }
+      case 'jtDetails': {
+        const t = tok as JtToken;
+        out.push({
+          type: 'details',
+          content: [
+            { type: 'detailsSummary', content: inline(t.summary, [], o) },
+            { type: 'detailsContent', content: nonEmpty(blocks(t.inner ?? [], o)) },
+          ],
+        });
+        break;
+      }
+      case 'jtMathBlock':
+        out.push({ type: 'mathBlock', attrs: { latex: (tok as JtToken).latex ?? '' } });
+        break;
       case 'html':
         if (tok.text.trim()) out.push(paragraph([{ type: 'text', text: tok.text.trim() }]));
         break;
@@ -190,10 +306,10 @@ const nonEmpty = (nodes: PmNode[]): PmNode[] => (nodes.length ? nodes : [{ type:
 
 /** Markdown in Blöcke; die erste H1 kann als Titel dienen (titleFromHeading). */
 export function markdownToPm(
-  md: string,
+  text: string,
   o: MarkdownImportOptions & { titleFromHeading?: boolean } = {},
 ): { title: string | null; content: PmNode[] } {
-  const tokens = marked.lexer(md.replace(/\r\n?/g, '\n'), { gfm: true });
+  const tokens = parser.lexer(text.replace(/\r\n?/g, '\n'));
   let title: string | null = null;
   if (o.titleFromHeading) {
     const i = tokens.findIndex((t) => t.type !== 'space');
@@ -240,7 +356,7 @@ function mdInline(nodes: PmNode[] | undefined, o: ExportOptions): string {
       out += mdInline(n.content, o);
       continue;
     }
-    let t = (n.text ?? '').replace(/([\\`*_[\]#<>|])/g, '\\$1');
+    let t = (n.text ?? '').replace(/([\\`*_[\]#<>|$])/g, '\\$1');
     const marks = n.marks ?? [];
     if (marks.some((m) => m.type === 'code')) t = `\`${n.text ?? ''}\``;
     if (marks.some((m) => m.type === 'bold')) t = `**${t}**`;
@@ -286,14 +402,23 @@ function mdBlocks(nodes: PmNode[], o: ExportOptions, indent = ''): string[] {
         });
         out.push('');
         continue;
-      case 'blockquote':
-      case 'callout': {
+      case 'blockquote': {
         const lines = mdBlocks(n.content ?? [], o)
           .join('\n')
           .trim()
           .split('\n');
-        if (n.type === 'callout' && a.icon) lines[0] = `${String(a.icon)} ${lines[0] ?? ''}`;
         for (const line of lines) out.push(`${indent}> ${line}`.trimEnd());
+        break;
+      }
+      case 'callout': {
+        // Wie Notion: <aside> mit Icon am Anfang, Inhalt als Markdown
+        const body = mdBlocks(n.content ?? [], o)
+          .join('\n')
+          .trim();
+        const icon = a.icon ? `${String(a.icon)} ` : '';
+        out.push(`${indent}<aside>`);
+        for (const line of `${icon}${body}`.split('\n')) out.push(`${indent}${line}`.trimEnd());
+        out.push(`${indent}</aside>`);
         break;
       }
       case 'codeBlock':
@@ -328,9 +453,16 @@ function mdBlocks(nodes: PmNode[], o: ExportOptions, indent = ''): string[] {
       case 'mathBlock':
         out.push(`${indent}$$\n${String(a.latex ?? '')}\n$$`);
         break;
-      case 'details':
-        out.push(...mdBlocks(n.content ?? [], o, indent));
-        continue;
+      case 'details': {
+        const summary = n.content?.find((c) => c.type === 'detailsSummary');
+        const body = n.content?.find((c) => c.type === 'detailsContent');
+        out.push(`${indent}<details>`);
+        out.push(`${indent}<summary>${mdInline(summary?.content, o)}</summary>`);
+        out.push('');
+        out.push(...mdBlocks(body?.content ?? [], o, indent));
+        out.push(`${indent}</details>`);
+        break;
+      }
       case 'table': {
         const rows = (n.content ?? []).map((r) =>
           (r.content ?? []).map((c) =>
