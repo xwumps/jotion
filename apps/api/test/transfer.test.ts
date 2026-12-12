@@ -7,6 +7,7 @@ import {
   parseDate,
   parseDateRange,
   parseNumber,
+  statusGroup,
 } from '../src/transfer/transfer.service';
 import { parseCsv, toCsv } from '../src/transfer/csv';
 import { addMember, type Client, createTestApp, resetState, setupOwner } from './helpers';
@@ -71,6 +72,15 @@ describe('Hilfsfunktionen', () => {
       ['Brot', '2,50'],
     ]);
     expect(parseCsv(toCsv([['a"b', 'c\nd']]))).toEqual([['a"b', 'c\nd']]);
+  });
+
+  it('Gruppen von Notion-Status', () => {
+    expect(statusGroup('Not Started')).toBe('todo');
+    expect(statusGroup('In progress')).toBe('in_progress');
+    expect(statusGroup('In Bearbeitung')).toBe('in_progress');
+    expect(statusGroup('Submitted')).toBe('complete');
+    expect(statusGroup('Erledigt')).toBe('complete');
+    expect(statusGroup('Irgendwas')).toBe('todo');
   });
 
   it('Relationszellen aus Notion', () => {
@@ -301,6 +311,16 @@ describe('Import', () => {
       title: string;
     }[];
     expect(rows.map((x) => x.title).sort()).toEqual(['Referat', 'Vokabeln']);
+    // Notion-Status wird ein Status mit Gruppen statt einer einfachen Auswahl
+    const status = (await owner.get(`/api/databases/${db.id}`)).body.properties.find(
+      (p: { name: string }) => p.name === 'Status',
+    );
+    expect(status.type).toBe('status');
+    expect(
+      Object.fromEntries(
+        status.config.options.map((o: { name: string; group: string }) => [o.name, o.group]),
+      ),
+    ).toEqual({ Done: 'complete', 'Not started': 'todo' });
     const vok = rows.find((x) => x.title === 'Vokabeln')!;
     const vc = await content(vok.id);
     expect(vc).toContain('Unit 3 bis Seite 40');
@@ -454,7 +474,7 @@ describe('Import', () => {
       Anhang: 'files',
       Fach: 'select',
       Fällig: 'date',
-      Status: 'select',
+      Status: 'status',
     });
     const prop = (d: Db, n: string) => d.properties.find((p) => p.name === n)!.id;
     expect(aufgaben.views.map((v) => v.type)).toEqual(['table', 'calendar']);
