@@ -318,8 +318,9 @@ describe('Import', () => {
         [`Garten ${id('2')}.md`]: strToU8('# Garten\n\nOrt: Hamburg'),
       },
       [`Aufgaben ${id('b')}.csv`]: strToU8(
-        `Name,Projekt,Parent item,Notiz\nStreichen,"${link('Haus', '1')}",,https://example.com\n` +
-          `Pinsel kaufen,"${link('Haus', '1')}, ${link('Garten', '2')}","${link('Streichen', '3')}",\n`,
+        `Name,Projekt,Parent item,Sub-items,Notiz\n` +
+          `Streichen,"${link('Haus', '1')}",,"${link('Pinsel kaufen', '4')}",https://example.com\n` +
+          `Pinsel kaufen,"${link('Haus', '1')}, ${link('Garten', '2')}","${link('Streichen', '3')}",,\n`,
       ),
       [`Aufgaben ${id('b')}`]: {
         [`Streichen ${id('3')}.md`]: strToU8('# Streichen'),
@@ -338,16 +339,22 @@ describe('Import', () => {
       aufgaben.properties.find((p: { name: string }) => p.name === name) as {
         id: string;
         type: string;
-        config: { targetDatabaseId: string; limit: string };
+        config: { targetDatabaseId: string; limit: string; twoWay?: boolean };
       };
     expect(prop('Projekt')).toMatchObject({
       type: 'relation',
       config: { targetDatabaseId: projekte.id, limit: 'many' },
     });
+    // Notion-Unterelemente: eine zweiseitige Selbst-Relation, Tabelle zeigt sie verschachtelt
     expect(prop('Parent item')).toMatchObject({
       type: 'relation',
-      config: { targetDatabaseId: aufgaben.id, limit: 'one' },
+      config: { targetDatabaseId: aufgaben.id, limit: 'one', twoWay: true },
     });
+    expect(prop('Sub-items')).toMatchObject({ type: 'relation' });
+    expect(
+      aufgaben.properties.filter((p: { name: string }) => p.name === 'Sub-items'),
+    ).toHaveLength(1);
+    expect(aufgaben.views[0].config.subItems).toEqual({ propertyId: prop('Parent item').id });
     // Normale Links bleiben Text bzw. URL, nur Notion-Verweise werden Relationen
     expect(prop('Notiz').type).not.toBe('relation');
     const rows = (await owner.post(`/api/databases/${aufgaben.id}/query`, {})).body.rows as {

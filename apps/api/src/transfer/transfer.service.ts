@@ -222,6 +222,9 @@ export function parseDateRange(
 }
 
 /** Spaltentyp aus den Werten ableiten (leere Werte zählen nicht) */
+const PARENT_ITEM = /^(parent item|übergeordnetes element)$/i;
+const SUB_ITEMS = /^(sub-items?|unterelemente)$/i;
+
 /** 32-stellige Notion-ID am Ende eines Datei- oder Seitennamens (als Gruppe) */
 const NOTION_ROW_ID = /(?:^|[\s-])([0-9a-f]{32})$/i;
 
@@ -536,7 +539,17 @@ export class TransferService {
    * sind. Aufgelöste Spalten werden zur Relation, sonst bleibt der Text.
    */
   private async resolveRelations(ctx: ImportCtx) {
+    // Notion-Unterelemente: "Parent item" und "Sub-items" werden eine zweiseitige Selbst-Relation
+    const skip = new Set<PendingRelation>();
+    const subItems = new Map<PendingRelation, PendingRelation | undefined>();
     for (const rel of ctx.relations) {
+      if (!PARENT_ITEM.test(rel.name)) continue;
+      const sub = ctx.relations.find((r) => r.dbId === rel.dbId && SUB_ITEMS.test(r.name));
+      subItems.set(rel, sub);
+      if (sub) skip.add(sub);
+    }
+    for (const rel of ctx.relations) {
+      if (skip.has(rel)) continue;
       const resolved = rel.cells.map((c) => ({
         rowId: c.rowId,
         targets: c.ids.flatMap((id) => {
@@ -548,12 +561,28 @@ export class TransferService {
       for (const c of resolved)
         for (const t of c.targets) byDb.set(t.dbId, (byDb.get(t.dbId) ?? 0) + 1);
       const target = [...byDb].sort((a, b) => b[1] - a[1])[0]?.[0];
-      if (!target) continue;
+      const sub0 = subItems.get(rel);
+      if (!target) {
+        if (sub0) {
+          skip.delete(sub0);
+          ctx.relations.push(sub0);
+        }
+        continue;
+      }
       const single = rel.cells.every((c) => c.ids.length <= 1);
+      const nested = subItems.has(rel) && target === rel.dbId && single;
+      const sub = nested ? subItems.get(rel) : undefined;
+      // Text-Spalte "Sub-items" vorher entfernen, damit die Gegenseite ihren Namen bekommt
+      if (sub) await this.databases.deleteProperty(ctx.user, rel.dbId, sub.textPropId);
       const prop = await this.databases.createProperty(ctx.user, rel.dbId, {
         name: rel.name,
         type: 'relation',
-        config: { targetDatabaseId: target, twoWay: false, limit: single ? 'one' : 'many' },
+        config: {
+          targetDatabaseId: target,
+          twoWay: nested,
+          limit: single ? 'one' : 'many',
+          ...(nested ? { reverseName: sub?.name ?? 'Sub-items' } : {}),
+        },
       });
       for (const c of resolved) {
         const ids = [...new Set(c.targets.filter((t) => t.dbId === target).map((t) => t.rowId))];
@@ -561,6 +590,18 @@ export class TransferService {
           await this.rows.update(ctx.user, rel.dbId, c.rowId, { values: { [prop.id]: ids } });
       }
       await this.databases.deleteProperty(ctx.user, rel.dbId, rel.textPropId);
+      if (nested) {
+        // Tabellen zeigen die Unterelemente verschachtelt
+        const db = await this.databases.get(ctx.user, rel.dbId);
+        for (const v of db.views.filter((x) => x.type === 'table'))
+          await this.databases.updateView(ctx.user, rel.dbId, v.id, {
+            config: { subItems: { propertyId: prop.id } },
+          });
+      } else if (sub) {
+        // Kein Eltern-Bezug auflösbar: "Sub-items" wie eine normale Relation behandeln
+        skip.delete(sub);
+        ctx.relations.push(sub);
+      }
     }
   }
 
