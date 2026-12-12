@@ -296,6 +296,11 @@
 .jt-readonly .jt-editor .is-empty::before {
   content: none;
 }
+/* Wie in Notion: "Tippe / für Befehle" nur, solange der Editor den Fokus hat. Überschriften und
+   Toggle-Titel behalten ihren Platzhalter. */
+.jt-editor:not(.ProseMirror-focused) p.is-empty::before {
+  content: none;
+}
 
 /* Auswahl ganzer Blöcke */
 .jt-editor .ProseMirror-selectednode,
