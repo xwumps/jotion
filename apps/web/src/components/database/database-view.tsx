@@ -132,6 +132,30 @@ function DatabaseBody({
 
   if (!view) return null;
   const cfg = view.config;
+
+  /** Unterelemente wie in Notion: eine einseitige Selbst-Relation "Übergeordnet" mit Gegenseite */
+  async function toggleSubItems(on: boolean) {
+    if (!on) return saveConfig({ subItems: null });
+    const existing = db.properties.find((p) => {
+      const c = p.config as { targetDatabaseId?: string; limit?: string; twoWay?: boolean };
+      return (
+        p.type === 'relation' && c.targetDatabaseId === db.dataId && c.limit === 'one' && c.twoWay
+      );
+    });
+    const prop =
+      existing ??
+      (await actions.createProperty.mutateAsync({
+        name: t('subItems.parent'),
+        type: 'relation',
+        config: {
+          targetDatabaseId: db.dataId,
+          twoWay: true,
+          limit: 'one',
+          reverseName: t('subItems.children'),
+        },
+      }));
+    saveConfig({ subItems: { propertyId: prop.id } });
+  }
   const props = orderedProperties(db, cfg);
   const saveConfig = (patch: Partial<typeof cfg>) =>
     actions.updateView.mutate({ id: view.id, config: patch });
@@ -316,6 +340,7 @@ function DatabaseBody({
                 }
                 saveConfig={saveConfig}
                 onLock={setLock}
+                onSubItems={canEditSchema ? toggleSubItems : undefined}
               />
               {view.type === 'table' && (
                 <Popover>

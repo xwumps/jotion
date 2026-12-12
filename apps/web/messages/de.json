@@ -912,7 +912,10 @@
       "open": "Öffnen",
       "newRow": "Neu",
       "noRows": "Keine Einträge",
-      "count": "{count, plural, one {# Eintrag} other {# Einträge}}"
+      "count": "{count, plural, one {# Eintrag} other {# Einträge}}",
+      "newSubItem": "Neues Unterelement",
+      "expandSubItems": "Unterelemente einblenden",
+      "collapseSubItems": "Unterelemente ausblenden"
     },
     "propertyMenu": {
       "name": "Name der Eigenschaft",
@@ -1023,6 +1026,10 @@
       "rules": "{count, plural, one {# Regel} other {# Regeln}}",
       "filter": "Filter",
       "filterBy": "Filtern nach …"
+    },
+    "subItems": {
+      "parent": "Übergeordnetes Element",
+      "children": "Unterelemente"
     }
   },
   "databaseCommands": {
@@ -1150,7 +1157,8 @@
     "blockedBy": "Blockiert durch",
     "blocking": "Blockiert",
     "setupDependencies": "Abhängigkeiten",
-    "connect": "Zum Verknüpfen auf einen anderen Eintrag ziehen"
+    "connect": "Zum Verknüpfen auf einen anderen Eintrag ziehen",
+    "subItems": "Unterelemente"
   },
   "charts": {
     "edit": "Diagramm bearbeiten",
