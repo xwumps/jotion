@@ -10,6 +10,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Neu
 
+- Tabellen per Tastatur wie in Notion: Pfeiltasten wechseln zwischen den Zellen, Tippen beginnt
+  die Bearbeitung, Enter speichert und bleibt auf der Zelle, Escape bricht ab, Entf oder Rücktaste
+  leert Text- und Zahlenzellen. Die gewählte Zelle ist blau umrandet.
 - Unterelemente in Tabellen wie in Notion: in den Ansichtsoptionen einschalten. Jotion legt dazu
   die Relation "Übergeordnetes Element" mit der Gegenseite "Unterelemente" an (oder nimmt eine
   vorhandene einseitige Selbst-Relation). Einträge erscheinen eingerückt unter ihrem Eltern-Eintrag,

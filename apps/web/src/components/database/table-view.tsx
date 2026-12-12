@@ -327,6 +327,7 @@ export function TableView({
         aria-rowcount={total + 1}
         aria-colcount={cols.length}
         data-testid="table-scroll"
+        onKeyDown={moveCellFocus}
       >
         <div style={{ width: totalWidth, minWidth: '100%' }}>
           {/* Kopfzeile */}
@@ -571,13 +572,14 @@ export function TableView({
                       data-testid="row-select"
                     />
                   </div>
-                  {cols.map((col) => {
+                  {cols.map((col, colIndex) => {
                     const prop = visible.find((p) => p.id === col.id)!;
                     const left = pinnedLeft(col.id);
                     return (
                       <div
                         key={col.id}
                         role="gridcell"
+                        data-col={colIndex}
                         className={cn(
                           'relative shrink-0',
                           cfg.verticalLines !== false && 'border-r border-border',
@@ -804,4 +806,34 @@ function CalculationCell({
       </PopoverContent>
     </Popover>
   );
+}
+
+/** Fokussierbares Element einer Tabellenzelle (Anzeige, Checkbox, Knopf) */
+const CELL_FOCUS = ['[data-testid="cell"][tabindex]', '[data-testid="cell-checkbox"]', 'button'];
+
+/**
+ * Pfeiltasten wie in Notion: von einer fokussierten Zelle zur Nachbarzelle. Zeilen kommen in
+ * DOM-Reihenfolge (virtualisiert, mit Überhang), Spalten über data-col.
+ */
+function moveCellFocus(e: React.KeyboardEvent<HTMLDivElement>) {
+  const dir = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[
+    e.key
+  ];
+  if (!dir || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const target = e.target as HTMLElement;
+  if (target.closest('textarea, input, [contenteditable="true"]')) return;
+  const cell = target.closest<HTMLElement>('[role="gridcell"][data-col]');
+  const row = cell?.closest<HTMLElement>('[role="row"][data-row-id]');
+  if (!cell || !row) return;
+  const rows = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="row"][data-row-id]')].sort(
+    (a, b) => Number(a.dataset.index) - Number(b.dataset.index),
+  );
+  const r = rows.indexOf(row) + dir[0]!;
+  const c = Number(cell.dataset.col) + dir[1]!;
+  const next = rows[r]?.querySelector<HTMLElement>(`[role="gridcell"][data-col="${c}"]`);
+  const focusable = CELL_FOCUS.map((sel) => next?.querySelector<HTMLElement>(sel)).find(Boolean);
+  if (!focusable) return;
+  e.preventDefault();
+  focusable.focus();
+  focusable.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }

@@ -714,3 +714,47 @@ test('Tabelle gruppieren: Abschnitte, Einklappen, neue Zeile in der Gruppe', asy
   await expect(page.getByTestId('table-groups')).toHaveCount(0);
   await expect(page.getByTestId('table-row')).toHaveCount(4);
 });
+
+test('Tabelle per Tastatur: Pfeiltasten, Tippen zum Bearbeiten, Entf leert', async () => {
+  const s = await setupDb('Tastatur');
+  await openDb(s.d.id);
+  const row = (title: string) => page.locator(`[role="row"][data-row-id="${s.rows[title]!.id}"]`);
+  const focusedProperty = () =>
+    page.evaluate(() => document.activeElement?.getAttribute('data-property') ?? null);
+  // Klick bearbeitet, Escape kehrt zur ausgewählten Zelle zurück
+  await row('Einkaufen').locator('[data-testid="cell"][data-property="Name"]').click();
+  await page.keyboard.press('Escape');
+  await expect.poll(focusedProperty).toBe('Name');
+  await page.keyboard.press('ArrowDown');
+  // Tippen ersetzt den Inhalt, Enter speichert und bleibt auf der Zelle
+  await page.keyboard.type('Steuern 2026');
+  await page.keyboard.press('Enter');
+  await expect(row('Steuer').locator('[data-property="Name"]').first()).toContainText(
+    'Steuern 2026',
+  );
+  await expect.poll(focusedProperty).toBe('Name');
+  // Nach rechts bis zur Zahl, Entf leert, Tippen setzt neu
+  for (let i = 0; i < 8 && (await focusedProperty()) !== 'Punkte'; i++)
+    await page.keyboard.press('ArrowRight');
+  await expect.poll(focusedProperty).toBe('Punkte');
+  await page.keyboard.press('Delete');
+  await expect
+    .poll(
+      async () =>
+        (await api('GET', `/databases/${s.d.id}/rows/${s.rows['Steuer']!.id}`)).values[
+          s.points.id
+        ] ?? null,
+    )
+    .toBeNull();
+  await page.keyboard.type('7');
+  await page.keyboard.press('Enter');
+  await expect
+    .poll(
+      async () =>
+        (await api('GET', `/databases/${s.d.id}/rows/${s.rows['Steuer']!.id}`)).values[s.points.id],
+    )
+    .toBe(7);
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(focusedProperty).toBe('Punkte');
+  await expect(page.locator(':focus')).toContainText('3');
+});

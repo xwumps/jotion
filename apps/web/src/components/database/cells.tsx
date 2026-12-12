@@ -283,6 +283,16 @@ export function ValueEditor({
 }) {
   const t = useTranslations('database');
   const [editing, setEditing] = useState(false);
+  const [seed, setSeed] = useState<string | null>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
+  /** Nach Enter/Escape im Eingabefeld die Zelle wieder fokussieren (Pfeiltasten gehen weiter) */
+  const refocus = useRef(false);
+  useEffect(() => {
+    if (!editing && refocus.current) {
+      refocus.current = false;
+      triggerRef.current?.focus();
+    }
+  }, [editing]);
   const readonly = !ctx.editable || isReadonlyType(prop.type);
   const save = (value: unknown) =>
     prop.type === 'title'
@@ -292,7 +302,7 @@ export function ValueEditor({
   const base = cn(
     'group/cell relative flex w-full items-center gap-1 text-left text-[14px]',
     variant === 'cell'
-      ? 'h-full min-h-[33px] px-2 py-1.5'
+      ? 'h-full min-h-[33px] px-2 py-1.5 outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]'
       : 'min-h-[32px] rounded-md px-2 py-1 hover:bg-hover',
     wrap ? 'items-start' : '',
   );
@@ -345,7 +355,10 @@ export function ValueEditor({
         prop={prop}
         initial={cellValue(row, prop)}
         variant={variant}
-        onDone={(value, commit) => {
+        seed={seed}
+        onDone={(value, commit, viaKey) => {
+          refocus.current = Boolean(viaKey);
+          setSeed(null);
           setEditing(false);
           if (commit) save(value);
         }}
@@ -358,11 +371,24 @@ export function ValueEditor({
       role="button"
       tabIndex={0}
       className={cn(base, 'cursor-pointer')}
+      ref={triggerRef}
       onClick={() => setEditing(true)}
       onKeyDown={(e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
           setEditing(true);
+          return;
+        }
+        if (variant !== 'cell' || !INLINE_TYPES.includes(prop.type)) return;
+        // Wie in Notion: Tippen beginnt die Bearbeitung, Entf/Rücktaste leert die Zelle
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          setSeed(e.key);
+          setEditing(true);
+        } else if (e.key === 'Delete' || e.key === 'Backspace') {
+          e.preventDefault();
+          if (cellValue(row, prop) !== null && cellValue(row, prop) !== '')
+            save(prop.type === 'title' ? '' : null);
         }
       }}
       data-testid="cell"
@@ -420,33 +446,39 @@ function InlineInput({
   initial,
   variant,
   onDone,
+  seed,
 }: {
   prop: PropertyDto;
   initial: unknown;
   variant: 'cell' | 'panel';
-  onDone: (value: unknown, commit: boolean) => void;
+  onDone: (value: unknown, commit: boolean, viaKey?: boolean) => void;
+  /** Erstes getipptes Zeichen ersetzt den Inhalt (Tippen in einer ausgewählten Zelle) */
+  seed?: string | null;
 }) {
   const [draft, setDraft] = useState(
-    initial === null || initial === undefined ? '' : String(initial),
+    seed ?? (initial === null || initial === undefined ? '' : String(initial)),
   );
   const ref = useRef<HTMLTextAreaElement>(null);
   const done = useRef(false);
   useEffect(() => {
-    ref.current?.focus();
-    ref.current?.select();
+    const el = ref.current;
+    el?.focus();
+    if (seed) el?.setSelectionRange(el.value.length, el.value.length);
+    else el?.select();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const finish = (commit: boolean) => {
+  const finish = (commit: boolean, viaKey = false) => {
     if (done.current) return;
     done.current = true;
-    if (!commit) return onDone(null, false);
+    if (!commit) return onDone(null, false, viaKey);
     if (prop.type === 'number') {
       const s = draft.trim().replace(',', '.');
-      if (s === '') return onDone(null, initial !== null);
+      if (s === '') return onDone(null, initial !== null, viaKey);
       const n = Number(s);
-      return onDone(Number.isFinite(n) ? n : initial, Number.isFinite(n) && n !== initial);
+      return onDone(Number.isFinite(n) ? n : initial, Number.isFinite(n) && n !== initial, viaKey);
     }
     const value = prop.type === 'title' ? draft : draft.trim() === '' ? null : draft;
-    onDone(value, (value ?? '') !== (initial ?? ''));
+    onDone(value, (value ?? '') !== (initial ?? ''), viaKey);
   };
   return (
     <textarea
@@ -458,10 +490,11 @@ function InlineInput({
       onKeyDown={(e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
-          finish(true);
+          finish(true, true);
         } else if (e.key === 'Escape') {
           e.preventDefault();
-          finish(false);
+          e.stopPropagation();
+          finish(false, true);
         }
       }}
       inputMode={prop.type === 'number' ? 'decimal' : undefined}
