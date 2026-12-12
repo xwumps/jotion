@@ -1131,6 +1131,11 @@ export const viewConfigSchema = z
     timeline: timelineConfigSchema.optional(),
     gallery: galleryConfigSchema.optional(),
     chart: chartConfigSchema.optional(),
+    /**
+     * Unterelemente wie in Notion (Tabelle): Selbstrelation "Übergeordnetes Element" (eine Zeile).
+     * Zeilen mit sichtbarem Eltern-Eintrag erscheinen eingerückt darunter.
+     */
+    subItems: z.object({ propertyId: id }).strict().nullable().default(null),
   })
   .strict();
 export type ViewConfig = z.output<typeof viewConfigSchema>;

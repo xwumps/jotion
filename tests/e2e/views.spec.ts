@@ -64,8 +64,17 @@ interface Option {
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
+/** Heute im Browser-Zeitraum (Europe/Berlin), nicht in der Zeitzone des Testrechners */
+function berlinToday(): Date {
+  const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' })
+    .format(new Date())
+    .split('-')
+    .map(Number);
+  return new Date(y!, m! - 1, d!);
+}
+
 function dayIn(offset: number): string {
-  const d = new Date();
+  const d = berlinToday();
   d.setDate(d.getDate() + offset);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
@@ -579,7 +588,9 @@ test('Zeitleiste: Abhängigkeiten einrichten und per Ziehen verknüpfen', async 
   await expect(page.getByTestId('timeline')).toBeVisible();
   await page.getByTestId('timeline-zoom').selectOption('day');
   // Heute: rote Linie mit dem Datum im Kreis
-  await expect(page.getByTestId('timeline-today-marker')).toHaveText(String(new Date().getDate()));
+  await expect(page.getByTestId('timeline-today-marker')).toHaveText(
+    String(berlinToday().getDate()),
+  );
   await page.getByTestId('timeline-setup-deps').click();
   await expect(page.getByTestId('timeline-setup-deps')).toHaveCount(0);
   const tax = page.locator('[data-testid="timeline-bar"]').filter({ hasText: 'Steuer' });
@@ -604,4 +615,48 @@ test('Zeitleiste: Abhängigkeiten einrichten und per Ziehen verknüpfen', async 
   );
   await page.reload();
   await expect(page.getByTestId('timeline-arrow')).toHaveCount(1);
+});
+
+test('Unterelemente: einschalten, Unterelement anlegen, einklappen', async () => {
+  const s = await setupDb('Unterelemente');
+  await openDb(s.d.id);
+  await page.getByTestId('view-settings').click();
+  await page.getByTestId('opt-sub-items').click();
+  await expect(page.getByTestId('opt-sub-items')).toBeChecked();
+  await page.keyboard.press('Escape');
+  // Die Selbst-Relation mit Gegenseite wird automatisch angelegt
+  await expect
+    .poll(async () =>
+      (await api('GET', `/databases/${s.d.id}`)).properties.map((p: { name: string }) => p.name),
+    )
+    .toEqual(expect.arrayContaining(['Übergeordnetes Element', 'Unterelemente']));
+  const parentRow = page.locator(`[role="row"][data-row-id="${s.rows['Einkaufen']!.id}"]`);
+  const toggle = parentRow.getByTestId('sub-items-toggle');
+  await expect(toggle).toHaveAttribute('data-count', '0');
+  await parentRow.hover();
+  await toggle.click();
+  await page.getByTestId('add-sub-item').click();
+  await expect(toggle).toHaveAttribute('data-count', '1');
+  await expect(page.locator('[role="row"][data-depth="1"]')).toHaveCount(1);
+  // Ein bestehender Eintrag wird über die Relation zum Unterelement
+  const parentProp = (await api('GET', `/databases/${s.d.id}`)).properties.find(
+    (p: { name: string }) => p.name === 'Übergeordnetes Element',
+  );
+  await api('PATCH', `/databases/${s.d.id}/rows/${s.rows['Steuer']!.id}/properties`, {
+    values: { [parentProp.id]: [s.rows['Einkaufen']!.id] },
+  });
+  await page.reload();
+  await expect(toggle).toHaveAttribute('data-count', '2');
+  // Eingeklappt nach dem Neuladen: nur die Wurzeln sind sichtbar
+  await expect(page.locator('[role="row"][data-depth="1"]')).toHaveCount(0);
+  await toggle.click();
+  await expect(page.locator('[role="row"][data-depth="1"]')).toHaveCount(2);
+  await toggle.click();
+  await expect(page.locator('[role="row"][data-depth="1"]')).toHaveCount(0);
+  // Ausschalten zeigt wieder alle Einträge flach
+  await page.getByTestId('view-settings').click();
+  await page.getByTestId('opt-sub-items').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('sub-items-toggle')).toHaveCount(0);
+  await expect(page.locator('[role="row"][data-depth="0"]')).toHaveCount(4);
 });

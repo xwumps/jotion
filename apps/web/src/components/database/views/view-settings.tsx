@@ -109,6 +109,7 @@ export function ViewSettings({
   onLayout,
   saveConfig,
   onLock,
+  onSubItems,
 }: {
   db: DatabaseDto;
   view: ViewDto;
@@ -116,6 +117,8 @@ export function ViewSettings({
   onLayout: (type: ViewType) => void;
   saveConfig: (patch: Partial<ViewConfig>) => void;
   onLock: (locked: boolean) => void;
+  /** Unterelemente ein- oder ausschalten (legt bei Bedarf die Eltern-Relation an) */
+  onSubItems?: (on: boolean) => void;
 }) {
   const t = useTranslations('views');
   const td = useTranslations('database');
@@ -308,6 +311,11 @@ export function ViewSettings({
                   testId="opt-wrap-all"
                 />
               </Row>
+              {onSubItems && (
+                <Row label={t('subItems')}>
+                  <Toggle checked={!!cfg.subItems} onChange={onSubItems} testId="opt-sub-items" />
+                </Row>
+              )}
             </>
           )}
           {view.type !== 'chart' && (

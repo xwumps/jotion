@@ -5,6 +5,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { PrismaClient } from '@jotion/db';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AutomationEngine } from '../src/automations/automation-engine';
+import { ComputeService } from '../src/databases/compute.service';
 import { RedisService } from '../src/infra/redis.service';
 import { addMember, type Client, createTestApp, resetState, setupOwner } from './helpers';
 
@@ -297,8 +298,15 @@ describe('Aktionen und Auslöser', () => {
     const s = await tasks();
     const due = await prop(s.d.id, { name: 'Fällig', type: 'date' });
     const remind = await prop(s.d.id, { name: 'Erinnert', type: 'checkbox' });
-    const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-    const later = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+    // Kalendertage in der Zeitzone der Automationen, nicht in UTC (sonst falsch zwischen
+    // Mitternacht dort und Mitternacht UTC)
+    const tz = app.get(ComputeService).timeZone;
+    const dayIn = (n: number) =>
+      new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(
+        new Date(Date.now() + n * 86_400_000),
+      );
+    const tomorrow = dayIn(1);
+    const later = dayIn(5);
     const r1 = await row(s.d.id, 'Morgen', { [due.id]: { start: tomorrow } });
     const r2 = await row(s.d.id, 'Später', { [due.id]: { start: later } });
     const a = await automation({

@@ -916,7 +916,10 @@
       "open": "Open",
       "newRow": "New",
       "noRows": "No entries",
-      "count": "{count, plural, one {# entry} other {# entries}}"
+      "count": "{count, plural, one {# entry} other {# entries}}",
+      "newSubItem": "New sub-item",
+      "expandSubItems": "Show sub-items",
+      "collapseSubItems": "Hide sub-items"
     },
     "propertyMenu": {
       "name": "Property name",
@@ -1027,6 +1030,10 @@
       "rules": "{count, plural, one {# rule} other {# rules}}",
       "filter": "Filter",
       "filterBy": "Filter by …"
+    },
+    "subItems": {
+      "parent": "Parent item",
+      "children": "Sub-items"
     }
   },
   "databaseCommands": {
@@ -1154,7 +1161,8 @@
     "blockedBy": "Blocked by",
     "blocking": "Blocking",
     "setupDependencies": "Dependencies",
-    "connect": "Drag onto another item to link"
+    "connect": "Drag onto another item to link",
+    "subItems": "Sub-items"
   },
   "charts": {
     "edit": "Edit chart",

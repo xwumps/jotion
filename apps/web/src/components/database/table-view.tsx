@@ -19,7 +19,7 @@ import {
   type ColumnSizingState,
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { GripVertical, Maximize2, Plus } from 'lucide-react';
+import { ChevronRight, GripVertical, Maximize2, Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PendingIcon } from '../ui/pending';
@@ -29,9 +29,12 @@ import { formatInstant, formatNumber, PROPERTY_ICONS } from './property-meta';
 import { ComputedSetupDialog, type ComputedType } from './computed-setup';
 import { PropertyMenu, TypeList } from './property-menu';
 import type { DatabaseActions } from './use-database';
+import { nestRows, withAddLines, type TableLine } from './sub-items';
 
 const ROW_HEIGHT = 34;
 const GUTTER = 44;
+/** Einrückung je Ebene der Unterelemente */
+const SUB_INDENT = 20;
 const DEFAULT_WIDTH = 180;
 const TITLE_WIDTH = 280;
 
@@ -157,9 +160,33 @@ export function TableView({
     window.addEventListener('pointerup', up);
   };
 
+  // Unterelemente: Zeilen nach der Selbstrelation schachteln (aufgeklappt je Ansicht im Browser)
+  const subProp = cfg.subItems
+    ? db.properties.find((p) => p.id === cfg.subItems!.propertyId && p.type === 'relation')
+    : undefined;
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const toggleExpanded = (id: string) =>
+    setExpanded((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const lines = useMemo<TableLine[]>(
+    () =>
+      subProp
+        ? withAddLines(nestRows(rows, subProp.id, expanded))
+        : rows.map((row) => ({ kind: 'row', row, depth: 0, childCount: 0, expanded: false })),
+    [rows, subProp, expanded],
+  );
+  const addSubItem = (parentId: string) => {
+    if (!subProp || actions.createRow.isPending) return;
+    actions.createRow.mutate({ values: { [subProp.id]: [parentId] } });
+  };
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const virtualizer = useVirtualizer({
-    count: rows.length,
+    count: lines.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => ROW_HEIGHT,
     overscan: 12,
@@ -167,8 +194,8 @@ export function TableView({
   const items = virtualizer.getVirtualItems();
   const lastIndex = items.at(-1)?.index ?? 0;
   useEffect(() => {
-    if (hasNextPage && !loading && lastIndex >= rows.length - 30) fetchNextPage();
-  }, [lastIndex, rows.length, hasNextPage, loading, fetchNextPage]);
+    if (hasNextPage && !loading && lastIndex >= lines.length - 30) fetchNextPage();
+  }, [lastIndex, lines.length, hasNextPage, loading, fetchNextPage]);
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
   useEffect(() => {
@@ -449,7 +476,30 @@ export function TableView({
           {/* Zeilen (virtualisiert) */}
           <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
             {items.map((item) => {
-              const row = rows[item.index]!;
+              const line = lines[item.index]!;
+              if (line.kind === 'add')
+                return (
+                  <div
+                    key={`add-${line.parentId}`}
+                    data-index={item.index}
+                    className="absolute left-0 flex w-full border-b border-border bg-bg"
+                    style={{ transform: `translateY(${item.start}px)`, height: ROW_HEIGHT }}
+                  >
+                    {ctx.editable && (
+                      <button
+                        type="button"
+                        onClick={() => addSubItem(line.parentId)}
+                        className="flex h-full items-center gap-1.5 text-[13px] text-fg-subtle hover:text-fg"
+                        style={{ paddingLeft: GUTTER + 8 + line.depth * SUB_INDENT + 20 }}
+                        data-testid="add-sub-item"
+                      >
+                        <Plus className="size-3.5" />
+                        {t('table.newSubItem')}
+                      </button>
+                    )}
+                  </div>
+                );
+              const { row, depth, childCount, expanded: open } = line;
               const isSel = selected.has(row.id);
               return (
                 <div
@@ -457,6 +507,7 @@ export function TableView({
                   role="row"
                   aria-rowindex={item.index + 2}
                   data-index={item.index}
+                  data-depth={depth}
                   ref={cfg.wrapCells ? virtualizer.measureElement : undefined}
                   className={cn(
                     'group/row absolute left-0 flex w-full border-b border-border',
@@ -532,28 +583,63 @@ export function TableView({
                         )}
                         style={{ width: col.getSize(), left: left ?? undefined }}
                       >
-                        <ValueEditor
-                          prop={prop}
-                          row={row}
-                          ctx={ctx}
-                          variant="cell"
-                          wrap={cfg.wrapCells}
+                        {subProp && prop.type === 'title' && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleExpanded(row.id);
+                            }}
+                            aria-label={
+                              open ? t('table.collapseSubItems') : t('table.expandSubItems')
+                            }
+                            aria-expanded={open}
+                            className={cn(
+                              'absolute top-1/2 z-[1] flex size-5 -translate-y-1/2 items-center justify-center rounded text-fg-subtle hover:bg-hover hover:text-fg',
+                              childCount === 0 &&
+                                !open &&
+                                'opacity-0 group-hover/row:opacity-60 touch:opacity-60',
+                            )}
+                            style={{ left: 4 + depth * SUB_INDENT }}
+                            data-testid="sub-items-toggle"
+                            data-count={childCount}
+                          >
+                            <ChevronRight
+                              className={cn('size-3.5 transition-transform', open && 'rotate-90')}
+                            />
+                          </button>
+                        )}
+                        <div
+                          className="h-full"
+                          style={
+                            subProp && prop.type === 'title'
+                              ? { paddingLeft: 24 + depth * SUB_INDENT }
+                              : undefined
+                          }
                         >
-                          {prop.type === 'title' && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onOpenRow(row.id);
-                              }}
-                              className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-md border border-border bg-bg-elevated px-1.5 py-0.5 text-[12px] text-fg-muted opacity-0 shadow-sm hover:bg-hover group-hover/row:opacity-100 touch:opacity-100"
-                              data-testid="open-row"
-                            >
-                              <Maximize2 className="size-3" />
-                              {t('table.open')}
-                            </button>
-                          )}
-                        </ValueEditor>
+                          <ValueEditor
+                            prop={prop}
+                            row={row}
+                            ctx={ctx}
+                            variant="cell"
+                            wrap={cfg.wrapCells}
+                          >
+                            {prop.type === 'title' && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onOpenRow(row.id);
+                                }}
+                                className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-md border border-border bg-bg-elevated px-1.5 py-0.5 text-[12px] text-fg-muted opacity-0 shadow-sm hover:bg-hover group-hover/row:opacity-100 touch:opacity-100"
+                                data-testid="open-row"
+                              >
+                                <Maximize2 className="size-3" />
+                                {t('table.open')}
+                              </button>
+                            )}
+                          </ValueEditor>
+                        </div>
                       </div>
                     );
                   })}
