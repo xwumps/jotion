@@ -15,6 +15,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   bleiben normaler Text.
 - Der Markdown-Export schreibt Callouts und Toggles im selben Format, sodass Export und erneuter
   Import nichts mehr verlieren. Ein `$` im Text wird dabei maskiert.
+- CSV-Import (auch aus Notion): Beträge wie "$1,200.00", "1.234,50 €" oder "12 %" werden zu
+  Zahlen-Spalten mit passendem Format, Zeiträume "Datum → Datum" behalten ihr Ende, und Werte mit
+  führender Null wie Postleitzahlen bleiben Text.
 
 ## [1.3.2] - 2026-12-11
 

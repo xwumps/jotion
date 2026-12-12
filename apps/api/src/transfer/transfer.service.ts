@@ -5,7 +5,13 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { Page } from '@jotion/db';
 import { markdownToPm, pmToHtml, pmToMarkdown } from '@jotion/editor/markdown';
 import { appendPmContent, docToJson, projectDoc, type PmNode } from '@jotion/editor/projection';
-import { OPTION_COLORS, type DatabaseDto, type PropertyDto, type RowDto } from '@jotion/shared';
+import {
+  OPTION_COLORS,
+  type DatabaseDto,
+  type NumberFormat,
+  type PropertyDto,
+  type RowDto,
+} from '@jotion/shared';
 import { strFromU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import * as Y from 'yjs';
 import { CollabService } from '../collab/collab.service';
@@ -150,11 +156,64 @@ export function parseDate(raw: string): { start: string; hasTime: boolean } | nu
   return null;
 }
 
+/**
+ * Zahl aus CSV-Text, auch formatiert wie im Notion-Export ("$1,234.50", "12%", "1.234,56 €").
+ * Führende Nullen ("01234", Postleitzahlen) und Telefonnummern bleiben Text.
+ */
+export function parseNumber(raw: string): { value: number; format: NumberFormat | null } | null {
+  let v = raw.replace(/[\s\u00a0\u202f]/g, '');
+  if (!v) return null;
+  let format: NumberFormat | null = null;
+  const cur = /^(-?)(€|\$|EUR|USD)(.+)$/i.exec(v) ?? /^(-?)(.+?)(€|\$|EUR|USD)$/i.exec(v);
+  if (cur) {
+    const sym = (/^(€|\$|EUR|USD)$/i.test(cur[2]!) ? cur[2]! : cur[3]!).toUpperCase();
+    format = sym === '€' || sym === 'EUR' ? 'euro' : 'dollar';
+    v = cur[1]! + (/^(€|\$|EUR|USD)$/i.test(cur[2]!) ? cur[3]! : cur[2]!);
+  } else if (v.endsWith('%')) {
+    format = 'percent';
+    v = v.slice(0, -1);
+  }
+  if (!/^-?\d[\d.,]*$/.test(v) || /[.,]$/.test(v)) return null;
+  const digits = v.replace(/^-/, '');
+  if (/^0\d/.test(digits) && !/[.,]/.test(digits)) return null;
+  const lastDot = v.lastIndexOf('.');
+  const lastComma = v.lastIndexOf(',');
+  let normalized: string;
+  if (lastDot >= 0 && lastComma >= 0) {
+    // Beide Trenner: der letzte ist das Dezimalzeichen
+    const dec = lastDot > lastComma ? '.' : ',';
+    const thousands = dec === '.' ? ',' : '.';
+    const [int, frac] = [v.slice(0, v.lastIndexOf(dec)), v.slice(v.lastIndexOf(dec) + 1)];
+    if (!new RegExp(`^-?\\d{1,3}(\\${thousands}\\d{3})*$`).test(int)) return null;
+    normalized = `${int.split(thousands).join('')}.${frac}`;
+  } else if (lastComma >= 0) {
+    // "1,234" und "1,234,567": Tausender (Notion exportiert englisch), sonst Dezimalkomma
+    normalized = /^-?\d{1,3}(,\d{3})+$/.test(v) ? v.replace(/,/g, '') : v.replace(',', '.');
+    if ((normalized.match(/\./g) ?? []).length > 1) return null;
+  } else if (lastDot >= 0) {
+    normalized = /^-?\d{1,3}(\.\d{3}){2,}$/.test(v) ? v.replace(/\./g, '') : v;
+    if ((normalized.match(/\./g) ?? []).length > 1) return null;
+  } else normalized = v;
+  const value = Number(normalized);
+  return Number.isFinite(value) ? { value, format } : null;
+}
+
+/** Zeitraum aus Notion ("November 9, 2026 → November 12, 2026"): Start und Ende */
+export function parseDateRange(
+  raw: string,
+): { start: string; end: string | null; hasTime: boolean } | null {
+  const [a, b] = raw.split(/\s+→\s+/);
+  const start = parseDate(a ?? '');
+  if (!start) return null;
+  const end = b ? parseDate(b) : null;
+  return { start: start.start, end: end?.start ?? null, hasTime: start.hasTime };
+}
+
 /** Spaltentyp aus den Werten ableiten (leere Werte zählen nicht) */
 export function inferColumn(values: string[]): ColumnType {
   const vals = values.map((v) => v.trim()).filter(Boolean);
   if (!vals.length) return 'text';
-  if (vals.every((v) => /^-?\d+([.,]\d+)?$/.test(v.replace(/\s/g, '')))) return 'number';
+  if (vals.every((v) => parseNumber(v))) return 'number';
   if (
     values.every(
       (v) => TRUE_WORDS.has(v.trim().toLowerCase()) || FALSE_WORDS.has(v.trim().toLowerCase()),
@@ -487,9 +546,13 @@ export class TransferService {
         );
         [...names].slice(0, 100).forEach((n) => options.set(n, randomUUID()));
       }
+      // Zahlen: einheitliches Format (Euro, Dollar, Prozent) an die Spalte übernehmen
+      const formats = new Set(filled.map((v) => parseNumber(v)?.format ?? null));
+      const numberFormat = type === 'number' && formats.size === 1 ? [...formats][0] : null;
       const prop = await this.databases.createProperty(ctx.user, db.id, {
         name: colName,
         type,
+        ...(numberFormat ? { config: { format: numberFormat } } : {}),
         ...(options.size
           ? {
               config: {
@@ -616,15 +679,13 @@ export class TransferService {
   private cellValue(type: ColumnType, raw: string, options: Map<string, string>): unknown {
     if (!raw) return type === 'checkbox' ? false : null;
     switch (type) {
-      case 'number': {
-        const n = Number(raw.replace(/\s/g, '').replace(',', '.'));
-        return Number.isFinite(n) ? n : null;
-      }
+      case 'number':
+        return parseNumber(raw)?.value ?? null;
       case 'checkbox':
         return TRUE_WORDS.has(raw.toLowerCase());
       case 'date': {
-        const d = parseDate(raw);
-        return d ? { start: d.start, end: null, hasTime: d.hasTime, timeZone: null } : null;
+        const d = parseDateRange(raw);
+        return d ? { start: d.start, end: d.end, hasTime: d.hasTime, timeZone: null } : null;
       }
       case 'select':
         return options.get(raw) ?? null;

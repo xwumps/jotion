@@ -1,7 +1,12 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { inferColumn, parseDate } from '../src/transfer/transfer.service';
+import {
+  inferColumn,
+  parseDate,
+  parseDateRange,
+  parseNumber,
+} from '../src/transfer/transfer.service';
 import { parseCsv, toCsv } from '../src/transfer/csv';
 import { addMember, type Client, createTestApp, resetState, setupOwner } from './helpers';
 
@@ -65,6 +70,39 @@ describe('Hilfsfunktionen', () => {
       ['Brot', '2,50'],
     ]);
     expect(parseCsv(toCsv([['a"b', 'c\nd']]))).toEqual([['a"b', 'c\nd']]);
+  });
+
+  it('Zahlen wie im Notion-Export: Währung, Prozent, Tausender, deutsch', () => {
+    expect(parseNumber('42')).toEqual({ value: 42, format: null });
+    expect(parseNumber('-3,5')).toEqual({ value: -3.5, format: null });
+    expect(parseNumber('1,234')).toEqual({ value: 1234, format: null });
+    expect(parseNumber('1,234,567.89')).toEqual({ value: 1234567.89, format: null });
+    expect(parseNumber('1.234,56')).toEqual({ value: 1234.56, format: null });
+    expect(parseNumber('1.234.567')).toEqual({ value: 1234567, format: null });
+    expect(parseNumber('$1,234.50')).toEqual({ value: 1234.5, format: 'dollar' });
+    expect(parseNumber('-$20')).toEqual({ value: -20, format: 'dollar' });
+    expect(parseNumber('1.234,56 €')).toEqual({ value: 1234.56, format: 'euro' });
+    expect(parseNumber('€12.00')).toEqual({ value: 12, format: 'euro' });
+    expect(parseNumber('12%')).toEqual({ value: 12, format: 'percent' });
+    expect(parseNumber('12,5 %')).toEqual({ value: 12.5, format: 'percent' });
+    // Text bleibt Text
+    for (const t of ['01234', '+49 170 123', '1.2.3', 'abc', '12,', '5 Stück', '1,23,4'])
+      expect(parseNumber(t), t).toBeNull();
+    expect(inferColumn(['$5.00', '$1,200.00', ''])).toBe('number');
+    expect(inferColumn(['01234', '20095'])).not.toBe('number');
+  });
+
+  it('Zeitraum aus Notion mit Ende', () => {
+    expect(parseDateRange('November 9, 2026 → November 12, 2026')).toEqual({
+      start: '2026-11-09',
+      end: '2026-11-12',
+      hasTime: false,
+    });
+    expect(parseDateRange('9. November 2026')).toEqual({
+      start: '2026-11-09',
+      end: null,
+      hasTime: false,
+    });
   });
 
   it('Spaltentypen und Datumsformate', () => {
@@ -176,6 +214,33 @@ describe('Import', () => {
     expect(ref.values[prop('Erledigt')] ?? false).toBe(false);
     const vok = rows.find((x: { title: string }) => x.title === 'Vokabeln');
     expect(vok.values[prop('Erledigt')]).toBe(true);
+  });
+
+  it('CSV aus Notion: Dollar-Spalte mit Format, Zeitraum mit Ende, Postleitzahl als Text', async () => {
+    const csv = [
+      'Name,Preis,Zeitraum,PLZ',
+      'Zelt,"$1,200.00","November 9, 2026",01234',
+      'Kocher,$45.50,"November 9, 2026 → November 12, 2026",20095',
+    ].join('\n');
+    const r = await importFile(owner, Buffer.from(csv), 'Ausruestung.csv');
+    expect(r.status).toBe(201);
+    const db = (await owner.get(`/api/databases/${r.body.rootIds[0]}`)).body as {
+      properties: { id: string; name: string; type: string; config: { format?: string } }[];
+    };
+    const prop = (n: string) => db.properties.find((p) => p.name === n)!;
+    expect(prop('Preis')).toMatchObject({ type: 'number', config: { format: 'dollar' } });
+    expect(prop('PLZ').type).not.toBe('number');
+    const rows = (await owner.post(`/api/databases/${r.body.rootIds[0]}/query`, {})).body.rows as {
+      title: string;
+      values: Record<string, unknown>;
+    }[];
+    const zelt = rows.find((x) => x.title === 'Zelt')!;
+    const kocher = rows.find((x) => x.title === 'Kocher')!;
+    expect(zelt.values[prop('Preis').id]).toBe(1200);
+    expect(kocher.values[prop('Zeitraum').id]).toMatchObject({
+      start: '2026-11-09',
+      end: '2026-11-12',
+    });
   });
 
   it('Notion-Export: Seitenbaum, Datenbank mit Zeilenseiten, Bilder, Links zwischen Seiten', async () => {
