@@ -21,7 +21,14 @@ import {
 type TableProps = ComponentProps<typeof TableView>;
 type Props = Omit<
   TableProps,
-  'rows' | 'total' | 'hasNextPage' | 'fetchNextPage' | 'loading' | 'calculations' | 'newRowValues'
+  | 'rows'
+  | 'total'
+  | 'hasNextPage'
+  | 'fetchNextPage'
+  | 'loading'
+  | 'calculations'
+  | 'newRowValues'
+  | 'compact'
 > & { search: string };
 
 /** Tabelle mit Gruppierung wie in Notion: einklappbare Abschnitte, je eine Tabelle mit Fußzeile. */
@@ -113,6 +120,7 @@ function GroupSection({ group, search, ...props }: Props & { group: GroupInfo })
       loading={q.isFetching}
       calculations={calc.data ?? {}}
       newRowValues={prop && value !== undefined ? { [prop.id]: value } : undefined}
+      compact
     />
   );
 }

@@ -66,6 +66,8 @@ interface Props {
   onFilterBy: (propertyId: string) => void;
   /** Werte für neue Zeilen (z. B. die Gruppe einer gruppierten Tabelle) */
   newRowValues?: Record<string, unknown>;
+  /** In einer Gruppe: ohne Leer-Hinweis und ohne Zeilenzahl (steht im Gruppenkopf) */
+  compact?: boolean;
 }
 
 export function TableView({
@@ -84,6 +86,7 @@ export function TableView({
   maxHeight,
   onFilterBy,
   newRowValues,
+  compact,
 }: Props) {
   const t = useTranslations('database');
   const cfg = view.config;
@@ -696,7 +699,7 @@ export function TableView({
             })}
           </div>
         </div>
-        {rows.length === 0 && !loading && (
+        {rows.length === 0 && !loading && !compact && (
           <div
             className="px-3 py-6 text-center text-[14px] text-fg-subtle"
             style={{ paddingLeft: GUTTER }}
@@ -705,9 +708,11 @@ export function TableView({
           </div>
         )}
       </div>
-      <div className="px-2 pt-1 text-[12px] text-fg-subtle" data-testid="row-count">
-        {t('table.count', { count: total })}
-      </div>
+      {!compact && (
+        <div className="px-2 pt-1 text-[12px] text-fg-subtle" data-testid="row-count">
+          {t('table.count', { count: total })}
+        </div>
+      )}
     </div>
   );
 }
