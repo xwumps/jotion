@@ -161,7 +161,7 @@ export function parseDate(raw: string): { start: string; hasTime: boolean } | nu
  * Führende Nullen ("01234", Postleitzahlen) und Telefonnummern bleiben Text.
  */
 export function parseNumber(raw: string): { value: number; format: NumberFormat | null } | null {
-  let v = raw.replace(/[\s  ]/g, '');
+  let v = raw.replace(/[\s\u00a0\u202f]/g, '');
   if (!v) return null;
   let format: NumberFormat | null = null;
   const cur = /^(-?)(€|\$|EUR|USD)(.+)$/i.exec(v) ?? /^(-?)(.+?)(€|\$|EUR|USD)$/i.exec(v);
