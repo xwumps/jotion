@@ -8,7 +8,7 @@
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "test": "vitest run"
+    "test": "node scripts/icon-data.mjs && vitest run"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.19.0",

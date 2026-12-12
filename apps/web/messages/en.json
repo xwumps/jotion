@@ -299,6 +299,7 @@
     "label": "Language"
   },
   "editor": {
+    "emojiMenu": "Emojis",
     "ariaLabel": "Page content",
     "placeholder": "Type “/” for commands",
     "placeholderHeading": "Heading {level}",

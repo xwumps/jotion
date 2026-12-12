@@ -40,6 +40,7 @@ import { BlockSelectionLayer } from './block-selection-layer';
 import { formatMentionDate } from './content-views';
 import { EditorPageContext } from './editor-context';
 import { createMediaPaste } from './media-paste';
+import { createEmojiSuggestion } from './emoji-menu';
 import { createMentionSuggestion, type MentionLabels } from './mention-menu';
 import { TableMenu } from './table-menu';
 import { SyncedPaste } from './synced-block-view';
@@ -123,6 +124,10 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
       empty: t('noCommands'),
       heading: t('blocks'),
     };
+    const emojiLabelRef = useRef('');
+    emojiLabelRef.current = t('emojiMenu');
+    const localeRef = useRef(locale);
+    localeRef.current = locale;
     const mentionLabelsRef = useRef<MentionLabels>(null!);
     mentionLabelsRef.current = {
       people: tm('people'),
@@ -237,6 +242,10 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
             createMentionSuggestion(
               () => page.workspaceId,
               () => mentionLabelsRef.current,
+            ),
+            createEmojiSuggestion(
+              () => emojiLabelRef.current,
+              () => localeRef.current,
             ),
           ],
         }),

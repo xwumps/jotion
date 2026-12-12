@@ -151,3 +151,21 @@ test('Icon-Auswahl: Emoji-Suche, MDI-Icon in Farbe, deutsche Suche, zuletzt verw
     page.locator('[data-testid="tree-item"] svg[data-icon="rocket-launch"]').first(),
   ).toBeVisible();
 });
+
+test('Emojis im Text: ":" plus Name schlägt Emojis vor, Uhrzeiten nicht', async ({ page }) => {
+  const ws = await login(page);
+  const created = await page.request.post(`/api/workspaces/${ws}/pages`, {
+    data: { title: `Emojis ${suffix()}`, scope: 'PRIVATE' },
+  });
+  const { id } = (await created.json()) as { id: string };
+  await page.goto(`/w/${ws}/p/${id}`);
+  const editor = page.getByTestId('editor');
+  await editor.click();
+  await page.keyboard.type('Treffen um 10:30 ');
+  await expect(page.getByTestId('emoji-menu')).toHaveCount(0);
+  await page.keyboard.type('Start :rak');
+  await expect(page.getByTestId('emoji-option').first()).toContainText('Rakete');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('emoji-menu')).toHaveCount(0);
+  await expect(editor).toContainText('Treffen um 10:30 Start 🚀');
+});

@@ -7,6 +7,7 @@ import Suggestion, { exitSuggestion, type SuggestionProps } from '@tiptap/sugges
 import { cn } from '@jotion/ui';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { filterCommands, type BlockCommand, type CommandContext } from './commands';
+import { useHoverSelect } from '@/lib/use-hover-select';
 
 export interface SlashLabels {
   label: (id: string) => string;
@@ -30,6 +31,7 @@ const CommandList = forwardRef<ListHandle, ListProps>(function CommandList(
   ref,
 ) {
   const [index, setIndex] = useState(0);
+  const hover = useHoverSelect(setIndex);
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => setIndex(0), [items]);
   useEffect(() => {
@@ -72,7 +74,7 @@ const CommandList = forwardRef<ListHandle, ListProps>(function CommandList(
           role="option"
           aria-selected={i === index}
           data-index={i}
-          onMouseEnter={() => setIndex(i)}
+          onMouseMove={hover(i)}
           onMouseDown={(e) => {
             e.preventDefault();
             onSelect(item);

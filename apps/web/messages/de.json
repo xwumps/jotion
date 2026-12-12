@@ -299,6 +299,7 @@
     "label": "Sprache"
   },
   "editor": {
+    "emojiMenu": "Emojis",
     "ariaLabel": "Seiteninhalt",
     "placeholder": "Tippe „/“ für Befehle",
     "placeholderHeading": "Überschrift {level}",

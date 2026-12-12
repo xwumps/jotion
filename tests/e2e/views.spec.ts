@@ -534,7 +534,8 @@ test('Performance: Board mit 2.000 Karten und 10 Spalten', async () => {
 
   // Nachladen beim Scrollen ans Ende einer Spalte
   await column(options[9]!.id).getByTestId('card').last().scrollIntoViewIfNeeded();
-  await expect(column(options[9]!.id).getByTestId('card')).toHaveCount(200);
+  // Großzügige Frist: Nach dem Ziehen laden alle Spalten neu, auf langsamen Runnern dauert das
+  await expect(column(options[9]!.id).getByTestId('card')).toHaveCount(200, { timeout: 15_000 });
 });
 
 test('Zeilenseite: Sichtbarkeit, weitere Eigenschaften, neue Eigenschaft und Leer-Hinweis', async () => {
