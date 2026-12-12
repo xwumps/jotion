@@ -86,6 +86,9 @@ export const isReadonlyType = (t: PropertyType) => READONLY_PROPERTY_TYPES.inclu
 export const isPageDerivedType = (t: PropertyType) =>
   (PAGE_DERIVED_TYPES as readonly PropertyType[]).includes(t);
 
+export const NUMBER_DISPLAYS = ['number', 'bar', 'ring'] as const;
+export type NumberDisplay = (typeof NUMBER_DISPLAYS)[number];
+
 export const OPTION_COLORS = [
   'default',
   'gray',
@@ -226,6 +229,12 @@ export const propertyConfigSchemas = {
     .object({
       format: z.enum(NUMBER_FORMATS).default('number'),
       precision: z.number().int().min(0).max(8).nullable().default(null),
+      /** Anzeigen als wie in Notion: Zahl, Balken oder Ring */
+      display: z.enum(NUMBER_DISPLAYS).default('number'),
+      displayColor: z.enum(OPTION_COLORS).default('green'),
+      /** Wert, der einem vollen Balken oder Ring entspricht */
+      divideBy: z.number().finite().positive().max(1e12).default(100),
+      showNumber: z.boolean().default(true),
     })
     .strict(),
   select: z

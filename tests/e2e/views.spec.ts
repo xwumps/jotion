@@ -660,3 +660,26 @@ test('Unterelemente: einschalten, Unterelement anlegen, einklappen', async () =>
   await expect(page.getByTestId('sub-items-toggle')).toHaveCount(0);
   await expect(page.locator('[role="row"][data-depth="0"]')).toHaveCount(4);
 });
+
+test('Zahlen als Balken und Ring anzeigen', async () => {
+  const s = await setupDb('Fortschritt');
+  await openDb(s.d.id);
+  await page.locator('[data-testid="column-header"][data-property="Punkte"]').click();
+  await page.getByTestId('number-display').selectOption('bar');
+  await expect(page.getByTestId('number-bar')).toHaveCount(3);
+  // Teilen durch 10: 8 Punkte füllen den Balken zu 80 Prozent
+  await page.getByTestId('number-divide-by').fill('10');
+  await page.getByTestId('number-divide-by').press('Enter');
+  const row = (title: string) => page.locator(`[role="row"][data-row-id="${s.rows[title]!.id}"]`);
+  await expect(row('Urlaub planen').getByTestId('number-bar')).toHaveAttribute('data-ratio', '0.8');
+  await page.getByTestId('number-show-number').click();
+  await expect(page.getByTestId('number-show-number')).not.toBeChecked();
+  await expect(row('Urlaub planen').getByTestId('number-bar')).not.toContainText('8');
+  await page.getByTestId('number-display').selectOption('ring');
+  await page.keyboard.press('Escape');
+  await expect(row('Steuer').getByTestId('number-ring')).toHaveAttribute('data-ratio', '0.5');
+  const cfg = (await api('GET', `/databases/${s.d.id}`)).properties.find(
+    (p: { id: string }) => p.id === s.points.id,
+  ).config;
+  expect(cfg).toMatchObject({ display: 'ring', divideBy: 10, showNumber: false });
+});

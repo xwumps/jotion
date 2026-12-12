@@ -942,7 +942,11 @@
       "color": "Farbe",
       "group": "Gruppe",
       "deleteOption": "Option löschen",
-      "newOption": "Neue Option"
+      "newOption": "Neue Option",
+      "numberDisplay": "Anzeigen als",
+      "numberColor": "Farbe",
+      "divideBy": "Teilen durch",
+      "showNumber": "Zahl anzeigen"
     },
     "row": {
       "properties": "Eigenschaften",
@@ -1034,6 +1038,11 @@
     "subItems": {
       "parent": "Übergeordnetes Element",
       "children": "Unterelemente"
+    },
+    "numberDisplays": {
+      "number": "Zahl",
+      "bar": "Balken",
+      "ring": "Ring"
     }
   },
   "databaseCommands": {

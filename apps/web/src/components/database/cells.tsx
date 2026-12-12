@@ -38,6 +38,60 @@ export interface CellContext {
 const memberName = (members: MemberDto[], id: string) =>
   members.find((m) => m.userId === id)?.name ?? '?';
 
+/** Zahl wie in Notion als Zahl, Balken oder Ring (Anteil = Wert / "Teilen durch"). */
+export function NumberValue({ value, config }: { value: number; config?: NumberConfig }) {
+  const locale = useLocale();
+  const text = formatNumber(value, config, locale);
+  const display = config?.display ?? 'number';
+  if (display === 'number') return <span className="ml-auto truncate tabular-nums">{text}</span>;
+  const ratio = Math.min(Math.max(value / (config?.divideBy || 100), 0), 1);
+  const color = `var(--c-${config?.displayColor ?? 'green'})`;
+  const label = config?.showNumber !== false && (
+    <span className="shrink-0 truncate tabular-nums">{text}</span>
+  );
+  if (display === 'ring') {
+    const r = 7;
+    const c = 2 * Math.PI * r;
+    return (
+      <span
+        className="flex min-w-0 items-center gap-1.5"
+        data-testid="number-ring"
+        data-ratio={ratio}
+      >
+        <svg viewBox="0 0 18 18" className="size-[18px] shrink-0 -rotate-90" aria-hidden>
+          <circle cx="9" cy="9" r={r} fill="none" stroke="var(--border)" strokeWidth="2.5" />
+          <circle
+            cx="9"
+            cy="9"
+            r={r}
+            fill="none"
+            stroke={color}
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeDasharray={`${ratio * c} ${c}`}
+          />
+        </svg>
+        {label}
+      </span>
+    );
+  }
+  return (
+    <span
+      className="flex w-full min-w-0 items-center gap-2"
+      data-testid="number-bar"
+      data-ratio={ratio}
+    >
+      {label}
+      <span className="h-1 min-w-[24px] flex-1 overflow-hidden rounded-full bg-[var(--border)]">
+        <span
+          className="block h-full rounded-full"
+          style={{ width: `${ratio * 100}%`, background: color }}
+        />
+      </span>
+    </span>
+  );
+}
+
 export function OptionChip({
   name,
   color,
@@ -128,11 +182,7 @@ export function ValueDisplay({
         </a>
       );
     case 'number':
-      return (
-        <span className="ml-auto truncate tabular-nums">
-          {formatNumber(v as number, prop.config as NumberConfig, locale)}
-        </span>
-      );
+      return <NumberValue value={v as number} config={prop.config as NumberConfig} />;
     case 'unique_id':
       return <span className="truncate tabular-nums">{uniqueIdLabel(prop, v as number)}</span>;
     case 'select':

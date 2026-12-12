@@ -942,7 +942,11 @@
       "color": "Color",
       "group": "Group",
       "deleteOption": "Delete option",
-      "newOption": "New option"
+      "newOption": "New option",
+      "numberDisplay": "Show as",
+      "numberColor": "Color",
+      "divideBy": "Divide by",
+      "showNumber": "Show number"
     },
     "row": {
       "properties": "Properties",
@@ -1034,6 +1038,11 @@
     "subItems": {
       "parent": "Parent item",
       "children": "Sub-items"
+    },
+    "numberDisplays": {
+      "number": "Number",
+      "bar": "Bar",
+      "ring": "Ring"
     }
   },
   "databaseCommands": {
