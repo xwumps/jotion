@@ -13,6 +13,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Emojis im Text wie in Notion: ":" und mindestens zwei Buchstaben (z. B. ":rak") schlagen passende
   Emojis vor, auf Deutsch und Englisch. Enter oder Tab fügt das gewählte ein. Uhrzeiten wie "10:30"
   öffnen kein Menü.
+- Toggle-Überschriften 1 bis 3 wie in Notion: über das Slash-Menü ("/toggle überschrift"), über
+  "Umwandeln in" oder mit "> " am Anfang einer Überschrift. Backspace am Anfang macht wieder eine
+  normale Überschrift daraus. Markdown- und HTML-Export behalten die Stufe.
 
 ### Behoben
 
