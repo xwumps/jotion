@@ -18,7 +18,7 @@ export interface EmojiData {
 export type MdiEntry = [string, string, string];
 
 const cache = new Map<string, Promise<unknown>>();
-function load<T>(file: string): Promise<T> {
+export function loadIconData<T>(file: 'emoji.json' | 'mdi.json'): Promise<T> {
   let p = cache.get(file);
   if (!p) {
     p = fetch(`/icon-data/${file}`).then((r) => {
@@ -39,7 +39,7 @@ export function useIconData<T>(file: 'emoji.json' | 'mdi.json', enabled: boolean
   useEffect(() => {
     if (!enabled || state.data) return;
     let alive = true;
-    load<T>(file).then(
+    loadIconData<T>(file).then(
       (data) => alive && setState({ data, error: false }),
       () => alive && setState({ data: null, error: true }),
     );
@@ -54,6 +54,33 @@ export function useIconData<T>(file: 'emoji.json' | 'mdi.json', enabled: boolean
 export function matches(search: string, query: string): boolean {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return words.every((w) => search.includes(w));
+}
+
+/** Treffer: Namensanfang vor Wortanfang vor beliebiger Stelle. */
+export function searchEmojis(
+  data: EmojiData,
+  query: string,
+  locale: string,
+  max = 8,
+): { emoji: string; name: string }[] {
+  const q = query.toLowerCase();
+  const name = (e: EmojiEntry) => (locale.startsWith('de') ? e[2] : e[3]);
+  const scored: [number, EmojiEntry][] = [];
+  for (const e of data.emojis) {
+    if (!matches(e[4], q)) continue;
+    const n = name(e).toLowerCase();
+    const score = n.startsWith(q)
+      ? 0
+      : new RegExp(`(^|\\s)${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(e[4])
+        ? 1
+        : 2;
+    scored.push([score, e]);
+    if (scored.length > 400) break;
+  }
+  return scored
+    .sort((a, b) => a[0] - b[0])
+    .slice(0, max)
+    .map(([, e]) => ({ emoji: e[0], name: name(e) }));
 }
 
 // ---------------------------------------------------------------- Zuletzt verwendet

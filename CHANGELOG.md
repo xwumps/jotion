@@ -8,6 +8,18 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Emojis im Text wie in Notion: ":" und mindestens zwei Buchstaben (z. B. ":rak") schlagen passende
+  Emojis vor, auf Deutsch und Englisch. Enter oder Tab fügt das gewählte ein. Uhrzeiten wie "10:30"
+  öffnen kein Menü.
+
+### Behoben
+
+- Slash-, @- und Emoji-Menü: Ging das Menü unter dem ruhenden Mauszeiger auf, sprang die Auswahl
+  auf den Eintrag unter dem Zeiger und Enter fügte etwas anderes ein als angezeigt. Die Maus wählt
+  jetzt erst, wenn sie sich bewegt.
+
 ### Verbessert
 
 - Import aus Notion: Callouts (`<aside>` mit Icon), Toggles (`<details>`) und Formeln (`$$…$$` als

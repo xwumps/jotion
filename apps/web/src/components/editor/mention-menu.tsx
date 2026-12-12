@@ -11,6 +11,7 @@ import { Calendar, FilePlus, User } from 'lucide-react';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { apiGet } from '@/lib/api-client';
 import { PageIcon } from '../page/page-icon';
+import { useHoverSelect } from '@/lib/use-hover-select';
 
 export interface MentionItem {
   key: string;
@@ -132,6 +133,7 @@ const MentionList = forwardRef<ListHandle, ListProps>(function MentionList(
   ref,
 ) {
   const [index, setIndex] = useState(0);
+  const hover = useHoverSelect(setIndex);
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => setIndex(0), [items]);
   useEffect(() => {
@@ -177,7 +179,7 @@ const MentionList = forwardRef<ListHandle, ListProps>(function MentionList(
               role="option"
               aria-selected={i === index}
               data-index={i}
-              onMouseEnter={() => setIndex(i)}
+              onMouseMove={hover(i)}
               onMouseDown={(e) => {
                 e.preventDefault();
                 onSelect(item);
