@@ -507,6 +507,7 @@ export function TableView({
                   role="row"
                   aria-rowindex={item.index + 2}
                   data-index={item.index}
+                  data-depth={depth}
                   ref={cfg.wrapCells ? virtualizer.measureElement : undefined}
                   className={cn(
                     'group/row absolute left-0 flex w-full border-b border-border',
