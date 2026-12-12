@@ -13,6 +13,14 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Emojis im Text wie in Notion: ":" und mindestens zwei Buchstaben (z. B. ":rak") schlagen passende
   Emojis vor, auf Deutsch und Englisch. Enter oder Tab fügt das gewählte ein. Uhrzeiten wie "10:30"
   öffnen kein Menü.
+- Toggle-Überschriften 1 bis 3 wie in Notion: über das Slash-Menü ("/toggle überschrift"), über
+  "Umwandeln in" oder mit "> " am Anfang einer Überschrift. Backspace am Anfang macht wieder eine
+  normale Überschrift daraus. Markdown- und HTML-Export behalten die Stufe.
+- Blocktyp-Kürzel wie in Notion: Strg/⌘+Alt+4 To-do, 5 Aufzählung, 6 nummerierte Liste,
+  7 Toggle, 8 Codeblock (0 und 1 bis 3 gab es schon). Die Kürzel-Übersicht listet sie.
+- Blöcke per Tastatur verschieben wie in Notion: Strg/⌘+Shift+↑/↓ schiebt den Block am Cursor
+  (oder die markierten Blöcke) eine Stelle nach oben oder unten. Toggles und Listenpunkte wandern
+  als Ganzes, der Cursor bleibt im Block.
 
 ### Behoben
 

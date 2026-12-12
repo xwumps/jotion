@@ -192,4 +192,34 @@ describe('Markdown', () => {
     expect(JSON.stringify(again[3])).toContain('Kostet $5, ');
     expect(again[3]!.content!.at(-1)).toEqual({ type: 'mathInline', attrs: { latex: 'x_1' } });
   });
+
+  it('Toggle-Überschriften behalten ihre Stufe in Markdown und HTML', () => {
+    const content = [
+      {
+        type: 'details',
+        content: [
+          {
+            type: 'detailsSummary',
+            attrs: { level: 2 },
+            content: [{ type: 'text', text: 'Kapitel' }],
+          },
+          {
+            type: 'detailsContent',
+            content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Innen' }] }],
+          },
+        ],
+      },
+    ];
+    expect(() => valid(content)).not.toThrow();
+    const md = pmToMarkdown('Test', content);
+    expect(md).toContain('<summary><h2>Kapitel</h2></summary>');
+    const again = markdownToPm(md, { titleFromHeading: true }).content;
+    expect(() => valid(again)).not.toThrow();
+    expect(again[0]!.content![0]).toEqual({
+      type: 'detailsSummary',
+      attrs: { level: 2 },
+      content: [{ type: 'text', text: 'Kapitel' }],
+    });
+    expect(pmToHtml('Test', content)).toContain('<summary><h2>Kapitel</h2></summary>');
+  });
 });

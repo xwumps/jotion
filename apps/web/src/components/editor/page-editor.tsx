@@ -218,7 +218,7 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
           collaborative: true,
           overrides: nodeViewOverrides,
           placeholder: (type, level) =>
-            type === 'heading'
+            type === 'heading' || (type === 'detailsSummary' && level)
               ? t('placeholderHeading', { level: level ?? 1 })
               : type === 'paragraph'
                 ? t('placeholder')

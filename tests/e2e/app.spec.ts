@@ -394,7 +394,7 @@ test('Blockmenü: duplizieren, umwandeln, löschen', async () => {
 
   await openMenu();
   await page.getByRole('menuitem', { name: 'Umwandeln in' }).click();
-  await page.getByRole('menuitem', { name: 'Überschrift 2' }).click();
+  await page.getByRole('menuitem', { name: 'Überschrift 2', exact: true }).click();
   await expect(editor().locator('h2')).toHaveText('Mein Block');
 
   await editor().locator('p', { hasText: 'Mein Block' }).hover();

@@ -700,3 +700,83 @@ test('Performance: Seite mit 5.000 Blöcken öffnen', async () => {
   // Regressionsschutz: Ziel p95 < 16 ms wird auf der Test-VM nicht erreicht (siehe Roadmap)
   expect(latency.p95).toBeLessThan(100);
 });
+
+test('Toggle-Überschriften: per Slash und "> " in einer Überschrift, Backspace macht sie zurück', async () => {
+  await newTeamPage('Toggle-Überschriften');
+  const k = page.keyboard;
+  // "### " und dann "> " ergibt eine Toggle-Überschrift 3
+  await k.type('### ');
+  await k.type('> ');
+  await k.type('Drei');
+  await expect(editor().locator('summary[data-level="3"]')).toHaveText('Drei');
+  // Backspace am Anfang macht wieder eine normale Überschrift daraus
+  // Im Tempo eines Menschen: ProseMirror übernimmt die Auswahl aus dem DOM verzögert
+  for (let i = 0; i < 4; i++) {
+    await k.press('ArrowLeft');
+    await page.waitForTimeout(150);
+  }
+  await k.press('Backspace');
+  await expect(editor().locator('h3')).toHaveText('Drei');
+  await expect(editor().locator('summary[data-level="3"]')).toHaveCount(0);
+
+  // Per Slash: Toggle-Überschrift 2 mit Inhalt
+  await k.press('End');
+  await page.waitForTimeout(150);
+  await k.press('Enter');
+  await slash('toggle überschrift 2');
+  await expect(editor().locator('summary[data-level="2"]')).toBeVisible();
+  await k.type('Kapitel');
+  await k.press('Enter');
+  await k.type('Innen');
+  await expect(editor().getByText('Innen')).toBeVisible();
+  // Zuklappen versteckt den Inhalt
+  await editor().locator('.jt-toggle > button').first().click();
+  await expect(editor().getByText('Innen')).toBeHidden();
+
+  await saved();
+  await page.reload();
+  await expect(editor().locator('summary[data-level="2"]')).toHaveText('Kapitel');
+  await expect(editor().getByText('Innen')).toBeHidden();
+  await expect(editor().locator('h3')).toHaveText('Drei');
+});
+
+test('Blocktyp-Kürzel wie in Notion: Strg+Alt+4 bis 8', async () => {
+  await newTeamPage('Kürzel');
+  const k = page.keyboard;
+  await k.type('Aufgabe');
+  await k.press('Control+Alt+4');
+  await expect(editor().locator('ul[data-type="taskList"]')).toContainText('Aufgabe');
+  await k.press('Control+Alt+4');
+  await k.press('Control+Alt+5');
+  await expect(editor().locator('ul:not([data-type]) li')).toHaveText('Aufgabe');
+  await k.press('Control+Alt+6');
+  await expect(editor().locator('ol li')).toHaveText('Aufgabe');
+  await k.press('Control+Alt+6');
+  await k.press('Control+Alt+8');
+  await expect(editor().locator('pre')).toHaveText('Aufgabe');
+  await k.press('Control+Alt+8');
+  await k.press('Control+Alt+7');
+  await expect(editor().locator('.jt-toggle')).toContainText('Aufgabe');
+});
+
+test('Block verschieben mit Strg+Shift+Pfeil wie in Notion', async () => {
+  await newTeamPage('Verschieben');
+  const k = page.keyboard;
+  await k.type('Eins');
+  await k.press('Enter');
+  await k.type('Zwei');
+  await k.press('Enter');
+  await k.type('Drei');
+  const paras = editor().locator('> p');
+  await expect(paras).toHaveText(['Eins', 'Zwei', 'Drei']);
+  await k.press('Control+Shift+ArrowUp');
+  await expect(paras).toHaveText(['Eins', 'Drei', 'Zwei']);
+  await k.press('Control+Shift+ArrowUp');
+  await expect(paras).toHaveText(['Drei', 'Eins', 'Zwei']);
+  // Am Anfang passiert nichts, Tippen landet weiter im verschobenen Block
+  await k.press('Control+Shift+ArrowUp');
+  await k.type('!');
+  await expect(paras).toHaveText(['Drei!', 'Eins', 'Zwei']);
+  await k.press('Control+Shift+ArrowDown');
+  await expect(paras).toHaveText(['Eins', 'Drei!', 'Zwei']);
+});
