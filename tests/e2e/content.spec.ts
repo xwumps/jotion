@@ -795,3 +795,16 @@ test('Farben im Slash-Menü: "/rot" und "/blau hintergrund" färben den Block', 
   await expect(editor().locator('p[data-block-color="blue_background"]')).toHaveText('Hinweis');
   await saved();
 });
+
+test('"[[" wie in Notion: Seite suchen und verlinken', async () => {
+  await newTeamPage('Klammern');
+  await page.keyboard.type('Mehr dazu[[Medi');
+  const menu = page.getByTestId('mention-menu');
+  await expect(menu).toContainText('Medien');
+  // Nur Seiten, keine Personen oder Datumsangaben
+  await expect(menu).not.toContainText('Heute');
+  await page.keyboard.press('Enter');
+  await expect(editor().locator('a[data-testid="mention"]')).toContainText('Medien');
+  await expect(editor()).not.toContainText('[[');
+  await expect(editor()).toContainText('Mehr dazu');
+});

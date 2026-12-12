@@ -215,16 +215,26 @@ const MentionList = forwardRef<ListHandle, ListProps>(function MentionList(
 export const mentionPluginKey = new PluginKey('jotion-mention');
 
 /** @-Menü: Personen, Seiten (nur sichtbare, vom Server gefiltert) und Datumsangaben. */
-export function createMentionSuggestion(ws: () => string, getLabels: () => MentionLabels) {
+/** "[[" wie in Notion: Seite suchen und verlinken (nur Seiten, Leerzeichen erlaubt) */
+export const pageLinkPluginKey = new PluginKey('jotion-page-link');
+
+export function createMentionSuggestion(
+  ws: () => string,
+  getLabels: () => MentionLabels,
+  mode: 'mention' | 'pageLink' = 'mention',
+) {
+  const pagesOnly = mode === 'pageLink';
   return Extension.create({
-    name: 'mentionSuggestion',
+    name: pagesOnly ? 'pageLinkSuggestion' : 'mentionSuggestion',
     addProseMirrorPlugins() {
       return [
         Suggestion<MentionItem, MentionItem>({
           editor: this.editor,
-          pluginKey: mentionPluginKey,
-          char: '@',
-          allowSpaces: false,
+          pluginKey: pagesOnly ? pageLinkPluginKey : mentionPluginKey,
+          char: pagesOnly ? '[[' : '@',
+          // Seitentitel haben Leerzeichen; "[[" steht in Notion auch mitten im Text
+          allowSpaces: pagesOnly,
+          allowedPrefixes: pagesOnly ? null : undefined,
           allow: ({ state, range }) =>
             state.doc.resolve(range.from).parent.type.name !== 'codeBlock',
           items: async ({ query }) => {
@@ -237,6 +247,15 @@ export function createMentionSuggestion(ws: () => string, getLabels: () => Menti
             } catch {
               /* offline: nur Datumsangaben */
             }
+            const pages = data.pages.map<MentionItem>((p) => ({
+              key: `p-${p.id}`,
+              group: 'pages',
+              label: p.title || labels.untitled,
+              hint: p.path,
+              icon: p.icon,
+              attrs: { kind: 'page', targetId: p.id },
+            }));
+            if (pagesOnly) return [...pages, ...newPageItems(query, labels)];
             return [
               ...data.users.map<MentionItem>((u) => ({
                 key: `u-${u.id}`,
@@ -245,14 +264,7 @@ export function createMentionSuggestion(ws: () => string, getLabels: () => Menti
                 attrs: { kind: 'user', targetId: u.id, label: u.name },
               })),
               ...dateItems(query, labels),
-              ...data.pages.map<MentionItem>((p) => ({
-                key: `p-${p.id}`,
-                group: 'pages',
-                label: p.title || labels.untitled,
-                hint: p.path,
-                icon: p.icon,
-                attrs: { kind: 'page', targetId: p.id },
-              })),
+              ...pages,
               ...newPageItems(query, labels),
             ];
           },

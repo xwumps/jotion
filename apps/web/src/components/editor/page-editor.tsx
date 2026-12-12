@@ -256,6 +256,11 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
               () => page.workspaceId,
               () => mentionLabelsRef.current,
             ),
+            createMentionSuggestion(
+              () => page.workspaceId,
+              () => mentionLabelsRef.current,
+              'pageLink',
+            ),
             createEmojiSuggestion(
               () => emojiLabelRef.current,
               () => localeRef.current,

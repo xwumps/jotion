@@ -23,6 +23,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   als Ganzes, der Cursor bleibt im Block.
 - Farben im Slash-Menü wie in Notion: "/rot" färbt den Text des Blocks, "/blau hintergrund" setzt
   den Hintergrund ("/farbe" listet alle). Die Slash-Suche vergleicht dafür jetzt wortweise.
+- "[[" wie in Notion: sucht eine Seite und fügt einen Verweis darauf ein, auch mitten im Text.
+  Gibt es die Seite noch nicht, kann sie direkt angelegt werden.
 
 ### Behoben
 
