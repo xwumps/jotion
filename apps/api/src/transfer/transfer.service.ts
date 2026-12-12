@@ -61,6 +61,18 @@ interface ImportCtx {
   fileRefs: Map<string, { fileId: string; name: string } | null>;
   /** Inline-Datenbanken dieses Imports: Link im Text wird zum Datenbank-Block */
   inlineDbs: Set<string>;
+  /** Notion-ID einer Zeilen-Seite → angelegte Zeile (für Relationen) */
+  rowByNotionId: Map<string, { dbId: string; rowId: string }>;
+  /** Relations-Spalten, die erst nach allen Datenbanken aufgelöst werden */
+  relations: PendingRelation[];
+}
+
+interface PendingRelation {
+  dbId: string;
+  /** Zunächst als Text angelegte Spalte (bleibt, wenn nichts aufgelöst werden kann) */
+  textPropId: string;
+  name: string;
+  cells: { rowId: string; ids: string[] }[];
 }
 
 type ColumnType =
@@ -210,6 +222,41 @@ export function parseDateRange(
 }
 
 /** Spaltentyp aus den Werten ableiten (leere Werte zählen nicht) */
+/** 32-stellige Notion-ID am Ende eines Datei- oder Seitennamens (als Gruppe) */
+const NOTION_ROW_ID = /(?:^|[\s-])([0-9a-f]{32})$/i;
+
+/**
+ * IDs einer Notion-Relationszelle: "Titel (https://www.notion.so/Titel-<id>)", mehrere durch
+ * Komma getrennt, oder relative Pfade "Titel%20<id>.md". null, wenn die Zelle anders aussieht.
+ */
+export function notionRelationIds(cell: string): string[] | null {
+  const ids: string[] = [];
+  let rest = cell.replace(
+    /\(https?:\/\/(?:www\.)?notion\.so\/[^\s()]*?([0-9a-f]{32})(?:\?[^\s()]*)?\)/gi,
+    (_m, id: string) => {
+      ids.push(id.toLowerCase());
+      return '';
+    },
+  );
+  if (!ids.length) {
+    for (const part of cell.split(/,\s*/)) {
+      let p: string;
+      try {
+        p = decodeURIComponent(part.trim());
+      } catch {
+        return null;
+      }
+      const m = /([0-9a-f]{32})\.md$/i.exec(p);
+      if (!m) return null;
+      ids.push(m[1]!.toLowerCase());
+    }
+    rest = '';
+  }
+  // Übrig bleiben dürfen nur die Titel; keine weiteren Links
+  if (!ids.length || /https?:\/\//i.test(rest)) return null;
+  return ids;
+}
+
 export function inferColumn(values: string[]): ColumnType {
   const vals = values.map((v) => v.trim()).filter(Boolean);
   if (!vals.length) return 'text';
@@ -280,6 +327,8 @@ export class TransferService {
       imageUrls: new Map(),
       fileRefs: new Map(),
       inlineDbs: new Set(),
+      rowByNotionId: new Map(),
+      relations: [],
     };
     const lower = fileName.toLowerCase();
     if (lower.endsWith('.zip')) this.unzip(data, ctx);
@@ -299,6 +348,7 @@ export class TransferService {
       const id = await this.importNode(ctx, tree, node, opts.parentId);
       if (id) ctx.result.rootIds.push(id);
     }
+    await this.resolveRelations(ctx);
     // Inhalte erst nach allen Seiten schreiben, damit Links zwischen Dateien aufgelöst werden
     for (const job of this.pendingContent) await job();
     this.pendingContent = [];
@@ -481,6 +531,39 @@ export class TransferService {
     }).content;
   }
 
+  /**
+   * Relations-Spalten aus Notion: Ziel ist die Datenbank, in der die verlinkten Zeilen gelandet
+   * sind. Aufgelöste Spalten werden zur Relation, sonst bleibt der Text.
+   */
+  private async resolveRelations(ctx: ImportCtx) {
+    for (const rel of ctx.relations) {
+      const resolved = rel.cells.map((c) => ({
+        rowId: c.rowId,
+        targets: c.ids.flatMap((id) => {
+          const hit = ctx.rowByNotionId.get(id);
+          return hit ? [hit] : [];
+        }),
+      }));
+      const byDb = new Map<string, number>();
+      for (const c of resolved)
+        for (const t of c.targets) byDb.set(t.dbId, (byDb.get(t.dbId) ?? 0) + 1);
+      const target = [...byDb].sort((a, b) => b[1] - a[1])[0]?.[0];
+      if (!target) continue;
+      const single = rel.cells.every((c) => c.ids.length <= 1);
+      const prop = await this.databases.createProperty(ctx.user, rel.dbId, {
+        name: rel.name,
+        type: 'relation',
+        config: { targetDatabaseId: target, twoWay: false, limit: single ? 'one' : 'many' },
+      });
+      for (const c of resolved) {
+        const ids = [...new Set(c.targets.filter((t) => t.dbId === target).map((t) => t.rowId))];
+        if (ids.length)
+          await this.rows.update(ctx.user, rel.dbId, c.rowId, { values: { [prop.id]: ids } });
+      }
+      await this.databases.deleteProperty(ctx.user, rel.dbId, rel.textPropId);
+    }
+  }
+
   private async importCsv(
     ctx: ImportCtx,
     path: string,
@@ -524,6 +607,7 @@ export class TransferService {
       options: Map<string, string>;
     }[] = [];
     const used = new Set([header[titleIdx]!.toLowerCase()]);
+    const relationCols = new Map<number, PendingRelation>();
     for (let i = 0; i < header.length; i++) {
       if (i === titleIdx) continue;
       let colName = header[i]!.slice(0, 200);
@@ -532,8 +616,11 @@ export class TransferService {
       const values = body.map((r) => r[i] ?? '');
       // Notion: Datei-Spalten enthalten Pfade auf Dateien im Export
       const filled = values.map((v) => v.trim()).filter(Boolean);
-      const type: ColumnType =
-        filled.length && filled.every((v) => this.zipFiles(ctx, v, path))
+      // Notion-Relationen: "Titel (https://www.notion.so/Titel-<id>)", zunächst als Text
+      const isRelation = filled.length > 0 && filled.every((v) => notionRelationIds(v));
+      const type: ColumnType = isRelation
+        ? 'text'
+        : filled.length && filled.every((v) => this.zipFiles(ctx, v, path))
           ? 'files'
           : inferColumn(values);
       const options = new Map<string, string>();
@@ -566,7 +653,15 @@ export class TransferService {
           : {}),
       });
       columns.push({ idx: i, prop, type, options });
+      if (isRelation)
+        relationCols.set(i, {
+          dbId: db.id,
+          textPropId: prop.id,
+          name: colName,
+          cells: [],
+        });
     }
+    for (const rel of relationCols.values()) ctx.relations.push(rel);
 
     // Termine: zusätzlich eine Kalender-Ansicht (Notion exportiert seine Ansichten nicht)
     const dateCol = columns.find((c) => c.type === 'date');
@@ -611,9 +706,15 @@ export class TransferService {
         templateId: 'none',
       });
       ctx.result.rows++;
+      for (const [idx, rel] of relationCols) {
+        const ids = notionRelationIds((r[idx] ?? '').trim());
+        if (ids?.length) rel.cells.push({ rowId: row.id, ids });
+      }
       const page = pickRowPage(rowPages.get(title.toLowerCase()), header, r);
       if (page) {
         ctx.pageByPath.set(page.path.replace(/\.md$/i, ''), row.id);
+        const notionId = NOTION_ROW_ID.exec(posix.basename(page.path, '.md'))?.[1];
+        if (notionId) ctx.rowByNotionId.set(notionId.toLowerCase(), { dbId: db.id, rowId: row.id });
         this.pendingContent.push(async () => {
           // Notion schreibt die Eigenschaften der Zeile an den Anfang: nur Text danach
           const content = await this.markdownContent(
