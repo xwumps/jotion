@@ -64,8 +64,17 @@ interface Option {
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
+/** Heute im Browser-Zeitraum (Europe/Berlin), nicht in der Zeitzone des Testrechners */
+function berlinToday(): Date {
+  const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' })
+    .format(new Date())
+    .split('-')
+    .map(Number);
+  return new Date(y!, m! - 1, d!);
+}
+
 function dayIn(offset: number): string {
-  const d = new Date();
+  const d = berlinToday();
   d.setDate(d.getDate() + offset);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
@@ -579,7 +588,9 @@ test('Zeitleiste: Abhängigkeiten einrichten und per Ziehen verknüpfen', async 
   await expect(page.getByTestId('timeline')).toBeVisible();
   await page.getByTestId('timeline-zoom').selectOption('day');
   // Heute: rote Linie mit dem Datum im Kreis
-  await expect(page.getByTestId('timeline-today-marker')).toHaveText(String(new Date().getDate()));
+  await expect(page.getByTestId('timeline-today-marker')).toHaveText(
+    String(berlinToday().getDate()),
+  );
   await page.getByTestId('timeline-setup-deps').click();
   await expect(page.getByTestId('timeline-setup-deps')).toHaveCount(0);
   const tax = page.locator('[data-testid="timeline-bar"]').filter({ hasText: 'Steuer' });
