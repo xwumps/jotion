@@ -64,6 +64,10 @@ interface Props {
   /** Feste Höhe des Scrollbereichs (Full-Page) oder begrenzte Höhe (Inline) */
   maxHeight: string;
   onFilterBy: (propertyId: string) => void;
+  /** Werte für neue Zeilen (z. B. die Gruppe einer gruppierten Tabelle) */
+  newRowValues?: Record<string, unknown>;
+  /** In einer Gruppe: ohne Leer-Hinweis und ohne Zeilenzahl (steht im Gruppenkopf) */
+  compact?: boolean;
 }
 
 export function TableView({
@@ -81,6 +85,8 @@ export function TableView({
   onOpenRow,
   maxHeight,
   onFilterBy,
+  newRowValues,
+  compact,
 }: Props) {
   const t = useTranslations('database');
   const cfg = view.config;
@@ -651,7 +657,10 @@ export function TableView({
           {ctx.editable && (
             <button
               type="button"
-              onClick={() => !actions.createRow.isPending && actions.createRow.mutate({})}
+              onClick={() =>
+                !actions.createRow.isPending &&
+                actions.createRow.mutate(newRowValues ? { values: newRowValues } : {})
+              }
               aria-busy={actions.createRow.isPending || undefined}
               className="flex h-[34px] w-full items-center gap-1.5 border-b border-border px-3 text-[14px] text-fg-subtle hover:bg-hover"
               style={{ paddingLeft: GUTTER + 8 }}
@@ -690,7 +699,7 @@ export function TableView({
             })}
           </div>
         </div>
-        {rows.length === 0 && !loading && (
+        {rows.length === 0 && !loading && !compact && (
           <div
             className="px-3 py-6 text-center text-[14px] text-fg-subtle"
             style={{ paddingLeft: GUTTER }}
@@ -699,9 +708,11 @@ export function TableView({
           </div>
         )}
       </div>
-      <div className="px-2 pt-1 text-[12px] text-fg-subtle" data-testid="row-count">
-        {t('table.count', { count: total })}
-      </div>
+      {!compact && (
+        <div className="px-2 pt-1 text-[12px] text-fg-subtle" data-testid="row-count">
+          {t('table.count', { count: total })}
+        </div>
+      )}
     </div>
   );
 }

@@ -683,3 +683,34 @@ test('Zahlen als Balken und Ring anzeigen', async () => {
   ).config;
   expect(cfg).toMatchObject({ display: 'ring', divideBy: 10, showNumber: false });
 });
+
+test('Tabelle gruppieren: Abschnitte, Einklappen, neue Zeile in der Gruppe', async () => {
+  const s = await setupDb('Gruppierte Tabelle');
+  await openDb(s.d.id);
+  await page.getByTestId('view-settings').click();
+  await page.getByTestId('group-by').selectOption({ label: 'Status' });
+  await page.keyboard.press('Escape');
+  const group = (key: string) => page.locator(`[data-testid="view-group"][data-group="${key}"]`);
+  await expect(group(s.todo.id).getByTestId('table-row')).toHaveCount(2);
+  await expect(group(s.doing.id).getByTestId('table-row')).toHaveCount(1);
+  await expect(group(s.todo.id).getByTestId('group-count')).toHaveText('2');
+  // Neue Zeile in einer Gruppe bekommt deren Status
+  await group(s.doing.id).getByTestId('add-row').click();
+  await expect(group(s.doing.id).getByTestId('table-row')).toHaveCount(2);
+  await expect(group(s.doing.id).getByTestId('group-count')).toHaveText('2');
+  // Einklappen bleibt nach dem Neuladen erhalten
+  await group(s.todo.id).getByTestId('group-toggle').click();
+  await expect(group(s.todo.id).getByTestId('table-row')).toHaveCount(0);
+  await page.reload();
+  await expect(group(s.todo.id).getByTestId('group-toggle')).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  await expect(group(s.doing.id).getByTestId('table-row')).toHaveCount(2);
+  // Ohne Gruppierung wieder eine einzige Tabelle
+  await page.getByTestId('view-settings').click();
+  await page.getByTestId('group-by').selectOption({ label: 'Keine' });
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('table-groups')).toHaveCount(0);
+  await expect(page.getByTestId('table-row')).toHaveCount(4);
+});

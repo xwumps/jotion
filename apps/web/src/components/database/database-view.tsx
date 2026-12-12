@@ -36,6 +36,7 @@ import { orderedProperties, TableView } from './table-view';
 import { BoardView } from './views/board-view';
 import { CalendarView } from './views/calendar-view';
 import { ChartView } from './views/chart-view';
+import { GroupedTable } from './views/grouped-table';
 import { ListGalleryView } from './views/list-gallery';
 import { TimelineView } from './views/timeline-view';
 import { FilterChips } from './views/filter-chips';
@@ -123,7 +124,9 @@ function DatabaseBody({
 
   const members = useMembers(db.workspaceId);
   const actions = useDatabaseActions(db);
-  const rowsQ = useRows(db, view, debounced, { enabled: !view || view.type === 'table' });
+  const rowsQ = useRows(db, view, debounced, {
+    enabled: !view || (view.type === 'table' && !view.config.groupBy),
+  });
   const { rows, total } = useFlatRows(rowsQ.data);
   const calc = useCalculations(db, view, debounced);
   const canEditStructure = editable;
@@ -429,6 +432,18 @@ function DatabaseBody({
             <TimelineView {...viewProps} />
           ) : view.type === 'chart' ? (
             <ChartView {...viewProps} />
+          ) : cfg.groupBy && db.properties.some((p) => p.id === cfg.groupBy!.propertyId) ? (
+            <GroupedTable
+              db={db}
+              view={view}
+              search={debounced}
+              ctx={{ workspaceId: db.workspaceId, members: members.data ?? [], actions, editable }}
+              actions={actions}
+              canEditSchema={canEditSchema}
+              onOpenRow={openRow}
+              maxHeight="70vh"
+              onFilterBy={filterBy}
+            />
           ) : (
             <TableView
               db={db}
