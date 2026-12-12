@@ -758,3 +758,29 @@ test('Tabelle per Tastatur: Pfeiltasten, Tippen zum Bearbeiten, Entf leert', asy
   await expect.poll(focusedProperty).toBe('Punkte');
   await expect(page.locator(':focus')).toContainText('3');
 });
+
+test('Tabelle: Zellen mit Strg+C und Strg+V kopieren und einfügen', async () => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  const s = await setupDb('Zwischenablage');
+  await openDb(s.d.id);
+  const row = (title: string) => page.locator(`[role="row"][data-row-id="${s.rows[title]!.id}"]`);
+  const value = async (title: string, propId: string) =>
+    (await api('GET', `/databases/${s.d.id}/rows/${s.rows[title]!.id}`)).values[propId] ?? null;
+  // Status von "Urlaub planen" (In Bearbeitung) nach "Steuer" kopieren
+  await row('Urlaub planen').locator('[data-testid="cell"][data-property="Name"]').click();
+  await page.keyboard.press('Escape');
+  for (let i = 0; i < 6; i++) {
+    const p = await page.evaluate(() => document.activeElement?.getAttribute('data-property'));
+    if (p === 'Status') break;
+    await page.keyboard.press('ArrowRight');
+  }
+  await page.keyboard.press('ControlOrMeta+c');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ControlOrMeta+v');
+  await expect.poll(() => value('Steuer', s.status.id)).toBe(s.doing.id);
+  // Unpassender Text (kein Status mit diesem Namen) ändert nichts und meldet sich
+  await page.evaluate(() => navigator.clipboard.writeText('Gibt es nicht'));
+  await page.keyboard.press('ControlOrMeta+v');
+  await expect(page.getByText('Der eingefügte Text passt nicht zu „Status“')).toBeVisible();
+  expect(await value('Steuer', s.status.id)).toBe(s.doing.id);
+});

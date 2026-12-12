@@ -1043,7 +1043,8 @@
       "number": "Number",
       "bar": "Bar",
       "ring": "Ring"
-    }
+    },
+    "pasteMismatch": "The pasted text does not fit “{name}”"
   },
   "databaseCommands": {
     "database": {

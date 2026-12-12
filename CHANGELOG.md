@@ -13,6 +13,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Import aus Notion: Eine Spalte "Status" wird ein echter Status mit den Gruppen Zu erledigen,
   In Arbeit und Erledigt (erkannt an Namen wie "Not started", "In progress", "Done", "Submitted"
   oder den deutschen Entsprechungen) statt einer einfachen Auswahl.
+- Zellen kopieren und einfügen wie in Notion: Strg/⌘+C auf einer ausgewählten Tabellenzelle kopiert
+  den Wert als Text, Strg/⌘+V fügt ihn ein. Auswahl und Status werden über den Namen der Option
+  gefunden, Datumswerte im Format JJJJ-MM-TT. Passt der Text nicht, bleibt die Zelle unverändert.
 - Tabellen per Tastatur wie in Notion: Pfeiltasten wechseln zwischen den Zellen, Tippen beginnt
   die Bearbeitung, Enter speichert und bleibt auf der Zelle, Escape bricht ab, Entf oder Rücktaste
   leert Text- und Zahlenzellen. Die gewählte Zelle ist blau umrandet.
