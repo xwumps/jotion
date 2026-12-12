@@ -16,6 +16,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Toggle-Überschriften 1 bis 3 wie in Notion: über das Slash-Menü ("/toggle überschrift"), über
   "Umwandeln in" oder mit "> " am Anfang einer Überschrift. Backspace am Anfang macht wieder eine
   normale Überschrift daraus. Markdown- und HTML-Export behalten die Stufe.
+- Blocktyp-Kürzel wie in Notion: Strg/⌘+Alt+4 To-do, 5 Aufzählung, 6 nummerierte Liste,
+  7 Toggle, 8 Codeblock (0 und 1 bis 3 gab es schon). Die Kürzel-Übersicht listet sie.
 
 ### Behoben
 

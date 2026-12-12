@@ -214,6 +214,28 @@ const ToggleContent = DetailsContent.extend({
 });
 
 /**
+ * Blocktyp-Kürzel wie in Notion: Strg/⌘+Alt+4 To-do, 5 Aufzählung, 6 Nummeriert, 7 Toggle,
+ * 8 Code. 0 (Text) und 1 bis 3 (Überschriften) bringt Tiptap schon mit.
+ */
+const NotionBlockShortcuts = Extension.create({
+  name: 'notionBlockShortcuts',
+  addKeyboardShortcuts() {
+    return {
+      'Mod-Alt-4': () => this.editor.commands.toggleTaskList(),
+      'Mod-Alt-5': () => this.editor.commands.toggleBulletList(),
+      'Mod-Alt-6': () => this.editor.commands.toggleOrderedList(),
+      'Mod-Alt-7': () => {
+        const { $from } = this.editor.state.selection;
+        for (let d = $from.depth; d > 0; d--)
+          if ($from.node(d).type.name === 'details') return true;
+        return this.editor.chain().setDetails().updateAttributes('details', { open: true }).run();
+      },
+      'Mod-Alt-8': () => this.editor.commands.toggleCodeBlock(),
+    };
+  },
+});
+
+/**
  * Enter am Ende eines Toggle-Titels: in den Inhalt springen, entschieden nach dem Dokumentzustand.
  * Die Tiptap-Erweiterung prüft stattdessen, ob der Inhalt im DOM schon sichtbar ist; der wird
  * aber erst per setTimeout aufgeklappt. Auf langsamen Rechnern landete Text sonst hinter dem Toggle.
@@ -280,6 +302,7 @@ export function jotionExtensions(options: ExtensionOptions = {}): AnyExtension[]
     TaskItem.configure({ nested: true }),
     Toggle,
     ToggleEnter,
+    NotionBlockShortcuts,
     ToggleSummary,
     ToggleContent,
     Callout,

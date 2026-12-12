@@ -739,3 +739,22 @@ test('Toggle-Überschriften: per Slash und "> " in einer Überschrift, Backspace
   await expect(editor().getByText('Innen')).toBeHidden();
   await expect(editor().locator('h3')).toHaveText('Drei');
 });
+
+test('Blocktyp-Kürzel wie in Notion: Strg+Alt+4 bis 8', async () => {
+  await newTeamPage('Kürzel');
+  const k = page.keyboard;
+  await k.type('Aufgabe');
+  await k.press('Control+Alt+4');
+  await expect(editor().locator('ul[data-type="taskList"]')).toContainText('Aufgabe');
+  await k.press('Control+Alt+4');
+  await k.press('Control+Alt+5');
+  await expect(editor().locator('ul:not([data-type]) li')).toHaveText('Aufgabe');
+  await k.press('Control+Alt+6');
+  await expect(editor().locator('ol li')).toHaveText('Aufgabe');
+  await k.press('Control+Alt+6');
+  await k.press('Control+Alt+8');
+  await expect(editor().locator('pre')).toHaveText('Aufgabe');
+  await k.press('Control+Alt+8');
+  await k.press('Control+Alt+7');
+  await expect(editor().locator('.jt-toggle')).toContainText('Aufgabe');
+});
