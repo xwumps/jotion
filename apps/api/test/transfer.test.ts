@@ -3,6 +3,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   inferColumn,
+  notionRelationIds,
   parseDate,
   parseDateRange,
   parseNumber,
@@ -70,6 +71,21 @@ describe('Hilfsfunktionen', () => {
       ['Brot', '2,50'],
     ]);
     expect(parseCsv(toCsv([['a"b', 'c\nd']]))).toEqual([['a"b', 'c\nd']]);
+  });
+
+  it('Relationszellen aus Notion', () => {
+    const a = 'a'.repeat(32);
+    const b = 'b'.repeat(32);
+    expect(notionRelationIds(`Haus (https://www.notion.so/Haus-${a})`)).toEqual([a]);
+    expect(
+      notionRelationIds(
+        `Haus, groß (https://www.notion.so/Haus-${a}?pvs=21), Garten (https://www.notion.so/${b})`,
+      ),
+    ).toEqual([a, b]);
+    expect(notionRelationIds(`Haus%20${a}.md, Garten%20${b}.md`)).toEqual([a, b]);
+    expect(notionRelationIds('https://example.com')).toBeNull();
+    expect(notionRelationIds('Einfach Text')).toBeNull();
+    expect(notionRelationIds(`Haus (https://www.notion.so/Haus-${a}) https://x.de`)).toBeNull();
   });
 
   it('Zahlen wie im Notion-Export: Währung, Prozent, Tausender, deutsch', () => {
@@ -289,6 +305,75 @@ describe('Import', () => {
     const vc = await content(vok.id);
     expect(vc).toContain('Unit 3 bis Seite 40');
     expect(vc).not.toContain('Status: Done');
+  });
+
+  it('Notion-Relationen zwischen Datenbanken und auf die eigene Datenbank', async () => {
+    const id = (c: string) => c.repeat(32);
+    const link = (title: string, i: string) =>
+      `${title} (https://www.notion.so/${title.replace(/ /g, '-')}-${id(i)}?pvs=21)`;
+    const zip = zipSync({
+      [`Projekte ${id('a')}.csv`]: strToU8('Name,Ort\nHaus,Berlin\nGarten,Hamburg\n'),
+      [`Projekte ${id('a')}`]: {
+        [`Haus ${id('1')}.md`]: strToU8('# Haus\n\nOrt: Berlin'),
+        [`Garten ${id('2')}.md`]: strToU8('# Garten\n\nOrt: Hamburg'),
+      },
+      [`Aufgaben ${id('b')}.csv`]: strToU8(
+        `Name,Projekt,Parent item,Sub-items,Notiz\n` +
+          `Streichen,"${link('Haus', '1')}",,"${link('Pinsel kaufen', '4')}",https://example.com\n` +
+          `Pinsel kaufen,"${link('Haus', '1')}, ${link('Garten', '2')}","${link('Streichen', '3')}",,\n`,
+      ),
+      [`Aufgaben ${id('b')}`]: {
+        [`Streichen ${id('3')}.md`]: strToU8('# Streichen'),
+        [`Pinsel kaufen ${id('4')}.md`]: strToU8('# Pinsel kaufen'),
+      },
+    });
+    const r = await importFile(owner, Buffer.from(zip), 'Export.zip');
+    expect(r.status).toBe(201);
+    expect(r.body).toMatchObject({ databases: 2, rows: 4 });
+    const dbs = await Promise.all(
+      (r.body.rootIds as string[]).map(async (x) => (await owner.get(`/api/databases/${x}`)).body),
+    );
+    const projekte = dbs.find((d) => d.title === 'Projekte')!;
+    const aufgaben = dbs.find((d) => d.title === 'Aufgaben')!;
+    const prop = (name: string) =>
+      aufgaben.properties.find((p: { name: string }) => p.name === name) as {
+        id: string;
+        type: string;
+        config: { targetDatabaseId: string; limit: string; twoWay?: boolean };
+      };
+    expect(prop('Projekt')).toMatchObject({
+      type: 'relation',
+      config: { targetDatabaseId: projekte.id, limit: 'many' },
+    });
+    // Notion-Unterelemente: eine zweiseitige Selbst-Relation, Tabelle zeigt sie verschachtelt
+    expect(prop('Parent item')).toMatchObject({
+      type: 'relation',
+      config: { targetDatabaseId: aufgaben.id, limit: 'one', twoWay: true },
+    });
+    expect(prop('Sub-items')).toMatchObject({ type: 'relation' });
+    expect(
+      aufgaben.properties.filter((p: { name: string }) => p.name === 'Sub-items'),
+    ).toHaveLength(1);
+    expect(aufgaben.views[0].config.subItems).toEqual({ propertyId: prop('Parent item').id });
+    // Normale Links bleiben Text bzw. URL, nur Notion-Verweise werden Relationen
+    expect(prop('Notiz').type).not.toBe('relation');
+    const rows = (await owner.post(`/api/databases/${aufgaben.id}/query`, {})).body.rows as {
+      id: string;
+      title: string;
+      values: Record<string, unknown>;
+    }[];
+    const prows = (await owner.post(`/api/databases/${projekte.id}/query`, {})).body.rows as {
+      id: string;
+      title: string;
+    }[];
+    const pid = (t: string) => prows.find((x) => x.title === t)!.id;
+    const pinsel = rows.find((x) => x.title === 'Pinsel kaufen')!;
+    const streichen = rows.find((x) => x.title === 'Streichen')!;
+    expect(pinsel.values[prop('Projekt').id]).toEqual(
+      expect.arrayContaining([pid('Haus'), pid('Garten')]),
+    );
+    expect(streichen.values[prop('Projekt').id]).toEqual([pid('Haus')]);
+    expect(pinsel.values[prop('Parent item').id]).toEqual([streichen.id]);
   });
 
   it('Notion-Seite mit zwei Inline-Datenbanken: eingebettet, nicht in der Seitenleiste', async () => {
