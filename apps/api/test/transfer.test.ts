@@ -471,6 +471,51 @@ describe('Import', () => {
     expect(pinsel.values[prop('Parent item').id]).toEqual([streichen.id]);
   });
 
+  it('Flacher Notion-Export (eine Seite, alle Dateien ohne Ordner) ergibt denselben Baum', async () => {
+    const id = (n: number) => String(n).repeat(32).slice(0, 32);
+    const BOM = '\uFEFF';
+    const zip = zipSync({
+      [`Planer ${id(1)}.md`]: strToU8(
+        `# Planer\n\n[Aufgaben ](Aufgaben%20${id(2)}.csv)\n\n---\n\n[Termine](Termine%20${id(3)}.csv)`,
+      ),
+      [`Aufgaben ${id(2)}.csv`]: strToU8(`${BOM}Name,Status\nVortrag,Offen\n`),
+      [`Aufgaben ${id(2)}_all.csv`]: strToU8(`${BOM}Name,Fach,Status\nVortrag,Ethik,Offen\n`),
+      [`Termine ${id(3)}.csv`]: strToU8(`${BOM}Fach,Art\nMathe,Test\nKunst,Arbeit\n`),
+      [`Termine ${id(3)}_all.csv`]: strToU8(
+        `${BOM}Fach,Art,Datum\nMathe,Test,3. Dezember 2026\nKunst,Arbeit,4. Dezember 2026\n`,
+      ),
+      [`Vortrag ${id(4)}.md`]: strToU8('# Vortrag\n\nFach: Ethik\nStatus: Offen'),
+      [`Mathe ${id(5)}.md`]: strToU8(
+        '# Mathe\n\nArt: Test\nDatum: 3. Dezember 2026\n\n- Ableitungen',
+      ),
+      [`Kunst ${id(6)}.md`]: strToU8('# Kunst\n\nArt: Arbeit\nDatum: 4. Dezember 2026'),
+    });
+    const r = await importFile(owner, Buffer.from(zip), 'ExportBlock.zip');
+    expect(r.body).toMatchObject({ pages: 1, databases: 2, rows: 3, warnings: [] });
+    expect(r.body.rootIds).toHaveLength(1);
+    const root = r.body.rootIds[0];
+    // Keine Zeilenseiten in der Seitenleiste
+    expect((await owner.get(`/api/pages/${root}/children`)).body).toEqual([]);
+    const doc = (await owner.get(`/api/pages/${root}/content`)).body.doc as {
+      content: { type: string; attrs?: { databaseId?: string } }[];
+    };
+    expect(doc.content.map((n) => n.type)).toEqual(['database', 'horizontalRule', 'database']);
+    // Alle Spalten aus _all.csv, Zeilenseite mit Inhalt
+    const termine = (await owner.get(`/api/databases/${doc.content[2]!.attrs!.databaseId}`)).body;
+    expect(termine.properties.map((p: { name: string }) => p.name)).toEqual([
+      'Fach',
+      'Art',
+      'Datum',
+    ]);
+    const rows = (await owner.post(`/api/databases/${termine.id}/query`, {})).body.rows as {
+      id: string;
+      title: string;
+    }[];
+    const mathe = rows.find((row) => row.title === 'Mathe')!;
+    const content = (await owner.get(`/api/pages/${mathe.id}/content`)).body.doc;
+    expect(JSON.stringify(content)).toContain('Ableitungen');
+  });
+
   it('Notion-Seite mit zwei Inline-Datenbanken: eingebettet, nicht in der Seitenleiste', async () => {
     const id = (n: number) => String(n).repeat(32).slice(0, 32);
     const BOM = '﻿';
