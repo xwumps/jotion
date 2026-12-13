@@ -16,7 +16,7 @@ import {
   Underline,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 
 function Btn({
@@ -121,6 +121,45 @@ export function EditorBubbleMenu({
   const t = useTranslations('editor');
   const [linkOpen, setLinkOpen] = useState(false);
   const [url, setUrl] = useState('');
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  // Offenes Link-Feld hält die Leiste offen (der Fokus liegt dann im Feld, nicht im Editor)
+  const linkOpenRef = useRef(false);
+  linkOpenRef.current = linkOpen;
+
+  // Strg/⌘+K mit markiertem Text öffnet das Link-Feld wie in Notion (ohne Auswahl: Suche)
+  useEffect(() => {
+    if (commentOnly) return;
+    const dom = editor.view.dom;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'k')
+        return;
+      // Maßgeblich ist die sichtbare Auswahl: ProseMirror übernimmt sie nach Shift+Pfeil erst mit
+      // "selectionchange", darum danach auf Editor und Leiste warten
+      const domSel = window.getSelection();
+      const marked = domSel && !domSel.isCollapsed && dom.contains(domSel.anchorNode);
+      if (!editor.isEditable || !marked || editor.isActive('codeBlock')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      // Die Leiste erscheint verzögert (Tiptap: 250 ms); erst öffnen, wenn sie sichtbar ist
+      const started = Date.now();
+      const open = () => {
+        const { selection } = editor.state;
+        const menu = menuRef.current;
+        if (
+          selection instanceof TextSelection &&
+          !selection.empty &&
+          menu?.isConnected &&
+          menu.style.visibility === 'visible'
+        ) {
+          setUrl((editor.getAttributes('link').href as string | undefined) ?? '');
+          setLinkOpen(true);
+        } else if (Date.now() - started < 1000) requestAnimationFrame(open);
+      };
+      open();
+    };
+    dom.addEventListener('keydown', onKey);
+    return () => dom.removeEventListener('keydown', onKey);
+  }, [editor, commentOnly]);
 
   const applyLink = () => {
     const value = url.trim();
@@ -143,7 +182,10 @@ export function EditorBubbleMenu({
         // Nur bei einer Auswahl im fokussierten Editor (oder während man im Menü tippt). Beim
         // ersten Laden kann ProseMirror eine Auswahl über einen Block aufspannen, ohne dass
         // jemand etwas markiert hat; dann stand die Leiste mitten auf der Seite.
-        (commentOnly || e.isFocused || element.contains(document.activeElement)) &&
+        (commentOnly ||
+          e.isFocused ||
+          linkOpenRef.current ||
+          element.contains(document.activeElement)) &&
         !state.selection.empty &&
         // Nicht bei ausgewählten Blöcken (Bild, Rechteckauswahl) oder Tabellenzellen
         state.selection instanceof TextSelection &&
@@ -153,7 +195,10 @@ export function EditorBubbleMenu({
       }
       className="flex overflow-hidden rounded-lg border border-border bg-bg-elevated shadow-popover"
       // BubbleMenu überträgt data-Attribute nicht auf sein eigenes Element, daher per Ref
-      ref={(el) => el?.setAttribute('data-testid', 'bubble-menu')}
+      ref={(el) => {
+        menuRef.current = el;
+        el?.setAttribute('data-testid', 'bubble-menu');
+      }}
     >
       {onComment && (
         <Btn
