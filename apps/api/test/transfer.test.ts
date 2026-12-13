@@ -287,6 +287,28 @@ describe('Import', () => {
     });
   });
 
+  it('Spalten mit Namen von Mitgliedern werden Personen', async () => {
+    const csv =
+      'Name,Zuständig,Notiz\nA,Olivia Owner,Olivia Owner\nB,OWNER@test.local,etwas\nC,,\n';
+    const r = await importFile(owner, Buffer.from(csv), 'Aufgaben.csv');
+    const dbId = r.body.rootIds[0];
+    const db = (await owner.get(`/api/databases/${dbId}`)).body as {
+      properties: { id: string; name: string; type: string }[];
+    };
+    const who = db.properties.find((p) => p.name === 'Zuständig')!;
+    expect(who.type).toBe('person');
+    expect(db.properties.find((p) => p.name === 'Notiz')!.type).not.toBe('person');
+    const me = (await owner.get('/api/auth/me')).body.user as { id: string };
+    const rows = (await owner.post(`/api/databases/${dbId}/query`, {})).body.rows as {
+      title: string;
+      values: Record<string, unknown>;
+    }[];
+    const byTitle = (t: string) => rows.find((x) => x.title === t)!.values[who.id];
+    expect(byTitle('A')).toEqual([me.id]);
+    expect(byTitle('B')).toEqual([me.id]);
+    expect(byTitle('C')).toBeUndefined();
+  });
+
   it('Notion-HTML-Export wird mit klarem Hinweis abgelehnt', async () => {
     const zip = zipSync({
       'Export/Seite 0123456789abcdef0123456789abcdef.html': strToU8('<html><body>x</body></html>'),
