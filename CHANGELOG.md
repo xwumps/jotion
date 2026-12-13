@@ -10,6 +10,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Verbessert
 
+- Board: Neben dem Namen jeder Spalte stehen jetzt immer drei Punkte. Das Menü kann alle Seiten der
+  Spalte auf einmal in den Papierkorb verschieben. Das Board sieht aus wie in Notion: Kopf und
+  Spalte bilden eine farbige Fläche, Status als runde Pille mit Punkt, Knopf „Neue Seite“ in der
+  Spaltenfarbe.
+- Weichere Ecken in der ganzen App: Knöpfe, Menüs, Felder und Karten sind etwas runder.
 - Import aus Notion: Datenbanken mit Status-Spalte bekommen zusätzlich ein Board nach Status, mit
   allen drei Status-Gruppen wie in Notion. Die Spalten stehen in der Reihenfolge der Notion-Ansicht.
   Notion selbst exportiert keine Ansichten; Kalender und Board werden aus den Spalten abgeleitet.

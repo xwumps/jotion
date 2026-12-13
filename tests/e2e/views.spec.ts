@@ -275,6 +275,26 @@ test('Board: Karten-Properties, Spalte ausblenden, Gruppe anlegen, Swimlanes, ne
   await expect(page.getByTestId('swimlane').filter({ hasText: '0 – 10' })).toBeVisible();
 });
 
+test('Board: Spaltenmenü verschiebt alle Seiten der Spalte in den Papierkorb', async () => {
+  const s = await setupDb('Board-Papierkorb');
+  await openDb(s.d.id);
+  await addView('board');
+  await expect(head(s.todo.id).getByTestId('column-count')).toHaveText('2');
+  // Drei Punkte stehen immer neben dem Namen
+  await expect(head(s.todo.id).getByTestId('column-menu')).toBeVisible();
+  page.once('dialog', (d) => void d.accept());
+  await head(s.todo.id).getByTestId('column-menu').click();
+  await page.getByRole('menuitem', { name: 'Alle Seiten in den Papierkorb' }).click();
+  await expect(column(s.todo.id).getByTestId('card')).toHaveCount(0);
+  await expect(head(s.todo.id).getByTestId('column-count')).toHaveText('0');
+  // Andere Spalten bleiben, die Seiten liegen im Papierkorb
+  await expect(column(s.doing.id).getByTestId('card')).toHaveCount(1);
+  const trash = await api<{ id: string }[]>('GET', `/workspaces/${ws}/trash`);
+  expect(trash.map((x) => x.id)).toEqual(
+    expect.arrayContaining([s.rows['Einkaufen']!.id, s.rows['Steuer']!.id]),
+  );
+});
+
 test('Liste und Galerie: Layout wechseln, gruppieren, Karte öffnen', async () => {
   const s = await setupDb('Leseliste');
   await openDb(s.d.id);

@@ -22,6 +22,7 @@ import {
   type MemberDto,
   type PropertyDto,
   type RowDto,
+  type RowQueryResultDto,
   type ViewConfig,
   type ViewDto,
 } from '@jotion/shared';
@@ -35,15 +36,17 @@ import {
   Palette,
   Pencil,
   Plus,
+  Trash2,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
+import { apiPost } from '@/lib/api-client';
 import { useLoadMore } from '@/lib/use-load-more';
 import { toast } from 'sonner';
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from '../../ui/menu';
 import { OptionChip } from '../cells';
 import { formatInstant, optionsOf, optionStyle } from '../property-meta';
-import type { DatabaseActions } from '../use-database';
+import { timeZone, type DatabaseActions } from '../use-database';
 import { AUTO_SCROLL } from './calendar-view';
 import { Card, cardProperties, type CardPreview, type CardSize } from './card';
 import {
@@ -263,7 +266,7 @@ export function BoardView(props: BoardProps) {
       autoScroll={AUTO_SCROLL}
     >
       <div className="overflow-x-auto pb-4" data-testid="board">
-        <div className="flex min-w-max flex-col gap-2 pt-2">
+        <div className={cn('flex min-w-max flex-col pt-2', subBy && subProp ? 'gap-2' : 'gap-0')}>
           {/* Spaltenköpfe */}
           <div className="flex gap-3">
             {visible.map((g) => (
@@ -290,6 +293,7 @@ export function BoardView(props: BoardProps) {
                 view={view}
                 search={search}
                 colored={board.colorColumns}
+                joined={!(subBy && subProp)}
               />
             ))}
             {editable &&
@@ -359,6 +363,7 @@ export function BoardView(props: BoardProps) {
                         pending={pending}
                         activeId={active?.row.id ?? null}
                         colored={board.colorColumns}
+                        joined={!lane}
                       />
                     ))}
                   </div>
@@ -395,7 +400,26 @@ const columnTint = (color: string) =>
     ? 'color-mix(in srgb, var(--active) 45%, transparent)'
     : `color-mix(in srgb, var(--cb-${color}) 45%, transparent)`;
 
-function GroupChip({ group }: { group: GroupInfo }) {
+function GroupChip({ group, pill }: { group: GroupInfo; pill?: boolean }) {
+  if (group.optionId && pill)
+    return (
+      <span
+        className="inline-flex h-6 max-w-full min-w-0 items-center gap-1.5 rounded-full px-2.5 text-[14px] leading-6"
+        style={optionStyle(group.color ?? 'default')}
+      >
+        <span
+          className="size-2 shrink-0 rounded-full"
+          style={{
+            background:
+              group.color && group.color !== 'default'
+                ? `var(--c-${group.color})`
+                : 'var(--fg-subtle)',
+          }}
+          aria-hidden
+        />
+        <span className="truncate">{group.label}</span>
+      </span>
+    );
   if (group.optionId) return <OptionChip name={group.label} color={group.color ?? 'default'} />;
   return (
     <span
@@ -423,6 +447,7 @@ function ColumnHead({
   onRenameNoValue,
   calc,
   colored,
+  joined,
 }: {
   db: DatabaseDto;
   view: ViewDto;
@@ -437,10 +462,43 @@ function ColumnHead({
   onRenameNoValue: (label: string | null) => void;
   calc: { propertyId: string; fn: never } | null;
   colored: boolean;
+  joined: boolean;
 }) {
   const t = useTranslations('views');
   const locale = useLocale();
   const [renaming, setRenaming] = useState(false);
+  const [trashing, setTrashing] = useState(false);
+  // Alle Seiten der Gruppe (mit Filtern und Suche der Ansicht) in den Papierkorb
+  const trashGroup = async () => {
+    if (!window.confirm(t('trashGroupConfirm', { count: group.count, name: group.label }))) return;
+    setTrashing(true);
+    try {
+      const ids: string[] = [];
+      let cursor: string | null = null;
+      do {
+        const res: RowQueryResultDto = await apiPost<RowQueryResultDto>(
+          `/databases/${db.id}/query`,
+          {
+            viewId: view.id,
+            search: search || undefined,
+            cursor,
+            limit: 100,
+            timeZone: timeZone(),
+            group: group.key,
+          },
+        );
+        ids.push(...res.rows.map((r) => r.id));
+        cursor = res.nextCursor;
+      } while (cursor);
+      for (let i = 0; i < ids.length; i += 500)
+        await actions.trashRows.mutateAsync(ids.slice(i, i + 500));
+      if (ids.length) toast.success(t('trashGroupDone', { count: ids.length }));
+    } catch {
+      // Fehler meldet trashRows bereits
+    } finally {
+      setTrashing(false);
+    }
+  };
   const drag = useDraggable({
     id: `head:${group.key}`,
     data: { type: 'column-head', key: group.key },
@@ -465,7 +523,9 @@ function ColumnHead({
       }}
       style={{ width, ...(colored && group.color ? { background: columnTint(group.color) } : {}) }}
       className={cn(
-        'group/head flex h-9 shrink-0 items-center gap-1.5 rounded-md px-1.5',
+        'group/head flex h-10 shrink-0 items-center gap-1.5 px-2',
+        joined ? 'rounded-t-xl' : 'rounded-xl',
+        !(colored && group.color) && joined && 'bg-hover/40',
         drop.isOver && 'ring-2 ring-accent',
         drag.isDragging && 'opacity-50',
       )}
@@ -493,10 +553,10 @@ function ColumnHead({
             aria-label={t('renameGroup')}
           />
         ) : (
-          <GroupChip group={group} />
+          <GroupChip group={group} pill />
         )}
       </span>
-      <span className="text-[12px] text-fg-subtle" data-testid="column-count">
+      <span className="text-[13px] text-fg-subtle" data-testid="column-count">
         {group.count}
       </span>
       {calc && calcValue !== undefined && calcValue !== null && (
@@ -512,7 +572,7 @@ function ColumnHead({
             <button
               type="button"
               aria-label={t('groupMenu')}
-              className="ml-auto rounded p-0.5 text-fg-subtle opacity-0 hover:bg-hover focus:opacity-100 group-hover/head:opacity-100 touch:opacity-100"
+              className="ml-auto flex size-7 items-center justify-center rounded-full text-fg-subtle hover:bg-hover hover:text-fg"
               data-testid="column-menu"
             >
               <MoreHorizontal className="size-4" />
@@ -522,6 +582,17 @@ function ColumnHead({
             <MenuItem icon={EyeOff} onSelect={onHide}>
               {t('hideGroup')}
             </MenuItem>
+            {group.count > 0 && (
+              <MenuItem
+                icon={Trash2}
+                destructive
+                disabled={trashing}
+                onSelect={() => void trashGroup()}
+                data-testid="trash-group"
+              >
+                {t('trashGroup')}
+              </MenuItem>
+            )}
             {group.key === EMPTY_GROUP && (
               <MenuItem icon={Pencil} onSelect={() => setRenaming(true)}>
                 {t('renameGroup')}
@@ -658,6 +729,7 @@ function BoardColumn({
   pending,
   activeId,
   colored,
+  joined,
 }: BoardProps & {
   prop: PropertyDto;
   subProp: PropertyDto | null;
@@ -672,6 +744,7 @@ function BoardColumn({
   pending: Pending | null;
   activeId: string | null;
   colored: boolean;
+  joined: boolean;
 }) {
   const t = useTranslations('views');
   const sub = lane?.key ?? null;
@@ -729,7 +802,8 @@ function BoardColumn({
       ref={setNodeRef}
       style={{ width, ...(colored && group.color ? { background: columnTint(group.color) } : {}) }}
       className={cn(
-        'flex min-h-[60px] shrink-0 flex-col gap-1.5 rounded-md p-1',
+        'flex min-h-[60px] shrink-0 flex-col gap-2 p-2',
+        joined ? 'rounded-b-xl pt-0.5' : 'rounded-xl',
         colored && group.color ? '' : 'bg-hover/40',
         isOver && 'ring-2 ring-accent/60',
       )}
@@ -770,11 +844,16 @@ function BoardColumn({
         <button
           type="button"
           onClick={newCard}
-          className="flex h-8 items-center gap-1 rounded-md px-1.5 text-[14px] text-fg-subtle hover:bg-hover"
+          style={
+            colored && group.color && group.color !== 'default'
+              ? { color: `var(--c-${group.color})` }
+              : undefined
+          }
+          className="flex h-10 items-center gap-1.5 rounded-lg border border-border/70 bg-bg/40 px-2.5 text-[14px] text-fg-subtle transition-colors hover:bg-bg/80"
           data-testid="board-new-card"
         >
           <Plus className="size-4" />
-          {t('new')}
+          {t('newPage')}
         </button>
       )}
     </div>
