@@ -474,7 +474,7 @@ export class TransferService {
     const top = names[0]?.split('/')[0];
     const strip = top && names.every((n) => n.startsWith(`${top}/`)) ? top.length + 1 : 0;
     for (const [name, content] of Object.entries(all)) {
-      const clean = posix.normalize(name.slice(strip));
+      const clean = posix.normalize(zipEntryName(name).slice(strip));
       if (clean.startsWith('..') || posix.isAbsolute(clean)) continue;
       ctx.files.set(clean, content);
     }
@@ -570,7 +570,7 @@ export class TransferService {
     const resolve = (src: string) => {
       if (/^[a-z]+:/i.test(src) || src.startsWith('/')) return null;
       try {
-        return posix.normalize(posix.join(dir, decodeURIComponent(src)));
+        return posix.normalize(posix.join(dir, decodeURIComponent(src).normalize('NFC')));
       } catch {
         return null;
       }
@@ -876,7 +876,7 @@ export class TransferService {
     for (const part of raw.split(/,\s+/)) {
       let p: string;
       try {
-        p = decodeURIComponent(part.trim());
+        p = decodeURIComponent(part.trim()).normalize('NFC');
       } catch {
         return null;
       }
@@ -1170,6 +1170,23 @@ export class TransferService {
   }
 }
 
+/**
+ * Dateiname aus einer ZIP-Datei. Ohne UTF-8-Kennzeichen liest fflate Namen als Latin-1 ("KlÃ¤ren"),
+ * viele Werkzeuge setzen das Kennzeichen aber nicht. Sind die Bytes gültiges UTF-8, gilt UTF-8.
+ * Dazu NFC, weil macOS Umlaute zerlegt speichert, Links im Text aber meist zusammengesetzt sind.
+ */
+export function zipEntryName(name: string): string {
+  if (/[\u0080-\u00ff]/.test(name) && !/[^\u0000-\u00ff]/.test(name)) {
+    try {
+      const bytes = Uint8Array.from(name, (c) => c.charCodeAt(0));
+      name = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch {
+      // kein UTF-8: Latin-1 stimmt
+    }
+  }
+  return name.normalize('NFC');
+}
+
 /** Namen in einer Personen-Zelle ("Alex Beispiel, Kim") */
 function splitNames(raw: string): string[] {
   return raw
@@ -1321,7 +1338,9 @@ export function linkTargets(md: string, path: string): Set<string> {
     const href = m[1]!;
     if (/^[a-z]+:/i.test(href) || href.startsWith('/') || href.startsWith('#')) continue;
     try {
-      const p = posix.normalize(posix.join(posix.dirname(path), decodeURIComponent(href)));
+      const p = posix.normalize(
+        posix.join(posix.dirname(path), decodeURIComponent(href).normalize('NFC')),
+      );
       out.add(p.replace(/\.(md|csv)$/i, '').replace(/_all$/, ''));
     } catch {
       /* kaputter Link */

@@ -8,6 +8,7 @@ import {
   parseDateRange,
   parseNumber,
   statusGroup,
+  zipEntryName,
 } from '../src/transfer/transfer.service';
 import { parseCsv, toCsv } from '../src/transfer/csv';
 import { addMember, type Client, createTestApp, resetState, setupOwner } from './helpers';
@@ -307,6 +308,30 @@ describe('Import', () => {
     expect(byTitle('A')).toEqual([me.id]);
     expect(byTitle('B')).toEqual([me.id]);
     expect(byTitle('C')).toBeUndefined();
+  });
+
+  it('ZIP ohne UTF-8-Kennzeichen: Umlaute in Dateinamen, Anhänge werden gefunden', async () => {
+    expect(zipEntryName(Buffer.from('Klären/Fuß.png').toString('latin1'))).toBe('Klären/Fuß.png');
+    expect(zipEntryName('Kla\u0308ren')).toBe('Klären');
+    expect(zipEntryName('Caf\u00e9.md')).toBe('Café.md');
+    const zip = Buffer.from(
+      zipSync({
+        'Liste.csv': strToU8('Name,Anhang\nA,Liste/K%C3%A4se/foto.png\n'),
+        'Liste/Käse/foto.png': PNG,
+      }),
+    );
+    // Kennzeichen "Dateiname ist UTF-8" (Bit 11) in allen Kopfzeilen löschen, wie bei vielen Packern
+    for (let i = 0; i < zip.length - 4; i++) {
+      const sig = zip.readUInt32LE(i);
+      if (sig === 0x04034b50) zip.writeUInt16LE(zip.readUInt16LE(i + 6) & ~0x0800, i + 6);
+      if (sig === 0x02014b50) zip.writeUInt16LE(zip.readUInt16LE(i + 8) & ~0x0800, i + 8);
+    }
+    const r = await importFile(owner, zip, 'export.zip');
+    expect(r.status).toBe(201);
+    const db = (await owner.get(`/api/databases/${r.body.rootIds[0]}`)).body as {
+      properties: { name: string; type: string }[];
+    };
+    expect(db.properties.find((p) => p.name === 'Anhang')!.type).toBe('files');
   });
 
   it('Notion-HTML-Export wird mit klarem Hinweis abgelehnt', async () => {
