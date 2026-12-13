@@ -254,4 +254,4 @@ function CodeBlockView({ node, updateAttributes, editor }: NodeViewProps) {
 
 export const CodeBlockWithView = CodeBlockLowlight.extend({
   addNodeView: () => ReactNodeViewRenderer(CodeBlockView),
-}).configure({ lowlight, defaultLanguage: 'plaintext' });
+}).configure({ lowlight, defaultLanguage: 'plaintext', enableTabIndentation: true, tabSize: 2 });
