@@ -127,7 +127,25 @@ export const NUMBER_FORMATS = [
 ] as const;
 export type NumberFormat = (typeof NUMBER_FORMATS)[number];
 
-export const DATE_FORMATS = ['full', 'short', 'iso', 'month_day_year', 'day_month_year'] as const;
+export const DATE_FORMATS = [
+  'full',
+  'short',
+  'iso',
+  'month_day_year',
+  'day_month_year',
+  'year_month_day',
+  'relative',
+] as const;
+export type DateFormat = (typeof DATE_FORMATS)[number];
+/** Formate im Datumsmenü, in der Reihenfolge wie in Notion */
+export const DATE_FORMAT_MENU: DateFormat[] = [
+  'full',
+  'short',
+  'month_day_year',
+  'day_month_year',
+  'year_month_day',
+  'relative',
+];
 export const TIME_FORMATS = ['24h', '12h'] as const;
 
 const optionName = z.string().trim().min(1).max(100);
@@ -387,6 +405,112 @@ export const dateValueSchema = z
     }
   });
 export type DateValue = z.output<typeof dateValueSchema>;
+
+// ---------------------------------------------------------------- 1.3.6: Erinnerungen
+
+/** Wann erinnert wird, relativ zum Beginn des Datums */
+export const REMINDER_OFFSETS = [
+  'at_event',
+  '5m',
+  '10m',
+  '15m',
+  '30m',
+  '1h',
+  '2h',
+  '1d',
+  '2d',
+  '1w',
+] as const;
+export type ReminderOffset = (typeof REMINDER_OFFSETS)[number];
+/** Auswahl wie in Notion: ganztägig um 09:00, mit Uhrzeit auch Minuten und Stunden vorher */
+export const DAY_REMINDERS: ReminderOffset[] = ['at_event', '1d', '2d', '1w'];
+export const TIME_REMINDERS: ReminderOffset[] = [
+  'at_event',
+  '5m',
+  '10m',
+  '15m',
+  '30m',
+  '1h',
+  '2h',
+  '1d',
+  '2d',
+];
+/** Uhrzeit für Erinnerungen an ganzen Tagen */
+export const REMINDER_HOUR = 9;
+
+export const setReminderSchema = z
+  .object({
+    offset: z.enum(REMINDER_OFFSETS).nullable(),
+    timeZone: z.string().min(1).max(64).default('UTC'),
+  })
+  .strict();
+export type SetReminderInput = z.infer<typeof setReminderSchema>;
+export interface ReminderDto {
+  offset: ReminderOffset | null;
+}
+
+/** Abstand einer Zeitzone zu UTC in ms zu einem Zeitpunkt (Sommerzeit inklusive) */
+function zoneOffsetMs(at: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(new Date(at));
+  const n = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  const local = Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute'), n('second'));
+  return local - Math.floor(at / 1000) * 1000;
+}
+
+/** Uhrzeit an einem Kalendertag in einer Zeitzone als UTC-Zeitpunkt */
+export function zonedTime(day: string, hour: number, timeZone: string): number {
+  const [y, m, d] = day.split('-').map(Number) as [number, number, number];
+  const guess = Date.UTC(y, m - 1, d, hour);
+  const tz = safeZone(timeZone);
+  const first = guess - zoneOffsetMs(guess, tz);
+  return guess - zoneOffsetMs(first, tz);
+}
+
+/**
+ * Zeitpunkt einer Erinnerung. Ganztägig: um 09:00 am Tag bzw. Tage vorher. Mit Uhrzeit: zum
+ * Beginn bzw. Minuten oder Stunden vorher; „1 Tag“ und „2 Tage“ vorher um 09:00 wie in Notion.
+ */
+export function reminderFireAt(
+  start: string,
+  hasTime: boolean,
+  offset: ReminderOffset,
+  timeZone: string,
+): number {
+  const dayShift = { '1d': 1, '2d': 2, '1w': 7 }[offset as '1d'] ?? 0;
+  if (!hasTime || dayShift) {
+    const startMs = hasTime ? Date.parse(start) : Date.parse(`${start.slice(0, 10)}T00:00:00Z`);
+    // Kalendertag des Beginns in der Zeitzone des Nutzers
+    const day = hasTime
+      ? new Date(startMs + zoneOffsetMs(startMs, safeZone(timeZone))).toISOString().slice(0, 10)
+      : start.slice(0, 10);
+    const target = new Date(Date.parse(`${day}T00:00:00Z`) - dayShift * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    return zonedTime(target, REMINDER_HOUR, timeZone);
+  }
+  const minutes = { at_event: 0, '5m': 5, '10m': 10, '15m': 15, '30m': 30, '1h': 60, '2h': 120 }[
+    offset as '5m'
+  ];
+  return Date.parse(start) - (minutes ?? 0) * 60_000;
+}
+
+function safeZone(timeZone: string): string {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone });
+    return timeZone;
+  } catch {
+    return 'UTC';
+  }
+}
 
 /** Zeitpunkt eines Datumswerts in ms (ganztägige Daten: Mitternacht UTC). */
 export function dateValueMs(s: string, hasTime: boolean): number {

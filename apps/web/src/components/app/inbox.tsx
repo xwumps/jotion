@@ -3,13 +3,14 @@
 import type { InboxDto, NotificationDto } from '@jotion/shared';
 import { cn } from '@jotion/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AtSign, CheckCheck, Inbox, MessageSquare } from 'lucide-react';
+import { AtSign, Bell, CheckCheck, Inbox, MessageSquare } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { apiGet, apiPost } from '@/lib/api-client';
 import { pageHref, relativeTime } from '@/lib/format';
 import { qk } from '@/lib/query-keys';
+import { formatDate } from '../database/property-meta';
 import { OPEN_COMMENTS_EVENT } from '../comments/comments-panel';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 
@@ -109,7 +110,9 @@ export function InboxButton({ ws }: { ws: string }) {
                 data-type={n.type}
                 data-read={n.readAt ? 'true' : 'false'}
               >
-                {n.type === 'mention_page' || n.type === 'mention_comment' ? (
+                {n.type === 'reminder' ? (
+                  <Bell className="mt-0.5 size-4 shrink-0 text-[var(--c-red)]" />
+                ) : n.type === 'mention_page' || n.type === 'mention_comment' ? (
                   <AtSign className="mt-0.5 size-4 shrink-0 text-fg-muted" />
                 ) : (
                   <MessageSquare className="mt-0.5 size-4 shrink-0 text-fg-muted" />
@@ -124,6 +127,8 @@ export function InboxButton({ ws }: { ws: string }) {
                   {n.excerpt && (
                     <span className="mt-0.5 line-clamp-2 block text-[12px] text-fg-muted">
                       {n.excerpt}
+                      {n.date &&
+                        ` · ${formatDate({ ...n.date, end: null, timeZone: null }, locale)}`}
                     </span>
                   )}
                   <span className="mt-0.5 block text-[11px] text-fg-subtle">

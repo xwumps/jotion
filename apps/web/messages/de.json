@@ -1058,7 +1058,39 @@
       "bar": "Balken",
       "ring": "Ring"
     },
-    "pasteMismatch": "Der eingefügte Text passt nicht zu „{name}“"
+    "pasteMismatch": "Der eingefügte Text passt nicht zu „{name}“",
+    "dateFormat": "Datumsformat",
+    "dateFormats": {
+      "full": "Vollständiges Datum",
+      "short": "Kurzes Datum",
+      "iso": "ISO",
+      "month_day_year": "Monat/Tag/Jahr",
+      "day_month_year": "Tag/Monat/Jahr",
+      "year_month_day": "Jahr/Monat/Tag",
+      "relative": "Relativ"
+    },
+    "remind": "Erinnern",
+    "reminders": {
+      "none": "Keine",
+      "hint": "Erinnerungen kommen in den Posteingang und als Hinweis, solange Jotion offen ist.",
+      "day": {
+        "at_event": "Am Tag des Ereignisses (09:00)",
+        "1d": "1 Tag vorher (09:00)",
+        "2d": "2 Tage vorher (09:00)",
+        "1w": "1 Woche vorher (09:00)"
+      },
+      "time": {
+        "at_event": "Zum Zeitpunkt des Ereignisses",
+        "5m": "5 Minuten vorher",
+        "10m": "10 Minuten vorher",
+        "15m": "15 Minuten vorher",
+        "30m": "30 Minuten vorher",
+        "1h": "1 Stunde vorher",
+        "2h": "2 Stunden vorher",
+        "1d": "1 Tag vorher (09:00)",
+        "2d": "2 Tage vorher (09:00)"
+      }
+    }
   },
   "databaseCommands": {
     "database": {
@@ -1770,8 +1802,11 @@
       "mention_page": "{actor} hat dich in {page} erwähnt",
       "mention_comment": "{actor} hat dich in einem Kommentar auf {page} erwähnt",
       "reply": "{actor} hat auf {page} geantwortet",
-      "comment": "{actor} hat {page} kommentiert"
-    }
+      "comment": "{actor} hat {page} kommentiert",
+      "reminder": "Erinnerung: {page}"
+    },
+    "reminderToast": "Erinnerung: {page}",
+    "open": "Öffnen"
   },
   "comments": {
     "toggle": "Kommentare",
@@ -1945,7 +1980,11 @@
     "enterHint": "Enter legt die Seite „{title}“ an",
     "showAll": "Alle {count} anzeigen"
   },
-  "colorPicker": { "area": "Sättigung und Helligkeit", "hue": "Farbton", "hex": "Hex-Farbe" },
+  "colorPicker": {
+    "area": "Sättigung und Helligkeit",
+    "hue": "Farbton",
+    "hex": "Hex-Farbe"
+  },
   "datePicker": {
     "today": "Heute",
     "prev": "Vorheriger Monat",

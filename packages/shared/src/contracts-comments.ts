@@ -57,7 +57,13 @@ export interface PageCommentsDto {
   canComment: boolean;
 }
 
-export const NOTIFICATION_TYPES = ['mention_page', 'mention_comment', 'reply', 'comment'] as const;
+export const NOTIFICATION_TYPES = [
+  'mention_page',
+  'mention_comment',
+  'reply',
+  'comment',
+  'reminder',
+] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 export interface NotificationDto {
@@ -69,6 +75,8 @@ export interface NotificationDto {
   blockId: string | null;
   threadId: string | null;
   excerpt: string;
+  /** Erinnerung: das Datum, an das erinnert wird (excerpt = Name der Eigenschaft) */
+  date?: { start: string; hasTime: boolean } | null;
   readAt: string | null;
   createdAt: string;
 }

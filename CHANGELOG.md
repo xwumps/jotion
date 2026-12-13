@@ -13,6 +13,12 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Eigene Farben: In den Farbmenüs von Optionen und Board-Spalten gibt es unter den Notion-Farben
   „Eigene Farbe“ mit einem Farbwähler (Fläche, Farbtonregler, Hex-Feld).
 - Spaltenmenü der Tabelle: „Berechnen“ setzt Summe, Anzahl, Durchschnitt und mehr für die Spalte.
+- Erinnerungen an Datumswerte wie in Notion: Im Datumsmenü unter „Erinnern“ am Tag um 09:00, 1 oder
+  2 Tage bzw. 1 Woche vorher; mit Uhrzeit auch 5 Minuten bis 2 Stunden vorher. Jeder Nutzer stellt
+  seine eigene Erinnerung ein. Sie kommt in den Posteingang und als Hinweis in der App, bei
+  erlaubten Benachrichtigungen auch vom System, solange Jotion in einem Tab offen ist.
+- Datumsformat direkt im Datumsmenü: Vollständig, Kurz, Monat/Tag/Jahr, Tag/Monat/Jahr,
+  Jahr/Monat/Tag und Relativ („Morgen“, „In 3 Tagen“).
 
 ### Verbessert
 
@@ -24,6 +30,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Drei-Punkte-Menü wie Seiten im Seitenbaum.
 - Tablet und Handy: Die Rahmenauswahl von Blöcken startet nur noch mit Maus oder Trackpad, nicht
   mehr beim Wischen mit dem Finger.
+
+### Update-Hinweise
+
+- Eine Datenbank-Migration (Tabelle für Erinnerungen) läuft beim Update automatisch. Der Worker
+  muss laufen, damit Erinnerungen verschickt werden.
 
 ## [1.3.5] - 2026-12-13
 

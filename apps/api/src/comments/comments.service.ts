@@ -206,7 +206,13 @@ export class CommentsService {
         title: string | null;
         actor_id: string | null;
         actor_name: string | null;
-        payload: { excerpt?: string; blockId?: string | null; threadId?: string | null };
+        payload: {
+          excerpt?: string;
+          blockId?: string | null;
+          threadId?: string | null;
+          start?: string;
+          hasTime?: boolean;
+        };
         read_at: Date | null;
         created_at: Date;
       }[]
@@ -228,6 +234,7 @@ export class CommentsService {
       blockId: r.payload.blockId ?? null,
       threadId: r.payload.threadId ?? null,
       excerpt: r.payload.excerpt ?? '',
+      date: r.payload.start ? { start: r.payload.start, hasTime: !!r.payload.hasTime } : null,
       readAt: r.read_at?.toISOString() ?? null,
       createdAt: r.created_at.toISOString(),
     }));

@@ -319,6 +319,8 @@ export function useDatabaseActions(db: DatabaseDto) {
     onError,
   });
   return {
+    /** Datenbank, auf die sich die Aktionen beziehen (z. B. für Erinnerungen) */
+    databaseId: db.id,
     refreshDb: () => qc.invalidateQueries({ queryKey: ['db'] }),
     createRow,
     clickButton,

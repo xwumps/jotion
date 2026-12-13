@@ -466,7 +466,28 @@ test('Notion-Bedienung: Eigenschaften im Kalender, Optionen bearbeiten, Datum w�
   await page.getByTestId('date-start').fill('3.2.2027');
   await page.getByTestId('date-start').press('Enter');
   await expect.poll(fall).toBe('2027-02-03');
+
+  // Datumsformat und Erinnerung über die Untermenüs wie in Notion
+  await page.getByTestId('date-format').click();
+  await page.locator('[data-testid="date-format-option"][data-value="year_month_day"]').click();
+  await expect
+    .poll(async () => {
+      const db = await api('GET', `/databases/${s.d.id}`);
+      return db.properties.find((x: { id: string }) => x.id === s.date.id).config.dateFormat;
+    })
+    .toBe('year_month_day');
+  await expect(page.getByTestId('date-format')).toContainText('Jahr/Monat/Tag');
+  await page.getByTestId('date-reminder').click();
+  await expect(page.getByTestId('date-reminder-menu')).toContainText('1 Woche vorher (09:00)');
+  await page.locator('[data-testid="date-reminder-option"][data-value="1d"]').click();
+  await expect(page.getByTestId('date-reminder')).toContainText('1 Tag vorher');
+  const reminder = await api(
+    'GET',
+    `/databases/${s.d.id}/rows/${s.rows['Einkaufen']!.id}/reminders/${s.date.id}`,
+  );
+  expect(reminder.offset).toBe('1d');
   await page.keyboard.press('Escape');
+  await expect(cellOf('Einkaufen', 'Fällig')).toContainText('2027/02/03');
 
   // Eigene Auswahlliste statt Browser-Menü (Layout der Zeitleiste)
   await addView('timeline');

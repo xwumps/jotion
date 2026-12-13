@@ -8,6 +8,7 @@ import {
   isEmptyValue,
   operatorsFor,
   parsePropertyConfig,
+  reminderFireAt,
   PROPERTY_TYPES,
   PropertyValueError,
   validatePropertyValue,
@@ -248,5 +249,39 @@ describe('Filter und Ansichten', () => {
     expect(c.verticalLines).toBe(false);
     expect(c.openPagesIn).toBe('center');
     expect(viewConfigSchema.safeParse({ openPagesIn: 'popup' }).success).toBe(false);
+  });
+});
+
+describe('Erinnerungen', () => {
+  it('ganztägig um 09:00 in der Zeitzone des Nutzers, auch über die Sommerzeit', () => {
+    // Winter: Berlin = UTC+1, Sommer: UTC+2
+    expect(
+      new Date(reminderFireAt('2027-01-15', false, 'at_event', 'Europe/Berlin')).toISOString(),
+    ).toBe('2027-01-15T08:00:00.000Z');
+    expect(new Date(reminderFireAt('2027-07-15', false, '1d', 'Europe/Berlin')).toISOString()).toBe(
+      '2027-07-14T07:00:00.000Z',
+    );
+    expect(new Date(reminderFireAt('2027-07-15', false, '1w', 'UTC')).toISOString()).toBe(
+      '2027-07-08T09:00:00.000Z',
+    );
+  });
+  it('mit Uhrzeit: Minuten vorher, Tage vorher um 09:00 am Ortstag', () => {
+    const start = '2027-03-10T14:30:00.000Z';
+    expect(new Date(reminderFireAt(start, true, '15m', 'Europe/Berlin')).toISOString()).toBe(
+      '2027-03-10T14:15:00.000Z',
+    );
+    expect(new Date(reminderFireAt(start, true, 'at_event', 'Europe/Berlin')).toISOString()).toBe(
+      start,
+    );
+    // 23:30 UTC ist in Berlin schon der nächste Tag
+    expect(
+      new Date(
+        reminderFireAt('2027-03-10T23:30:00.000Z', true, '1d', 'Europe/Berlin'),
+      ).toISOString(),
+    ).toBe('2027-03-10T08:00:00.000Z');
+    // Unbekannte Zeitzone fällt auf UTC zurück
+    expect(
+      new Date(reminderFireAt('2027-01-15', false, 'at_event', 'Mars/Base')).toISOString(),
+    ).toBe('2027-01-15T09:00:00.000Z');
   });
 });

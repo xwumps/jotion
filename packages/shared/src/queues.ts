@@ -46,7 +46,13 @@ export const VOLATILE_REFRESH_INTERVAL_MS = 60 * 60 * 1000;
 export const SYSTEM_JOBS = {
   heartbeat: 'heartbeat',
   maintenance: 'maintenance',
+  reminders: 'reminders',
 } as const;
+
+/** 1.3.6: So oft prüft der Worker fällige Erinnerungen. */
+export const REMINDER_INTERVAL_MS = 60 * 1000;
+/** Erinnerungen, die länger als das überfällig sind, werden still übersprungen (z. B. neu gesetzt). */
+export const REMINDER_GRACE_MS = 6 * 60 * 60 * 1000;
 
 /** Seiten im Papierkorb werden nach so vielen Tagen endgültig gelöscht. */
 export const TRASH_RETENTION_DAYS = 30;
