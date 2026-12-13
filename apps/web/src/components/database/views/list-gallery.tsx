@@ -31,9 +31,9 @@ interface Props {
   saveConfig: (patch: Partial<ViewConfig>) => void;
 }
 
-type Layout = 'list' | 'gallery';
+type Layout = 'list' | 'gallery' | 'feed';
 
-/** Liste und Galerie: ohne Gruppierung eine Fläche, mit Gruppierung einklappbare Abschnitte. */
+/** Liste, Galerie und Feed: ohne Gruppierung eine Fläche, mit Gruppierung einklappbare Abschnitte. */
 export function ListGalleryView(props: Props & { layout: Layout }) {
   const { db, view, search, members, saveConfig } = props;
   const locale = useLocale();
@@ -88,9 +88,9 @@ function Section({
   group,
 }: Props & { layout: Layout; group: GroupInfo | null }) {
   const t = useTranslations('views');
-  const flat = useRows(db, view, search, { preview: layout === 'gallery', enabled: !group });
+  const flat = useRows(db, view, search, { preview: layout !== 'list', enabled: !group });
   const grouped = useGroupRows(db, view, search, group?.key, undefined, {
-    preview: layout === 'gallery',
+    preview: layout !== 'list',
     enabled: Boolean(group),
   });
   const q = group ? grouped : flat;
@@ -165,6 +165,75 @@ function Section({
             />
           ))}
         </div>
+        {more}
+        {add}
+      </div>
+    );
+  }
+
+  if (layout === 'feed') {
+    // Feed wie in Notion: Beiträge untereinander mit Eigenschaften und Inhaltsvorschau
+    return (
+      <div className="mx-auto flex w-full max-w-[720px] flex-col gap-3 pt-2" data-testid="feed">
+        {rows.map((row) => (
+          <article
+            key={row.id}
+            role="button"
+            tabIndex={0}
+            onClick={() => onOpenRow(row.id)}
+            onKeyDown={(e) => e.key === 'Enter' && onOpenRow(row.id)}
+            className="cursor-pointer rounded-lg border border-border bg-bg-elevated p-4 shadow-sm transition-colors hover:bg-hover"
+            data-testid="feed-item"
+            data-row={row.id}
+          >
+            <div className="flex items-center gap-2">
+              <span data-row-icon className="contents">
+                {row.icon ? (
+                  <PageIcon icon={row.icon} size={20} />
+                ) : (
+                  <FileText className="size-5 shrink-0 text-fg-subtle" />
+                )}
+              </span>
+              <h3
+                className={cn(
+                  'min-w-0 flex-1 truncate text-[16px] font-semibold',
+                  !row.title && 'text-fg-subtle',
+                )}
+              >
+                {row.title || t('untitled')}
+              </h3>
+            </div>
+            {props.length > 0 && (
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-fg-muted">
+                {props.map((p) => (
+                  <div
+                    key={p.id}
+                    className="flex max-w-[240px] items-center truncate [&_*]:text-[12px]"
+                    title={p.name}
+                  >
+                    <ValueDisplay prop={p} row={row} members={members} />
+                  </div>
+                ))}
+              </div>
+            )}
+            {row.preview?.text && (
+              <p
+                className="mt-2 line-clamp-4 whitespace-pre-line text-[14px] text-fg-muted"
+                data-testid="feed-text"
+              >
+                {row.preview.text}
+              </p>
+            )}
+            {row.preview?.image && (
+              <img
+                src={row.preview.image}
+                alt=""
+                loading="lazy"
+                className="mt-3 max-h-[320px] w-full rounded-md object-cover"
+              />
+            )}
+          </article>
+        ))}
         {more}
         {add}
       </div>

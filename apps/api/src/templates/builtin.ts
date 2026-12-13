@@ -23,7 +23,7 @@ export interface PropBlueprint {
 }
 export interface ViewBlueprint {
   name: T;
-  type: 'table' | 'board' | 'list' | 'gallery' | 'calendar' | 'timeline';
+  type: 'table' | 'board' | 'list' | 'gallery' | 'feed' | 'calendar' | 'timeline';
   groupBy?: string;
   date?: string;
   sorts?: { ref: string; direction: 'asc' | 'desc' }[];

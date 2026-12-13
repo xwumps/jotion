@@ -299,6 +299,26 @@ test('Liste und Galerie: Layout wechseln, gruppieren, Karte öffnen', async () =
   await page.keyboard.press('Escape');
 });
 
+test('Feed: Beiträge untereinander mit Eigenschaften, Klick öffnet die Seite', async () => {
+  const s = await setupDb('Neuigkeiten');
+  await openDb(s.d.id);
+  await page.getByTestId('view-settings').click();
+  await page.locator('[data-testid="layout-option"][data-layout="feed"]').click();
+  await page.keyboard.press('Escape');
+  const items = page.getByTestId('feed').getByTestId('feed-item');
+  await expect(items).toHaveCount(3);
+  // Volle Breite untereinander, nicht als Raster
+  const [a, b] = [(await items.nth(0).boundingBox())!, (await items.nth(1).boundingBox())!];
+  expect(Math.abs(a.x - b.x)).toBeLessThan(1);
+  expect(b.y).toBeGreaterThan(a.y + a.height - 1);
+  await items.filter({ hasText: 'Steuer' }).click();
+  await expect(page.getByTestId('row-peek')).toBeVisible();
+  await page.keyboard.press('Escape');
+  // Als eigene Ansicht anlegbar
+  await addView('feed');
+  await expect(page.getByTestId('feed').getByTestId('feed-item')).toHaveCount(3);
+});
+
 test('Kalender: mehrtägige Einträge, Ziehen auf einen anderen Tag, Klick zum Anlegen', async () => {
   const s = await setupDb('Termine');
   await openDb(s.d.id);
