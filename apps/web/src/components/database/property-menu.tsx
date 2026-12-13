@@ -5,6 +5,7 @@ import {
   NUMBER_DISPLAYS,
   NUMBER_FORMATS,
   OPTION_COLORS,
+  type CalculationFn,
   type CreatablePropertyType,
   type NumberConfig,
   type NumberDisplay,
@@ -17,12 +18,14 @@ import {
   ArrowLeftToLine,
   ArrowRightToLine,
   ArrowUpWideNarrow,
+  Check,
   ChevronLeft,
   ChevronRight,
   EyeOff,
   Filter,
   Pin,
   Plus,
+  Sigma,
   Trash2,
   Undo2,
 } from 'lucide-react';
@@ -109,6 +112,12 @@ export interface PropertyMenuActions {
   undoConversion: () => void;
   /** Relation, Rollup oder Formel bearbeiten */
   configure?: () => void;
+  /** Berechnung unter der Spalte (nur Tabelle) */
+  calculation?: {
+    current: CalculationFn | undefined;
+    options: CalculationFn[];
+    set: (fn: CalculationFn | null) => void;
+  };
 }
 
 /** Menü einer Spalte (Kopfzeile der Tabelle). */
@@ -124,10 +133,35 @@ export function PropertyMenu({
   actions: PropertyMenuActions;
 }) {
   const t = useTranslations('database');
-  const [page, setPage] = useState<'main' | 'type' | 'options'>('main');
+  const [page, setPage] = useState<'main' | 'type' | 'options' | 'calc'>('main');
   const [name, setName] = useState(prop.name);
   const isTitle = prop.type === 'title';
   const hasOptions = ['select', 'multi_select', 'status'].includes(prop.type);
+
+  const calc = actions.calculation;
+  if (page === 'calc' && calc)
+    return (
+      <div className="w-[240px] pb-1">
+        <Back onClick={() => setPage('main')}>{t('calc.calculate')}</Back>
+        <div className="max-h-[300px] overflow-y-auto px-1">
+          {[null, ...calc.options].map((fn) => (
+            <Item
+              key={fn ?? 'none'}
+              onClick={() => {
+                calc.set(fn);
+                setPage('main');
+              }}
+              right={
+                (calc.current ?? null) === fn ? <Check className="size-4 text-fg-muted" /> : null
+              }
+              testId={fn ? `menu-calc-${fn}` : 'menu-calc-none'}
+            >
+              {fn ? t(`calc.fn.${fn}`) : t('calc.none')}
+            </Item>
+          ))}
+        </div>
+      </div>
+    );
 
   if (page === 'type')
     return (
@@ -247,6 +281,21 @@ export function PropertyMenu({
       <Item icon={Filter} onClick={actions.filter}>
         {t('propertyMenu.filter')}
       </Item>
+      {calc && (
+        <Item
+          icon={Sigma}
+          onClick={() => setPage('calc')}
+          right={
+            <span className="flex items-center gap-1 text-[13px] text-fg-subtle">
+              {calc.current ? t(`calc.fn.${calc.current}`) : t('calc.none')}
+              <ChevronRight className="size-3.5" />
+            </span>
+          }
+          testId="property-calc"
+        >
+          {t('calc.calculate')}
+        </Item>
+      )}
       <div className="my-1 h-px bg-border" />
       <Item icon={Pin} onClick={actions.freeze}>
         {frozen ? t('propertyMenu.unfreeze') : t('propertyMenu.freeze')}

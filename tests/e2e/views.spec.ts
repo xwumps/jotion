@@ -427,6 +427,24 @@ test('Notion-Bedienung: Eigenschaften im Kalender, Optionen bearbeiten, Datum wÃ
   await page.keyboard.press('Escape');
   await expect(cellOf('Steuer', 'Art')).toContainText('Klausur');
 
+  // Eigene Farbe Ã¼ber den FarbwÃ¤hler
+  await cellOf('Steuer', 'Art').click();
+  const klausur = page.getByTestId('option').filter({ hasText: 'Klausur' });
+  await klausur.hover();
+  await klausur.locator('xpath=..').getByTestId('option-menu').click();
+  await page.getByTestId('option-custom-color').click();
+  await expect(page.getByTestId('color-picker')).toBeVisible();
+  await page.getByTestId('color-hex').fill('#12a4b6');
+  await page.getByTestId('color-hex').press('Enter');
+  await expect
+    .poll(async () => {
+      const db = await api('GET', `/databases/${s.d.id}`);
+      return db.properties.find((x: { id: string }) => x.id === fach.id).config.options[0].color;
+    })
+    .toBe('#12a4b6');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+
   // Option lÃ¶schen
   await cellOf('Einkaufen', 'Art').click();
   const test = page.getByTestId('option').filter({ hasText: 'Test' });
@@ -462,6 +480,8 @@ test('Notion-Bedienung: Eigenschaften im Kalender, Optionen bearbeiten, Datum wÃ
   await page.getByTestId('view-settings').click();
   await page.locator('[data-testid="card-property"][data-property="Art"]').click();
   await page.keyboard.press('Escape');
+  // Wochenenden sind hinterlegt
+  await expect(page.locator('[data-testid="calendar-day"][data-weekend]')).not.toHaveCount(0);
   const steuer = page.getByTestId('calendar-event').filter({ hasText: 'Steuer' });
   await expect(steuer.getByTestId('calendar-event-prop')).toContainText('Klausur');
 
@@ -472,6 +492,13 @@ test('Notion-Bedienung: Eigenschaften im Kalender, Optionen bearbeiten, Datum wÃ
   await page.getByTestId('peek-trash').click();
   await expect(page.getByTestId('row-peek')).toHaveCount(0);
   await expect(page.getByTestId('calendar-event').filter({ hasText: 'Steuer' })).toHaveCount(0);
+
+  // KÃ¼rzlich verwendet: dasselbe Drei-Punkte-MenÃ¼ wie im Seitenbaum
+  const recent = page.getByTestId('section-recent').getByTestId('section-item').first();
+  await recent.hover();
+  await recent.getByRole('button', { name: 'Weitere Aktionen' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Link kopieren' })).toBeVisible();
+  await page.keyboard.press('Escape');
 });
 
 test('Zeitleiste: Balken verschieben und Ende ziehen, Heute-Linie', async () => {

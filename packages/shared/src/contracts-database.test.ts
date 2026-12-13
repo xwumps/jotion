@@ -34,6 +34,16 @@ const bad = (prop: PropertyLike, v: unknown) =>
   expect(() => validatePropertyValue(prop, v)).toThrow(PropertyValueError);
 
 describe('Property-Konfiguration', () => {
+  it('erlaubt eigene Hex-Farben für Optionen, aber nichts anderes', () => {
+    const opt = (color: string) =>
+      parsePropertyConfig('select', { options: [{ id: OPT_A, name: 'A', color }] });
+    expect(opt('#1a2B3c')).toMatchObject({ options: [{ color: '#1a2B3c' }] });
+    expect(opt('blue')).toMatchObject({ options: [{ color: 'blue' }] });
+    expect(() => opt('#fff')).toThrow();
+    expect(() => opt('url(x)')).toThrow();
+    expect(() => opt('red; background: url(x)')).toThrow();
+  });
+
   it('ergänzt Standardwerte und lehnt Unbekanntes ab', () => {
     expect(parsePropertyConfig('number', {})).toEqual({
       format: 'number',

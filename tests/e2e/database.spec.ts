@@ -159,9 +159,17 @@ test('Filter mit Gruppe, Sortierung, Suche und Berechnung', async () => {
   await expect(cell(0, 'Name')).toHaveText(/^Käse/);
   await expect(cell(2, 'Name')).toHaveText(/^Milch/);
 
-  // Summe der Preise
-  await db().locator('[data-testid="calculation"][data-property="Preis"]').click();
-  await page.getByTestId('calc-sum').click();
+  // Ohne Berechnung keine leere Fußzeile und keine Anzahl
+  await expect(db().getByTestId('calculation')).toHaveCount(0);
+  await expect(db().getByTestId('row-count')).toHaveCount(0);
+  // Summe der Preise über das Spaltenmenü
+  await db()
+    .locator('[data-testid="column-header"][data-property="Preis"]')
+    .getByTestId('column-label')
+    .click();
+  await page.getByTestId('property-calc').click();
+  await page.getByTestId('menu-calc-sum').click();
+  await page.keyboard.press('Escape');
   await expect(db().locator('[data-testid="calculation"][data-property="Preis"]')).toContainText(
     '10,5',
   );

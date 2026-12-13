@@ -1,7 +1,8 @@
+import { optionSoft } from '@/lib/option-colors';
 import type {
   DateValue,
   NumberConfig,
-  OptionColor,
+  OptionColorValue,
   PropertyDto,
   PropertyType,
   RowDto,
@@ -55,9 +56,9 @@ export const PROPERTY_ICONS: Record<PropertyType, LucideIcon> = {
 };
 
 /** Hintergrund einer Option (Notion-Farben aus den Design-Tokens). */
-export function optionStyle(color: OptionColor | undefined): React.CSSProperties {
-  if (!color || color === 'default') return { background: 'var(--active)' };
-  return { background: `var(--cb-${color})`, color: 'var(--fg)' };
+export function optionStyle(color: string | undefined): React.CSSProperties {
+  if (!color || color === 'default') return { background: optionSoft(color) };
+  return { background: optionSoft(color), color: 'var(--fg)' };
 }
 
 const CURRENCIES: Partial<Record<NumberConfig['format'], string>> = {
@@ -145,11 +146,11 @@ export function cellValue(row: RowDto, prop: PropertyDto): unknown {
 
 export function optionsOf(
   prop: PropertyDto,
-): { id: string; name: string; color: OptionColor; group?: string }[] {
+): { id: string; name: string; color: OptionColorValue; group?: string }[] {
   return (
     (
       prop.config as {
-        options?: { id: string; name: string; color: OptionColor; group?: string }[];
+        options?: { id: string; name: string; color: OptionColorValue; group?: string }[];
       }
     ).options ?? []
   );

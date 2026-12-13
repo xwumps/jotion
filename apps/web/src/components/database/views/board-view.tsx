@@ -1,5 +1,7 @@
 'use client';
 
+import { isCustomColor, optionSoft, optionStrong } from '@/lib/option-colors';
+import { ColorPicker } from '@/components/ui/color-picker';
 import {
   DndContext,
   DragOverlay,
@@ -395,10 +397,7 @@ export function BoardView(props: BoardProps) {
 }
 
 /** Heller Spaltenhintergrund in Optionsfarbe. */
-const columnTint = (color: string) =>
-  color === 'default'
-    ? 'color-mix(in srgb, var(--active) 45%, transparent)'
-    : `color-mix(in srgb, var(--cb-${color}) 45%, transparent)`;
+const columnTint = (color: string) => `color-mix(in srgb, ${optionSoft(color)} 45%, transparent)`;
 
 function GroupChip({ group, pill }: { group: GroupInfo; pill?: boolean }) {
   if (group.optionId && pill)
@@ -410,10 +409,7 @@ function GroupChip({ group, pill }: { group: GroupInfo; pill?: boolean }) {
         <span
           className="size-2 shrink-0 rounded-full"
           style={{
-            background:
-              group.color && group.color !== 'default'
-                ? `var(--c-${group.color})`
-                : 'var(--fg-subtle)',
+            background: optionStrong(group.color),
           }}
           aria-hidden
         />
@@ -465,6 +461,7 @@ function ColumnHead({
   joined: boolean;
 }) {
   const t = useTranslations('views');
+  const tdb = useTranslations('database');
   const locale = useLocale();
   const [renaming, setRenaming] = useState(false);
   const [trashing, setTrashing] = useState(false);
@@ -511,6 +508,7 @@ function ColumnHead({
   const calcQ = useGroupCalculation(db, view, search, group.key, undefined, calc);
   const calcValue = calc ? calcQ.data?.[calc.propertyId] : undefined;
   const isDateCalc = calc && ['earliest_date', 'latest_date'].includes(calc.fn);
+  const [customColor, setCustomColor] = useState(false);
   const editOption = (patch: { name?: string; color?: string }) => {
     const options = optionsOf(prop).map((o) => (o.id === group.optionId ? { ...o, ...patch } : o));
     actions.updateProperty.mutate({ id: prop.id, config: { ...(prop.config as object), options } });
@@ -624,7 +622,31 @@ function ColumnHead({
                       style={optionStyle(c)}
                     />
                   ))}
+                  <button
+                    type="button"
+                    aria-label={tdb('optionMenu.customColor')}
+                    title={tdb('optionMenu.customColor')}
+                    aria-expanded={customColor}
+                    onClick={() => setCustomColor((v) => !v)}
+                    className={cn(
+                      'size-5 rounded border border-border',
+                      isCustomColor(group.color) && 'ring-2 ring-accent',
+                    )}
+                    style={{
+                      background: isCustomColor(group.color)
+                        ? group.color
+                        : 'conic-gradient(#d44c47, #cb912f, #448361, #337ea9, #9065b0, #c14c8a, #d44c47)',
+                    }}
+                    data-testid="group-custom-color"
+                  />
                 </div>
+                {customColor && (
+                  <ColorPicker
+                    value={isCustomColor(group.color) ? group.color : undefined}
+                    onChange={(hex) => editOption({ color: hex })}
+                    className="w-[200px] px-2 pb-2"
+                  />
+                )}
               </>
             )}
           </MenuContent>
@@ -846,7 +868,7 @@ function BoardColumn({
           onClick={newCard}
           style={
             colored && group.color && group.color !== 'default'
-              ? { color: `var(--c-${group.color})` }
+              ? { color: optionStrong(group.color) }
               : undefined
           }
           className="flex h-10 items-center gap-1.5 rounded-lg border border-border/70 bg-bg/40 px-2.5 text-[14px] text-fg-subtle transition-colors hover:bg-bg/80"

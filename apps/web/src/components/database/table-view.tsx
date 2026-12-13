@@ -214,6 +214,10 @@ export function TableView({
   }, [rows]);
 
   const cols = table.getVisibleLeafColumns();
+  const hasCalc = visible.some((p) => {
+    const fn = cfg.calculations[p.id];
+    return !!fn && calculationsFor(effectiveType(p.type, p.config)).includes(fn);
+  });
   const totalWidth = GUTTER + cols.reduce((n, c) => n + c.getSize(), 0) + 40;
   const pinnedLeft = (id: string) => {
     const c = table.getColumn(id);
@@ -321,7 +325,11 @@ export function TableView({
       )}
       <div
         ref={scrollRef}
-        className="relative overflow-auto border-t border-border"
+        className={cn(
+          'relative overflow-auto',
+          // Wie in Notion: Auswahlkästchen links neben der Tabelle statt in ihr
+          !compact && 'md:-ml-[44px]',
+        )}
         style={{ maxHeight }}
         role="grid"
         aria-rowcount={total + 1}
@@ -332,11 +340,11 @@ export function TableView({
         <div style={{ width: totalWidth, minWidth: '100%' }}>
           {/* Kopfzeile */}
           <div
-            className="sticky top-0 z-20 flex h-[34px] border-b border-border bg-bg text-[14px] text-fg-muted"
+            className="group/head sticky top-0 z-20 flex h-[34px] border-y border-border bg-bg text-[14px] text-fg-muted"
             role="row"
           >
             <div
-              className="sticky left-0 z-30 flex shrink-0 items-center justify-center bg-bg"
+              className="sticky left-0 z-30 -my-px flex shrink-0 items-center justify-end bg-bg pr-1"
               style={{ width: GUTTER }}
             >
               <input
@@ -346,7 +354,10 @@ export function TableView({
                 onChange={() =>
                   setSelected(allSelected ? new Set() : new Set(rows.map((r) => r.id)))
                 }
-                className="opacity-40 hover:opacity-100 checked:opacity-100"
+                className={cn(
+                  'opacity-0 hover:opacity-100 group-hover/head:opacity-60 touch:opacity-60',
+                  selected.size > 0 && 'opacity-100',
+                )}
               />
             </div>
             {cols.map((col) => {
@@ -406,6 +417,16 @@ export function TableView({
                           sort: (direction) =>
                             saveConfig({ sorts: [{ propertyId: prop.id, direction }] }),
                           filter: () => onFilterBy(prop.id),
+                          calculation: {
+                            current: cfg.calculations[prop.id],
+                            options: calculationsFor(effectiveType(prop.type, prop.config)),
+                            set: (fn) => {
+                              const next = { ...cfg.calculations };
+                              if (fn) next[prop.id] = fn;
+                              else delete next[prop.id];
+                              saveConfig({ calculations: next });
+                            },
+                          },
                           hide: () =>
                             saveColumns(
                               props.map((p) => p.id),
@@ -492,12 +513,16 @@ export function TableView({
                     className="absolute left-0 flex w-full border-b border-border bg-bg"
                     style={{ transform: `translateY(${item.start}px)`, height: ROW_HEIGHT }}
                   >
+                    <div
+                      className="sticky left-0 z-10 -mb-px shrink-0 self-stretch bg-bg"
+                      style={{ width: GUTTER }}
+                    />
                     {ctx.editable && (
                       <button
                         type="button"
                         onClick={() => addSubItem(line.parentId)}
                         className="flex h-full items-center gap-1.5 text-[13px] text-fg-subtle hover:text-fg"
-                        style={{ paddingLeft: GUTTER + 8 + line.depth * SUB_INDENT + 20 }}
+                        style={{ paddingLeft: 8 + line.depth * SUB_INDENT + 20 }}
                         data-testid="add-sub-item"
                       >
                         <Plus className="size-3.5" />
@@ -532,10 +557,7 @@ export function TableView({
                 >
                   <div
                     className={cn(
-                      'sticky left-0 z-10 flex shrink-0 items-center justify-end gap-0.5 pr-1',
-                      isSel
-                        ? 'bg-[var(--cb-blue)]'
-                        : 'bg-bg group-hover/row:bg-[linear-gradient(var(--hover),var(--hover))]',
+                      'sticky left-0 z-10 -mb-px flex shrink-0 items-center justify-end gap-0.5 bg-bg pr-1',
                     )}
                     style={{ width: GUTTER }}
                   >
@@ -661,49 +683,53 @@ export function TableView({
           </div>
 
           {ctx.editable && (
-            <button
-              type="button"
-              onClick={() =>
-                !actions.createRow.isPending &&
-                actions.createRow.mutate(newRowValues ? { values: newRowValues } : {})
-              }
-              aria-busy={actions.createRow.isPending || undefined}
-              className="flex h-[34px] w-full items-center gap-1.5 border-b border-border px-3 text-[14px] text-fg-subtle hover:bg-hover"
-              style={{ paddingLeft: GUTTER + 8 }}
-              data-testid="add-row"
-            >
-              <PendingIcon busy={actions.createRow.isPending} icon={Plus} className="size-4" />
-              {t('table.newRow')}
-            </button>
+            <div className="flex">
+              <div className="sticky left-0 z-10 shrink-0 bg-bg" style={{ width: GUTTER }} />
+              <button
+                type="button"
+                onClick={() =>
+                  !actions.createRow.isPending &&
+                  actions.createRow.mutate(newRowValues ? { values: newRowValues } : {})
+                }
+                aria-busy={actions.createRow.isPending || undefined}
+                className="flex h-[34px] min-w-0 flex-1 items-center gap-1.5 border-b border-border px-2 text-[14px] text-fg-subtle hover:bg-hover"
+                data-testid="add-row"
+              >
+                <PendingIcon busy={actions.createRow.isPending} icon={Plus} className="size-4" />
+                {t('table.newRow')}
+              </button>
+            </div>
           )}
 
-          {/* Berechnungen */}
-          <div className="flex h-[34px] text-[12px] text-fg-subtle" role="row">
-            <div className="sticky left-0 shrink-0 bg-bg" style={{ width: GUTTER }} />
-            {cols.map((col) => {
-              const prop = visible.find((p) => p.id === col.id)!;
-              const left = pinnedLeft(col.id);
-              return (
-                <div
-                  key={col.id}
-                  className={cn('shrink-0', left !== null && 'sticky z-10 bg-bg')}
-                  style={{ width: col.getSize(), left: left ?? undefined }}
-                >
-                  <CalculationCell
-                    prop={prop}
-                    fn={cfg.calculations[prop.id]}
-                    value={calculations[prop.id]}
-                    onChange={(fn) => {
-                      const next = { ...cfg.calculations };
-                      if (fn) next[prop.id] = fn;
-                      else delete next[prop.id];
-                      saveConfig({ calculations: next });
-                    }}
-                  />
-                </div>
-              );
-            })}
-          </div>
+          {/* Berechnungen: nur wenn eine gesetzt ist (hinzufügen über das Spaltenmenü) */}
+          {hasCalc && (
+            <div className="flex h-[34px] text-[12px] text-fg-subtle" role="row">
+              <div className="sticky left-0 shrink-0 bg-bg" style={{ width: GUTTER }} />
+              {cols.map((col) => {
+                const prop = visible.find((p) => p.id === col.id)!;
+                const left = pinnedLeft(col.id);
+                return (
+                  <div
+                    key={col.id}
+                    className={cn('shrink-0', left !== null && 'sticky z-10 bg-bg')}
+                    style={{ width: col.getSize(), left: left ?? undefined }}
+                  >
+                    <CalculationCell
+                      prop={prop}
+                      fn={cfg.calculations[prop.id]}
+                      value={calculations[prop.id]}
+                      onChange={(fn) => {
+                        const next = { ...cfg.calculations };
+                        if (fn) next[prop.id] = fn;
+                        else delete next[prop.id];
+                        saveConfig({ calculations: next });
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
         {rows.length === 0 && !loading && !compact && (
           <div
@@ -714,7 +740,7 @@ export function TableView({
           </div>
         )}
       </div>
-      {!compact && (
+      {!compact && cfg.showRowCount && (
         <div className="px-2 pt-1 text-[12px] text-fg-subtle" data-testid="row-count">
           {t('table.count', { count: total })}
         </div>

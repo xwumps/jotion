@@ -299,6 +299,7 @@ export function CalendarView({
                       label={Number(d.slice(8))}
                       outside={month && d.slice(0, 7) !== anchor.slice(0, 7)}
                       isToday={d === nowDay}
+                      weekend={[0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay())}
                       editable={editable}
                       onCreate={() => create(d)}
                       hiddenCount={
@@ -366,6 +367,7 @@ function DayCell({
   label,
   outside,
   isToday,
+  weekend,
   editable,
   onCreate,
   hiddenCount,
@@ -375,6 +377,7 @@ function DayCell({
   label: number;
   outside: boolean;
   isToday: boolean;
+  weekend: boolean;
   editable: boolean;
   onCreate: () => void;
   hiddenCount: number;
@@ -387,11 +390,14 @@ function DayCell({
       ref={setNodeRef}
       className={cn(
         'group/day relative border-r border-border last:border-r-0',
+        // Wochenenden wie in Notion leicht grau hinterlegt
+        weekend && 'bg-bg-sidebar',
         outside && 'bg-hover/40',
         isOver && 'bg-accent/10',
       )}
       data-testid="calendar-day"
       data-day={day}
+      data-weekend={weekend || undefined}
     >
       <div className="flex h-7 items-center justify-end gap-1 px-1.5">
         {editable && (

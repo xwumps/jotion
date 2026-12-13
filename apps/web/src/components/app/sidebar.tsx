@@ -16,6 +16,7 @@ import { toggleSidebar, useSidebarCollapsed } from '@/lib/sidebar-store';
 import { PageIcon } from '../page/page-icon';
 import { Tooltip } from '../ui/tooltip';
 import { InboxButton } from './inbox';
+import { PageItemMenu } from './page-item-menu';
 import { PageTreeDnd, SectionHeader, SharedSection, TreeSection } from './page-tree';
 import { QuickSearch } from './quick-search';
 import { ShortcutsDialog } from './shortcuts-dialog';
@@ -101,17 +102,26 @@ function LinkSection({
         visible.map((r) => {
           const active = pathname === pageHref(ws, r.id);
           return (
-            <Link
+            <div
               key={r.id}
-              href={pageHref(ws, r.id)}
               className={cn(
-                'jt-side-item',
+                'jt-side-item group relative pr-1',
                 active ? 'bg-active font-medium text-fg' : 'hover:bg-hover',
               )}
+              data-testid="section-item"
             >
-              <PageIcon icon={r.icon} />
-              <span className="truncate">{r.title || tc('untitled')}</span>
-            </Link>
+              <Link
+                href={pageHref(ws, r.id)}
+                className="flex min-w-0 flex-1 items-center gap-2 self-stretch outline-none"
+              >
+                <PageIcon icon={r.icon} />
+                <span className="truncate">{r.title || tc('untitled')}</span>
+              </Link>
+              {/* Dasselbe Drei-Punkte-Menü wie im Seitenbaum */}
+              <div className="flex items-center opacity-0 group-hover:opacity-100 has-[[data-state=open]]:opacity-100 touch:opacity-100">
+                <PageItemMenu ws={ws} node={r} />
+              </div>
+            </div>
           );
         })}
       {!folded && (
