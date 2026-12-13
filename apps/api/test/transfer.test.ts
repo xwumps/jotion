@@ -659,6 +659,46 @@ describe('Export', () => {
     expect(String(csv.headers['content-disposition'])).toContain('filename="Liste.csv"');
   });
 
+  it('Dateien-Eigenschaften: Dateien liegen im Export bei und kommen beim Import zurück', async () => {
+    const zip = zipSync({
+      'Ablage.md': strToU8('# Ablage\n\n[Belege](Ablage/Belege.csv)'),
+      Ablage: {
+        'Belege.csv': strToU8(
+          'Name,Anhang\nMiete,Belege/Miete/vertrag.pdf\nLeer,\nLink,https://example.com/a.pdf\n',
+        ),
+        Belege: { Miete: { 'vertrag.pdf': strToU8('%PDF-1.4 Test') } },
+      },
+    });
+    const root = (await importFile(owner, Buffer.from(zip), 'ablage.zip')).body.rootIds[0];
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/pages/${root}/export?format=markdown`,
+      headers: { cookie: owner.cookie! },
+    });
+    const files = unzipSync(new Uint8Array(res.rawPayload));
+    expect(strFromU8(files['Ablage/Belege/Miete/vertrag.pdf']!)).toBe('%PDF-1.4 Test');
+    const csv = strFromU8(files['Ablage/Belege.csv']!);
+    expect(csv).toContain('Miete,Belege/Miete/vertrag.pdf');
+    expect(csv).toContain('Link,https://example.com/a.pdf');
+
+    const again = await importFile(owner, Buffer.from(res.rawPayload), 'ablage.zip');
+    expect(again.body.warnings).toEqual([]);
+    const doc = (await owner.get(`/api/pages/${again.body.rootIds[0]}/content`)).body.doc as {
+      content: { type: string; attrs?: { databaseId?: string } }[];
+    };
+    const dbId = doc.content.find((n) => n.type === 'database')!.attrs!.databaseId!;
+    const db = (await owner.get(`/api/databases/${dbId}`)).body;
+    const prop = db.properties.find((p: { name: string }) => p.name === 'Anhang');
+    expect(prop.type).toBe('files');
+    const rows = (await owner.post(`/api/databases/${dbId}/query`, {})).body.rows;
+    const miete = rows.find((r: { title: string }) => r.title === 'Miete');
+    expect(miete.values[prop.id]).toMatchObject([{ type: 'file', name: 'vertrag.pdf' }]);
+    const link = rows.find((r: { title: string }) => r.title === 'Link');
+    expect(link.values[prop.id]).toEqual([
+      { type: 'external', url: 'https://example.com/a.pdf', name: 'a.pdf' },
+    ]);
+  });
+
   it('Eingebettete Datenbanken bleiben im Export an ihrer Stelle im Text', async () => {
     const zip = zipSync({
       'Schule.md': strToU8('# Schule\n\nVorher\n\n[Noten](Schule/Noten.csv)\n\nNachher'),

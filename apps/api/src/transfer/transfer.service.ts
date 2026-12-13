@@ -12,6 +12,7 @@ import {
   type NumberFormat,
   type PropertyDto,
   type RowDto,
+  type FileValue,
 } from '@jotion/shared';
 import { strFromU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import * as Y from 'yjs';
@@ -745,7 +746,9 @@ export class TransferService {
       const isRelation = filled.length > 0 && filled.every((v) => notionRelationIds(v));
       const inferred: ColumnType = isRelation
         ? 'text'
-        : filled.length && filled.every((v) => this.zipFiles(ctx, v, path))
+        : filled.length &&
+            filled.every((v) => this.zipFiles(ctx, v, path)) &&
+            filled.some((v) => this.zipFiles(ctx, v, path)!.some((f) => !isUrl(f)))
           ? 'files'
           : inferColumn(values);
       // Notion-Status ("Not started", "In progress", "Done") wird ein echter Status mit Gruppen
@@ -880,6 +883,11 @@ export class TransferService {
       } catch {
         return null;
       }
+      // Externe Dateien (Link statt Upload) stehen als https-Adresse in der Zelle
+      if (/^https?:\/\/\S+$/i.test(part.trim())) {
+        out.push(part.trim());
+        continue;
+      }
       if (!p || /^[a-z]+:/i.test(p) || !posix.extname(p)) return null;
       const candidates = [
         posix.normalize(posix.join(posix.dirname(csvPath), p)),
@@ -895,8 +903,19 @@ export class TransferService {
 
   private async fileValues(ctx: ImportCtx, raw: string, csvPath: string) {
     if (!raw) return null;
-    const out: { type: 'file'; fileId: string; name: string }[] = [];
+    const out: FileValue[] = [];
     for (const p of this.zipFiles(ctx, raw, csvPath) ?? []) {
+      if (isUrl(p)) {
+        let name = 'Link';
+        try {
+          const u = new URL(p);
+          name = decodeURIComponent(posix.basename(u.pathname)) || u.host;
+        } catch {
+          // Name bleibt "Link"
+        }
+        out.push({ type: 'external', url: p.slice(0, 2000), name: name.slice(0, 255) });
+        continue;
+      }
       if (!ctx.fileRefs.has(p)) {
         const name = posix.basename(p).slice(0, 255);
         try {
@@ -1031,6 +1050,7 @@ export class TransferService {
       props?: [string, string][];
     }[] = [];
     let rowPages = 0;
+    const attachments = new Map<string, string>();
     const tables: {
       id: string;
       title: string;
@@ -1043,11 +1063,36 @@ export class TransferService {
         continue;
       }
       const table = await this.databaseTable(user, p.id);
+      const dir = `${path.replace(/\.csv$/, '')}/`;
+      // Dateien-Eigenschaften wie bei Notion: Datei im Ordner der Zeile beilegen, in der CSV der
+      // relative Pfad. Der Import liest das wieder ein.
+      table.columns.forEach((col, i) => {
+        if (col.type !== 'files') return;
+        for (const { row, cells } of table.rows) {
+          const list = row.values[col.id];
+          if (!Array.isArray(list) || !list.length) continue;
+          cells[i + 1] = (list as FileValue[])
+            .map((f) => {
+              if (f.type === 'external') return f.url;
+              const base = (row.title || 'Ohne Titel').replace(/[\\/:*?"<>|]|\p{Cc}/gu, '_').trim();
+              const name = f.name.replace(/[\\/:*?"<>|]|\p{Cc}/gu, '_').trim() || 'Datei';
+              const folder = `${dir}${base.slice(0, 80) || 'Ohne Titel'}/`;
+              const ext = posix.extname(name);
+              const stem = name.slice(0, name.length - ext.length);
+              let target = `${folder}${name}`;
+              for (let n = 2; used.has(target.toLowerCase()); n++)
+                target = `${folder}${stem} (${n})${ext}`;
+              used.add(target.toLowerCase());
+              attachments.set(target, f.fileId);
+              return encodeURI(posix.relative(posix.dirname(path), target));
+            })
+            .join(', ');
+        }
+      });
       tables.push({ id: p.id, title: p.title, table });
       zip[path] = new TextEncoder().encode(
         toCsv([table.header, ...table.rows.map((r) => r.cells)]),
       );
-      const dir = `${path.replace(/\.csv$/, '')}/`;
       // Nur Zeilen laden, für die überhaupt Inhalt gespeichert ist (große Datenbanken)
       const ids = table.rows.map((r) => r.row.id);
       const [docs, updates] = await Promise.all([
@@ -1165,6 +1210,19 @@ export class TransferService {
         }
       }
     }
+    if (attachments.size) {
+      const rows = await this.prisma.client.file.findMany({
+        where: { id: { in: [...new Set(attachments.values())] }, workspaceId: root.workspaceId },
+      });
+      const byFile = new Map(rows.map((f) => [f.id, f]));
+      for (const [target, fileId] of attachments) {
+        const f = byFile.get(fileId);
+        if (!f) continue;
+        const chunks: Buffer[] = [];
+        for await (const c of await this.files.storage.get(f.storageKey)) chunks.push(c as Buffer);
+        zip[target] = new Uint8Array(Buffer.concat(chunks));
+      }
+    }
     const name = `${(root.title || 'Ohne Titel').replace(/[\\/:*?"<>|]/g, '_').slice(0, 80)}.zip`;
     return { name, data: Buffer.from(zipSync(zip, { level: 6 })) };
   }
@@ -1215,7 +1273,7 @@ export class TransferService {
       row: r,
       cells: [r.title, ...others.map((p) => csvCell(p, r, (id) => names.get(id) ?? id))],
     }));
-    return { header, rows };
+    return { header, rows, columns: others };
   }
 }
 
@@ -1420,3 +1478,5 @@ function embedDatabases(content: PmNode[], ctx: ImportCtx): PmNode[] {
     return { type: 'database', attrs: { databaseId: id } };
   });
 }
+
+const isUrl = (s: string) => /^https?:\/\//i.test(s);

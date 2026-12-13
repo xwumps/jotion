@@ -10,6 +10,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Neu
 
+- Export als Markdown oder HTML: Dateien aus Dateien-Eigenschaften liegen jetzt wie bei Notion im
+  Ordner der Zeile bei, die CSV enthält den Pfad. Ein erneuter Import hängt sie wieder an. Externe
+  Dateien (Links) bleiben als Adresse erhalten und werden beim Import auch erkannt.
 - Export als HTML: Datenbanken liegen wie bei Notion zusätzlich als HTML-Tabelle bei, die sich im
   Browser ansehen lässt. Die Titel verlinken die Zeilenseiten, Links auf die Datenbank zeigen auf
   die Tabelle. Die CSV-Datei bleibt dabei.
