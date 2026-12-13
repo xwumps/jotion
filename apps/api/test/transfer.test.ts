@@ -164,6 +164,24 @@ describe('Hilfsfunktionen', () => {
       hasTime: true,
     });
     expect(parseDate('9. Foo 2026')).toBeNull();
+    // Uhrzeiten ohne Zone gelten als Ortszeit (Notion exportiert Ortszeit), auch über die Umstellung
+    expect(parseDate('December 13, 2026 10:30 AM', 'Europe/Berlin')?.start).toBe(
+      '2026-12-13T09:30:00.000Z',
+    );
+    expect(parseDate('July 1, 2026 10:30 AM', 'Europe/Berlin')?.start).toBe(
+      '2026-07-01T08:30:00.000Z',
+    );
+    expect(parseDate('13.12.2026 10:30', 'America/New_York')?.start).toBe(
+      '2026-12-13T15:30:00.000Z',
+    );
+    // Ein Zusatz "(GMT+1)" oder ein ISO-Versatz hat Vorrang vor der Ortszeit
+    expect(parseDate('December 13, 2026 10:30 AM (GMT+1)', 'UTC')?.start).toBe(
+      '2026-12-13T09:30:00.000Z',
+    );
+    expect(parseDate('2026-12-13T10:30:00.000Z', 'Europe/Berlin')?.start).toBe(
+      '2026-12-13T10:30:00.000Z',
+    );
+    expect(parseDate('2026-12-13 10:30', 'Europe/Berlin')?.start).toBe('2026-12-13T09:30:00.000Z');
     expect(inferColumn(['8. Dezember 2026', '5. November 2026'])).toBe('date');
   });
 });

@@ -59,6 +59,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   die Datenbank statt "export.csv".
 - Import: Ein Notion-Export im HTML-Format wird mit einem klaren Hinweis abgelehnt ("Markdown &
   CSV" wählen), statt nur einzelne Tabellen ohne Seiten zu übernehmen.
+- Import aus Notion und CSV: Uhrzeiten ohne Zeitzone galten als UTC und lagen deshalb in
+  Deutschland eine oder zwei Stunden daneben. Sie gelten jetzt als Ortszeit der Instanz
+  (`JOTION_TIMEZONE`), ein Zusatz wie "(GMT+1)" oder ein ISO-Versatz hat Vorrang.
 - "Tippe / für Befehle" stand auf leeren Zeilen auch ohne Cursor, etwa nach dem Öffnen einer Seite.
   Wie in Notion erscheint der Hinweis jetzt nur, solange der Editor den Fokus hat.
 - Tabellen lassen sich jetzt wirklich gruppieren wie in Notion: Die Einstellung "Gruppieren" in den
