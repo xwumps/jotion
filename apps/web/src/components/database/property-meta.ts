@@ -1,4 +1,4 @@
-import { optionSoft } from '@/lib/option-colors';
+import { optionSoft } from '../../lib/option-colors';
 import type {
   DateValue,
   NumberConfig,
