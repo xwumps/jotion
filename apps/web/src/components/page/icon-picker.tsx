@@ -30,6 +30,9 @@ interface Props {
   onSelect: (icon: PageIconValue | null) => void;
   children: ReactNode;
   hasIcon: boolean;
+  /** Von außen öffnen, z. B. aus dem Zeilenmenü einer Tabelle */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 type Tab = 'emoji' | 'icons' | 'upload';
@@ -38,9 +41,21 @@ const ICON_COLOR_KEY = 'jotion.iconColor';
 const ICON_PAGE = 240;
 
 /** Icon-Auswahl: Emojis und Material Design Icons mit Suche, Zufall, eigenes Bild, entfernen. */
-export function IconPicker({ workspaceId, onSelect, children, hasIcon }: Props) {
+export function IconPicker({
+  workspaceId,
+  onSelect,
+  children,
+  hasIcon,
+  open: openProp,
+  onOpenChange,
+}: Props) {
   const t = useTranslations('page');
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = (o: boolean) => {
+    setOpenState(o);
+    onOpenChange?.(o);
+  };
   const [tab, setTab] = useState<Tab>('emoji');
   const [query, setQuery] = useState('');
   const [uploading, setUploading] = useState(false);

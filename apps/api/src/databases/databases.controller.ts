@@ -157,6 +157,15 @@ export class DatabasesController {
     return this.rows.create(u, id, parse(createRowSchema, body));
   }
 
+  @Post('databases/:id/rows/:rowId/duplicate')
+  duplicateRow(
+    @CurrentUser() u: AuthUser,
+    @Param('id', UUID) id: string,
+    @Param('rowId', UUID) rowId: string,
+  ) {
+    return this.rows.duplicate(u, id, rowId);
+  }
+
   @Post('databases/:id/rows/trash')
   @HttpCode(200)
   trashRows(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string, @Body() body: unknown) {

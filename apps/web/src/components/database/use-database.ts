@@ -217,6 +217,11 @@ export function useDatabaseActions(db: DatabaseDto) {
     onSuccess: refreshRows,
     onError,
   });
+  const duplicateRow = useMutation({
+    mutationFn: (rowId: string) => apiPost<RowDto>(`/databases/${db.id}/rows/${rowId}/duplicate`),
+    onSuccess: refreshRows,
+    onError,
+  });
   const moveRow = useMutation({
     mutationFn: ({ rowId, ...input }: { rowId: string; afterId?: string; beforeId?: string }) =>
       apiPost<RowDto>(`/databases/${db.id}/rows/${rowId}/move`, input),
@@ -326,6 +331,7 @@ export function useDatabaseActions(db: DatabaseDto) {
     clickButton,
     updateRow,
     trashRows,
+    duplicateRow,
     moveRow,
     createProperty,
     updateProperty,
