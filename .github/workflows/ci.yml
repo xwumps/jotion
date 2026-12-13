@@ -14,8 +14,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Release-PRs ändern nur Versionsnummern und CHANGELOG; der Code ist derselbe wie auf main
+  # und dort schon geprüft. Dann entfallen die langen Checks. Jede andere Änderung prüft alles.
+  scope:
+    name: Nur Version und CHANGELOG?
+    runs-on: ubuntu-latest
+    outputs:
+      release_only: ${{ steps.diff.outputs.release_only }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          only=false
+          if [ "$EVENT" = pull_request ]; then
+            files=$(git diff --name-only "$BASE...$HEAD")
+            other=$(echo "$files" | grep -vE '^(CHANGELOG\.md|package\.json|(apps|packages)/[^/]+/package\.json)$' || true)
+            # In den package.json darf sich nur die Zeile "version" ändern
+            lines=$(git diff -U0 "$BASE...$HEAD" -- '*package.json' | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' || true)
+            bad=$(echo "$lines" | grep -vE '^[+-][[:space:]]*"version": "[0-9]+\.[0-9]+\.[0-9]+",?$' | grep -v '^$' || true)
+            if [ -n "$files" ] && [ -z "$other" ] && [ -z "$bad" ]; then only=true; fi
+          fi
+          echo "release_only=$only" >> "$GITHUB_OUTPUT"
+          echo "Nur Version und CHANGELOG: $only"
+
   checks:
     name: Lint, Typecheck, Tests
+    needs: scope
+    if: needs.scope.outputs.release_only != 'true'
     runs-on: ubuntu-latest
     services:
       postgres:
