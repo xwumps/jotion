@@ -25,6 +25,7 @@ import {
   optionStyle,
   uniqueIdLabel,
 } from './property-meta';
+import { cellToText, textToValue } from './cell-clipboard';
 import { ComputedDisplay, RelationDisplay, RelationEditor } from './computed-cells';
 import type { DatabaseActions } from './use-database';
 
@@ -390,6 +391,19 @@ export function ValueEditor({
           if (cellValue(row, prop) !== null && cellValue(row, prop) !== '')
             save(prop.type === 'title' ? '' : null);
         }
+      }}
+      // Strg/⌘+C und +V auf der ausgewählten Zelle wie in Notion
+      onCopy={(e) => {
+        if (e.target !== e.currentTarget) return;
+        e.preventDefault();
+        e.clipboardData.setData('text/plain', cellToText(prop, row));
+      }}
+      onPaste={(e) => {
+        if (e.target !== e.currentTarget) return;
+        const value = textToValue(prop, e.clipboardData.getData('text/plain'));
+        e.preventDefault();
+        if (value === undefined) toast.error(t('pasteMismatch', { name: prop.name }));
+        else save(value);
       }}
       data-testid="cell"
       data-property={prop.name}
