@@ -253,4 +253,21 @@ describe('Markdown', () => {
       '<aside class="callout"><span>💡</span><div><p>a</p>\n<p>b</p></div></aside>',
     );
   });
+
+  it('Eingebettete Datenbanken werden zu Links auf ihre CSV-Datei', () => {
+    const content = [
+      { type: 'database', attrs: { databaseId: 'db1' } },
+      { type: 'horizontalRule' },
+      { type: 'database', attrs: { databaseId: 'fremd' } },
+    ];
+    const opts = {
+      pageLink: (id: string) => (id === 'db1' ? { title: 'Liste', href: 'Seite/Liste.csv' } : null),
+    };
+    expect(pmToMarkdown('Seite', content, opts)).toBe(
+      '# Seite\n\n[Liste](Seite/Liste.csv)\n\n---\n',
+    );
+    expect(pmToHtml('Seite', content, opts)).toContain(
+      '<p class="page-link"><a href="Seite/Liste.csv">Liste</a></p>',
+    );
+  });
 });
