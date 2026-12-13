@@ -56,6 +56,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Behoben
 
+- Import von ZIP-Dateien ohne UTF-8-Kennzeichen (viele Packprogramme, auch neu gepackte
+  Notion-Exporte): Dateinamen mit Umlauten wurden falsch gelesen, Anhänge, Bilder und Links darauf
+  fehlten dann. Auch zerlegte Umlaute aus macOS werden jetzt erkannt.
 - Ein neuer Toggle (mit "> " oder Strg/⌘+Alt+7) klappte manchmal gleich wieder zu, wenn sofort
   weitergetippt wurde. Das Getippte landete dann unsichtbar im Inhalt.
 - HTML-Export: Inline-Formeln ($x^2$) fehlten, Text- und Hintergrundfarben gingen verloren.
