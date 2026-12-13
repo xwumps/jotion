@@ -23,6 +23,7 @@ import { ApiTokensModule } from './tokens/api-tokens.module';
 import { TransferModule } from './transfer/transfer.module';
 import { FeedbackModule } from './feedback/feedback.module';
 import { PushModule } from './push/push.module';
+import { StockModule } from './stock/stock.module';
 import { AdminModule } from './admin/admin.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
@@ -55,6 +56,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     AdminModule,
     FeedbackModule,
     PushModule,
+    StockModule,
   ],
 })
 export class AppModule {}

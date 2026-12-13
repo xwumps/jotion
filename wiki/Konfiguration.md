@@ -64,5 +64,6 @@ Mehr unter [Sicherungen](Sicherungen).
 | `JOTION_IMAGE_PREFIX`  | leer                      | `ghcr.io/xwumps/jotion` für fertige Images, leer für eigenen Build                                                                       |
 | `JOTION_VERSION`       | vom Update-Skript gesetzt | Version der Images                                                                                                                       |
 | `JOTION_UPDATE_CHECK`  | `true`                    | Admin-Bereich zeigt neue Versionen an (höchstens eine Abfrage bei GitHub pro Tag, nur wenn ein Admin den Bereich öffnet). `false` = nie. |
+| `JOTION_STOCK_IMAGES`  | `true`                    | Bildsuche für Cover über Openverse. Suchbegriffe gehen an Openverse, gewählte Bilder werden auf dem Server gespeichert. `false` = aus.   |
 | `JOTION_METRICS_TOKEN` | leer                      | Token für Prometheus-Metriken unter `/api/metrics`. Leer = Endpunkt aus.                                                                 |
 | `JOTION_BUILD_CA`      | leer                      | Zusätzliche CA für den eigenen Build hinter einem TLS-Proxy                                                                              |

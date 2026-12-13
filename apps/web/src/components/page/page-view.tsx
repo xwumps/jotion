@@ -5,14 +5,14 @@ import { cn } from '@jotion/ui';
 import { FileText, ImageIcon, SmilePlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import { coverStyle } from '@/lib/covers';
+import { useEffect, useRef } from 'react';
 import { usePage, usePageActions } from '@/lib/hooks';
 import { PageEditor, type PageEditorHandle } from '../editor/page-editor';
 import { SaveStatusProvider } from '../editor/save-status';
 import { clearLocalCopy } from '../editor/collab-client';
 import { CommentsPanel, CommentsProvider, useCommentsUi } from '../comments/comments-panel';
-import { CoverPicker } from './cover-picker';
+import { randomCover } from './cover-picker';
+import { PageCoverView } from './page-cover';
 import { IconPicker } from './icon-picker';
 import { PageIcon } from './page-icon';
 import { PageTopbar } from './page-topbar';
@@ -63,7 +63,6 @@ function PageBody({ page }: { page: PageDto }) {
   const canComment =
     !page.deletedAt && (page.level === 'full' || page.level === 'edit' || page.level === 'comment');
   const font = page.settings.font ?? 'default';
-  const [coverHover, setCoverHover] = useState(false);
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const editorRef = useRef<PageEditorHandle>(null);
 
@@ -122,36 +121,13 @@ function PageBody({ page }: { page: PageDto }) {
           )}
 
           {page.cover && (
-            <div
-              className="group relative h-[30vh] min-h-[160px] w-full"
-              style={coverStyle(page.cover)}
-              onMouseEnter={() => setCoverHover(true)}
-              onMouseLeave={() => setCoverHover(false)}
-              data-testid="page-cover"
-            >
-              {editable && (
-                <div
-                  className={cn(
-                    'absolute bottom-3 right-3 flex gap-1 transition-opacity',
-                    coverHover
-                      ? 'opacity-100'
-                      : 'opacity-0 focus-within:opacity-100 touch:opacity-100',
-                  )}
-                >
-                  <CoverPicker
-                    workspaceId={ws}
-                    onSelect={(cover) => actions.update.mutate({ id: page.id, cover })}
-                  >
-                    <button
-                      type="button"
-                      className="rounded-md bg-bg-elevated/90 px-2 py-1 text-[12px] text-fg-muted shadow-sm hover:bg-bg-elevated"
-                    >
-                      {t('changeCover')}
-                    </button>
-                  </CoverPicker>
-                </div>
-              )}
-            </div>
+            <PageCoverView
+              cover={page.cover}
+              workspaceId={ws}
+              pageTitle={page.title}
+              editable={editable}
+              onChange={(cover) => actions.update.mutate({ id: page.id, cover })}
+            />
           )}
 
           <div
@@ -210,7 +186,7 @@ function PageBody({ page }: { page: PageDto }) {
                       onClick={() =>
                         actions.update.mutate({
                           id: page.id,
-                          cover: { type: 'gradient', value: 'ocean' },
+                          cover: randomCover(),
                         })
                       }
                       className="flex items-center gap-1.5 rounded-md px-1.5 hover:bg-hover"

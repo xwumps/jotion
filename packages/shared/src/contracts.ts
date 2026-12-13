@@ -146,13 +146,93 @@ export const pageIconSchema = z.discriminatedUnion('type', [
 ]);
 export type PageIcon = z.infer<typeof pageIconSchema>;
 
-export const COVER_GRADIENTS = ['sunrise', 'ocean', 'forest', 'dusk', 'sand', 'slate'] as const;
+export const COVER_GRADIENTS = [
+  'sunrise',
+  'ocean',
+  'forest',
+  'dusk',
+  'sand',
+  'slate',
+  // 1.3.6: weitere Verläufe
+  'aurora',
+  'peach',
+  'mint',
+  'lavender',
+  'sunset',
+  'midnight',
+  'berry',
+  'lime',
+  'sky',
+  'coral',
+  'ember',
+  'glacier',
+] as const;
+/** 1.3.6: einfarbige Cover */
+export const COVER_COLORS = [
+  'red',
+  'orange',
+  'yellow',
+  'green',
+  'teal',
+  'blue',
+  'purple',
+  'pink',
+  'brown',
+  'gray',
+  'cream',
+  'black',
+] as const;
+/** 1.3.6: Muster (reines CSS, keine Bilddateien) */
+export const COVER_PATTERNS = [
+  'dots',
+  'grid',
+  'stripes',
+  'waves',
+  'checks',
+  'confetti',
+  'blueprint',
+  'linen',
+  'zigzag',
+] as const;
+/** Herkunft eines Stockbilds (Openverse), wird am Cover angezeigt */
+export const coverCreditSchema = z.object({
+  title: z.string().max(300).optional(),
+  author: z.string().max(200).optional(),
+  license: z.string().max(40).optional(),
+  url: z
+    .string()
+    .url()
+    .max(1000)
+    .refine((u) => u.startsWith('https://'), 'Nur https'),
+});
+export type CoverCredit = z.infer<typeof coverCreditSchema>;
+
+/** 1.3.6: Treffer der Stockbild-Suche (Openverse) */
+export interface StockImageDto {
+  id: string;
+  thumb: string;
+  width: number | null;
+  height: number | null;
+  credit: CoverCredit;
+}
+export interface StockSearchDto {
+  results: StockImageDto[];
+  hasMore: boolean;
+}
+export const stockSearchSchema = z.object({
+  q: z.string().trim().min(1).max(100),
+  page: z.coerce.number().int().min(1).max(20).default(1),
+});
+export const stockImportSchema = z.object({ id: uuid }).strict();
 export const pageCoverSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('gradient'), value: z.enum(COVER_GRADIENTS) }),
+  z.object({ type: z.literal('color'), value: z.enum(COVER_COLORS) }),
+  z.object({ type: z.literal('pattern'), value: z.enum(COVER_PATTERNS) }),
   z.object({
     type: z.literal('file'),
     fileId: uuid,
     positionY: z.number().min(0).max(100).default(50),
+    credit: coverCreditSchema.optional(),
   }),
 ]);
 export type PageCover = z.infer<typeof pageCoverSchema>;

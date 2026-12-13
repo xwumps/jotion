@@ -205,7 +205,28 @@
     "moveTo": "Move to …",
     "moved": "Moved",
     "redo": "Redo",
-    "nothingToRedo": "Nothing to redo"
+    "nothingToRedo": "Nothing to redo",
+    "cover": {
+      "gallery": "Gallery",
+      "upload": "Upload",
+      "images": "Images",
+      "colors": "Colors",
+      "patterns": "Patterns",
+      "uploadHint": "Or drop an image here. Images wider than 1500 pixels work best.",
+      "searchImages": "Search images…",
+      "suggestions": "Suggestions for “{title}”",
+      "defaultQuery": "nature",
+      "noImages": "No images found",
+      "more": "Load more",
+      "openverse": "Openly licensed images via Openverse. The chosen image is stored on your server, its source is shown on the cover.",
+      "change": "Change",
+      "reposition": "Reposition",
+      "download": "Download",
+      "savePosition": "Save position",
+      "cancel": "Cancel",
+      "dragHint": "Drag to reposition",
+      "source": "Source"
+    }
   },
   "home": {
     "greetingMorning": "Good morning",

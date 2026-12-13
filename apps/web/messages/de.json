@@ -205,7 +205,28 @@
     "moveTo": "Verschieben nach …",
     "moved": "Verschoben",
     "redo": "Wiederherstellen",
-    "nothingToRedo": "Nichts zum Wiederherstellen"
+    "nothingToRedo": "Nichts zum Wiederherstellen",
+    "cover": {
+      "gallery": "Galerie",
+      "upload": "Hochladen",
+      "images": "Bilder",
+      "colors": "Farben",
+      "patterns": "Muster",
+      "uploadHint": "Oder ein Bild hierher ziehen. Ideal sind Bilder, die breiter als 1500 Pixel sind.",
+      "searchImages": "Bilder suchen…",
+      "suggestions": "Vorschläge zu „{title}“",
+      "defaultQuery": "Natur",
+      "noImages": "Keine Bilder gefunden",
+      "more": "Mehr laden",
+      "openverse": "Frei lizenzierte Bilder über Openverse. Das gewählte Bild wird auf deinem Server gespeichert, die Herkunft steht am Cover.",
+      "change": "Ändern",
+      "reposition": "Neu positionieren",
+      "download": "Herunterladen",
+      "savePosition": "Position speichern",
+      "cancel": "Abbrechen",
+      "dragHint": "Zum Verschieben ziehen",
+      "source": "Quelle"
+    }
   },
   "home": {
     "greetingMorning": "Guten Morgen",

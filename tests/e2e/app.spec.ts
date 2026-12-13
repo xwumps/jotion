@@ -93,10 +93,51 @@ test('Teamseite anlegen, benennen, Icon und Cover setzen', async () => {
   await page.getByRole('button', { name: 'Cover hinzufügen' }).click();
   await expect(page.getByTestId('page-cover')).toBeVisible();
 
+  // Galerie: einfarbiges Cover und Muster
+  const cover = page.getByTestId('page-cover');
+  await cover.hover();
+  await page.getByTestId('cover-change').click();
+  await page.locator('[data-cover="color-blue"]').click();
+  await expect(cover).toHaveCSS('background-color', 'rgb(94, 159, 224)');
+  await cover.hover();
+  await page.getByTestId('cover-change').click();
+  await page.locator('[data-cover="pattern-grid"]').click();
+  await expect(cover).toHaveCSS('background-color', 'rgb(244, 248, 251)');
+  // Eigenes Bild: neu positionieren und herunterladen
+  await cover.hover();
+  await page.getByTestId('cover-change').click();
+  await page.getByTestId('cover-tab-upload').click();
+  await page.getByTestId('cover-file').setInputFiles({
+    name: 'cover.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  });
+  await expect(cover).toHaveAttribute('data-position', '50');
+  await cover.hover();
+  await expect(page.getByTestId('cover-download')).toHaveAttribute(
+    'href',
+    /\/api\/files\/.+\?download=1$/,
+  );
+  await page.getByTestId('cover-reposition').click();
+  const box = (await cover.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - 60, { steps: 5 });
+  await page.mouse.up();
+  await expect(cover).not.toHaveAttribute('data-position', '50');
+  await page.getByTestId('cover-save-position').click();
+  await expect(page.getByTestId('cover-reposition')).toBeAttached();
+  const saved = await cover.getAttribute('data-position');
+  expect(Number(saved)).toBeGreaterThan(50);
+
   await page.reload();
   await expect(page.getByTestId('page-title')).toHaveValue('Projektplan');
   await expect(page.getByTestId('page-icon')).toContainText('🚀');
   await expect(page).toHaveTitle('Projektplan | Jotion');
+  await expect(page.getByTestId('page-cover')).toHaveAttribute('data-position', saved!);
   await snap('02-page');
 });
 
