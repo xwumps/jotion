@@ -194,14 +194,16 @@ function Section({
                   <FileText className="size-5 shrink-0 text-fg-subtle" />
                 )}
               </span>
-              <h3
+              <div
+                role="heading"
+                aria-level={3}
                 className={cn(
-                  'min-w-0 flex-1 truncate text-[16px] font-semibold',
+                  'line-clamp-2 min-w-0 flex-1 break-words text-[16px] font-semibold',
                   !row.title && 'text-fg-subtle',
                 )}
               >
                 {row.title || t('untitled')}
-              </h3>
+              </div>
             </div>
             {props.length > 0 && (
               <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-fg-muted">
@@ -217,12 +219,12 @@ function Section({
               </div>
             )}
             {row.preview?.text && (
-              <p
+              <div
                 className="mt-2 line-clamp-4 whitespace-pre-line text-[14px] text-fg-muted"
                 data-testid="feed-text"
               >
                 {row.preview.text}
-              </p>
+              </div>
             )}
             {row.preview?.image && (
               <img
