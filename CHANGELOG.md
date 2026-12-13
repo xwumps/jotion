@@ -57,6 +57,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   "Erstellt von", "Zuletzt bearbeitet" und "Zuletzt bearbeitet von", gibt eindeutige IDs mit Präfix
   aus (T-1) und Formeln und Rollups als lesbaren Text (Ja/Nein, Seitentitel). Die Datei heißt wie
   die Datenbank statt "export.csv".
+- Import: Ein Notion-Export im HTML-Format wird mit einem klaren Hinweis abgelehnt ("Markdown &
+  CSV" wählen), statt nur einzelne Tabellen ohne Seiten zu übernehmen.
 - "Tippe / für Befehle" stand auf leeren Zeilen auch ohne Cursor, etwa nach dem Öffnen einer Seite.
   Wie in Notion erscheint der Hinweis jetzt nur, solange der Editor den Fokus hat.
 - Tabellen lassen sich jetzt wirklich gruppieren wie in Notion: Die Einstellung "Gruppieren" in den
