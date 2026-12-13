@@ -862,3 +862,18 @@ test('Codeblock wie in Notion: Sprache wählen, kopieren, Mermaid-Diagramm', asy
   await page.reload();
   await expect(editor().locator('[data-type="codeBlock"] code')).toHaveClass(/language-python/);
 });
+
+test('Tab im Codeblock rückt ein, Shift+Tab rückt aus', async () => {
+  await newTeamPage(`Tab ${Date.now()}`);
+  const k = page.keyboard;
+  await k.type('```js ');
+  await k.type('if (x) {');
+  await k.press('Enter');
+  await k.press('Tab');
+  await k.type('y();');
+  const code = editor().locator('[data-type="codeBlock"] code');
+  await expect(code).toHaveText('if (x) {\n  y();');
+  await expect(editor()).toBeFocused();
+  await k.press('Shift+Tab');
+  await expect(code).toHaveText('if (x) {\ny();');
+});

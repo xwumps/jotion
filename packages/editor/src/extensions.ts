@@ -334,7 +334,13 @@ export function jotionExtensions(options: ExtensionOptions = {}): AnyExtension[]
       dropcursor: { color: 'var(--accent)', width: 3 },
     }),
     Quote,
-    CodeBlockLowlight.configure({ lowlight, defaultLanguage: 'plaintext' }),
+    CodeBlockLowlight.configure({
+      lowlight,
+      defaultLanguage: 'plaintext',
+      // Tab rückt im Codeblock ein wie in Notion (sonst springt der Fokus aus dem Editor)
+      enableTabIndentation: true,
+      tabSize: 2,
+    }),
     TaskList,
     TaskItem.configure({ nested: true }),
     Toggle,

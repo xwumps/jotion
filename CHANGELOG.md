@@ -56,6 +56,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Behoben
 
+- Tab im Codeblock rückt jetzt um zwei Leerzeichen ein, Shift+Tab rückt aus (wie in Notion).
+  Vorher sprang der Fokus aus dem Editor und weiter Getipptes ging verloren.
 - Die Formatierungsleiste erschien beim ersten Öffnen mancher Seiten (etwa direkt nach einem
   Import mit zwei Datenbanken) mitten auf der Seite, ohne dass etwas markiert war. Sie erscheint
   jetzt wie in Notion nur bei einer Auswahl im Editor.
