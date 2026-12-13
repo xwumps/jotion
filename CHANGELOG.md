@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.4] - 2026-12-13
+
 ### Verbessert
 
 - Board: Neben dem Namen jeder Spalte stehen jetzt immer drei Punkte. Das Menü kann alle Seiten der
@@ -27,6 +29,12 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   nebeneinander. Daraus entstand bisher je Datei eine eigene Seite in der Seitenleiste. Jetzt wird
   wie in Notion die Seite mit ihren eingebetteten Datenbanken aufgebaut, und die Zeilenseiten
   landen in ihrer Datenbank.
+
+### Update-Hinweise
+
+- Keine Handarbeit nötig, keine Datenbank-Migration. Seiten, die mit einer älteren Version aus
+  einem Notion-Export einer einzelnen Seite importiert wurden, am besten löschen und den Export
+  erneut importieren.
 
 ## [1.3.3] - 2026-12-13
 
