@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { posix } from 'node:path';
 import { Readable } from 'node:stream';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Page } from '@jotion/db';
 import { markdownToPm, pmToHtml, pmToMarkdown } from '@jotion/editor/markdown';
 import { appendPmContent, docToJson, projectDoc, type PmNode } from '@jotion/editor/projection';
@@ -15,9 +15,11 @@ import {
 } from '@jotion/shared';
 import { strFromU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import * as Y from 'yjs';
+import type { ServerEnv } from '@jotion/shared/env';
 import { CollabService } from '../collab/collab.service';
 import { DocStore } from '../collab/doc-store';
 import { AppError } from '../common/errors';
+import { SERVER_ENV } from '../config/config.module';
 import type { AuthUser } from '../common/request-context';
 import { DatabasesService } from '../databases/databases.service';
 import { RowsService } from '../databases/rows.service';
@@ -130,25 +132,70 @@ const monthIndex = (name: string) => {
  * Datum aus ISO, deutschem Format oder Notion-Export ("November 9, 2026 3:00 PM",
  * deutsch "9. November 2026 15:00")
  */
-export function parseDate(raw: string): { start: string; hasTime: boolean } | null {
-  const v = raw
-    .trim()
-    .split(/\s+→\s+/)[0]!
-    .replace(/\s*\(.*\)$/, '');
-  let m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(v);
+/** Ortszeit (Wanduhr) in einer Zeitzone als UTC-Zeitpunkt. */
+export function wallTimeToIso(date: string, h: number, min: number, timeZone: string): string {
+  const [y, mo, d] = date.split('-').map(Number) as [number, number, number];
+  const wall = Date.UTC(y, mo - 1, d, h, min);
+  const offset = (t: number) => {
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        hourCycle: 'h23',
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: 'numeric',
+      })
+        .formatToParts(new Date(t))
+        .map((x) => [x.type, Number(x.value)]),
+    ) as Record<string, number>;
+    return Date.UTC(parts.year!, parts.month! - 1, parts.day!, parts.hour!, parts.minute!) - t;
+  };
+  let t = wall - offset(wall);
+  t = wall - offset(t);
+  return new Date(t).toISOString();
+}
+
+/**
+ * Datum aus CSV/Notion lesen. Uhrzeiten ohne Zeitzone gelten als Ortszeit in `timeZone` (Notion
+ * exportiert Ortszeit), ein Zusatz wie "(GMT+1)" oder ein ISO-Versatz hat Vorrang.
+ */
+export function parseDate(
+  raw: string,
+  timeZone = 'UTC',
+): { start: string; hasTime: boolean } | null {
+  const trimmed = raw.trim().split(/\s+→\s+/)[0]!;
+  const gmt = /\((?:GMT|UTC)\s*([+-])(\d{1,2})(?::?(\d{2}))?\)\s*$/i.exec(trimmed);
+  const v = trimmed.replace(/\s*\(.*\)$/, '');
+  const at = (date: string, h: number, min: number) => {
+    if (gmt) {
+      const off = (gmt[1] === '-' ? -1 : 1) * (Number(gmt[2]) * 60 + Number(gmt[3] ?? 0));
+      const [y, mo, d] = date.split('-').map(Number) as [number, number, number];
+      const t = Date.UTC(y, mo - 1, d, h, min) - off * 60_000;
+      return Number.isNaN(t) ? null : { start: new Date(t).toISOString(), hasTime: true };
+    }
+    const iso = wallTimeToIso(date, h, min, timeZone);
+    return iso.startsWith('Invalid') ? null : { start: iso, hasTime: true };
+  };
+  let m =
+    /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?/.exec(
+      v,
+    );
   if (m) {
     if (!m[4]) return { start: `${m[1]}-${m[2]}-${m[3]}`, hasTime: false };
-    const d = new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00Z`);
-    return Number.isNaN(d.getTime()) ? null : { start: d.toISOString(), hasTime: true };
+    if (m[6]) {
+      const d = new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00${m[6]}`);
+      return Number.isNaN(d.getTime()) ? null : { start: d.toISOString(), hasTime: true };
+    }
+    if (Number(m[4]) > 23 || Number(m[5]) > 59) return null;
+    return at(`${m[1]}-${m[2]}-${m[3]}`, Number(m[4]), Number(m[5]));
   }
   m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:,?\s+(\d{1,2}):(\d{2}))?$/.exec(v);
   if (m) {
     const date = `${m[3]}-${m[2]!.padStart(2, '0')}-${m[1]!.padStart(2, '0')}`;
     if (!m[4]) return { start: date, hasTime: false };
-    return {
-      start: new Date(`${date}T${m[4].padStart(2, '0')}:${m[5]}:00Z`).toISOString(),
-      hasTime: true,
-    };
+    return at(date, Number(m[4]), Number(m[5]));
   }
   m = /^(\d{1,2})\.\s*([A-Za-zÄäÖöÜü]+)\s+(\d{4})(?:,?\s+(\d{1,2}):(\d{2})(?:\s*Uhr)?)?$/.exec(v);
   if (m) {
@@ -156,10 +203,7 @@ export function parseDate(raw: string): { start: string; hasTime: boolean } | nu
     if (mon < 0) return null;
     const date = `${m[3]}-${String(mon + 1).padStart(2, '0')}-${m[1]!.padStart(2, '0')}`;
     if (!m[4]) return { start: date, hasTime: false };
-    return {
-      start: new Date(`${date}T${m[4].padStart(2, '0')}:${m[5]}:00Z`).toISOString(),
-      hasTime: true,
-    };
+    return at(date, Number(m[4]), Number(m[5]));
   }
   m = /^([A-Za-z]+)\s+(\d{1,2}),\s+(\d{4})(?:\s+(\d{1,2}):(\d{2})\s*(AM|PM)?)?$/i.exec(v);
   if (m) {
@@ -170,10 +214,7 @@ export function parseDate(raw: string): { start: string; hasTime: boolean } | nu
     let h = Number(m[4]) % 12;
     if (m[6]?.toUpperCase() === 'PM') h += 12;
     else if (!m[6]) h = Number(m[4]);
-    return {
-      start: new Date(`${date}T${String(h).padStart(2, '0')}:${m[5]}:00Z`).toISOString(),
-      hasTime: true,
-    };
+    return at(date, h, Number(m[5]));
   }
   return null;
 }
@@ -223,11 +264,12 @@ export function parseNumber(raw: string): { value: number; format: NumberFormat 
 /** Zeitraum aus Notion ("November 9, 2026 → November 12, 2026"): Start und Ende */
 export function parseDateRange(
   raw: string,
+  timeZone = 'UTC',
 ): { start: string; end: string | null; hasTime: boolean } | null {
   const [a, b] = raw.split(/\s+→\s+/);
-  const start = parseDate(a ?? '');
+  const start = parseDate(a ?? '', timeZone);
   if (!start) return null;
-  const end = b ? parseDate(b) : null;
+  const end = b ? parseDate(b, timeZone) : null;
   return { start: start.start, end: end?.start ?? null, hasTime: start.hasTime };
 }
 
@@ -331,7 +373,13 @@ export class TransferService {
     private readonly files: FilesService,
     private readonly store: DocStore,
     private readonly collab: CollabService,
+    @Inject(SERVER_ENV) private readonly env: ServerEnv,
   ) {}
+
+  /** Zeitzone für Uhrzeiten ohne Angabe (Notion exportiert Ortszeit). */
+  private get timeZone(): string {
+    return this.env.JOTION_TIMEZONE;
+  }
 
   // ---------------------------------------------------------------- Import
 
@@ -864,7 +912,7 @@ export class TransferService {
       case 'checkbox':
         return TRUE_WORDS.has(raw.toLowerCase());
       case 'date': {
-        const d = parseDateRange(raw);
+        const d = parseDateRange(raw, this.timeZone);
         return d ? { start: d.start, end: d.end, hasTime: d.hasTime, timeZone: null } : null;
       }
       case 'select':
