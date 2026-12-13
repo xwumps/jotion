@@ -123,3 +123,58 @@ export interface PageVersionDetailDto {
   /** Vergleich mit der vorherigen Version (älteste: mit leerem Dokument) */
   diff: BlockDiffDto[];
 }
+
+// ---------------------------------------------------------------- 1.3.6: Web Push
+
+/**
+ * Push-Dienste der Browser. Nur dorthin schickt der Server Nachrichten, damit ein Abo nicht
+ * beliebige Adressen (z. B. im eigenen Netz) aufrufen lässt.
+ */
+export const PUSH_SERVICE_HOSTS = [
+  'fcm.googleapis.com',
+  'updates.push.services.mozilla.com',
+  'web.push.apple.com',
+  '.push.apple.com',
+  '.notify.windows.com',
+] as const;
+
+export function isAllowedPushEndpoint(endpoint: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== 'https:' || url.port || url.username || url.password) return false;
+  const host = url.hostname.toLowerCase();
+  return PUSH_SERVICE_HOSTS.some((h) => (h.startsWith('.') ? host.endsWith(h) : host === h));
+}
+
+export const pushSubscriptionSchema = z
+  .object({
+    endpoint: z.string().max(2000).refine(isAllowedPushEndpoint, 'Unbekannter Push-Dienst'),
+    keys: z
+      .object({
+        p256dh: z.string().min(16).max(200),
+        auth: z.string().min(8).max(100),
+      })
+      .strip(),
+  })
+  .strip();
+export type PushSubscriptionInput = z.infer<typeof pushSubscriptionSchema>;
+
+export const pushUnsubscribeSchema = z.object({ endpoint: z.string().max(2000) }).strict();
+
+export interface PushKeyDto {
+  /** Öffentlicher VAPID-Schlüssel (base64url) für pushManager.subscribe */
+  publicKey: string;
+}
+
+/** Inhalt einer Push-Nachricht an den Service Worker */
+export interface PushMessage {
+  title: string;
+  body: string;
+  /** Relativer Pfad, der beim Antippen geöffnet wird */
+  url: string;
+  tag?: string;
+}

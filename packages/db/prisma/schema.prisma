@@ -55,16 +55,17 @@ model User {
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  sessions     Session[]
-  memberships  WorkspaceMember[]
-  favorites    Favorite[]
-  pageVisits   PageVisit[]
-  resetTokens  PasswordResetToken[] @relation("ResetTokenUser")
-  createdPages Page[]               @relation("PageCreatedBy")
-  ownedPages   Page[]               @relation("PageOwner")
-  apiTokens    ApiToken[]
-  feedback     Feedback[]
-  reminders    DateReminder[]
+  sessions          Session[]
+  memberships       WorkspaceMember[]
+  favorites         Favorite[]
+  pageVisits        PageVisit[]
+  resetTokens       PasswordResetToken[] @relation("ResetTokenUser")
+  createdPages      Page[]               @relation("PageCreatedBy")
+  ownedPages        Page[]               @relation("PageOwner")
+  apiTokens         ApiToken[]
+  feedback          Feedback[]
+  reminders         DateReminder[]
+  pushSubscriptions PushSubscription[]
 
   @@map("users")
 }
@@ -885,6 +886,22 @@ model DateReminder {
   @@unique([rowId, propertyId, userId])
   @@index([userId])
   @@map("date_reminders")
+}
+
+/// 1.3.6: Web-Push-Abo eines Geräts (Browser oder Home-Bildschirm-App)
+model PushSubscription {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  /// Adresse beim Push-Dienst des Browsers (nur bekannte Dienste erlaubt)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
 }
 
 /// Phase 10: Gespeicherter Stand einer Seite (Historie)

@@ -288,7 +288,14 @@
     "purgeAt": "Will be deleted for good on {date}",
     "restoreWorkspace": "Restore",
     "workspaceRestored": "Workspace restored",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "notifications": "Notifications",
+    "notificationsHint": "Date reminders always arrive in the inbox and as a notice while Jotion is open. With push, they also arrive when Jotion is closed.",
+    "pushOnDevice": "Push notifications on this device",
+    "pushHint": "Applies to this browser only. Turn it on separately on other devices.",
+    "pushDenied": "Notifications are blocked in the browser. Allow them in the site settings and reload the page.",
+    "pushIos": "On iPhone and iPad, push only works when Jotion is added to the Home Screen (Share › Add to Home Screen, iOS 16.4 or later). Open Jotion from there and turn push on here.",
+    "pushUnsupported": "This browser does not support push notifications. Reminders appear in the inbox."
   },
   "theme": {
     "label": "Appearance",

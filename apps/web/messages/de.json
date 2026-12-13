@@ -288,7 +288,14 @@
     "purgeAt": "Wird am {date} endgültig gelöscht",
     "restoreWorkspace": "Wiederherstellen",
     "workspaceRestored": "Workspace wiederhergestellt",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "notifications": "Benachrichtigungen",
+    "notificationsHint": "Erinnerungen an Datumswerte kommen immer in den Posteingang und als Hinweis, solange Jotion offen ist. Mit Push auch dann, wenn Jotion geschlossen ist.",
+    "pushOnDevice": "Push-Benachrichtigungen auf diesem Gerät",
+    "pushHint": "Gilt nur für diesen Browser. Auf weiteren Geräten jeweils separat einschalten.",
+    "pushDenied": "Benachrichtigungen sind im Browser blockiert. Erlaube sie in den Website-Einstellungen und lade die Seite neu.",
+    "pushIos": "Auf iPhone und iPad gibt es Push nur, wenn Jotion zum Home-Bildschirm hinzugefügt ist (Teilen › Zum Home-Bildschirm, ab iOS 16.4). Öffne Jotion dann von dort und schalte Push hier ein.",
+    "pushUnsupported": "Dieser Browser unterstützt keine Push-Benachrichtigungen. Erinnerungen erscheinen im Posteingang."
   },
   "theme": {
     "label": "Darstellung",

@@ -4,10 +4,16 @@ import type { Job } from 'bullmq';
 import type { Redis } from 'ioredis';
 import { writeHeartbeat } from '../heartbeat';
 import { runMaintenance } from './maintenance';
+import type { PushSender } from './push';
 import { runReminders } from './reminders';
 
 /** Verarbeitet Jobs der System-Queue. Weitere Queues (Sync, Automations) folgen phasenweise. */
-export function createSystemProcessor(redis: Redis, db?: PrismaClient, filesDir?: string) {
+export function createSystemProcessor(
+  redis: Redis,
+  db?: PrismaClient,
+  filesDir?: string,
+  push?: PushSender,
+) {
   return async (job: Job): Promise<unknown> => {
     switch (job.name) {
       case SYSTEM_JOBS.heartbeat:
@@ -17,7 +23,7 @@ export function createSystemProcessor(redis: Redis, db?: PrismaClient, filesDir?
         return runMaintenance(db, new Date(), { filesDir });
       case SYSTEM_JOBS.reminders:
         if (!db) throw new Error('Datenbank nicht verfügbar');
-        return runReminders(db);
+        return runReminders(db, new Date(), push);
       default:
         throw new Error(`Unbekannter Job: ${job.name}`);
     }

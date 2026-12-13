@@ -49,6 +49,7 @@ import { cellToText, textToValue } from './cell-clipboard';
 import { ComputedDisplay, RelationDisplay, RelationEditor } from './computed-cells';
 import { OptionMenu, type OptionLike } from './option-menu';
 import type { DatabaseActions } from './use-database';
+import { enablePush, pushSupported } from '../../lib/push';
 
 export interface CellContext {
   workspaceId: string;
@@ -922,9 +923,9 @@ function DateEditor({
         ]}
         current={reminder.data?.offset ?? 'none'}
         onPick={(o) => {
-          // Beim ersten Setzen nach Systembenachrichtigungen fragen (nur mit Nutzergeste möglich)
-          if (o !== 'none' && typeof Notification !== 'undefined') {
-            if (Notification.permission === 'default') void Notification.requestPermission();
+          // Beim ersten Setzen Push einschalten (Erlaubnis nur mit Nutzergeste möglich)
+          if (o !== 'none' && pushSupported() && Notification.permission === 'default') {
+            void enablePush().catch(() => undefined);
           }
           setReminder.mutate(o === 'none' ? null : (o as ReminderOffset));
         }}

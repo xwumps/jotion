@@ -18,6 +18,7 @@ import { writeHeartbeat } from './heartbeat';
 import { logger } from './logger';
 import { createComputeProcessor } from './processors/compute';
 import { createIntegrationsProcessor, createSyncEngine } from './processors/integrations';
+import { createPushSender } from './processors/push';
 import { createSystemProcessor } from './processors/system';
 import { WORKER_VERSION } from './version';
 
@@ -54,7 +55,19 @@ async function main(): Promise<void> {
 
   const systemWorker = new Worker(
     QUEUES.system,
-    createSystemProcessor(redis, prisma, env.JOTION_FILES_DIR),
+    createSystemProcessor(
+      redis,
+      prisma,
+      env.JOTION_FILES_DIR,
+      createPushSender(prisma, {
+        masterKey: env.JOTION_MASTER_KEY,
+        previousKeys: env.JOTION_MASTER_KEY_PREVIOUS,
+        // VAPID verlangt eine https-Adresse oder mailto als Kontakt
+        subject: env.JOTION_PUBLIC_URL.startsWith('https://')
+          ? env.JOTION_PUBLIC_URL
+          : `mailto:jotion@${new URL(env.JOTION_PUBLIC_URL).hostname}`,
+      }),
+    ),
     {
       connection,
       prefix: QUEUE_PREFIX,
