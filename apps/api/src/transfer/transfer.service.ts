@@ -371,6 +371,12 @@ export class TransferService {
         'Unterstützt: .md, .csv und .zip (Notion-Export)',
       );
 
+    const paths = [...ctx.files.keys()];
+    if (paths.some((p) => /\.html?$/i.test(p)) && !paths.some((p) => /\.md$/i.test(p)))
+      throw new AppError(
+        'validation_failed',
+        'Das ist ein HTML-Export. Bitte in Notion beim Exportieren "Markdown & CSV" wählen.',
+      );
     const tree = this.buildTree(ctx.files);
     if (!tree.roots.length)
       throw new AppError('validation_failed', 'Keine Markdown- oder CSV-Dateien gefunden');

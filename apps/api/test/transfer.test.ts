@@ -269,6 +269,16 @@ describe('Import', () => {
     });
   });
 
+  it('Notion-HTML-Export wird mit klarem Hinweis abgelehnt', async () => {
+    const zip = zipSync({
+      'Export/Seite 0123456789abcdef0123456789abcdef.html': strToU8('<html><body>x</body></html>'),
+      'Export/Liste 0123456789abcdef0123456789abcde0.csv': strToU8('Name\nA\n'),
+    });
+    const res = await importFile(owner, Buffer.from(zip), 'Export.zip');
+    expect(res.status).toBe(422);
+    expect(JSON.stringify(res.body)).toContain('Markdown & CSV');
+  });
+
   it('Notion-Export: Seitenbaum, Datenbank mit Zeilenseiten, Bilder, Links zwischen Seiten', async () => {
     const id = (n: number) => String(n).repeat(32).slice(0, 32);
     const zip = zipSync({
