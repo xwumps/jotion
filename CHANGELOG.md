@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.6] - 2026-12-13
+
 ### Neu
 
 - Eigene Farben: In den Farbmenüs von Optionen und Board-Spalten gibt es unter den Notion-Farben
