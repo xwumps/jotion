@@ -27,6 +27,13 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Icon bearbeiten, Eigenschaft bearbeiten, Öffnen in (Seitenvorschau, ganze Seite, neuer Tab),
   Kommentieren, Link kopieren, Duplizieren und in den Papierkorb, dazu wer zuletzt bearbeitet hat.
   Ziehen am Griff verschiebt die Zeile wie bisher.
+- Cover wie in Notion: Leiste mit „Ändern“, „Neu positionieren“ (Bild mit der Maus oder dem Finger
+  verschieben) und „Herunterladen“. Der Cover-Picker hat jetzt die Bereiche Galerie, Hochladen und
+  Bilder. In der Galerie gibt es 12 Farben, 18 Farbverläufe und 9 Muster; „Cover hinzufügen“ wählt
+  zufällig daraus.
+- Stockbilder für Cover ohne API-Key: Suche über Openverse (frei lizenzierte Bilder), Vorschläge
+  passend zum Seitentitel. Das gewählte Bild wird auf dem eigenen Server gespeichert, Urheber und
+  Lizenz stehen am Cover. Abschaltbar mit `JOTION_STOCK_IMAGES=false`.
 
 ### Verbessert
 

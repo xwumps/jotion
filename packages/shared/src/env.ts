@@ -57,6 +57,14 @@ export const serverEnvSchema = z.object({
         .map((o) => o.trim())
         .filter(Boolean),
     ),
+  /**
+   * 1.3.6: Stockbilder für Cover über Openverse (frei lizenzierte Bilder, kein API-Key).
+   * false schaltet die Suche ab, dann verlässt keine Suchanfrage den Server.
+   */
+  JOTION_STOCK_IMAGES: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
   /** Phase 3: Höchstgröße für allgemeine Datei-Uploads in MB (Bilder bleiben bei 10 MB) */
   JOTION_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(2048).default(100),
   /**
