@@ -56,6 +56,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Behoben
 
+- Die Formatierungsleiste erschien beim ersten Öffnen mancher Seiten (etwa direkt nach einem
+  Import mit zwei Datenbanken) mitten auf der Seite, ohne dass etwas markiert war. Sie erscheint
+  jetzt wie in Notion nur bei einer Auswahl im Editor.
 - Import von ZIP-Dateien ohne UTF-8-Kennzeichen (viele Packprogramme, auch neu gepackte
   Notion-Exporte): Dateinamen mit Umlauten wurden falsch gelesen, Anhänge, Bilder und Links darauf
   fehlten dann. Auch zerlegte Umlaute aus macOS werden jetzt erkannt.

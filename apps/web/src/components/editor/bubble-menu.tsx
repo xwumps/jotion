@@ -138,8 +138,12 @@ export function EditorBubbleMenu({
   return (
     <BubbleMenu
       editor={editor}
-      shouldShow={({ editor: e, state }) =>
+      shouldShow={({ editor: e, state, element }) =>
         (e.isEditable || commentOnly) &&
+        // Nur bei einer Auswahl im fokussierten Editor (oder während man im Menü tippt). Beim
+        // ersten Laden kann ProseMirror eine Auswahl über einen Block aufspannen, ohne dass
+        // jemand etwas markiert hat; dann stand die Leiste mitten auf der Seite.
+        (commentOnly || e.isFocused || element.contains(document.activeElement)) &&
         !state.selection.empty &&
         // Nicht bei ausgewählten Blöcken (Bild, Rechteckauswahl) oder Tabellenzellen
         state.selection instanceof TextSelection &&
