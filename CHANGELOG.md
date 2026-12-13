@@ -50,6 +50,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - HTML-Export: Inline-Formeln ($x^2$) fehlten, Text- und Hintergrundfarben gingen verloren.
   Außerdem stehen Checkboxen neben dem Text, Callouts haben Hintergrund, Toggle-Inhalte sind
   eingerückt und Tabellenzellen nicht mehr unnötig hoch.
+- CSV-Export einer Datenbank zeigt Personen mit Namen statt interner IDs, füllt "Erstellt am",
+  "Erstellt von", "Zuletzt bearbeitet" und "Zuletzt bearbeitet von", gibt eindeutige IDs mit Präfix
+  aus (T-1) und Formeln und Rollups als lesbaren Text (Ja/Nein, Seitentitel). Die Datei heißt wie
+  die Datenbank statt "export.csv".
 - "Tippe / für Befehle" stand auf leeren Zeilen auch ohne Cursor, etwa nach dem Öffnen einer Seite.
   Wie in Notion erscheint der Hinweis jetzt nur, solange der Editor den Fokus hat.
 - Tabellen lassen sich jetzt wirklich gruppieren wie in Notion: Die Einstellung "Gruppieren" in den

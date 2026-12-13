@@ -581,6 +581,52 @@ describe('Export', () => {
     );
     expect(csv.status).toBe(200);
     expect(String(csv.body)).toContain('Name,Menge');
+    expect(String(csv.headers['content-disposition'])).toContain('filename="Liste.csv"');
+  });
+
+  it('CSV-Export zeigt Personen, Metadaten, IDs und Formeln wie die Tabelle', async () => {
+    const db = (await owner.post(`/api/workspaces/${ws}/databases`, { scope: 'TEAM', title: 'A' }))
+      .body;
+    const P = async (body: object) =>
+      (await owner.post(`/api/databases/${db.id}/properties`, body)).body as { id: string };
+    const num = await P({ name: 'Zahl', type: 'number' });
+    const who = await P({ name: 'Wer', type: 'person' });
+    await P({ name: 'Von', type: 'created_by' });
+    await P({ name: 'ID', type: 'unique_id', config: { prefix: 'T' } });
+    await P({ name: 'Groß', type: 'formula', config: { expression: 'prop("Zahl") > 1' } });
+    await P({ name: 'Fertig', type: 'checkbox' });
+    const target = (
+      await owner.post(`/api/workspaces/${ws}/databases`, { scope: 'TEAM', title: 'B' })
+    ).body;
+    const b = (await owner.post(`/api/databases/${target.id}/rows`, { title: 'Ziel' })).body;
+    const rel = await P({ name: 'Rel', type: 'relation', config: { targetDatabaseId: target.id } });
+    const titleB = (target.properties as { id: string; type: string }[]).find(
+      (p) => p.type === 'title',
+    )!;
+    await P({
+      name: 'Liste',
+      type: 'rollup',
+      config: {
+        relationPropertyId: rel.id,
+        targetPropertyId: titleB.id,
+        aggregation: 'show_original',
+      },
+    });
+    const me = (await owner.get('/api/auth/me')).body.user as { id: string };
+    await owner.post(`/api/databases/${db.id}/rows`, {
+      title: 'Eins',
+      values: { [num.id]: 3, [who.id]: [me.id], [rel.id]: [b.id] },
+    });
+    const csv = String((await owner.get(`/api/databases/${db.id}/export.csv`)).body);
+    const [head, line] = parseCsv(csv.replace(/^\uFEFF/, ''));
+    const cell = (name: string) => line![head!.indexOf(name)];
+    expect(cell('Wer')).toBe('Olivia Owner');
+    expect(cell('Von')).toBe('Olivia Owner');
+    expect(cell('ID')).toBe('T-1');
+    expect(cell('Groß')).toBe('Ja');
+    expect(cell('Fertig')).toBe('Nein');
+    expect(cell('Rel')).toBe('Ziel');
+    expect(cell('Liste')).toBe('Ziel');
   });
 
   it('Export enthält nur sichtbare Unterseiten', async () => {
