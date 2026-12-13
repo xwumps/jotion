@@ -887,3 +887,20 @@ test('Seitenmenü zeigt die Wortzahl wie Notion', async () => {
   await expect(page.getByTestId('word-count')).toHaveText('5 Wörter');
   await page.keyboard.press('Escape');
 });
+
+test('Strg+K mit markiertem Text verlinkt ihn wie in Notion', async () => {
+  await newTeamPage(`Link ${Date.now()}`);
+  await page.keyboard.type('Zur Doku');
+  await page.keyboard.press('Shift+Home');
+  await page.keyboard.press('ControlOrMeta+k');
+  // Nicht die Schnellsuche, sondern das Link-Feld
+  await expect(page.getByTestId('quick-search-input')).toHaveCount(0);
+  await page.getByTestId('link-input').fill('example.com/doku');
+  await page.getByTestId('link-input').press('Enter');
+  await expect(editor().locator('a[href="https://example.com/doku"]')).toHaveText('Zur Doku');
+  // Ohne Auswahl bleibt Strg+K die Suche
+  await editor().press('End');
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.getByTestId('quick-search-input')).toBeVisible();
+  await page.keyboard.press('Escape');
+});
