@@ -424,7 +424,7 @@ function DatabaseBody({
           )}
           {view.type === 'board' ? (
             <BoardView {...viewProps} canEditSchema={canEditSchema} />
-          ) : view.type === 'list' || view.type === 'gallery' ? (
+          ) : view.type === 'list' || view.type === 'gallery' || view.type === 'feed' ? (
             <ListGalleryView {...viewProps} layout={view.type} />
           ) : view.type === 'calendar' ? (
             <CalendarView {...viewProps} />

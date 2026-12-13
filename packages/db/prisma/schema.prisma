@@ -394,6 +394,7 @@ enum DbViewType {
   board
   list
   gallery
+  feed
   calendar
   timeline
   chart
