@@ -61,6 +61,26 @@ const Toggle = Details.extend({
   addProseMirrorPlugins() {
     return [];
   },
+  // Tiptap öffnet einen offenen Toggle per setTimeout mit "umschalten" statt "öffnen". Kam vorher
+  // ein Update (schnelles Tippen gleich nach "> ", Sync), war er schon offen und klappte wieder zu;
+  // Getipptes landete unsichtbar im Inhalt. Danach den Zustand aus dem Dokument erneut setzen.
+  addNodeView() {
+    const parent = this.parent?.();
+    if (!parent) return null;
+    return (props) => {
+      const view = parent(props);
+      const update = view.update?.bind(view) as ((node: PmNode) => boolean) | undefined;
+      if (!update) return view;
+      let latest = props.node;
+      view.update = (node, ...rest) => {
+        const ok = (update as (...a: unknown[]) => boolean)(node, ...rest);
+        if (ok) latest = node;
+        return ok;
+      };
+      if (props.node.attrs.open) setTimeout(() => update(latest));
+      return view;
+    };
+  },
   addCommands() {
     return {
       ...this.parent?.(),

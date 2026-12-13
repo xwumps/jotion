@@ -50,6 +50,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Behoben
 
+- Ein neuer Toggle (mit "> " oder Strg/⌘+Alt+7) klappte manchmal gleich wieder zu, wenn sofort
+  weitergetippt wurde. Das Getippte landete dann unsichtbar im Inhalt.
 - HTML-Export: Inline-Formeln ($x^2$) fehlten, Text- und Hintergrundfarben gingen verloren.
   Außerdem stehen Checkboxen neben dem Text, Callouts haben Hintergrund, Toggle-Inhalte sind
   eingerückt und Tabellenzellen nicht mehr unnötig hoch.
