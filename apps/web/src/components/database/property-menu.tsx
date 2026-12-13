@@ -29,7 +29,9 @@ import {
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { OptionChip } from './cells';
-import { optionsOf, PROPERTY_ICONS } from './property-meta';
+import { OptionMenu } from './option-menu';
+import { optionsOf, optionStyle, PROPERTY_ICONS } from './property-meta';
+import { Select } from '@/components/ui/select';
 
 function Item({
   icon: Icon,
@@ -202,7 +204,7 @@ export function PropertyMenu({
       {canEditSchema && prop.type === 'number' && (
         <label className="flex h-8 items-center gap-2 px-2 text-[14px]">
           <span className="flex-1">{t('propertyMenu.numberFormat')}</span>
-          <select
+          <Select
             value={(prop.config as { format?: string }).format ?? 'number'}
             onChange={(e) => actions.updateConfig({ ...prop.config, format: e.target.value })}
             className="h-7 rounded-md border border-border bg-bg px-1 text-[13px]"
@@ -213,7 +215,7 @@ export function PropertyMenu({
                 {t(`numberFormats.${f}`)}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       )}
       {canEditSchema && prop.type === 'number' && (
@@ -311,8 +313,14 @@ function OptionsEditor({
       data-testid="options-editor"
     >
       {options.map((o, i) => (
-        <div key={o.id} className="flex items-center gap-1">
+        <div key={o.id} className="flex items-center gap-1.5">
+          <span
+            className="size-4 shrink-0 rounded-[5px] border border-[color-mix(in_srgb,var(--fg)_10%,transparent)]"
+            style={optionStyle(o.color)}
+            aria-hidden
+          />
           <input
+            key={o.name}
             defaultValue={o.name}
             onBlur={(e) =>
               e.target.value.trim() &&
@@ -322,20 +330,15 @@ function OptionsEditor({
             className="h-7 min-w-0 flex-1 rounded-md border border-border bg-bg px-1.5 text-[13px]"
             aria-label={t('propertyMenu.optionName')}
           />
-          <select
-            value={o.color}
-            onChange={(e) => update(i, { color: e.target.value as OptionColor })}
-            className="h-7 rounded-md border border-border bg-bg px-1 text-[12px]"
-            aria-label={t('propertyMenu.color')}
-          >
-            {OPTION_COLORS.map((c) => (
-              <option key={c} value={c}>
-                {t(`colors.${c}`)}
-              </option>
-            ))}
-          </select>
+          <OptionMenu
+            option={o}
+            onChange={(patch) => update(i, patch)}
+            onDelete={() => onChange(options.filter((_, j) => j !== i))}
+            canDelete={!(isStatus && options.length <= 1)}
+            className="size-7"
+          />
           {isStatus && (
-            <select
+            <Select
               value={o.group}
               onChange={(e) => update(i, { group: e.target.value })}
               className="h-7 rounded-md border border-border bg-bg px-1 text-[12px]"
@@ -346,17 +349,8 @@ function OptionsEditor({
                   {t(`statusGroups.${g}`)}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
-          <button
-            type="button"
-            disabled={isStatus && options.length <= 1}
-            onClick={() => onChange(options.filter((_, j) => j !== i))}
-            aria-label={t('propertyMenu.deleteOption')}
-            className="rounded-md p-1 text-fg-subtle hover:bg-hover disabled:opacity-30"
-          >
-            <Trash2 className="size-3.5" />
-          </button>
         </div>
       ))}
       <form
@@ -414,7 +408,7 @@ function NumberDisplaySettings({
     <>
       <label className="flex h-8 items-center gap-2 px-2 text-[14px]">
         <span className="flex-1">{t('propertyMenu.numberDisplay')}</span>
-        <select
+        <Select
           value={display}
           onChange={(e) => onChange({ display: e.target.value as NumberDisplay })}
           className={selectCls}
@@ -425,13 +419,13 @@ function NumberDisplaySettings({
               {t(`numberDisplays.${d}`)}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       {display !== 'number' && (
         <>
           <label className="flex h-8 items-center gap-2 px-2 text-[14px]">
             <span className="flex-1">{t('propertyMenu.numberColor')}</span>
-            <select
+            <Select
               value={config.displayColor ?? 'green'}
               onChange={(e) => onChange({ displayColor: e.target.value as OptionColor })}
               className={selectCls}
@@ -442,7 +436,7 @@ function NumberDisplaySettings({
                   {t(`colors.${c}`)}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="flex h-8 items-center gap-2 px-2 text-[14px]">
             <span className="flex-1">{t('propertyMenu.divideBy')}</span>

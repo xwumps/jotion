@@ -37,6 +37,7 @@ import { Switch } from '../../ui/switch';
 import type { ReactNode } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
 import { orderedProperties } from '../table-view';
+import { Select as UiSelect } from '@/components/ui/select';
 
 export const VIEW_ICONS: Record<ViewType, LucideIcon> = {
   table: Table2,
@@ -72,7 +73,7 @@ function Select({
   testId?: string;
 }) {
   return (
-    <select
+    <UiSelect
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className="h-7 max-w-[150px] rounded-md border border-border bg-bg px-1 text-[13px] outline-none focus:border-accent"
@@ -83,7 +84,7 @@ function Select({
           {o.label}
         </option>
       ))}
-    </select>
+    </UiSelect>
   );
 }
 

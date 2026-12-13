@@ -494,8 +494,9 @@ describe('Import', () => {
     expect(r.body).toMatchObject({ pages: 1, databases: 2, rows: 3, warnings: [] });
     expect(r.body.rootIds).toHaveLength(1);
     const root = r.body.rootIds[0];
-    // Keine Zeilenseiten in der Seitenleiste
-    expect((await owner.get(`/api/pages/${root}/children`)).body).toEqual([]);
+    // In der Seitenleiste nur die Datenbanken unter der Seite, keine Zeilenseiten
+    const kids = (await owner.get(`/api/pages/${root}/children`)).body as { title: string }[];
+    expect(kids.map((k) => k.title).sort()).toEqual(['Aufgaben', 'Termine']);
     const doc = (await owner.get(`/api/pages/${root}/content`)).body.doc as {
       content: { type: string; attrs?: { databaseId?: string } }[];
     };
@@ -534,7 +535,7 @@ describe('Import', () => {
     expect(board?.config.groupBy?.propertyId).toBe(status.id);
   });
 
-  it('Notion-Seite mit zwei Inline-Datenbanken: eingebettet, nicht in der Seitenleiste', async () => {
+  it('Notion-Seite mit zwei Inline-Datenbanken: eingebettet, Datenbanken unter der Seite in der Seitenleiste', async () => {
     const id = (n: number) => String(n).repeat(32).slice(0, 32);
     const BOM = '﻿';
     const long = 'Lange Aufgabe mit sehr vielen Wörtern im Titel, damit gekürzt wird';
@@ -581,12 +582,13 @@ describe('Import', () => {
     expect(r.body).toMatchObject({ pages: 1, databases: 2, rows: 6, warnings: [] });
     const root = r.body.rootIds[0];
 
-    // Seitenleiste: nur die Hauptseite, ohne Unterseiten
+    // Seitenleiste: die Hauptseite, darunter wie in Notion die beiden Datenbanken (keine Zeilen)
     const sidebar = (await owner.get(`/api/workspaces/${ws}/sidebar`)).body;
     expect(sidebar.team).toEqual([
-      expect.objectContaining({ id: root, title: 'Schulplaner', hasChildren: false }),
+      expect.objectContaining({ id: root, title: 'Schulplaner', hasChildren: true }),
     ]);
-    expect((await owner.get(`/api/pages/${root}/children`)).body).toEqual([]);
+    const kids = (await owner.get(`/api/pages/${root}/children`)).body as { title: string }[];
+    expect(kids.map((k) => k.title).sort()).toEqual(['Aufgaben', 'Termine']);
 
     // Inhalt: Datenbank-Blöcke an den Stellen der Links, Trennlinie dazwischen
     const doc = (await owner.get(`/api/pages/${root}/content`)).body.doc as {

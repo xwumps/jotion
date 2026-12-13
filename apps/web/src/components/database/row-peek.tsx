@@ -2,17 +2,39 @@
 
 import * as D from '@radix-ui/react-dialog';
 import { useQueryClient } from '@tanstack/react-query';
-import { ChevronsRight, Maximize2 } from 'lucide-react';
+import {
+  ArrowUpLeft,
+  ChevronsRight,
+  Download,
+  Link2,
+  Lock,
+  Maximize2,
+  MoreHorizontal,
+  Printer,
+  Star,
+  Trash2,
+} from 'lucide-react';
 import { cn } from '@jotion/ui';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRef } from 'react';
+import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
 import { pageHref } from '@/lib/format';
 import { usePage, usePageActions } from '@/lib/hooks';
 import { PageEditor, type PageEditorHandle } from '../editor/page-editor';
 import { SaveIndicator, SaveStatusProvider } from '../editor/save-status';
 import { PageIcon } from '../page/page-icon';
 import { TitleEditor } from '../page/title-editor';
+import { IconButton } from '../ui/icon-button';
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '../ui/menu';
 import { RowProperties } from './row-properties';
 import { invalidateRows } from './use-database';
 
@@ -42,6 +64,10 @@ export function RowPeek({
   const editorRef = useRef<PageEditorHandle>(null);
   const actions = usePageActions(page.data?.workspaceId ?? '');
   const editable = Boolean(page.data && !page.data.deletedAt && !page.data.settings.locked);
+  const tx = useTranslations('contentPage');
+  const router = useRouter();
+  const setSetting = (patch: Record<string, boolean>) =>
+    actions.update.mutate({ id: rowId, settings: patch });
 
   return (
     <D.Root open onOpenChange={(o) => !o && onClose()} modal={variant === 'center'}>
@@ -91,8 +117,98 @@ export function RowPeek({
                   {tt('badge')}
                 </span>
               )}
-              <div className="ml-auto">
+              <div className="ml-auto flex items-center gap-1">
                 <SaveIndicator />
+                {page.data && (
+                  // Dasselbe Seitenmenü wie bei normalen Seiten (kompakt)
+                  <Menu>
+                    <MenuTrigger asChild>
+                      <IconButton
+                        aria-label={tp('menu')}
+                        className="size-7"
+                        data-testid="peek-menu"
+                      >
+                        <MoreHorizontal />
+                      </IconButton>
+                    </MenuTrigger>
+                    <MenuContent align="end" className="w-[260px]">
+                      <MenuItem
+                        icon={Star}
+                        onSelect={() =>
+                          actions.favorite.mutate({ id: rowId, on: !page.data!.isFavorite })
+                        }
+                      >
+                        {page.data.isFavorite ? tp('unfavorite') : tp('favorite')}
+                      </MenuItem>
+                      <MenuItem
+                        icon={Link2}
+                        onSelect={() =>
+                          void navigator.clipboard
+                            .writeText(
+                              new URL(
+                                pageHref(page.data!.workspaceId, rowId),
+                                window.location.origin,
+                              ).toString(),
+                            )
+                            .then(() => toast.success(tp('linkCopied')))
+                        }
+                      >
+                        {tp('copyLink')}
+                      </MenuItem>
+                      <MenuSeparator />
+                      <MenuCheckboxItem
+                        icon={Lock}
+                        checked={!!page.data.settings.locked}
+                        onCheckedChange={(v) => setSetting({ locked: v })}
+                      >
+                        {tp('lock')}
+                      </MenuCheckboxItem>
+                      <MenuCheckboxItem
+                        icon={ArrowUpLeft}
+                        checked={!page.data.settings.hideBacklinks}
+                        onCheckedChange={(v) => setSetting({ hideBacklinks: !v })}
+                      >
+                        {tp('showBacklinks')}
+                      </MenuCheckboxItem>
+                      <MenuSeparator />
+                      <MenuItem
+                        icon={Download}
+                        onSelect={() =>
+                          window.location.assign(`/api/pages/${rowId}/export?format=markdown`)
+                        }
+                      >
+                        {tx('exportMarkdown')}
+                      </MenuItem>
+                      <MenuItem
+                        icon={Download}
+                        onSelect={() =>
+                          window.location.assign(`/api/pages/${rowId}/export?format=html`)
+                        }
+                      >
+                        {tx('exportHtml')}
+                      </MenuItem>
+                      <MenuItem icon={Printer} onSelect={() => router.push(`/print/${rowId}`)}>
+                        {tx('print')}
+                      </MenuItem>
+                      <MenuSeparator />
+                      <MenuItem
+                        icon={Trash2}
+                        destructive
+                        onSelect={() =>
+                          actions.trash.mutate(rowId, {
+                            onSuccess: () => {
+                              invalidateRows(qc, dataId);
+                              onClose();
+                            },
+                          })
+                        }
+                        data-testid="peek-trash"
+                      >
+                        {tp('trash')}
+                      </MenuItem>
+                    </MenuContent>
+                  </Menu>
+                )}
               </div>
             </div>
             <D.Title className="sr-only">{page.data?.title || tp('untitled')}</D.Title>

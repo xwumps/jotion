@@ -28,6 +28,7 @@ import { IntegrationsSettings } from './integrations';
 import { IconButton } from '../ui/icon-button';
 import { Tooltip } from '../ui/tooltip';
 import { DeletedWorkspaces, DeleteWorkspace } from './workspace-trash';
+import { Select } from '@/components/ui/select';
 
 export type SettingsTab = 'account' | 'workspace' | 'members' | 'integrations' | 'server';
 const TABS: SettingsTab[] = ['account', 'workspace', 'members', 'integrations', 'server'];
@@ -358,14 +359,14 @@ function MemberSettings({ ws }: { ws: string }) {
               <span className="mb-1 block text-[12px] font-medium text-fg-muted">
                 {t('inviteRole')}
               </span>
-              <select
+              <Select
                 value={inviteRole}
                 onChange={(e) => setInviteRole(e.target.value as WorkspaceRole)}
                 className="h-9 rounded-md border border-border bg-bg px-2 text-[14px]"
               >
                 <option value="MEMBER">{t('role.MEMBER')}</option>
                 <option value="OWNER">{t('role.OWNER')}</option>
-              </select>
+              </Select>
             </label>
             <label className="block">
               <span className="mb-1 block text-[12px] font-medium text-fg-muted">
@@ -455,7 +456,7 @@ function MemberSettings({ ws }: { ws: string }) {
                   <div className="truncate text-[12px] text-fg-subtle">{m.email}</div>
                 </div>
                 {isOwner ? (
-                  <select
+                  <Select
                     value={m.role}
                     onChange={(e) =>
                       changeRole.mutate({ userId: m.userId, role: e.target.value as WorkspaceRole })
@@ -465,7 +466,7 @@ function MemberSettings({ ws }: { ws: string }) {
                   >
                     <option value="MEMBER">{t('role.MEMBER')}</option>
                     <option value="OWNER">{t('role.OWNER')}</option>
-                  </select>
+                  </Select>
                 ) : (
                   <span className="text-[13px] text-fg-muted">{t(`role.${m.role}`)}</span>
                 )}

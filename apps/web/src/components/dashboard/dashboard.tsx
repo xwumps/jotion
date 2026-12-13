@@ -21,6 +21,7 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from '../ui/menu';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { useDashboard, useSaveDashboard } from './use-dashboard';
 import { WIDGET_VIEW_TYPES, WidgetBody } from './widgets';
+import { Select } from '@/components/ui/select';
 
 const Grid = WidthProvider(Responsive);
 
@@ -332,7 +333,7 @@ function WidgetSettings({
             {widget.databaseId && (
               <label className="flex flex-col gap-1 text-[13px] text-fg-muted">
                 {t('view')}
-                <select
+                <Select
                   value={widget.viewId ?? ''}
                   onChange={(e) => onChange({ viewId: e.target.value || null })}
                   className={inputCls}
@@ -344,7 +345,7 @@ function WidgetSettings({
                       {v.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
             )}
           </>
@@ -352,7 +353,7 @@ function WidgetSettings({
         {(widget.type === 'upcoming' || widget.type === 'overdue') && (
           <label className="flex flex-col gap-1 text-[13px] text-fg-muted">
             {t('days')}
-            <select
+            <Select
               value={widget.days}
               onChange={(e) => onChange({ days: Number(e.target.value) })}
               className={inputCls}
@@ -362,7 +363,7 @@ function WidgetSettings({
                   {t('daysValue', { count: d })}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         )}
         {widget.type === 'links' && (

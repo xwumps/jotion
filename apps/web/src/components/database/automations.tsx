@@ -19,6 +19,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft, Copy, Plus, Trash2, Zap } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { DateField } from '../ui/date-picker';
 import { toast } from 'sonner';
 import { apiDelete, apiGet, apiPatch, apiPost, errorMessage } from '@/lib/api-client';
 import { Dialog, DialogContent } from '../ui/dialog';
@@ -26,6 +27,7 @@ import { inputClass } from '../ui/field';
 import { FilterEditor } from './filter-editor';
 import { optionsOf } from './property-meta';
 import { useDatabase, useMembers } from './use-database';
+import { Select } from '@/components/ui/select';
 
 const selectCls =
   'h-8 min-w-0 rounded-md border border-border bg-bg px-2 text-[13px] outline-none focus:border-accent';
@@ -364,7 +366,7 @@ function AutomationEditor({
       <section className="flex flex-col gap-2">
         <h3 className="text-[13px] font-semibold">{t('when')}</h3>
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <Select
             className={selectCls}
             value={trigger.type}
             onChange={(e) =>
@@ -377,7 +379,7 @@ function AutomationEditor({
                 {t(`triggers.${x}`)}
               </option>
             ))}
-          </select>
+          </Select>
           <TriggerFields trigger={trigger} props={props} onChange={setTrigger} hasDb={!!db} />
         </div>
       </section>
@@ -405,7 +407,7 @@ function AutomationEditor({
             data-testid="automation-action"
           >
             <div className="flex items-center gap-2">
-              <select
+              <Select
                 className={selectCls}
                 value={a.type}
                 onChange={(e) =>
@@ -424,7 +426,7 @@ function AutomationEditor({
                       {t(`actions.${x}`)}
                     </option>
                   ))}
-              </select>
+              </Select>
               <button
                 type="button"
                 className="ml-auto rounded p-1 text-fg-subtle hover:bg-hover"
@@ -537,7 +539,7 @@ function TriggerFields({
   switch (trigger.type) {
     case 'property_changed':
       return (
-        <select
+        <Select
           className={selectCls}
           value={trigger.propertyId}
           onChange={(e) => onChange({ ...trigger, propertyId: e.target.value })}
@@ -562,12 +564,12 @@ function TriggerFields({
                 {p.name}
               </option>
             ))}
-        </select>
+        </Select>
       );
     case 'date_reached':
       return (
         <>
-          <select
+          <Select
             className={selectCls}
             value={trigger.propertyId}
             onChange={(e) => onChange({ ...trigger, propertyId: e.target.value })}
@@ -579,7 +581,7 @@ function TriggerFields({
                   {p.name}
                 </option>
               ))}
-          </select>
+          </Select>
           <input
             type="number"
             className={cn(selectCls, 'w-16')}
@@ -599,7 +601,7 @@ function TriggerFields({
     case 'schedule':
       return (
         <>
-          <select
+          <Select
             className={selectCls}
             value={trigger.every}
             onChange={(e) => onChange({ ...trigger, every: e.target.value as 'day' })}
@@ -609,9 +611,9 @@ function TriggerFields({
                 {t(`every.${x}`)}
               </option>
             ))}
-          </select>
+          </Select>
           {trigger.every === 'week' && (
-            <select
+            <Select
               className={selectCls}
               value={trigger.weekday}
               onChange={(e) => onChange({ ...trigger, weekday: Number(e.target.value) })}
@@ -621,10 +623,10 @@ function TriggerFields({
                   {f.dateTime(new Date(Date.UTC(2024, 0, d)), { weekday: 'long', timeZone: 'UTC' })}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
           {trigger.every === 'month' && (
-            <select
+            <Select
               className={selectCls}
               value={trigger.monthday}
               onChange={(e) => onChange({ ...trigger, monthday: Number(e.target.value) })}
@@ -634,7 +636,7 @@ function TriggerFields({
                   {d}.
                 </option>
               ))}
-            </select>
+            </Select>
           )}
           <input
             type="time"
@@ -656,7 +658,7 @@ function TriggerFields({
       );
     case 'button':
       return hasDb ? (
-        <select
+        <Select
           className={selectCls}
           value={trigger.propertyId ?? ''}
           onChange={(e) => onChange({ ...trigger, propertyId: e.target.value || null })}
@@ -672,7 +674,7 @@ function TriggerFields({
           {!props.some((p) => p.type === 'button') && (
             <option value="">{t('noButtonProperty')}</option>
           )}
-        </select>
+        </Select>
       ) : null;
     default:
       return null;
@@ -752,7 +754,7 @@ function SetPropertyFields({
   const prop = settable.find((p) => (p.type === 'title' ? 'title' : p.id) === action.propertyId);
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <select
+      <Select
         className={selectCls}
         value={relationId ?? ''}
         onChange={(e) =>
@@ -773,8 +775,8 @@ function SetPropertyFields({
             {t('targetRelated', { name: r.name })}
           </option>
         ))}
-      </select>
-      <select
+      </Select>
+      <Select
         className={selectCls}
         value={action.propertyId}
         onChange={(e) => {
@@ -788,7 +790,7 @@ function SetPropertyFields({
             {p.name}
           </option>
         ))}
-      </select>
+      </Select>
       <span className="text-[12px] text-fg-muted">=</span>
       {prop && (
         <ValueSpecEditor
@@ -861,7 +863,7 @@ function ValueSpecEditor({
   const options = optionsOf(prop);
   return (
     <>
-      <select
+      <Select
         className={selectCls}
         value={spec.kind}
         onChange={(e) => setKind(e.target.value as ValueSpec['kind'])}
@@ -872,7 +874,7 @@ function ValueSpecEditor({
             {t(`values.${k}`)}
           </option>
         ))}
-      </select>
+      </Select>
       {spec.kind === 'today' && (
         <>
           <input
@@ -904,7 +906,7 @@ function ValueSpecEditor({
       )}
       {spec.kind === 'static' &&
         (options.length ? (
-          <select
+          <Select
             className={selectCls}
             value={String(Array.isArray(spec.value) ? (spec.value[0] ?? '') : (spec.value ?? ''))}
             onChange={(e) =>
@@ -920,18 +922,18 @@ function ValueSpecEditor({
                 {o.name}
               </option>
             ))}
-          </select>
+          </Select>
         ) : prop.type === 'checkbox' ? (
-          <select
+          <Select
             className={selectCls}
             value={String(spec.value === true)}
             onChange={(e) => onChange({ kind: 'static', value: e.target.value === 'true' })}
           >
             <option value="true">{t('checked')}</option>
             <option value="false">{t('unchecked')}</option>
-          </select>
+          </Select>
         ) : prop.type === 'person' ? (
-          <select
+          <Select
             className={selectCls}
             value={String((spec.value as string[] | null)?.[0] ?? '')}
             onChange={(e) => onChange({ kind: 'static', value: [e.target.value] })}
@@ -941,13 +943,12 @@ function ValueSpecEditor({
                 {m.name}
               </option>
             ))}
-          </select>
+          </Select>
         ) : prop.type === 'date' ? (
-          <input
-            type="date"
+          <DateField
             className={selectCls}
             value={String((spec.value as { start?: string } | null)?.start ?? '')}
-            onChange={(e) => onChange({ kind: 'static', value: { start: e.target.value } })}
+            onChange={(start) => onChange({ kind: 'static', value: { start } })}
           />
         ) : (
           <input
@@ -1006,7 +1007,7 @@ function CreateRowFields({
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[12px] text-fg-muted">{t('inDatabase')}</span>
-        <select
+        <Select
           className={selectCls}
           value={action.databaseId}
           onChange={(e) =>
@@ -1029,7 +1030,7 @@ function CreateRowFields({
               {d.title || t('untitled')}
             </option>
           ))}
-        </select>
+        </Select>
         <input
           className={cn(selectCls, 'w-32')}
           value={q}
@@ -1037,7 +1038,7 @@ function CreateRowFields({
           placeholder={t('search')}
         />
         {!!templates.data?.length && (
-          <select
+          <Select
             className={selectCls}
             value={action.templateId ?? ''}
             onChange={(e) => onChange({ ...action, templateId: e.target.value || null })}
@@ -1049,7 +1050,7 @@ function CreateRowFields({
                 {tpl.title || t('untitled')}
               </option>
             ))}
-          </select>
+          </Select>
         )}
       </div>
       <input
@@ -1086,7 +1087,7 @@ function CreateRowFields({
         );
       })}
       {props.length > 0 && (
-        <select
+        <Select
           className={cn(selectCls, 'self-start')}
           value={adding}
           onChange={(e) => {
@@ -1103,12 +1104,12 @@ function CreateRowFields({
                 {p.name}
               </option>
             ))}
-        </select>
+        </Select>
       )}
       {links.length > 0 && (
         <label className="inline-flex items-center gap-1.5 text-[13px]">
           {t('linkVia')}
-          <select
+          <Select
             className={selectCls}
             value={action.linkPropertyId ?? ''}
             onChange={(e) => onChange({ ...action, linkPropertyId: e.target.value || null })}
@@ -1119,7 +1120,7 @@ function CreateRowFields({
                 {p.name}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       )}
     </div>
@@ -1147,7 +1148,7 @@ function TelegramFields({
       {bots.length === 0 ? (
         <p className="text-[12px] text-fg-subtle">{t('telegramNoBot')}</p>
       ) : (
-        <select
+        <Select
           className={inputClass}
           value={action.connectionId}
           onChange={(e) => onChange({ ...action, connectionId: e.target.value })}
@@ -1160,7 +1161,7 @@ function TelegramFields({
               {b.name} {b.accountLabel ? `(${b.accountLabel})` : ''}
             </option>
           ))}
-        </select>
+        </Select>
       )}
       <input
         className={inputClass}

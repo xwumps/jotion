@@ -15,6 +15,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { AutomationsDialog } from './automations';
 import { RowPeek } from './row-peek';
 import { invalidateRows } from './use-database';
+import { Select } from '@/components/ui/select';
 
 /** Phase 9: Button-Block. Klick löst die zugeordnete Automatisierung aus (Auslöser "Button"). */
 function ButtonNodeView({ node, updateAttributes, editor, selected }: NodeViewProps) {
@@ -116,7 +117,7 @@ function ButtonNodeView({ node, updateAttributes, editor, selected }: NodeViewPr
             </label>
             <label className="flex flex-col gap-1 text-fg-muted">
               {t('automation')}
-              <select
+              <Select
                 value={automationId ?? ''}
                 onChange={(e) => updateAttributes({ automationId: e.target.value || null })}
                 className="h-8 rounded-md border border-border bg-bg px-2 text-fg"
@@ -129,7 +130,7 @@ function ButtonNodeView({ node, updateAttributes, editor, selected }: NodeViewPr
                       {a.name}
                     </option>
                   ))}
-              </select>
+              </Select>
             </label>
             <button
               type="button"

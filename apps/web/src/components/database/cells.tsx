@@ -15,7 +15,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { api, errorMessage } from '@/lib/api-client';
+import { Calendar, dayKey, formatDayInput, parseDayInput } from '../ui/date-picker';
 import { Popover, PopoverAnchor, PopoverContent } from '../ui/popover';
+import { Switch } from '../ui/switch';
 import {
   cellValue,
   formatDate,
@@ -27,6 +29,7 @@ import {
 } from './property-meta';
 import { cellToText, textToValue } from './cell-clipboard';
 import { ComputedDisplay, RelationDisplay, RelationEditor } from './computed-cells';
+import { OptionMenu, type OptionLike } from './option-menu';
 import type { DatabaseActions } from './use-database';
 
 export interface CellContext {
@@ -598,6 +601,22 @@ function SelectEditor({
     setQ('');
     if (!multi) onClose();
   };
+  // Optionen wie in Notion direkt hier umbenennen, umfärben oder löschen
+  const editOption = (id: string, patch: Partial<OptionLike>) =>
+    ctx.actions.updateProperty.mutate({
+      id: prop.id,
+      config: {
+        ...prop.config,
+        options: options.map((o) => (o.id === id ? { ...o, ...patch } : o)),
+      },
+    });
+  const deleteOption = (id: string) => {
+    ctx.actions.updateProperty.mutate({
+      id: prop.id,
+      config: { ...prop.config, options: options.filter((o) => o.id !== id) },
+    });
+    if (selected.includes(id)) setValue(selected.filter((x) => x !== id));
+  };
   const groups =
     prop.type === 'status'
       ? (['todo', 'in_progress', 'complete'] as const).map((g) => ({
@@ -633,22 +652,38 @@ function SelectEditor({
         />
       </div>
       <div className="max-h-[260px] overflow-y-auto p-1">
+        {prop.type !== 'status' && filtered.length > 0 && (
+          <div className="px-2 pb-1 pt-1.5 text-[12px] font-medium text-fg-subtle">
+            {t('selectOrCreate')}
+          </div>
+        )}
         {groups.map((g) => (
           <div key={g.key}>
             {g.label && (
               <div className="px-2 pb-1 pt-1.5 text-[12px] text-fg-subtle">{g.label}</div>
             )}
             {g.options.map((o) => (
-              <button
+              <div
                 key={o.id}
-                type="button"
-                onClick={() => toggle(o.id)}
-                className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left hover:bg-hover"
-                data-testid="option"
+                className="group/opt flex h-8 w-full items-center gap-1 rounded-md pr-1 hover:bg-hover has-[[data-state=open]]:bg-hover"
               >
-                <OptionChip name={o.name} color={o.color} />
-                {selected.includes(o.id) && <Check className="ml-auto size-4 text-fg-muted" />}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => toggle(o.id)}
+                  className="flex h-8 min-w-0 flex-1 items-center gap-2 px-2 text-left"
+                  data-testid="option"
+                >
+                  <OptionChip name={o.name} color={o.color} dot={prop.type === 'status'} />
+                  {selected.includes(o.id) && <Check className="ml-auto size-4 text-fg-muted" />}
+                </button>
+                <OptionMenu
+                  option={o}
+                  onChange={(patch) => editOption(o.id, patch)}
+                  onDelete={() => deleteOption(o.id)}
+                  canDelete={!(prop.type === 'status' && options.length <= 1)}
+                  className="opacity-0 focus-visible:opacity-100 group-hover/opt:opacity-100 data-[state=open]:opacity-100 touch:opacity-100"
+                />
+              </div>
             ))}
           </div>
         ))}
@@ -678,16 +713,15 @@ function localInput(iso: string): string {
 
 function DateEditor({ value, onSave }: { value: DateValue | null; onSave: (v: unknown) => void }) {
   const t = useTranslations('database');
+  const locale = useLocale();
   const [hasTime, setHasTime] = useState(value?.hasTime ?? false);
   const [withEnd, setWithEnd] = useState(Boolean(value?.end));
-  const toInput = (s: string | null | undefined) =>
-    !s ? '' : hasTime ? (s.length > 10 ? localInput(s) : `${s}T09:00`) : s.slice(0, 10);
+  const toInput = (s: string | null | undefined, time = hasTime) =>
+    !s ? '' : time ? (s.length > 10 ? localInput(s) : `${s}T09:00`) : s.slice(0, 10);
   const [start, setStart] = useState(toInput(value?.start));
   const [end, setEnd] = useState(toInput(value?.end));
-  useEffect(() => {
-    setStart((s) => convert(s, hasTime));
-    setEnd((s) => convert(s, hasTime));
-  }, [hasTime]);
+  /** Welches Feld ein Klick im Kalender setzt (wie in Notion: erst Beginn, dann Ende) */
+  const [target, setTarget] = useState<'start' | 'end'>('start');
 
   const commit = (s: string, e: string, time: boolean, endOn: boolean) => {
     if (!s) return onSave(null);
@@ -703,55 +737,111 @@ function DateEditor({ value, onSave }: { value: DateValue | null; onSave: (v: un
       timeZone: time ? Intl.DateTimeFormat().resolvedOptions().timeZone : null,
     });
   };
-  const type = hasTime ? 'datetime-local' : 'date';
+  const withDay = (cur: string, day: string) =>
+    hasTime ? `${day}T${cur.slice(11, 16) || '09:00'}` : day;
+  const setField = (which: 'start' | 'end', next: string) => {
+    if (which === 'start') {
+      setStart(next);
+      commit(next, end, hasTime, withEnd);
+    } else {
+      setEnd(next);
+      commit(start, next, hasTime, true);
+    }
+  };
+  const pick = (day: string) => {
+    if (target === 'end' && withEnd) {
+      // Ende vor Beginn gewählt: Beginn und Ende tauschen
+      if (start && day < start.slice(0, 10)) {
+        const s = withDay(start, day);
+        const e = withDay(end || start, start.slice(0, 10));
+        setStart(s);
+        setEnd(e);
+        commit(s, e, hasTime, true);
+      } else setField('end', withDay(end || start, day));
+      setTarget('start');
+    } else {
+      setField('start', withDay(start, day));
+      if (withEnd) setTarget('end');
+    }
+  };
+
+  const field = (which: 'start' | 'end') => {
+    const cur = which === 'start' ? start : end;
+    return (
+      <div
+        className={cn(
+          'flex h-8 min-w-0 flex-1 items-center rounded-lg border bg-bg text-[14px] transition-shadow',
+          target === which && (withEnd || which === 'start')
+            ? 'border-accent shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_18%,transparent)]'
+            : 'border-border',
+        )}
+      >
+        <DayInput
+          value={cur.slice(0, 10)}
+          locale={locale}
+          autoFocus={which === 'start'}
+          onFocus={() => setTarget(which)}
+          onCommit={(day) => setField(which, withDay(cur || start, day))}
+          ariaLabel={which === 'start' ? t('startDate') : t('endDate')}
+          testId={which === 'start' ? 'date-start' : 'date-end'}
+        />
+        {hasTime && (
+          <TimeInput
+            value={cur.slice(11, 16)}
+            onFocus={() => setTarget(which)}
+            onCommit={(time) =>
+              setField(which, `${(cur || start || dayKey(new Date())).slice(0, 10)}T${time}`)
+            }
+            ariaLabel={t('time')}
+          />
+        )}
+      </div>
+    );
+  };
+
   return (
-    <div className="flex flex-col gap-2 p-3 text-[14px]" data-testid="date-editor">
-      <input
-        type={type}
-        value={start}
-        aria-label={t('startDate')}
-        onChange={(e) => {
-          setStart(e.target.value);
-          commit(e.target.value, end, hasTime, withEnd);
-        }}
-        className="h-8 rounded-md border border-border bg-bg px-2"
-        data-testid="date-start"
+    <div className="flex w-[268px] flex-col p-2 text-[14px]" data-testid="date-editor">
+      <div className="flex flex-col gap-1.5">
+        {field('start')}
+        {withEnd && field('end')}
+      </div>
+      <Calendar
+        className="mt-2"
+        value={start ? start.slice(0, 10) : null}
+        rangeEnd={withEnd && end ? end.slice(0, 10) : null}
+        onSelect={pick}
       />
-      {withEnd && (
-        <input
-          type={type}
-          value={end}
-          aria-label={t('endDate')}
-          onChange={(e) => {
-            setEnd(e.target.value);
-            commit(start, e.target.value, hasTime, true);
-          }}
-          className="h-8 rounded-md border border-border bg-bg px-2"
-        />
-      )}
-      <label className="flex items-center justify-between gap-2">
+      <div className="my-1.5 h-px bg-border" />
+      <label className="flex h-8 cursor-pointer items-center justify-between gap-2 rounded-md px-1.5 hover:bg-hover">
         {t('endDate')}
-        <input
-          type="checkbox"
+        <Switch
           checked={withEnd}
-          onChange={(e) => {
-            setWithEnd(e.target.checked);
-            commit(start, end, hasTime, e.target.checked);
+          onCheckedChange={(on) => {
+            setWithEnd(on);
+            setTarget(on ? 'end' : 'start');
+            const e = on && !end ? start : end;
+            if (on && !end) setEnd(start);
+            commit(start, e, hasTime, on);
           }}
+          data-testid="date-end-toggle"
         />
       </label>
-      <label className="flex items-center justify-between gap-2">
-        {t('includeTime')}
-        <input
-          type="checkbox"
+      <label className="flex h-8 cursor-pointer items-center justify-between gap-2 rounded-md px-1.5 hover:bg-hover">
+        {t('includeTimeLong')}
+        <Switch
           checked={hasTime}
-          onChange={(e) => {
-            const time = e.target.checked;
+          onCheckedChange={(time) => {
+            const s = convert(start, time);
+            const e = convert(end, time);
             setHasTime(time);
-            commit(convert(start, time), convert(end, time), time, withEnd);
+            setStart(s);
+            setEnd(e);
+            commit(s, e, time, withEnd);
           }}
+          data-testid="date-time-toggle"
         />
       </label>
+      <div className="my-1.5 h-px bg-border" />
       <button
         type="button"
         onClick={() => {
@@ -759,12 +849,105 @@ function DateEditor({ value, onSave }: { value: DateValue | null; onSave: (v: un
           setEnd('');
           onSave(null);
         }}
-        className="flex h-8 items-center gap-2 rounded-md px-1 text-left text-fg-muted hover:bg-hover"
+        className="flex h-8 items-center gap-2 rounded-md px-1.5 text-left text-fg-muted hover:bg-hover"
       >
         <Trash2 className="size-4" />
         {t('clear')}
       </button>
     </div>
+  );
+}
+
+/** Datum tippen ("4.12.2026"); übernommen bei Enter oder beim Verlassen. */
+function DayInput({
+  value,
+  locale,
+  autoFocus,
+  onFocus,
+  onCommit,
+  ariaLabel,
+  testId,
+}: {
+  value: string;
+  locale: string;
+  autoFocus?: boolean;
+  onFocus: () => void;
+  onCommit: (day: string) => void;
+  ariaLabel: string;
+  testId: string;
+}) {
+  const [text, setText] = useState<string | null>(null);
+  const shown = text ?? (value ? formatDayInput(value, locale) : '');
+  const done = () => {
+    if (text !== null) {
+      const d = parseDayInput(text, locale);
+      if (d) onCommit(d);
+    }
+    setText(null);
+  };
+  return (
+    <input
+      autoFocus={autoFocus}
+      value={shown}
+      onChange={(e) => setText(e.target.value)}
+      onFocus={(e) => {
+        onFocus();
+        e.currentTarget.select();
+      }}
+      onBlur={done}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          done();
+        }
+      }}
+      aria-label={ariaLabel}
+      className="h-full min-w-0 flex-1 bg-transparent px-2 outline-none"
+      data-testid={testId}
+    />
+  );
+}
+
+/** Uhrzeit tippen ("14:30", "1430", "9"). */
+function TimeInput({
+  value,
+  onFocus,
+  onCommit,
+  ariaLabel,
+}: {
+  value: string;
+  onFocus: () => void;
+  onCommit: (time: string) => void;
+  ariaLabel: string;
+}) {
+  const [text, setText] = useState<string | null>(null);
+  const done = () => {
+    if (text !== null) {
+      const m = /^(\d{1,2})(?:[:.]?(\d{2}))?$/.exec(text.trim());
+      if (m && Number(m[1]) < 24 && Number(m[2] ?? 0) < 60)
+        onCommit(`${m[1]!.padStart(2, '0')}:${m[2] ?? '00'}`);
+    }
+    setText(null);
+  };
+  return (
+    <input
+      value={text ?? value}
+      onChange={(e) => setText(e.target.value)}
+      onFocus={(e) => {
+        onFocus();
+        e.currentTarget.select();
+      }}
+      onBlur={done}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          done();
+        }
+      }}
+      aria-label={ariaLabel}
+      className="h-full w-[52px] border-l border-border bg-transparent px-2 text-center tabular-nums outline-none"
+      data-testid="date-time"
+    />
   );
 }
 

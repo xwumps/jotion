@@ -12,6 +12,7 @@ import { PageIcon } from '../page/page-icon';
 import { PendingIcon } from '../ui/pending';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import type { DatabaseActions } from './use-database';
+import { Select } from '@/components/ui/select';
 
 const key = (dbId: string) => ['rowTemplates', dbId] as const;
 const selectCls =
@@ -254,7 +255,7 @@ function TemplateItem({
             </label>
             {repeat && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <select
+                <Select
                   className={selectCls}
                   value={repeat.every}
                   onChange={(e) =>
@@ -266,9 +267,9 @@ function TemplateItem({
                       {tt(`every.${x}`)}
                     </option>
                   ))}
-                </select>
+                </Select>
                 {repeat.every === 'week' && (
-                  <select
+                  <Select
                     className={selectCls}
                     value={repeat.weekday}
                     onChange={(e) => setRepeat({ ...repeat, weekday: Number(e.target.value) })}
@@ -281,10 +282,10 @@ function TemplateItem({
                         })}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 )}
                 {repeat.every === 'month' && (
-                  <select
+                  <Select
                     className={selectCls}
                     value={repeat.monthday}
                     onChange={(e) => setRepeat({ ...repeat, monthday: Number(e.target.value) })}
@@ -294,7 +295,7 @@ function TemplateItem({
                         {d}.
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 )}
                 <input
                   type="time"

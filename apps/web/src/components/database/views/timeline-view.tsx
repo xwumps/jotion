@@ -32,6 +32,7 @@ import {
   today,
 } from './dates';
 import { buildGroups, useRangeRows } from './use-views';
+import { Select } from '@/components/ui/select';
 
 interface Props {
   db: DatabaseDto;
@@ -310,7 +311,7 @@ export function TimelineView({
   return (
     <div className="flex flex-col gap-2 pt-2" data-testid="timeline">
       <div className="flex items-center gap-1 text-[14px]">
-        <select
+        <Select
           value={tl.zoom}
           onChange={(e) =>
             saveConfig({
@@ -326,7 +327,7 @@ export function TimelineView({
               {t(`zooms.${z}`)}
             </option>
           ))}
-        </select>
+        </Select>
         {canSetupDeps && (
           <button
             type="button"

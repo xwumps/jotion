@@ -16,7 +16,9 @@ import { cn } from '@jotion/ui';
 import { SlidersHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { DateField } from '../../ui/date-picker';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
+import { Select } from '@/components/ui/select';
 
 const DATE_TYPES = ['date', 'created_time', 'last_edited_time'];
 
@@ -59,7 +61,7 @@ export function ChartBuilder({
     return (
       <>
         <Row label={key === 'x' ? t('xAxis') : t('series')}>
-          <select
+          <Select
             value={axis?.propertyId ?? ''}
             onChange={(e) =>
               set({
@@ -77,11 +79,11 @@ export function ChartBuilder({
                 {p.name}
               </option>
             ))}
-          </select>
+          </Select>
         </Row>
         {axis && prop && DATE_TYPES.includes(eff(prop)) && (
           <Row label={t('bucket')}>
-            <select
+            <Select
               value={axis.dateBucket}
               onChange={(e) => set({ [key]: { ...axis, dateBucket: e.target.value } })}
               className={selectCls}
@@ -92,7 +94,7 @@ export function ChartBuilder({
                   {t(`buckets.${b}`)}
                 </option>
               ))}
-            </select>
+            </Select>
           </Row>
         )}
         {axis && prop && eff(prop) === 'number' && (
@@ -155,7 +157,7 @@ export function ChartBuilder({
         )}
         <Heading>{t('value')}</Heading>
         <Row label={t('measure')}>
-          <select
+          <Select
             value={cfg.y.measure}
             onChange={(e) =>
               set({ y: { ...cfg.y, measure: e.target.value as ChartConfig['y']['measure'] } })
@@ -168,11 +170,11 @@ export function ChartBuilder({
                 {t(`measures.${m}`)}
               </option>
             ))}
-          </select>
+          </Select>
         </Row>
         {cfg.y.measure !== 'count' && (
           <Row label={t('of')}>
-            <select
+            <Select
               value={cfg.y.propertyId ?? ''}
               onChange={(e) => set({ y: { ...cfg.y, propertyId: e.target.value || null } })}
               className={selectCls}
@@ -184,7 +186,7 @@ export function ChartBuilder({
                   {p.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </Row>
         )}
         {!noAxes && cfg.type !== 'pie' && cfg.type !== 'donut' && (
@@ -192,7 +194,7 @@ export function ChartBuilder({
             {axisSelect('series', 'chart-series')}
             {cfg.series && (
               <Row label={t('stack')}>
-                <select
+                <Select
                   value={cfg.stack}
                   onChange={(e) => set({ stack: e.target.value as ChartConfig['stack'] })}
                   className={selectCls}
@@ -202,7 +204,7 @@ export function ChartBuilder({
                       {t(`stacks.${s}`)}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Row>
             )}
           </>
@@ -210,7 +212,7 @@ export function ChartBuilder({
         {!noAxes && (
           <>
             <Row label={t('sort')}>
-              <select
+              <Select
                 value={cfg.sort}
                 onChange={(e) => set({ sort: e.target.value as ChartConfig['sort'] })}
                 className={selectCls}
@@ -221,7 +223,7 @@ export function ChartBuilder({
                     {t(`sorts.${s}`)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Row>
             <Row label={t('topN')}>
               <input
@@ -272,7 +274,7 @@ export function ChartBuilder({
 
         <Heading>{t('dateRange')}</Heading>
         <Row label={t('dateProperty')}>
-          <select
+          <Select
             value={cfg.dateFilter?.propertyId ?? ''}
             onChange={(e) =>
               set({
@@ -295,12 +297,12 @@ export function ChartBuilder({
                 {p.name}
               </option>
             ))}
-          </select>
+          </Select>
         </Row>
         {cfg.dateFilter && (
           <>
             <Row label={t('range')}>
-              <select
+              <Select
                 value={cfg.dateFilter.range}
                 onChange={(e) =>
                   set({
@@ -315,25 +317,19 @@ export function ChartBuilder({
                     {t(`ranges.${r}`)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Row>
             {cfg.dateFilter.range === 'fixed' && (
               <Row label={t('fromTo')}>
-                <input
-                  type="date"
+                <DateField
                   value={cfg.dateFilter.from ?? ''}
-                  onChange={(e) =>
-                    set({ dateFilter: { ...cfg.dateFilter!, from: e.target.value || null } })
-                  }
-                  className={cn(selectCls, 'w-[120px]')}
+                  onChange={(d) => set({ dateFilter: { ...cfg.dateFilter!, from: d || null } })}
+                  className={cn(selectCls, 'w-[120px] min-w-0')}
                 />
-                <input
-                  type="date"
+                <DateField
                   value={cfg.dateFilter.to ?? ''}
-                  onChange={(e) =>
-                    set({ dateFilter: { ...cfg.dateFilter!, to: e.target.value || null } })
-                  }
-                  className={cn(selectCls, 'w-[120px]')}
+                  onChange={(d) => set({ dateFilter: { ...cfg.dateFilter!, to: d || null } })}
+                  className={cn(selectCls, 'w-[120px] min-w-0')}
                 />
               </Row>
             )}
@@ -353,7 +349,7 @@ export function ChartBuilder({
 
         <Heading>{t('display')}</Heading>
         <Row label={t('palette')}>
-          <select
+          <Select
             value={cfg.display.palette}
             onChange={(e) =>
               setDisplay({ palette: e.target.value as ChartConfig['display']['palette'] })
@@ -365,7 +361,7 @@ export function ChartBuilder({
                 {t(`palettes.${p}`)}
               </option>
             ))}
-          </select>
+          </Select>
         </Row>
         {(
           [
@@ -400,7 +396,7 @@ export function ChartBuilder({
           />
         </Row>
         <Row label={t('height')}>
-          <select
+          <Select
             value={cfg.display.height}
             onChange={(e) => setDisplay({ height: Number(e.target.value) })}
             className={selectCls}
@@ -410,7 +406,7 @@ export function ChartBuilder({
                 {t(`heights.${h}`)}
               </option>
             ))}
-          </select>
+          </Select>
         </Row>
       </PopoverContent>
     </Popover>

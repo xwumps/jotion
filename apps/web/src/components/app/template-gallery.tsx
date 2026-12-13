@@ -13,6 +13,7 @@ import { invalidateTree } from '@/lib/hooks';
 import { useQueryClient } from '@tanstack/react-query';
 import { PageIcon } from '../page/page-icon';
 import { Dialog, DialogContent } from '../ui/dialog';
+import { Select } from '@/components/ui/select';
 
 const CATEGORIES = ['all', 'productivity', 'school', 'knowledge', 'custom'] as const;
 
@@ -70,7 +71,7 @@ export function TemplateGallery({
           ))}
           <label className="ml-auto inline-flex items-center gap-1.5 text-[13px] text-fg-muted">
             {t('createIn')}
-            <select
+            <Select
               className="h-7 rounded-md border border-border bg-bg px-1.5 text-[13px]"
               value={scope}
               onChange={(e) => setScope(e.target.value as 'PRIVATE' | 'TEAM')}
@@ -78,7 +79,7 @@ export function TemplateGallery({
             >
               <option value="PRIVATE">{t('private')}</option>
               <option value="TEAM">{t('team')}</option>
-            </select>
+            </Select>
           </label>
         </div>
         <div

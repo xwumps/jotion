@@ -47,14 +47,13 @@ interface NodeRow {
   edited_at?: Date | null;
 }
 
-/** Seiten und ganzseitige Datenbanken; Inline-Datenbanken stehen im Inhalt ihrer Seite */
+/** Seiten und Datenbanken (wie in Notion auch eingebettete unter ihrer Seite), keine Zeilen */
 const inTree = (alias: string) => {
   const a = Prisma.raw(alias);
-  return Prisma.sql`${a}.kind IN ('PAGE', 'DATABASE')
-    AND NOT EXISTS (SELECT 1 FROM databases d WHERE d.id = ${a}.id AND d.is_inline)`;
+  return Prisma.sql`${a}.kind IN ('PAGE', 'DATABASE')`;
 };
 
-// Datenbankzeilen und Inline-Datenbanken erscheinen nicht im Seitenbaum
+// Datenbankzeilen erscheinen nicht im Seitenbaum
 const VISIBLE_CHILDREN = Prisma.sql`c.deleted_at IS NULL AND c.archived_at IS NULL AND ${inTree('c')}`;
 
 /** Sichtbarkeit einer Seite (Alias) als SQL-Bedingung */
