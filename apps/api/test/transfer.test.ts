@@ -584,6 +584,54 @@ describe('Export', () => {
     expect(String(csv.headers['content-disposition'])).toContain('filename="Liste.csv"');
   });
 
+  it('Zeilenseiten mit Inhalt landen im Export und kommen beim Import zurück', async () => {
+    const zip = zipSync({
+      'Wiki.md': strToU8('# Wiki\n\nStart'),
+      Wiki: {
+        'Liste.csv': strToU8('Name,Menge\nÄpfel,3\nBirnen,5\n'),
+        Liste: { 'Äpfel.md': strToU8('# Äpfel\n\nMenge: 3\n\nRezept **Kuchen**') },
+      },
+    });
+    const root = (await importFile(owner, Buffer.from(zip), 'wiki.zip')).body.rootIds[0];
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/pages/${root}/export?format=markdown`,
+      headers: { cookie: owner.cookie! },
+    });
+    const files = unzipSync(new Uint8Array(res.rawPayload));
+    // nur Zeilen mit Inhalt bekommen eine eigene Datei
+    expect(Object.keys(files).filter((n) => n.startsWith('Wiki/Liste/'))).toEqual([
+      'Wiki/Liste/Äpfel.md',
+    ]);
+    expect(strFromU8(files['Wiki/Liste/Äpfel.md']!)).toBe(
+      '# Äpfel\n\nMenge: 3\n\nRezept **Kuchen**\n',
+    );
+
+    const html = await app.inject({
+      method: 'GET',
+      url: `/api/pages/${root}/export?format=html`,
+      headers: { cookie: owner.cookie! },
+    });
+    const hf = unzipSync(new Uint8Array(html.rawPayload));
+    expect(strFromU8(hf['Wiki/Liste/Äpfel.html']!)).toContain(
+      '<table class="properties"><tr><th>Menge</th><td>3</td></tr></table>',
+    );
+
+    const again = await importFile(owner, Buffer.from(res.rawPayload), 'wiki.zip');
+    expect(again.body).toMatchObject({ databases: 1, rows: 2 });
+    // Die Datenbank steht im exportierten Text als Link und wird darum inline eingebettet
+    const doc = (await owner.get(`/api/pages/${again.body.rootIds[0]}/content`)).body.doc as {
+      content: { type: string; attrs?: { databaseId?: string } }[];
+    };
+    const list = { id: doc.content.find((n) => n.type === 'database')!.attrs!.databaseId! };
+    const rows = (await owner.post(`/api/databases/${list.id}/query`, {})).body.rows as {
+      id: string;
+      title: string;
+    }[];
+    const apple = rows.find((r) => r.title === 'Äpfel')!;
+    expect(await content(apple.id)).toContain('Kuchen');
+  });
+
   it('CSV-Export zeigt Personen, Metadaten, IDs und Formeln wie die Tabelle', async () => {
     const db = (await owner.post(`/api/workspaces/${ws}/databases`, { scope: 'TEAM', title: 'A' }))
       .body;
