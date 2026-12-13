@@ -47,6 +47,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Behoben
 
+- HTML-Export: Inline-Formeln ($x^2$) fehlten, Text- und Hintergrundfarben gingen verloren.
+  Außerdem stehen Checkboxen neben dem Text, Callouts haben Hintergrund, Toggle-Inhalte sind
+  eingerückt und Tabellenzellen nicht mehr unnötig hoch.
 - "Tippe / für Befehle" stand auf leeren Zeilen auch ohne Cursor, etwa nach dem Öffnen einer Seite.
   Wie in Notion erscheint der Hinweis jetzt nur, solange der Editor den Fokus hat.
 - Tabellen lassen sich jetzt wirklich gruppieren wie in Notion: Die Einstellung "Gruppieren" in den
