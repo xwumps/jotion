@@ -504,10 +504,19 @@ export class TransferService {
       const folder = posix.join(posix.dirname(n.key), stripId(posix.basename(n.key)));
       if (folder !== n.key && !byFolder.has(folder)) byFolder.set(folder, n);
     }
+    const sorted = [...nodes.values()].sort((a, b) => a.key.localeCompare(b.key));
+    // Notion exportiert einzelne Seiten ("ExportBlock") flach: alles ohne Ordner nebeneinander.
+    // Dann ergibt sich der Baum aus Inhalt und Links statt aus den Ordnern.
+    const flat = sorted.length > 1 && ![...files.keys()].some((p) => p.includes('/'));
+    const parentOf = flat ? flatParents(sorted, nodes, files) : new Map<Node, Node>();
     const roots: Node[] = [];
-    for (const n of [...nodes.values()].sort((a, b) => a.key.localeCompare(b.key))) {
+    for (const n of sorted) {
       const dir = posix.dirname(n.key);
-      const parent = dir === '.' ? undefined : (nodes.get(dir) ?? byFolder.get(dir));
+      const parent = flat
+        ? parentOf.get(n)
+        : dir === '.'
+          ? undefined
+          : (nodes.get(dir) ?? byFolder.get(dir));
       if (parent && parent !== n) parent.children.push(n);
       else roots.push(n);
     }
@@ -1436,6 +1445,69 @@ function pickRowPage(
   }
   if (best) best.used = true;
   return best;
+}
+
+/**
+ * Baum eines flachen Notion-Exports: Zeilenseiten gehören zur Datenbank, in der eine Zeile
+ * denselben Titel hat (bei mehreren Treffern die mit den meisten passenden Eigenschaften), alle
+ * übrigen Seiten und Datenbanken zu der Seite, die auf sie verlinkt.
+ */
+function flatParents(
+  sorted: TreeNode[],
+  nodes: Map<string, TreeNode>,
+  files: Map<string, Uint8Array>,
+): Map<TreeNode, TreeNode> {
+  const parent = new Map<TreeNode, TreeNode>();
+  const tables = sorted
+    .filter((n) => n.csv)
+    .map((n) => {
+      const rows = parseCsv(strFromU8(files.get(n.csv!)!), MAX_CSV_ROWS);
+      const header = (rows[0] ?? []).map((h) => h.trim());
+      const titleIdx = Math.max(
+        0,
+        header.findIndex((h) => /^(name|title|titel|aufgabe)$/i.test(h)),
+      );
+      const titles = new Set(rows.slice(1).map((r) => (r[titleIdx] ?? '').trim().toLowerCase()));
+      return { node: n, columns: new Set(header), titles };
+    });
+  const texts = new Map(sorted.filter((n) => n.md).map((n) => [n, strFromU8(files.get(n.md!)!)]));
+  const isAncestor = (a: TreeNode, of: TreeNode) => {
+    for (let p = parent.get(of); p; p = parent.get(p)) if (p === a) return true;
+    return false;
+  };
+  // 1. Zeilenseiten mit Eigenschaften ("Status: Done") eindeutig zuordnen
+  const weak = new Map<TreeNode, TreeNode>();
+  for (const [n, md] of texts) {
+    if (n.csv) continue;
+    let best: TreeNode | undefined;
+    let bestScore = 0;
+    for (const t of tables) {
+      const head = parseRowPage(md, t.columns);
+      const title = (head.title ?? stripId(posix.basename(n.key))).trim().toLowerCase();
+      if (!t.titles.has(title)) continue;
+      if (!head.props.size) {
+        if (!weak.has(n)) weak.set(n, t.node);
+        continue;
+      }
+      if (head.props.size > bestScore) {
+        best = t.node;
+        bestScore = head.props.size;
+      }
+    }
+    if (best) parent.set(n, best);
+  }
+  // 2. Verlinkte Seiten und Datenbanken werden Kinder der verlinkenden Seite
+  for (const [n, md] of texts) {
+    if (!n.md) continue;
+    for (const key of linkTargets(md, n.md)) {
+      const child = nodes.get(key);
+      if (!child || child === n || parent.has(child) || isAncestor(child, n)) continue;
+      parent.set(child, n);
+    }
+  }
+  // 3. Zeilenseiten ohne Eigenschaften, auf die nichts verlinkt
+  for (const [n, db] of weak) if (!parent.has(n)) parent.set(n, db);
+  return parent;
 }
 
 /** Ziele der relativen Links einer Markdown-Datei (Pfad ohne Endung, "_all" entfernt) */

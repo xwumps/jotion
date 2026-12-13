@@ -8,6 +8,13 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- Import aus Notion: Exportiert man in Notion eine einzelne Seite, liegen alle Dateien ohne Ordner
+  nebeneinander. Daraus entstand bisher je Datei eine eigene Seite in der Seitenleiste. Jetzt wird
+  wie in Notion die Seite mit ihren eingebetteten Datenbanken aufgebaut, und die Zeilenseiten
+  landen in ihrer Datenbank.
+
 ## [1.3.3] - 2026-12-13
 
 ### Neu
