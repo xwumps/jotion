@@ -76,7 +76,16 @@ interface PendingRelation {
 }
 
 type ColumnType =
-  'text' | 'number' | 'checkbox' | 'date' | 'url' | 'email' | 'select' | 'multi_select' | 'files';
+  | 'text'
+  | 'number'
+  | 'checkbox'
+  | 'date'
+  | 'url'
+  | 'email'
+  | 'select'
+  | 'multi_select'
+  | 'status'
+  | 'files';
 
 type TreeNode = { key: string; md?: string; csv?: string; children: TreeNode[] };
 
@@ -222,6 +231,23 @@ export function parseDateRange(
 }
 
 /** Spaltentyp aus den Werten ableiten (leere Werte zählen nicht) */
+const STATUS_COLUMN = /^(status|stand|zustand|fortschritt)$/i;
+const STATUS_COLORS = { todo: 'gray', in_progress: 'blue', complete: 'green' } as const;
+
+/** Gruppe eines Notion-Status nach seinem Namen (Deutsch und Englisch), sonst "Zu erledigen". */
+export function statusGroup(name: string): 'todo' | 'in_progress' | 'complete' {
+  const n = name.trim().toLowerCase();
+  if (
+    /^(done|complete(d)?|finished|submitted|erledigt|fertig|abgeschlossen|abgegeben|archiviert|archived|closed)$/.test(
+      n,
+    )
+  )
+    return 'complete';
+  if (/(progress|doing|in arbeit|in bearbeitung|läuft|review|prüfung|testing|blocked)/.test(n))
+    return 'in_progress';
+  return 'todo';
+}
+
 const PARENT_ITEM = /^(parent item|übergeordnetes element)$/i;
 const SUB_ITEMS = /^(sub-items?|unterelemente)$/i;
 
@@ -659,13 +685,16 @@ export class TransferService {
       const filled = values.map((v) => v.trim()).filter(Boolean);
       // Notion-Relationen: "Titel (https://www.notion.so/Titel-<id>)", zunächst als Text
       const isRelation = filled.length > 0 && filled.every((v) => notionRelationIds(v));
-      const type: ColumnType = isRelation
+      const inferred: ColumnType = isRelation
         ? 'text'
         : filled.length && filled.every((v) => this.zipFiles(ctx, v, path))
           ? 'files'
           : inferColumn(values);
+      // Notion-Status ("Not started", "In progress", "Done") wird ein echter Status mit Gruppen
+      const type: ColumnType =
+        inferred === 'select' && STATUS_COLUMN.test(colName) ? 'status' : inferred;
       const options = new Map<string, string>();
-      if (type === 'select' || type === 'multi_select') {
+      if (type === 'select' || type === 'multi_select' || type === 'status') {
         const names = new Set(
           values
             .flatMap((v) => (type === 'multi_select' ? v.split(/,\s*/) : [v]))
@@ -687,7 +716,9 @@ export class TransferService {
                 options: [...options].map(([n, id], k) => ({
                   id,
                   name: n.slice(0, 100),
-                  color: OPTION_COLORS[(k % (OPTION_COLORS.length - 1)) + 1],
+                  ...(type === 'status'
+                    ? { color: STATUS_COLORS[statusGroup(n)], group: statusGroup(n) }
+                    : { color: OPTION_COLORS[(k % (OPTION_COLORS.length - 1)) + 1] }),
                 })),
               },
             }
@@ -830,6 +861,7 @@ export class TransferService {
         return d ? { start: d.start, end: d.end, hasTime: d.hasTime, timeZone: null } : null;
       }
       case 'select':
+      case 'status':
         return options.get(raw) ?? null;
       case 'multi_select':
         return raw
