@@ -44,6 +44,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Tabellen lassen sich jetzt wirklich gruppieren wie in Notion: Die Einstellung "Gruppieren" in den
   Ansichtsoptionen hatte bei Tabellen keine Wirkung. Jetzt erscheint je Gruppe ein einklappbarer
   Abschnitt mit eigener Tabelle und Berechnungen, und "Neue Zeile" setzt den Wert der Gruppe.
+- Auf dem Handy überlappte der Ansichts-Tab einer Datenbank die Symbole daneben (Filter,
+  Sortieren). Der Tab wird jetzt gekürzt, der volle Name steht im Tooltip.
 - Slash-, @- und Emoji-Menü: Ging das Menü unter dem ruhenden Mauszeiger auf, sprang die Auswahl
   auf den Eintrag unter dem Zeiger und Enter fügte etwas anderes ein als angezeigt. Die Maus wählt
   jetzt erst, wenn sie sich bewegt.

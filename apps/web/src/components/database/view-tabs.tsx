@@ -176,7 +176,12 @@ function Tab({
   return (
     <div
       data-view-id={v.id}
-      className={cn('group/tab flex h-7 shrink-0 items-center rounded-md', active && 'bg-hover')}
+      // Der aktive Tab darf schrumpfen (Name gekürzt), sonst ragt er auf schmalen Bildschirmen
+      // über die Werkzeugleiste
+      className={cn(
+        'group/tab flex h-7 items-center rounded-md',
+        active ? 'min-w-0 bg-hover' : 'shrink-0',
+      )}
     >
       <button
         type="button"
@@ -185,12 +190,13 @@ function Tab({
         onClick={onSelect}
         onDoubleClick={() => canEdit && onRename()}
         className={cn(
-          'flex h-7 max-w-[220px] items-center gap-1.5 rounded-md px-2 text-[14px]',
+          'flex h-7 min-w-0 max-w-[220px] items-center gap-1.5 rounded-md px-2 text-[14px]',
           active ? 'font-medium text-fg' : 'text-fg-muted hover:bg-hover',
         )}
+        title={v.name}
         data-testid="view-tab"
       >
-        <ViewIcon type={v.type} />
+        <ViewIcon type={v.type} className="shrink-0" />
         <span className="truncate">{v.name}</span>
       </button>
       {canEdit && active && (
@@ -199,7 +205,7 @@ function Tab({
             <button
               type="button"
               aria-label={t('views.menu')}
-              className="-ml-1 mr-1 rounded-[4px] p-0.5 text-fg-subtle hover:bg-active"
+              className="-ml-1 mr-1 shrink-0 rounded-[4px] p-0.5 text-fg-subtle hover:bg-active"
               data-testid="view-menu"
             >
               <MoreHorizontal className="size-3.5" />
