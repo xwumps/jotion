@@ -28,6 +28,7 @@ import { ValueEditor, type CellContext } from './cells';
 import { formatInstant, formatNumber, PROPERTY_ICONS } from './property-meta';
 import { ComputedSetupDialog, type ComputedType } from './computed-setup';
 import { PropertyMenu, TypeList } from './property-menu';
+import { RowMenu } from './row-menu';
 import type { DatabaseActions } from './use-database';
 import { nestRows, withAddLines, type TableLine } from './sub-items';
 
@@ -561,22 +562,30 @@ export function TableView({
                     )}
                     style={{ width: GUTTER }}
                   >
-                    {ctx.editable && manualOrder && (
-                      <span
-                        draggable
-                        onDragStart={(e) => {
-                          setDragRow(row.id);
-                          e.dataTransfer.effectAllowed = 'move';
-                          e.dataTransfer.setData('text/plain', row.id);
-                        }}
-                        onDragEnd={() => setDragRow(null)}
-                        className="cursor-grab text-fg-subtle opacity-0 group-hover/row:opacity-100"
-                        aria-label={t('table.dragRow')}
-                        data-testid="row-handle"
-                      >
-                        <GripVertical className="size-4" />
-                      </span>
-                    )}
+                    <RowMenu row={row} properties={visible} ctx={ctx} onOpenRow={onOpenRow}>
+                      {(openMenu) => (
+                        <button
+                          type="button"
+                          draggable={ctx.editable && manualOrder}
+                          onDragStart={(e) => {
+                            setDragRow(row.id);
+                            e.dataTransfer.effectAllowed = 'move';
+                            e.dataTransfer.setData('text/plain', row.id);
+                          }}
+                          onDragEnd={() => setDragRow(null)}
+                          onClick={openMenu}
+                          className={cn(
+                            'flex h-6 w-[18px] items-center justify-center rounded text-fg-subtle opacity-0 hover:bg-hover group-hover/row:opacity-100 focus-visible:opacity-100',
+                            ctx.editable && manualOrder ? 'cursor-grab' : 'cursor-pointer',
+                          )}
+                          aria-label={t('table.rowHandle')}
+                          aria-haspopup="menu"
+                          data-testid="row-handle"
+                        >
+                          <GripVertical className="size-4" />
+                        </button>
+                      )}
+                    </RowMenu>
                     <input
                       type="checkbox"
                       checked={isSel}

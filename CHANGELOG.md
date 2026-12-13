@@ -23,6 +23,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Einschalten unter Einstellungen › Konto › Benachrichtigungen (oder beim ersten Setzen einer
   Erinnerung). Funktioniert auf Android und am Computer, auf iPhone und iPad ab iOS 16.4, wenn
   Jotion zum Home-Bildschirm hinzugefügt ist. Die Schlüssel dafür erzeugt der Server selbst.
+- Zeilenmenü am Griff (6 Punkte) in Tabellen wie in Notion: Aktionen suchen, zu Favoriten,
+  Icon bearbeiten, Eigenschaft bearbeiten, Öffnen in (Seitenvorschau, ganze Seite, neuer Tab),
+  Kommentieren, Link kopieren, Duplizieren und in den Papierkorb, dazu wer zuletzt bearbeitet hat.
+  Ziehen am Griff verschiebt die Zeile wie bisher.
 
 ### Verbessert
 

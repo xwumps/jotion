@@ -263,6 +263,35 @@ test('Zeilen auswählen und löschen', async () => {
   await expect(rows()).toHaveCount(2);
 });
 
+test('Zeilenmenü am Griff: suchen, duplizieren, Eigenschaft bearbeiten, löschen', async () => {
+  await expect(rows()).toHaveCount(2);
+  await rows().first().hover();
+  await rows().first().getByTestId('row-handle').click();
+  const menu = page.getByTestId('row-menu');
+  await expect(menu).toBeVisible();
+  await expect(menu.getByTestId('row-menu-favorite')).toBeVisible();
+  await expect(menu).toContainText('Zuletzt bearbeitet');
+  // Suche filtert die Aktionen, Enter führt die erste aus
+  await page.getByTestId('row-menu-search').fill('dupl');
+  await expect(menu.getByRole('menuitem')).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await expect(rows()).toHaveCount(3);
+  // Eigenschaft bearbeiten öffnet den Editor der Zelle
+  await rows().first().hover();
+  await rows().first().getByTestId('row-handle').click();
+  await page.getByTestId('row-menu-edit-property').hover();
+  const firstEdit = page.locator('[data-testid^="row-menu-edit-"]').nth(1);
+  await expect(firstEdit).toBeVisible();
+  await firstEdit.click();
+  await expect(page.getByTestId('row-menu')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  // In den Papierkorb
+  await rows().last().hover();
+  await rows().last().getByTestId('row-handle').click();
+  await page.getByTestId('row-menu-trash').click();
+  await expect(rows()).toHaveCount(2);
+});
+
 test('Full-Page-Datenbank und Linked Database', async () => {
   await newTeamPage('Projekte');
   await page.keyboard.type('/datenbank ganz');

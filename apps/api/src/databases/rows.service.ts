@@ -699,6 +699,59 @@ export class RowsService {
     return { trashed: visible.length };
   }
 
+  /**
+   * 1.3.6: Zeile duplizieren (Werte, Icon, Cover, Inhalt, Unterseiten), direkt unter dem
+   * Original. Fortlaufende IDs bekommt die Kopie neu.
+   */
+  async duplicate(user: AuthUser, databaseId: string, rowId: string): Promise<RowDto> {
+    const a = await this.access.requireData(user.id, databaseId, { level: 'edit' });
+    const data = a.data;
+    const src = await this.requireRow(user, data.db.id, rowId);
+    const props = await this.access.properties(data.db.id);
+    const copy = await this.copier.copy(
+      user,
+      src.id,
+      {
+        workspaceId: data.page.workspaceId,
+        parentId: data.db.id,
+        scope: data.page.scope,
+        ownerId: data.page.ownerId,
+      },
+      { rootKind: 'DATABASE_ROW', insertBlock: false, event: false },
+    );
+    const row = await this.prisma.client.$transaction(async (tx) => {
+      await tx.propertyValue.deleteMany({
+        where: {
+          rowId: copy.root.id,
+          propertyId: { in: props.filter((p) => p.type === 'unique_id').map((p) => p.id) },
+        },
+      });
+      await this.assignUniqueIds(tx, data.db.id, copy.root.id, props);
+      const position = await this.rowPosition(tx, data.db.id, src.id, undefined, copy.root.id);
+      const u = await tx.page.update({
+        where: { id: copy.root.id },
+        data: { position, createdById: user.id, lastEditedById: user.id },
+      });
+      await this.access.event(tx, data.page, 'database.rows.changed', user.id, { rowIds: [u.id] });
+      return u;
+    });
+    await this.compute.rowsChanged(data.db.id, [row.id], user.id, {});
+    const stored = await this.prisma.client.propertyValue.findMany({
+      where: { rowId: row.id },
+      select: { propertyId: true },
+    });
+    await this.events.emit({
+      kind: 'created',
+      workspaceId: data.page.workspaceId,
+      databaseId: data.db.id,
+      rowIds: [row.id],
+      changed: ['title', ...stored.map((v) => v.propertyId)],
+      actorId: user.id,
+      depth: 0,
+    });
+    return (await this.pagesToDtos([row], props, user.id))[0]!;
+  }
+
   // ---------------------------------------------------------------- Hilfen
 
   private async requireRow(

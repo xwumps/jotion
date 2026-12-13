@@ -940,7 +940,8 @@
       "count": "{count, plural, one {# Eintrag} other {# Einträge}}",
       "newSubItem": "Neues Unterelement",
       "expandSubItems": "Unterelemente einblenden",
-      "collapseSubItems": "Unterelemente ausblenden"
+      "collapseSubItems": "Unterelemente ausblenden",
+      "rowHandle": "Zeile ziehen oder Menü öffnen"
     },
     "propertyMenu": {
       "name": "Name der Eigenschaft",
@@ -1097,6 +1098,17 @@
         "1d": "1 Tag vorher (09:00)",
         "2d": "2 Tage vorher (09:00)"
       }
+    },
+    "rowMenu": {
+      "search": "Aktionen suchen…",
+      "noResults": "Keine Aktion gefunden",
+      "page": "Seite",
+      "editIcon": "Icon bearbeiten",
+      "editProperty": "Eigenschaft bearbeiten",
+      "openIn": "Öffnen in",
+      "openPeek": "Seitenvorschau",
+      "openFull": "Ganze Seite",
+      "comment": "Kommentieren"
     }
   },
   "databaseCommands": {
