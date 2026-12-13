@@ -458,8 +458,11 @@ function mdBlocks(nodes: PmNode[], o: ExportOptions, indent = ''): string[] {
         if (a.url) out.push(`${indent}<${String(a.url)}>`);
         break;
       case 'subpage':
-      case 'pageLink': {
-        const ref = typeof a.pageId === 'string' ? o.pageLink?.(a.pageId) : null;
+      case 'pageLink':
+      case 'database': {
+        // Eingebettete Datenbank wie in Notion als Link auf ihre CSV-Datei
+        const target = n.type === 'database' ? a.databaseId : a.pageId;
+        const ref = typeof target === 'string' ? o.pageLink?.(target) : null;
         if (ref) out.push(`${indent}[${ref.title}](${ref.href})`);
         break;
       }
@@ -628,8 +631,10 @@ function htmlBlocks(nodes: PmNode[], o: ExportOptions): string {
             ? `<p><a href="${esc(String(a.url))}">${esc(String(a.title || a.url))}</a></p>`
             : '';
         case 'subpage':
-        case 'pageLink': {
-          const ref = typeof a.pageId === 'string' ? o.pageLink?.(a.pageId) : null;
+        case 'pageLink':
+        case 'database': {
+          const target = n.type === 'database' ? a.databaseId : a.pageId;
+          const ref = typeof target === 'string' ? o.pageLink?.(target) : null;
           return ref
             ? `<p class="page-link"><a href="${esc(ref.href)}">${esc(ref.title)}</a></p>`
             : '';

@@ -659,6 +659,29 @@ describe('Export', () => {
     expect(String(csv.headers['content-disposition'])).toContain('filename="Liste.csv"');
   });
 
+  it('Eingebettete Datenbanken bleiben im Export an ihrer Stelle im Text', async () => {
+    const zip = zipSync({
+      'Schule.md': strToU8('# Schule\n\nVorher\n\n[Noten](Schule/Noten.csv)\n\nNachher'),
+      Schule: { 'Noten.csv': strToU8('Name,Note\nMathe,2\n') },
+    });
+    const root = (await importFile(owner, Buffer.from(zip), 'schule.zip')).body.rootIds[0];
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/pages/${root}/export?format=markdown`,
+      headers: { cookie: owner.cookie! },
+    });
+    const files = unzipSync(new Uint8Array(res.rawPayload));
+    expect(strFromU8(files['Schule.md']!)).toBe(
+      '# Schule\n\nVorher\n\n[Noten](Schule/Noten.csv)\n\nNachher\n',
+    );
+    // Erneuter Import bettet die Datenbank wieder an derselben Stelle ein
+    const again = await importFile(owner, Buffer.from(res.rawPayload), 'schule.zip');
+    const doc = (await owner.get(`/api/pages/${again.body.rootIds[0]}/content`)).body.doc as {
+      content: { type: string }[];
+    };
+    expect(doc.content.map((n) => n.type)).toEqual(['paragraph', 'database', 'paragraph']);
+  });
+
   it('Zeilenseiten mit Inhalt landen im Export und kommen beim Import zurück', async () => {
     const zip = zipSync({
       'Wiki.md': strToU8('# Wiki\n\nStart'),
