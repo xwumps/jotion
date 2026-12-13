@@ -45,7 +45,7 @@ export async function createTestApp(
 export async function resetState(app: NestFastifyApplication): Promise<void> {
   const db = app.get(PrismaService).client;
   await db.$executeRawUnsafe(
-    'TRUNCATE users, workspaces, change_events, system_settings RESTART IDENTITY CASCADE',
+    'TRUNCATE users, workspaces, change_events, system_settings, server_invites RESTART IDENTITY CASCADE',
   );
   const redis = app.get(RedisService).client;
   const keys = await redis.keys('jotion:rl:*');

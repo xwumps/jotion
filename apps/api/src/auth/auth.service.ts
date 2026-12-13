@@ -7,6 +7,7 @@ import type {
   SetupStatusDto,
   UserDto,
   changePasswordSchema,
+  deleteAccountSchema,
   loginSchema,
   registerWithInviteSchema,
   resetPasswordSchema,
@@ -23,6 +24,7 @@ import { RateLimitService } from '../common/rate-limit.service';
 import { registrationMode } from '../common/instance-settings';
 import { hashToken } from '../common/tokens';
 import { PrismaService } from '../infra/prisma.service';
+import { AccountDeletionService, createPersonalWorkspace } from './account-deletion.service';
 import { PasswordService } from './password.service';
 import { SessionService } from './session.service';
 
@@ -36,6 +38,7 @@ export class AuthService {
     private readonly passwords: PasswordService,
     private readonly sessions: SessionService,
     private readonly rateLimit: RateLimitService,
+    private readonly deletion: AccountDeletionService,
     @Inject(SERVER_ENV) private readonly env: ServerEnv,
   ) {}
 
@@ -98,22 +101,73 @@ export class AuthService {
     return this.sessions.create(user.id, meta);
   }
 
-  /** 1.2: Konto ohne Einladung. Wartet auf Freischaltung, es entsteht noch keine Sitzung. */
-  async signup(input: z.output<typeof signupSchema>, meta: Meta): Promise<void> {
+  /**
+   * 1.2: Konto ohne Einladung. Wartet auf Freischaltung, es entsteht noch keine Sitzung.
+   * 1.3.6: Mit Server-Einladungslink (code) sofort freigeschaltet, mit eigenem Workspace und
+   * Sitzung, auch wenn die Registrierung sonst geschlossen ist. Liefert dann das Sitzungstoken.
+   */
+  async signup(input: z.output<typeof signupSchema>, meta: Meta): Promise<string | null> {
     await this.rateLimit.hit(`signup:ip:${meta.ip ?? 'unknown'}`, 10, 60 * 60);
-    if ((await registrationMode(this.prisma)) === 'closed')
+    if ((await this.prisma.client.user.count()) === 0)
+      throw new AppError('setup_required', 'Jotion ist noch nicht eingerichtet');
+    if (!input.code && (await registrationMode(this.prisma)) === 'closed')
       throw new AppError(
         'forbidden',
         'Die Registrierung ist auf dieser Jotion-Instanz geschlossen',
       );
-    if ((await this.prisma.client.user.count()) === 0)
-      throw new AppError('setup_required', 'Jotion ist noch nicht eingerichtet');
     const passwordHash = await this.passwords.hash(input.password);
+    const code = input.code;
+    if (code) {
+      const userId = await this.prisma.client.$transaction(async (tx) => {
+        const used = await tx.$executeRaw`
+          UPDATE server_invites SET uses = uses + 1
+           WHERE token_hash = ${hashToken(code)} AND revoked_at IS NULL AND expires_at > now()
+             AND uses < max_uses`;
+        if (!used) throw new AppError('token_invalid', 'Einladungslink ungültig oder abgelaufen');
+        if (await tx.user.findUnique({ where: { email: input.email } }))
+          throw new AppError(
+            'conflict',
+            'Für diese E-Mail gibt es schon ein Konto. Bitte anmelden.',
+          );
+        const user = await tx.user.create({
+          data: { email: input.email, name: input.name, passwordHash, approvedAt: new Date() },
+        });
+        await createPersonalWorkspace(tx, user, this.env.JOTION_DEFAULT_LOCALE);
+        return user.id;
+      });
+      return this.sessions.create(userId, meta);
+    }
     if (await this.prisma.client.user.findUnique({ where: { email: input.email } }))
       throw new AppError('conflict', 'Für diese E-Mail gibt es schon ein Konto. Bitte anmelden.');
     await this.prisma.client.user.create({
       data: { email: input.email, name: input.name, passwordHash, approvedAt: null },
     });
+    return null;
+  }
+
+  /** 1.3.6: Prüft einen Server-Einladungslink (für die Registrierungsseite) */
+  async serverInvitePreview(code: string): Promise<{ valid: true }> {
+    const inv = await this.prisma.client.serverInvite.findUnique({
+      where: { tokenHash: hashToken(code) },
+    });
+    if (!inv || !isUsable(inv))
+      throw new AppError('token_invalid', 'Einladungslink ungültig oder abgelaufen');
+    return { valid: true };
+  }
+
+  /** 1.3.6: eigenes Konto löschen (Name und Passwort zur Bestätigung) */
+  async deleteOwnAccount(
+    user: AuthUser,
+    input: z.output<typeof deleteAccountSchema>,
+  ): Promise<void> {
+    if (user.tokenScope) throw new AppError('forbidden', 'Nur in der App möglich');
+    await this.rateLimit.hit(`delete-account:${user.id}`, 5, 15 * 60);
+    const u = await this.prisma.client.user.findUniqueOrThrow({ where: { id: user.id } });
+    if (input.confirmName.trim().toLowerCase() !== u.name.trim().toLowerCase())
+      throw new AppError('validation_failed', 'Der eingegebene Name stimmt nicht');
+    if (!(await this.passwords.verify(u.passwordHash, input.password)))
+      throw new AppError('invalid_credentials', 'Passwort ist falsch');
+    await this.deletion.delete(user.id, user.id);
   }
 
   async me(user: AuthUser): Promise<MeDto> {

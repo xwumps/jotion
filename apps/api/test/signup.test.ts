@@ -88,7 +88,7 @@ describe('Registrierung mit Freischaltung', () => {
     expect((await c.get('/api/auth/me')).body.workspaces).toHaveLength(2);
   });
 
-  it('Ablehnen löscht das wartende Konto, aber nie ein freigeschaltetes', async () => {
+  it('Ablehnen löscht das wartende Konto ganz, ein freigeschaltetes wird anonymisiert', async () => {
     await signup();
     const id = await pendingId('neu@test.local');
     expect((await admin.del(`/api/admin/users/${id}`)).status).toBe(204);
@@ -101,9 +101,11 @@ describe('Registrierung mit Freischaltung', () => {
     expect((await signup()).res.status).toBe(202);
 
     const member = await addMember(app, admin, adminWs, 'mitglied@test.local');
-    expect((await admin.del(`/api/admin/users/${member.userId}`)).status).toBe(404);
     // Über Einladung registrierte Konten sind sofort freigeschaltet
     expect((await member.client.get('/api/auth/me')).status).toBe(200);
+    // 1.3.6: Freigeschaltete Konten lassen sich löschen (siehe accounts.test.ts)
+    expect((await admin.del(`/api/admin/users/${member.userId}`)).status).toBe(204);
+    expect((await member.client.get('/api/auth/me')).status).toBe(401);
   });
 
   it('Registrierung schließen; nur Admins dürfen freischalten und Einstellungen ändern', async () => {

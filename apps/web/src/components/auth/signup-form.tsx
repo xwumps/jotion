@@ -8,7 +8,7 @@ import { Field, FormError } from '../ui/field';
 import { submitClass } from './auth-shell';
 
 /** 1.2: Konto ohne Einladung. Danach wartet es auf die Freischaltung durch einen Admin. */
-export function SignupForm() {
+export function SignupForm({ code }: { code?: string } = {}) {
   const t = useTranslations('auth');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -31,11 +31,17 @@ export function SignupForm() {
         setBusy(true);
         setError(null);
         try {
-          await apiPost('/auth/signup', {
+          const res = await apiPost<{ pending: boolean }>('/auth/signup', {
             name: f.get('name'),
             email: f.get('email'),
             password: f.get('password'),
+            ...(code ? { code } : {}),
           });
+          // 1.3.6: über einen Einladungslink sofort angemeldet
+          if (!res.pending) {
+            window.location.href = '/';
+            return;
+          }
           setDone(true);
         } catch (err) {
           setError(errorMessage(err));

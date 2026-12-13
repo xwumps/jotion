@@ -36,6 +36,10 @@ export function PageCoverView({
   const drag = useRef<{ y: number; start: number } | null>(null);
   const isFile = cover.type === 'file';
   const repositioning = draftY !== null;
+  // Gespeicherte Position bis zur Antwort des Servers halten, sonst springt das Bild kurz zurück
+  const [savedY, setSavedY] = useState<number | null>(null);
+  useEffect(() => setSavedY(null), [cover]);
+  const shownY = draftY ?? savedY;
 
   // Bildgröße für die Umrechnung von Pixeln in Prozent
   useEffect(() => {
@@ -55,8 +59,8 @@ export function PageCoverView({
   };
 
   const style =
-    isFile && repositioning
-      ? { ...coverStyle(cover), backgroundPosition: `center ${draftY}%` }
+    isFile && shownY !== null
+      ? { ...coverStyle(cover), backgroundPosition: `center ${shownY}%` }
       : coverStyle(cover);
 
   return (
@@ -86,7 +90,7 @@ export function PageCoverView({
       }}
       onPointerUp={() => (drag.current = null)}
       data-testid="page-cover"
-      data-position={isFile ? (draftY ?? cover.positionY) : undefined}
+      data-position={isFile ? (shownY ?? cover.positionY) : undefined}
     >
       {repositioning && (
         <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-md bg-black/50 px-3 py-1.5 text-[13px] text-white">
@@ -124,8 +128,10 @@ export function PageCoverView({
                 type="button"
                 className={btn}
                 onClick={() => {
-                  if (cover.type === 'file' && draftY !== null)
+                  if (cover.type === 'file' && draftY !== null && draftY !== cover.positionY) {
+                    setSavedY(draftY);
                     onChange({ ...cover, positionY: draftY });
+                  }
                   setDraftY(null);
                 }}
                 data-testid="cover-save-position"

@@ -2,6 +2,7 @@ import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Inject, Injectable } from '@nestjs/common';
 import {
+  createServerInviteSchema,
   runCheck,
   updateAdminSettingsSchema,
   updateAdminUserSchema,
@@ -12,6 +13,7 @@ import {
   type AdminSettingsDto,
   type AdminStatusDto,
   type AdminUserDto,
+  type ServerInviteDto,
 } from '@jotion/shared';
 import type { ServerEnv } from '@jotion/shared/env';
 import { AppError, forbidden, notFound } from '../common/errors';
@@ -19,6 +21,8 @@ import { registrationMode, setRegistrationMode } from '../common/instance-settin
 import type { AuthUser } from '../common/request-context';
 import { parse } from '../common/validation';
 import { SERVER_ENV } from '../config/config.module';
+import { generateToken, hashToken } from '../common/tokens';
+import { AccountDeletionService, createPersonalWorkspace } from '../auth/account-deletion.service';
 import { PrismaService } from '../infra/prisma.service';
 import { RedisService } from '../infra/redis.service';
 import { API_VERSION } from '../version';
@@ -44,6 +48,7 @@ export class AdminService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
+    private readonly deletion: AccountDeletionService,
     @Inject(SERVER_ENV) private readonly env: ServerEnv,
   ) {}
 
@@ -176,6 +181,7 @@ export class AdminService {
   async users(user: AuthUser): Promise<AdminUserDto[]> {
     this.requireAdmin(user);
     const rows = await this.prisma.client.user.findMany({
+      where: { deletedAt: null },
       orderBy: { createdAt: 'asc' },
       include: { _count: { select: { memberships: true } } },
     });
@@ -222,7 +228,9 @@ export class AdminService {
         await tx.session.deleteMany({ where: { userId: id } });
         await tx.apiToken.deleteMany({ where: { userId: id } });
       }
-      if ((await tx.user.count({ where: { isAdmin: true, disabledAt: null } })) === 0)
+      if (
+        (await tx.user.count({ where: { isAdmin: true, disabledAt: null, deletedAt: null } })) === 0
+      )
         throw new AppError('validation_failed', 'Es muss mindestens einen aktiven Admin geben');
     });
     return (await this.users(user)).find((u) => u.id === id)!;
@@ -244,22 +252,62 @@ export class AdminService {
         if (!(await tx.user.findUnique({ where: { id } }))) throw notFound('Konto');
         return; // schon freigeschaltet
       }
-      const locale = target.locale ?? this.env.JOTION_DEFAULT_LOCALE;
-      await tx.workspace.create({
-        data: {
-          name: locale === 'en' ? `${target.name}'s workspace` : `Workspace von ${target.name}`,
-          members: { create: { userId: target.id, role: 'OWNER' } },
-        },
-      });
+      await createPersonalWorkspace(tx, target, this.env.JOTION_DEFAULT_LOCALE);
     });
     return (await this.users(user)).find((u) => u.id === id)!;
   }
 
-  /** 1.2: Registrierung ablehnen. Löscht nur Konten, die noch nie freigeschaltet waren. */
-  async rejectUser(user: AuthUser, id: string): Promise<void> {
+  /**
+   * 1.2: Registrierung ablehnen (wartendes Konto wird ganz entfernt).
+   * 1.3.6: Freigeschaltete Konten werden gelöscht wie über „Konto löschen“.
+   */
+  async deleteUser(user: AuthUser, id: string): Promise<void> {
     this.requireAdmin(user);
+    if (id === user.id)
+      throw new AppError(
+        'validation_failed',
+        'Das eigene Konto löschst du unter Einstellungen › Mein Konto',
+      );
     const { count } = await this.prisma.client.user.deleteMany({ where: { id, approvedAt: null } });
-    if (!count) throw notFound('Wartendes Konto');
+    if (count) return;
+    await this.deletion.delete(id, user.id);
+  }
+
+  // ---------------------------------------------------------------- Server-Einladungen
+
+  async invites(user: AuthUser): Promise<ServerInviteDto[]> {
+    this.requireAdmin(user);
+    const rows = await this.prisma.client.serverInvite.findMany({
+      where: { revokedAt: null, expiresAt: { gt: new Date() } },
+      orderBy: { createdAt: 'desc' },
+    });
+    return rows.filter((i) => i.uses < i.maxUses).map(toInviteDto);
+  }
+
+  async createInvite(user: AuthUser, body: unknown): Promise<ServerInviteDto> {
+    this.requireAdmin(user);
+    const input = parse(createServerInviteSchema, body);
+    const token = generateToken();
+    const inv = await this.prisma.client.serverInvite.create({
+      data: {
+        tokenHash: hashToken(token),
+        note: input.note || null,
+        maxUses: input.maxUses,
+        createdById: user.id,
+        expiresAt: new Date(Date.now() + input.expiresInDays * 24 * 60 * 60 * 1000),
+      },
+    });
+    const url = new URL(`/signup?code=${token}`, this.env.JOTION_PUBLIC_URL).toString();
+    return { ...toInviteDto(inv), url };
+  }
+
+  async revokeInvite(user: AuthUser, id: string): Promise<void> {
+    this.requireAdmin(user);
+    const { count } = await this.prisma.client.serverInvite.updateMany({
+      where: { id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    if (!count) throw notFound('Einladungslink');
   }
 
   async settings(user: AuthUser): Promise<AdminSettingsDto> {
@@ -351,4 +399,22 @@ export class AdminService {
     ];
     return `${lines.map(([name, help, type, value]) => `# HELP ${name} ${help}\n# TYPE ${name} ${type}\n${value}`).join('\n')}\n`;
   }
+}
+
+function toInviteDto(i: {
+  id: string;
+  note: string | null;
+  expiresAt: Date;
+  maxUses: number;
+  uses: number;
+  createdAt: Date;
+}): ServerInviteDto {
+  return {
+    id: i.id,
+    note: i.note,
+    expiresAt: i.expiresAt.toISOString(),
+    maxUses: i.maxUses,
+    uses: i.uses,
+    createdAt: i.createdAt.toISOString(),
+  };
 }

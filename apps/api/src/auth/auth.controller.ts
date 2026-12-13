@@ -1,6 +1,18 @@
-import { Body, Controller, Get, HttpCode, Param, Patch, Post, Req, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Req,
+  Res,
+} from '@nestjs/common';
 import {
   changePasswordSchema,
+  deleteAccountSchema,
   loginSchema,
   registerWithInviteSchema,
   resetPasswordSchema,
@@ -101,9 +113,36 @@ export class AuthController {
   @Public()
   @Post('signup')
   @HttpCode(202)
-  async signup(@Body() body: unknown, @Req() req: FastifyRequest) {
-    await this.auth.signup(parse(signupSchema, body), meta(req));
+  async signup(
+    @Body() body: unknown,
+    @Req() req: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    const token = await this.auth.signup(parse(signupSchema, body), meta(req));
+    // 1.3.6: über einen Server-Einladungslink direkt angemeldet
+    if (token) {
+      this.setCookie(reply, token);
+      return { pending: false };
+    }
     return { pending: true };
+  }
+
+  @Public()
+  @Get('server-invites/:code')
+  serverInvite(@Param('code') code: string) {
+    return this.auth.serverInvitePreview(code);
+  }
+
+  /** 1.3.6: eigenes Konto löschen */
+  @Delete('me')
+  @HttpCode(204)
+  async deleteMe(
+    @CurrentUser() user: AuthUser,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    await this.auth.deleteOwnAccount(user, parse(deleteAccountSchema, body));
+    void reply.clearCookie(SESSION_COOKIE, { path: '/' });
   }
 
   @Post('invitations/:token/accept')

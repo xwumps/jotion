@@ -46,7 +46,10 @@
     "signupSubmit": "Konto erstellen",
     "signupPending": "Fast geschafft. Ein Admin muss dein Konto noch freischalten. Danach kannst du dich mit deiner E-Mail und deinem Passwort anmelden.",
     "signupClosed": "Auf dieser Jotion-Instanz kann man sich gerade nicht selbst registrieren. Bitte lass dir einen Einladungslink geben.",
-    "haveAccount": "Schon ein Konto?"
+    "haveAccount": "Schon ein Konto?",
+    "serverInviteIntro": "Du wurdest zu dieser Jotion-Instanz eingeladen. Nach der Registrierung bist du direkt angemeldet und hast einen eigenen Workspace.",
+    "serverInviteInvalid": "Dieser Einladungslink ist ungültig, abgelaufen oder schon benutzt. Frag beim Admin nach einem neuen.",
+    "accountDeleted": "Dein Konto wurde gelöscht."
   },
   "sidebar": {
     "search": "Suchen",
@@ -316,7 +319,13 @@
     "pushHint": "Gilt nur für diesen Browser. Auf weiteren Geräten jeweils separat einschalten.",
     "pushDenied": "Benachrichtigungen sind im Browser blockiert. Erlaube sie in den Website-Einstellungen und lade die Seite neu.",
     "pushIos": "Auf iPhone und iPad gibt es Push nur, wenn Jotion zum Home-Bildschirm hinzugefügt ist (Teilen › Zum Home-Bildschirm, ab iOS 16.4). Öffne Jotion dann von dort und schalte Push hier ein.",
-    "pushUnsupported": "Dieser Browser unterstützt keine Push-Benachrichtigungen. Erinnerungen erscheinen im Posteingang."
+    "pushUnsupported": "Dieser Browser unterstützt keine Push-Benachrichtigungen. Erinnerungen erscheinen im Posteingang.",
+    "deleteAccountHint": "Löscht dein Konto auf diesem Server. Private Seiten werden gelöscht, Seiten in Team-Bereichen bleiben für die anderen erhalten.",
+    "deleteAccount": "Konto löschen",
+    "deleteAccountTitle": "Konto endgültig löschen?",
+    "deleteAccountWarning": "Du wirst abgemeldet und kannst dich nicht mehr anmelden. Deine privaten Seiten kommen in den Papierkorb und werden nach 30 Tagen endgültig gelöscht. Workspaces, deren einziger Owner du bist, gehen an ein anderes Mitglied; ohne weitere Mitglieder werden sie gelöscht.",
+    "deleteAccountName": "Gib zur Bestätigung deinen Namen ein ({name})",
+    "deleteAccountSubmit": "Konto löschen"
   },
   "theme": {
     "label": "Darstellung",
@@ -1989,7 +1998,31 @@
     "feedbackReopen": "Wieder öffnen",
     "feedbackDelete": "Löschen",
     "feedbackDeleteConfirm": "Dieses Feedback löschen?",
-    "feedbackDeletedUser": "Gelöschtes Konto"
+    "feedbackDeletedUser": "Gelöschtes Konto",
+    "serverInvite": "Einladungslink für den Server",
+    "serverInviteHint": "Wer sich über diesen Link registriert, ist sofort freigeschaltet und bekommt einen eigenen Workspace. Er tritt keinem anderen Workspace bei. Funktioniert auch bei geschlossener Registrierung.",
+    "inviteNote": "Notiz (optional)",
+    "inviteNotePlaceholder": "z. B. für wen",
+    "inviteUsesLabel": "Nutzungen",
+    "inviteDays": "Gültig (Tage)",
+    "createServerInvite": "Link erstellen",
+    "copy": "Kopieren",
+    "inviteCopied": "Link kopiert",
+    "inviteNoNote": "Ohne Notiz",
+    "inviteUsage": "{uses}/{max} benutzt",
+    "inviteUntil": "bis {date}",
+    "revoke": "Widerrufen",
+    "deleteUser": "Löschen",
+    "deleteUserTitle": "Konto löschen?",
+    "deleteUserText": "{name} ({email}) wird abgemeldet und kann sich nicht mehr anmelden. Private Seiten werden gelöscht, Inhalte in Team-Bereichen bleiben. Das lässt sich nicht rückgängig machen.",
+    "userDeleted": "Konto gelöscht",
+    "rejectTitle": "Registrierung ablehnen?",
+    "makeAdminTitle": "Zum Admin machen?",
+    "makeAdminText": "{name} bekommt vollen Zugriff auf den Server-Bereich: Konten freischalten, sperren und löschen, Admin-Rechte vergeben, Sicherungen und Einstellungen.",
+    "makeAdmin": "Zum Admin machen",
+    "removeAdminTitle": "Admin-Recht entziehen?",
+    "removeAdminText": "{name} hat danach keinen Zugriff mehr auf den Server-Bereich.",
+    "removeAdmin": "Admin-Recht entziehen"
   },
   "feedback": {
     "title": "Feedback senden",

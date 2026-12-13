@@ -57,11 +57,22 @@ export const registerWithInviteSchema = z.object({
 export type RegisterWithInviteInput = z.input<typeof registerWithInviteSchema>;
 
 /** 1.2: freie Registrierung (Konto wartet danach auf Freischaltung durch einen Admin) */
-export const signupSchema = z.object({ name: displayName, email, password });
+export const signupSchema = z.object({
+  name: displayName,
+  email,
+  password,
+  /** 1.3.6: Server-Einladungslink eines Admins: sofort freigeschaltet, auch bei geschlossener Registrierung */
+  code: z.string().min(20).max(200).optional(),
+});
 export type SignupInput = z.input<typeof signupSchema>;
 
 export const REGISTRATION_MODES = ['closed', 'approval'] as const;
 export type RegistrationMode = (typeof REGISTRATION_MODES)[number];
+
+/** 1.3.6: eigenes Konto löschen, bestätigt mit Namen und Passwort */
+export const deleteAccountSchema = z
+  .object({ confirmName: z.string().max(200), password: z.string().min(1).max(256) })
+  .strict();
 
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1).max(256),
