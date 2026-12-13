@@ -7,6 +7,7 @@ import {
   VOLATILE_REFRESH_INTERVAL_MS,
   QUEUE_PREFIX,
   QUEUES,
+  REMINDER_INTERVAL_MS,
   SYSTEM_JOBS,
   WORKER_HEARTBEAT_INTERVAL_MS,
 } from '@jotion/shared';
@@ -45,6 +46,12 @@ async function main(): Promise<void> {
     { name: SYSTEM_JOBS.maintenance, opts: { removeOnComplete: 20, removeOnFail: 50 } },
   );
 
+  await systemQueue.upsertJobScheduler(
+    'system-reminders',
+    { every: REMINDER_INTERVAL_MS },
+    { name: SYSTEM_JOBS.reminders, opts: { removeOnComplete: 10, removeOnFail: 50 } },
+  );
+
   const systemWorker = new Worker(
     QUEUES.system,
     createSystemProcessor(redis, prisma, env.JOTION_FILES_DIR),
@@ -56,6 +63,8 @@ async function main(): Promise<void> {
   );
   systemWorker.on('completed', (job, result) => {
     if (job.name === SYSTEM_JOBS.maintenance) logger.info({ result }, 'Wartung abgeschlossen');
+    if (job.name === SYSTEM_JOBS.reminders && (result as { sent?: number })?.sent)
+      logger.info({ result }, 'Erinnerungen verschickt');
   });
   systemWorker.on('failed', (job, err) =>
     logger.error({ job: job?.name, err: err.message }, 'Job fehlgeschlagen'),

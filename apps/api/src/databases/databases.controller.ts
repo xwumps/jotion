@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import {
   calculateSchema,
   chartQuerySchema,
@@ -9,6 +20,7 @@ import {
   groupsQuerySchema,
   moveRowSchema,
   queryRowsSchema,
+  setReminderSchema,
   trashRowsSchema,
   updatePropertySchema,
   updateRowSchema,
@@ -179,5 +191,26 @@ export class DatabasesController {
     @Body() body: unknown,
   ) {
     return this.rows.move(u, id, rowId, parse(moveRowSchema, body));
+  }
+
+  @Get('databases/:id/rows/:rowId/reminders/:pid')
+  getReminder(
+    @CurrentUser() u: AuthUser,
+    @Param('id', UUID) id: string,
+    @Param('rowId', UUID) rowId: string,
+    @Param('pid', UUID) pid: string,
+  ) {
+    return this.rows.getReminder(u, id, rowId, pid);
+  }
+
+  @Put('databases/:id/rows/:rowId/reminders/:pid')
+  setReminder(
+    @CurrentUser() u: AuthUser,
+    @Param('id', UUID) id: string,
+    @Param('rowId', UUID) rowId: string,
+    @Param('pid', UUID) pid: string,
+    @Body() body: unknown,
+  ) {
+    return this.rows.setReminder(u, id, rowId, pid, parse(setReminderSchema, body));
   }
 }

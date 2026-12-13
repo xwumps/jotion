@@ -25,6 +25,9 @@ import {
   type trashRowsSchema,
   type updateRowSchema,
   type ViewConfig,
+  type ReminderDto,
+  type ReminderOffset,
+  type SetReminderInput,
 } from '@jotion/shared';
 import {
   compileCalculationQuery,
@@ -283,6 +286,57 @@ export class RowsService {
     });
     const props = await this.access.properties(a.data.db.id);
     return (await this.pagesToDtos([row], props, user.id))[0]!;
+  }
+
+  /** 1.3.6: Eigene Erinnerung an ein Datum der Zeile (jeder Nutzer hat seine eigene) */
+  async getReminder(
+    user: AuthUser,
+    databaseId: string,
+    rowId: string,
+    propertyId: string,
+  ): Promise<ReminderDto> {
+    const { row } = await this.reminderTarget(user, databaseId, rowId, propertyId);
+    const r = await this.prisma.client.dateReminder.findUnique({
+      where: { rowId_propertyId_userId: { rowId: row.id, propertyId, userId: user.id } },
+    });
+    return { offset: (r?.offset as ReminderOffset | undefined) ?? null };
+  }
+
+  async setReminder(
+    user: AuthUser,
+    databaseId: string,
+    rowId: string,
+    propertyId: string,
+    input: SetReminderInput,
+  ): Promise<ReminderDto> {
+    const { row } = await this.reminderTarget(user, databaseId, rowId, propertyId);
+    const key = { rowId: row.id, propertyId, userId: user.id };
+    if (!input.offset) {
+      await this.prisma.client.dateReminder.deleteMany({ where: key });
+      return { offset: null };
+    }
+    const data = { offset: input.offset, timeZone: input.timeZone, firedFor: null };
+    await this.prisma.client.dateReminder.upsert({
+      where: { rowId_propertyId_userId: key },
+      create: { ...key, workspaceId: row.workspaceId, ...data },
+      update: data,
+    });
+    return { offset: input.offset };
+  }
+
+  /** Zeile lesbar und Eigenschaft ein Datum dieser Datenbank */
+  private async reminderTarget(
+    user: AuthUser,
+    databaseId: string,
+    rowId: string,
+    propertyId: string,
+  ) {
+    const a = await this.access.requireData(user.id, databaseId);
+    const row = await this.requireRow(user, a.data.db.id, rowId);
+    const props = await this.access.properties(a.data.db.id);
+    const prop = props.find((p) => p.id === propertyId);
+    if (!prop || prop.type !== 'date') throw notFound('Eigenschaft');
+    return { row, prop };
   }
 
   async create(

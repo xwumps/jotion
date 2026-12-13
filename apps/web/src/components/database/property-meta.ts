@@ -90,9 +90,36 @@ export function formatNumber(n: number, config: NumberConfig | undefined, locale
   }).format(n);
 }
 
+/** Heute als YYYY-MM-DD in der Zeitzone des Browsers */
+function localDayKey(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** „Heute“, „morgen“, „in 3 Tagen“, „vor 2 Tagen“; null, wenn weiter als eine Woche entfernt */
+export function relativeDay(day: string, locale: string, now = new Date()): string | null {
+  const diff = Math.round(
+    (Date.parse(`${day}T00:00:00Z`) - Date.parse(`${localDayKey(now)}T00:00:00Z`)) / 86_400_000,
+  );
+  if (Math.abs(diff) > 6) return null;
+  const text = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(diff, 'day');
+  return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+}
+
 export function formatDay(day: string, locale: string, format = 'full'): string {
   const d = new Date(`${day}T00:00:00Z`);
-  if (format === 'iso') return day;
+  const [y, m, dd] = day.split('-');
+  switch (format) {
+    case 'iso':
+      return day;
+    case 'year_month_day':
+      return `${y}/${m}/${dd}`;
+    case 'month_day_year':
+      return `${m}/${dd}/${y}`;
+    case 'day_month_year':
+      return `${dd}/${m}/${y}`;
+    case 'relative':
+      return relativeDay(day, locale) ?? formatDay(day, locale, 'full');
+  }
   const opts: Intl.DateTimeFormatOptions =
     format === 'short'
       ? { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }
@@ -102,6 +129,14 @@ export function formatDay(day: string, locale: string, format = 'full'): string 
 
 export function formatInstant(iso: string, locale: string, format = 'full', h12 = false): string {
   const d = new Date(iso);
+  if (format !== 'full' && format !== 'short') {
+    const time = new Intl.DateTimeFormat(locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: h12,
+    }).format(d);
+    return `${formatDay(localDayKey(d), locale, format)} ${time}`;
+  }
   const opts: Intl.DateTimeFormatOptions =
     format === 'short'
       ? { day: '2-digit', month: '2-digit', year: 'numeric' }

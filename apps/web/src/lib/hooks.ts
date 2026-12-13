@@ -13,6 +13,7 @@ import type {
   RecentPageDto,
 } from '@jotion/shared';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
@@ -145,9 +146,26 @@ export function usePageActions(ws: string) {
 /** Ereignisse so lange sammeln, bevor neu geladen wird (Massenänderungen: einmal statt je Zeile) */
 const REALTIME_BATCH_MS = 200;
 
+/** Systembenachrichtigung, wenn der Nutzer sie erlaubt hat und der Tab im Hintergrund ist. */
+function showSystemNotification(text: string, onClick: () => void): void {
+  try {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    if (document.visibilityState === 'visible') return;
+    const n = new Notification(text, { icon: '/icons/icon-192.png', tag: text });
+    n.onclick = () => {
+      window.focus();
+      onClick();
+      n.close();
+    };
+  } catch {
+    // Manche Browser (z. B. iOS) erlauben das nur über einen Service Worker
+  }
+}
+
 export function useRealtime(ws: string): void {
   const qc = useQueryClient();
   const router = useRouter();
+  const tInbox = useTranslations('inbox');
   useEffect(() => {
     const source = new EventSource(`/api/workspaces/${ws}/events`);
     // Gesammelte Invalidierungen; jede betroffene Abfrage lädt je Bündel genau einmal neu
@@ -192,6 +210,14 @@ export function useRealtime(ws: string): void {
       }
       if (event.type === 'notification.created') {
         void qc.invalidateQueries({ queryKey: qk.inbox(ws) });
+        // 1.3.6: Erinnerungen zusätzlich als Hinweis in der App und, falls erlaubt, vom System
+        const p = event.payload as { kind?: string; pageId?: string; title?: string };
+        if (p.kind === 'reminder' && p.pageId) {
+          const text = tInbox('type.reminder', { page: p.title || tInbox('untitled') });
+          const open = () => router.push(pageHref(ws, p.pageId!));
+          toast(text, { duration: 15_000, action: { label: tInbox('open'), onClick: open } });
+          showSystemNotification(text, open);
+        }
         return;
       }
       if (event.type.startsWith('page.')) pages.add(event.entityId);
@@ -208,5 +234,5 @@ export function useRealtime(ws: string): void {
       source.close();
       if (timer) clearTimeout(timer);
     };
-  }, [qc, ws, router]);
+  }, [qc, ws, router, tInbox]);
 }

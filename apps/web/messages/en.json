@@ -1058,7 +1058,39 @@
       "bar": "Bar",
       "ring": "Ring"
     },
-    "pasteMismatch": "The pasted text does not fit “{name}”"
+    "pasteMismatch": "The pasted text does not fit “{name}”",
+    "dateFormat": "Date format",
+    "dateFormats": {
+      "full": "Full date",
+      "short": "Short date",
+      "iso": "ISO",
+      "month_day_year": "Month/Day/Year",
+      "day_month_year": "Day/Month/Year",
+      "year_month_day": "Year/Month/Day",
+      "relative": "Relative"
+    },
+    "remind": "Remind",
+    "reminders": {
+      "none": "None",
+      "hint": "Reminders arrive in your inbox and as a notice while Jotion is open.",
+      "day": {
+        "at_event": "On day of event (9:00)",
+        "1d": "1 day before (9:00)",
+        "2d": "2 days before (9:00)",
+        "1w": "1 week before (9:00)"
+      },
+      "time": {
+        "at_event": "At time of event",
+        "5m": "5 minutes before",
+        "10m": "10 minutes before",
+        "15m": "15 minutes before",
+        "30m": "30 minutes before",
+        "1h": "1 hour before",
+        "2h": "2 hours before",
+        "1d": "1 day before (9:00)",
+        "2d": "2 days before (9:00)"
+      }
+    }
   },
   "databaseCommands": {
     "database": {
@@ -1770,8 +1802,11 @@
       "mention_page": "{actor} mentioned you in {page}",
       "mention_comment": "{actor} mentioned you in a comment on {page}",
       "reply": "{actor} replied on {page}",
-      "comment": "{actor} commented on {page}"
-    }
+      "comment": "{actor} commented on {page}",
+      "reminder": "Reminder: {page}"
+    },
+    "reminderToast": "Reminder: {page}",
+    "open": "Open"
   },
   "comments": {
     "toggle": "Comments",
@@ -1945,7 +1980,11 @@
     "enterHint": "Press Enter to create the page “{title}”",
     "showAll": "Show all {count}"
   },
-  "colorPicker": { "area": "Saturation and brightness", "hue": "Hue", "hex": "Hex color" },
+  "colorPicker": {
+    "area": "Saturation and brightness",
+    "hue": "Hue",
+    "hex": "Hex color"
+  },
   "datePicker": {
     "today": "Today",
     "prev": "Previous month",

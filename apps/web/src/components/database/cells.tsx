@@ -2,8 +2,14 @@
 
 import { optionStrong } from '@/lib/option-colors';
 import {
+  DATE_FORMAT_MENU,
+  DAY_REMINDERS,
   isReadonlyType,
+  TIME_REMINDERS,
+  type DateFormat,
   type DateValue,
+  type ReminderDto,
+  type ReminderOffset,
   type FileValue,
   type MemberDto,
   type NumberConfig,
@@ -11,13 +17,24 @@ import {
   type RowDto,
 } from '@jotion/shared';
 import { cn } from '@jotion/ui';
-import { Check, ExternalLink, Paperclip, Plus, Trash2, Upload, X } from 'lucide-react';
+import {
+  BellRing,
+  Check,
+  ChevronRight,
+  ExternalLink,
+  Paperclip,
+  Plus,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { api, errorMessage } from '@/lib/api-client';
+import { api, apiGet, apiPut, errorMessage } from '@/lib/api-client';
 import { Calendar, dayKey, formatDayInput, parseDayInput } from '../ui/date-picker';
-import { Popover, PopoverAnchor, PopoverContent } from '../ui/popover';
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Switch } from '../ui/switch';
 import {
   cellValue,
@@ -453,6 +470,17 @@ export function ValueEditor({
           <DateEditor
             value={(row.values[prop.id] as DateValue | undefined) ?? null}
             onSave={save}
+            format={((prop.config as { dateFormat?: string }).dateFormat ?? 'full') as DateFormat}
+            onFormat={
+              ctx.editable
+                ? (dateFormat) =>
+                    ctx.actions.updateProperty.mutate({
+                      id: prop.id,
+                      config: { ...prop.config, dateFormat },
+                    })
+                : undefined
+            }
+            reminderPath={`/databases/${ctx.actions.databaseId}/rows/${row.id}/reminders/${prop.id}`}
           />
         )}
         {prop.type === 'person' && (
@@ -712,8 +740,34 @@ function localInput(iso: string): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-function DateEditor({ value, onSave }: { value: DateValue | null; onSave: (v: unknown) => void }) {
+function DateEditor({
+  value,
+  onSave,
+  format,
+  onFormat,
+  reminderPath,
+}: {
+  value: DateValue | null;
+  onSave: (v: unknown) => void;
+  format: DateFormat;
+  onFormat?: (f: DateFormat) => void;
+  reminderPath: string;
+}) {
   const t = useTranslations('database');
+  const qc = useQueryClient();
+  const reminder = useQuery({
+    queryKey: ['reminder', reminderPath],
+    queryFn: () => apiGet<ReminderDto>(reminderPath),
+  });
+  const setReminder = useMutation({
+    mutationFn: (offset: ReminderOffset | null) =>
+      apiPut<ReminderDto>(reminderPath, {
+        offset,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      }),
+    onSuccess: (r) => qc.setQueryData(['reminder', reminderPath], r),
+    onError: (err) => toast.error(errorMessage(err)),
+  });
   const locale = useLocale();
   const [hasTime, setHasTime] = useState(value?.hasTime ?? false);
   const [withEnd, setWithEnd] = useState(Boolean(value?.end));
@@ -842,6 +896,39 @@ function DateEditor({ value, onSave }: { value: DateValue | null; onSave: (v: un
           data-testid="date-time-toggle"
         />
       </label>
+      <SubMenu
+        label={t('dateFormat')}
+        value={t(`dateFormats.${format}`)}
+        testId="date-format"
+        disabled={!onFormat}
+        options={DATE_FORMAT_MENU.map((f) => ({ id: f, label: t(`dateFormats.${f}`) }))}
+        current={format}
+        onPick={(f) => onFormat?.(f as DateFormat)}
+      />
+      <SubMenu
+        label={t('remind')}
+        value={t(
+          reminder.data?.offset
+            ? `reminders.${hasTime ? 'time' : 'day'}.${reminder.data.offset}`
+            : 'reminders.none',
+        )}
+        testId="date-reminder"
+        options={[
+          { id: 'none', label: t('reminders.none') },
+          ...(hasTime ? TIME_REMINDERS : DAY_REMINDERS).map((o) => ({
+            id: o,
+            label: t(`reminders.${hasTime ? 'time' : 'day'}.${o}`),
+          })),
+        ]}
+        current={reminder.data?.offset ?? 'none'}
+        onPick={(o) => {
+          // Beim ersten Setzen nach Systembenachrichtigungen fragen (nur mit Nutzergeste möglich)
+          if (o !== 'none' && typeof Notification !== 'undefined') {
+            if (Notification.permission === 'default') void Notification.requestPermission();
+          }
+          setReminder.mutate(o === 'none' ? null : (o as ReminderOffset));
+        }}
+      />
       <div className="my-1.5 h-px bg-border" />
       <button
         type="button"
@@ -855,7 +942,75 @@ function DateEditor({ value, onSave }: { value: DateValue | null; onSave: (v: un
         <Trash2 className="size-4" />
         {t('clear')}
       </button>
+      <div className="mt-1 flex items-start gap-2 px-1.5 pb-0.5 text-[12px] leading-snug text-fg-subtle">
+        <BellRing className="mt-px size-3.5 shrink-0" />
+        {t('reminders.hint')}
+      </div>
     </div>
+  );
+}
+
+/** Zeile mit Wert und Pfeil, die rechts daneben eine Auswahlliste öffnet (wie in Notion). */
+function SubMenu({
+  label,
+  value,
+  options,
+  current,
+  onPick,
+  disabled,
+  testId,
+}: {
+  label: string;
+  value: string;
+  options: { id: string; label: string }[];
+  current: string;
+  onPick: (id: string) => void;
+  disabled?: boolean;
+  testId: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          disabled={disabled}
+          className="flex h-8 items-center gap-2 rounded-md px-1.5 text-left hover:bg-hover disabled:opacity-60 data-[state=open]:bg-hover"
+          data-testid={testId}
+        >
+          <span className="flex-1">{label}</span>
+          <span className="max-w-[130px] truncate text-[13px] text-fg-subtle">{value}</span>
+          <ChevronRight className="size-3.5 shrink-0 text-fg-subtle" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        side="right"
+        align="start"
+        sideOffset={6}
+        className="w-[250px] p-1"
+        data-testid={`${testId}-menu`}
+      >
+        {options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            onClick={() => {
+              onPick(o.id);
+              setOpen(false);
+            }}
+            className={cn(
+              'flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[14px] hover:bg-hover',
+              o.id === current && 'bg-hover',
+            )}
+            data-testid={`${testId}-option`}
+            data-value={o.id}
+          >
+            <span className="flex-1 truncate">{o.label}</span>
+            {o.id === current && <Check className="size-4 text-fg-muted" />}
+          </button>
+        ))}
+      </PopoverContent>
+    </Popover>
   );
 }
 
