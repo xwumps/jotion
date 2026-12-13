@@ -41,6 +41,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Behoben
 
+- "Tippe / für Befehle" stand auf leeren Zeilen auch ohne Cursor, etwa nach dem Öffnen einer Seite.
+  Wie in Notion erscheint der Hinweis jetzt nur, solange der Editor den Fokus hat.
 - Tabellen lassen sich jetzt wirklich gruppieren wie in Notion: Die Einstellung "Gruppieren" in den
   Ansichtsoptionen hatte bei Tabellen keine Wirkung. Jetzt erscheint je Gruppe ein einklappbarer
   Abschnitt mit eigener Tabelle und Berechnungen, und "Neue Zeile" setzt den Wert der Gruppe.
