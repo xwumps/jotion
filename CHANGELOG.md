@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.5] - 2026-12-13
+
 ### Neu
 
 - Optionen bearbeiten wie in Notion: In Auswahl- und Status-Feldern hat jede Option drei Punkte.
@@ -29,6 +31,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Inline-Datenbanken erscheinen wieder wie in Notion als Unterseiten ihrer Seite in der
   Seitenleiste, zum Beispiel nach dem Import einer Notion-Seite mit eingebetteten Datenbanken.
 - Tabelle: Beim Überfahren einer Zeile schien die Spalte hinter der fixierten Namensspalte durch.
+
+### Update-Hinweise
+
+- Keine Handarbeit nötig, keine Datenbank-Migration.
 
 ## [1.3.4] - 2026-12-13
 
