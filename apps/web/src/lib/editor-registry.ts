@@ -35,3 +35,11 @@ export function historyState(pageId: string): { undo: boolean; redo: boolean } {
   if (!editor) return { undo: false, redo: false };
   return { undo: editor.can().undo(), redo: editor.can().redo() };
 }
+
+/** Wörter im Seiteninhalt wie die Wortzahl im Notion-Seitenmenü, null ohne offenen Editor */
+export function wordCount(pageId: string): number | null {
+  const editor = editors.get(pageId);
+  if (!editor || editor.isDestroyed) return null;
+  const text = editor.state.doc.textBetween(0, editor.state.doc.content.size, ' ', ' ');
+  return text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+}

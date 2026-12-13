@@ -877,3 +877,13 @@ test('Tab im Codeblock rückt ein, Shift+Tab rückt aus', async () => {
   await k.press('Shift+Tab');
   await expect(code).toHaveText('if (x) {\ny();');
 });
+
+test('Seitenmenü zeigt die Wortzahl wie Notion', async () => {
+  await newTeamPage(`Wörter ${Date.now()}`);
+  await page.keyboard.type('Eins zwei drei');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('vier – fünf');
+  await page.getByRole('button', { name: 'Seitenoptionen' }).click();
+  await expect(page.getByTestId('word-count')).toHaveText('5 Wörter');
+  await page.keyboard.press('Escape');
+});

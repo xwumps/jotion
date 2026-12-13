@@ -10,6 +10,7 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Neu
 
+- Das Seitenmenü (⋯ oben rechts) zeigt wie in Notion die Anzahl der Wörter auf der Seite.
 - Neue Datenbankansicht "Feed" wie in Notion: Die Einträge stehen als Beiträge untereinander,
   mit Titel, den gewählten Eigenschaften, dem Anfang des Seiteninhalts und dem ersten Bild. Ein
   Klick öffnet die Seite.
