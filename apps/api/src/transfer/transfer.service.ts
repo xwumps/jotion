@@ -895,6 +895,13 @@ export class TransferService {
   // ---------------------------------------------------------------- Export
 
   /** Seite samt Unterseiten als ZIP (Markdown oder HTML, Bilder als Dateien, Datenbanken als CSV) */
+  private async docContent(pageId: string): Promise<PmNode[]> {
+    const doc = await this.store.loadDoc(pageId);
+    const content = (docToJson(doc).content ?? []) as PmNode[];
+    doc.destroy();
+    return content;
+  }
+
   async exportPage(user: AuthUser, pageId: string, format: 'markdown' | 'html') {
     const { page: root } = await this.perms.requirePage(user.id, pageId);
     const zip: Zippable = {};
@@ -926,16 +933,43 @@ export class TransferService {
       const dir = parentPath ? `${parentPath.replace(/\.(md|html|csv)$/, '')}/` : '';
       paths.set(p.id, fileName(dir, p.title, p.kind === 'DATABASE' ? 'csv' : ext));
     }
-    const media = new Map<string, string>();
+    // Datenbanken: CSV, dazu Zeilen mit Inhalt als eigene Datei im gleichnamigen Ordner wie bei
+    // Notion ("# Titel", Eigenschaften "Name: Wert", Inhalt). Der Import liest das wieder ein.
+    const pages: {
+      id: string;
+      title: string;
+      content: PmNode[];
+      props?: [string, string][];
+    }[] = [];
+    let rowPages = 0;
     for (const p of subtree) {
       const path = paths.get(p.id)!;
-      if (p.kind === 'DATABASE') {
-        zip[path] = new TextEncoder().encode(await this.databaseCsv(user, p.id));
+      if (p.kind !== 'DATABASE') {
+        pages.push({ id: p.id, title: p.title, content: await this.docContent(p.id) });
         continue;
       }
-      const doc = await this.store.loadDoc(p.id);
-      const content = (docToJson(doc).content ?? []) as PmNode[];
-      doc.destroy();
+      const table = await this.databaseTable(user, p.id);
+      zip[path] = new TextEncoder().encode(
+        toCsv([table.header, ...table.rows.map((r) => r.cells)]),
+      );
+      const dir = `${path.replace(/\.csv$/, '')}/`;
+      for (const { row, cells } of table.rows) {
+        if (rowPages >= MAX_EXPORT_PAGES) break;
+        const content = await this.docContent(row.id);
+        if (!content.some((n) => n.type !== 'paragraph' || n.content?.length)) continue;
+        rowPages++;
+        byId.set(row.id, { id: row.id, title: row.title, kind: 'PAGE' });
+        paths.set(row.id, fileName(dir, row.title, ext));
+        const props = table.header
+          .map((h, i) => [h, cells[i] ?? ''] as [string, string])
+          .slice(1)
+          .filter(([, v]) => v !== '');
+        pages.push({ id: row.id, title: row.title, content, props });
+      }
+    }
+    const media = new Map<string, string>();
+    for (const { id, title, content, props } of pages) {
+      const path = paths.get(id)!;
       const rel = (target: string) =>
         posix.relative(posix.dirname(path), target) || posix.basename(target);
       const o = {
@@ -953,8 +987,8 @@ export class TransferService {
           return encodeURI(rel(media.get(m[1]!)!));
         },
       };
-      const text =
-        format === 'html' ? pmToHtml(p.title, content, o) : pmToMarkdown(p.title, content, o);
+      let text = format === 'html' ? pmToHtml(title, content, o) : pmToMarkdown(title, content, o);
+      if (props?.length) text = withProperties(text, props, format);
       zip[path] = new TextEncoder().encode(text);
     }
     // Eingebettete Dateien des Workspace beilegen
@@ -991,6 +1025,12 @@ export class TransferService {
   }
 
   async databaseCsv(user: AuthUser, databaseId: string): Promise<string> {
+    const t = await this.databaseTable(user, databaseId);
+    return toCsv([t.header, ...t.rows.map((r) => r.cells)]);
+  }
+
+  /** Kopfzeile und Zellen (als Text wie in der Tabelle) aller Zeilen einer Datenbank. */
+  private async databaseTable(user: AuthUser, databaseId: string) {
     const db = await this.databases.get(user, databaseId);
     const props = db.properties.filter((p) => p.type !== 'button');
     const titleProp = props.find((p) => p.type === 'title');
@@ -1017,11 +1057,30 @@ export class TransferService {
       select: { id: true, name: true, email: true },
     });
     const names = new Map(users.map((u) => [u.id, u.name || u.email]));
-    const lines: string[][] = [[titleProp?.name ?? 'Name', ...others.map((p) => p.name)]];
-    for (const r of all)
-      lines.push([r.title, ...others.map((p) => csvCell(p, r, (id) => names.get(id) ?? id))]);
-    return toCsv(lines);
+    const header = [titleProp?.name ?? 'Name', ...others.map((p) => p.name)];
+    const rows = all.map((r) => ({
+      row: r,
+      cells: [r.title, ...others.map((p) => csvCell(p, r, (id) => names.get(id) ?? id))],
+    }));
+    return { header, rows };
   }
+}
+
+/** Eigenschaften einer Zeile unter die Überschrift setzen (Notion-Format der Zeilenseiten). */
+export function withProperties(
+  text: string,
+  props: [string, string][],
+  format: 'markdown' | 'html',
+): string {
+  if (format === 'markdown') {
+    const lines = props.map(([k, v]) => `${k}: ${v.replace(/\s*\n\s*/g, ' ')}`).join('\n');
+    return text.replace(/^(# .*\n)\n?/, `$1\n${lines}\n\n`);
+  }
+  const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const table = `<table class="properties">${props
+    .map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`)
+    .join('')}</table>`;
+  return text.replace(/(<h1>.*<\/h1>\n)/, `$1${table}\n`);
 }
 
 /** Text einer Zelle im CSV-Export, so wie die Tabelle sie zeigt. */
