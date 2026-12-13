@@ -27,3 +27,10 @@ export async function getSetupStatus(): Promise<SetupStatusDto | null> {
   const res = await serverFetch('/auth/setup-status');
   return res?.ok ? ((await res.json()) as SetupStatusDto) : null;
 }
+
+/** 1.3.6: Server-Einladungslink noch gültig? */
+export async function serverInviteValid(code: string): Promise<boolean> {
+  if (!/^[\w-]{20,200}$/.test(code)) return false;
+  const res = await serverFetch(`/auth/server-invites/${encodeURIComponent(code)}`);
+  return Boolean(res?.ok);
+}

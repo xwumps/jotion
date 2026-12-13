@@ -168,6 +168,25 @@ export const updateAdminSettingsSchema = z
   .object({ registration: z.enum(['closed', 'approval']) })
   .strict();
 
+/** 1.3.6: Einladungslink für den Server (eigenes Konto, ohne Beitritt zu einem Workspace) */
+export interface ServerInviteDto {
+  id: string;
+  note: string | null;
+  expiresAt: string;
+  maxUses: number;
+  uses: number;
+  createdAt: string;
+  /** nur direkt nach dem Erstellen enthalten */
+  url?: string;
+}
+export const createServerInviteSchema = z
+  .object({
+    note: z.string().trim().max(200).optional(),
+    expiresInDays: z.number().int().min(1).max(30).default(7),
+    maxUses: z.number().int().min(1).max(50).default(1),
+  })
+  .strict();
+
 export const updateAdminUserSchema = z
   .object({ isAdmin: z.boolean().optional(), disabled: z.boolean().optional() })
   .strict();

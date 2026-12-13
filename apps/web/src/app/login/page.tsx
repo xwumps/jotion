@@ -13,13 +13,27 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations('auth'))('loginTitle') };
 }
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string }>;
+}) {
   const status = await getSetupStatus();
   if (status?.setupRequired) redirect('/setup');
   if (await getMe()) redirect('/');
   const t = await getTranslations('auth');
+  const { deleted } = await searchParams;
   return (
     <AuthShell title={t('loginTitle')}>
+      {deleted === '1' && (
+        <p
+          className="mb-4 rounded-md bg-hover px-3 py-2 text-[13px] text-fg-muted"
+          role="status"
+          data-testid="account-deleted"
+        >
+          {t('accountDeleted')}
+        </p>
+      )}
       <Suspense>
         <LoginForm />
       </Suspense>

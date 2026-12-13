@@ -5,10 +5,13 @@ import { cn } from '@jotion/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, DatabaseBackup, XCircle } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { apiDelete, apiGet, apiPatch, apiPost, errorMessage } from '@/lib/api-client';
 import { useMe } from '../app/providers';
 import { AdminFeedback } from './admin-feedback';
+import { ConfirmDialog } from './account-delete';
+import { ServerInvites } from './server-invites';
 import { Select } from '@/components/ui/select';
 
 const KEY = ['admin'] as const;
@@ -63,15 +66,21 @@ export function AdminSettings() {
     onError: (e) => toast.error(errorMessage(e)),
   });
   const decide = useMutation({
-    mutationFn: ({ id, approve }: { id: string; approve: boolean }) =>
+    mutationFn: ({ id, approve }: { id: string; approve: boolean; deleted?: boolean }) =>
       approve ? apiPost(`/admin/users/${id}/approve`) : apiDelete(`/admin/users/${id}`),
     onSuccess: (_d, v) => {
-      toast.success(v.approve ? t('approved') : t('rejected'));
+      toast.success(v.approve ? t('approved') : v.deleted ? t('userDeleted') : t('rejected'));
       void qc.invalidateQueries({ queryKey: KEY });
       void qc.invalidateQueries({ queryKey: ['me'] });
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
+  /** Rückfrage vor Admin-Recht, Löschen und Ablehnen */
+  const [confirm, setConfirm] = useState<
+    | { kind: 'admin'; user: AdminUserDto; value: boolean }
+    | { kind: 'delete' | 'reject'; user: AdminUserDto }
+    | null
+  >(null);
   const s = status.data;
 
   return (
@@ -215,6 +224,7 @@ export function AdminSettings() {
           </Select>
         </label>
         <p className="mt-1 text-[12px] text-fg-subtle">{t('registrationHint')}</p>
+        <ServerInvites />
         <ul className="mt-3 divide-y divide-border rounded-md border border-border text-[13px]">
           {users.data?.map((u) => (
             <li
@@ -259,10 +269,7 @@ export function AdminSettings() {
                   <button
                     type="button"
                     disabled={decide.isPending}
-                    onClick={() => {
-                      if (window.confirm(t('rejectConfirm', { name: u.name })))
-                        decide.mutate({ id: u.id, approve: false });
-                    }}
+                    onClick={() => setConfirm({ kind: 'reject', user: u })}
                     className="h-7 rounded-md border border-border px-2 hover:bg-hover disabled:opacity-40"
                     data-testid="admin-user-reject"
                   >
@@ -279,8 +286,9 @@ export function AdminSettings() {
                       checked={u.isAdmin}
                       disabled={u.id === me.user.id}
                       onChange={(e) =>
-                        update.mutate({ id: u.id, body: { isAdmin: e.target.checked } })
+                        setConfirm({ kind: 'admin', user: u, value: e.target.checked })
                       }
+                      data-testid="admin-user-admin"
                     />
                     {t('isAdmin')}
                   </label>
@@ -293,6 +301,15 @@ export function AdminSettings() {
                   >
                     {u.disabled ? t('enable') : t('disable')}
                   </button>
+                  <button
+                    type="button"
+                    disabled={u.id === me.user.id}
+                    onClick={() => setConfirm({ kind: 'delete', user: u })}
+                    className="h-7 rounded-md border border-red-500/40 px-2 text-red-600 hover:bg-red-500/10 disabled:opacity-40 dark:text-red-400"
+                    data-testid="admin-user-delete"
+                  >
+                    {t('deleteUser')}
+                  </button>
                 </>
               )}
             </li>
@@ -301,6 +318,42 @@ export function AdminSettings() {
       </section>
 
       <AdminFeedback />
+
+      {confirm && (
+        <ConfirmDialog
+          open
+          onOpenChange={(o) => !o && setConfirm(null)}
+          title={
+            confirm.kind === 'admin'
+              ? t(confirm.value ? 'makeAdminTitle' : 'removeAdminTitle')
+              : confirm.kind === 'delete'
+                ? t('deleteUserTitle')
+                : t('rejectTitle')
+          }
+          description={
+            confirm.kind === 'admin'
+              ? t(confirm.value ? 'makeAdminText' : 'removeAdminText', { name: confirm.user.name })
+              : confirm.kind === 'delete'
+                ? t('deleteUserText', { name: confirm.user.name, email: confirm.user.email })
+                : t('rejectConfirm', { name: confirm.user.name })
+          }
+          confirmLabel={
+            confirm.kind === 'admin'
+              ? t(confirm.value ? 'makeAdmin' : 'removeAdmin')
+              : confirm.kind === 'delete'
+                ? t('deleteUser')
+                : t('reject')
+          }
+          destructive={confirm.kind !== 'admin' || !confirm.value}
+          pending={update.isPending || decide.isPending}
+          onConfirm={() => {
+            const c = confirm;
+            setConfirm(null);
+            if (c.kind === 'admin') update.mutate({ id: c.user.id, body: { isAdmin: c.value } });
+            else decide.mutate({ id: c.user.id, approve: false, deleted: c.kind === 'delete' });
+          }}
+        />
+      )}
     </div>
   );
 }

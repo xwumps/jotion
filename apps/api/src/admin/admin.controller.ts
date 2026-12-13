@@ -48,8 +48,24 @@ export class AdminController {
 
   @Delete('admin/users/:id')
   @HttpCode(204)
-  async reject(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string) {
-    await this.admin.rejectUser(u, id);
+  async deleteUser(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string) {
+    await this.admin.deleteUser(u, id);
+  }
+
+  @Get('admin/invites')
+  invites(@CurrentUser() u: AuthUser) {
+    return this.admin.invites(u);
+  }
+
+  @Post('admin/invites')
+  createInvite(@CurrentUser() u: AuthUser, @Body() body: unknown) {
+    return this.admin.createInvite(u, body);
+  }
+
+  @Delete('admin/invites/:id')
+  @HttpCode(204)
+  async revokeInvite(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string) {
+    await this.admin.revokeInvite(u, id);
   }
 
   @Get('admin/settings')

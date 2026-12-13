@@ -25,6 +25,7 @@ import { PageIcon } from '../page/page-icon';
 import { Field, FormError } from '../ui/field';
 import { AdminSettings } from './admin';
 import { ApiTokens } from './api-tokens';
+import { DeleteAccount } from './account-delete';
 import { IntegrationsSettings } from './integrations';
 import { IconButton } from '../ui/icon-button';
 import { Tooltip } from '../ui/tooltip';
@@ -194,6 +195,9 @@ function AccountSettings() {
       </Section>
       <Section title={t('deletedWorkspaces')} description={t('deletedWorkspacesHint')}>
         <DeletedWorkspaces />
+      </Section>
+      <Section title={t('dangerZone')} description={t('deleteAccountHint')}>
+        <DeleteAccount name={me.user.name} />
       </Section>
       <Section title={t('session')}>
         <button

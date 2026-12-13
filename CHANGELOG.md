@@ -34,10 +34,21 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Stockbilder für Cover ohne API-Key: Suche über Openverse (frei lizenzierte Bilder), Vorschläge
   passend zum Seitentitel. Das gewählte Bild wird auf dem eigenen Server gespeichert, Urheber und
   Lizenz stehen am Cover. Abschaltbar mit `JOTION_STOCK_IMAGES=false`.
+- Einladungslinks für den Server: Unter Einstellungen › Server erstellt ein Admin Links mit Notiz,
+  Nutzungszahl und Ablauf. Wer sich darüber registriert, ist sofort freigeschaltet und bekommt einen
+  eigenen Workspace, tritt aber keinem anderen Workspace bei. Das klappt auch bei geschlossener
+  Registrierung. Einladungen zu einem Workspace bleiben davon getrennt.
+- Konten löschen: Admins löschen Konten unter Einstellungen › Server › Konten, jeder kann sein
+  eigenes Konto unter Einstellungen › Mein Konto löschen (mit Name und Passwort bestätigt). Private
+  Seiten kommen in den Papierkorb, Seiten in Team-Bereichen bleiben erhalten. Workspaces, deren
+  einziger Owner gelöscht wird, gehen an das älteste Mitglied; ohne Mitglieder werden sie gelöscht.
+  Die E-Mail-Adresse ist danach wieder frei.
 
 ### Verbessert
 
 - Tabelle wie in Notion: Griff und Auswahlkästchen stehen links neben der Tabelle statt in ihr.
+- Admin-Recht vergeben oder entziehen und Registrierungen ablehnen geht nur noch mit Bestätigung.
+- Nach „Position speichern“ springt das Cover nicht mehr kurz auf die alte Position zurück.
   Die Zeile für Berechnungen erscheint nur, wenn eine gesetzt ist; die Anzahl der Einträge lässt
   sich in den Ansichtsoptionen einschalten. Unter der Tabelle bleibt so keine leere Lücke.
 - Kalender: Wochenenden sind wie in Notion grau hinterlegt.
@@ -52,6 +63,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   automatisch. Der Worker muss laufen, damit Erinnerungen verschickt werden. Für Push braucht der
   Worker ausgehende Verbindungen zu den Push-Diensten der Browser (Google, Mozilla, Apple,
   Microsoft), und Jotion muss über HTTPS erreichbar sein.
+- Eine weitere Migration (Server-Einladungslinks, Kennzeichen für gelöschte Konten) läuft beim
+  Update automatisch.
 
 ## [1.3.5] - 2026-12-13
 

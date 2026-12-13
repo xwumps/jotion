@@ -20,15 +20,24 @@ Liste der Sicherungen mit Anlass und Größe, Ergebnis der letzten Sicherung und
 Unter **Registrierung** legt ein Admin fest, ob sich neue Personen selbst ein Konto anlegen dürfen:
 
 - **Mit Freischaltung** (Standard): Auf der Anmeldeseite gibt es "Konto erstellen". Neue Konten warten, bis ein Admin sie freischaltet. Wartende Konten stehen oben in der Kontoliste, Admins sehen ihre Anzahl am Profil-Knopf oben in der Seitenleiste und im Profil-Menü bei Einstellungen.
-- **Aus**: Neue Konten entstehen nur über Einladungslinks eines Workspace.
+- **Aus**: Neue Konten entstehen nur über Einladungslinks des Servers oder eines Workspace.
 
 **Freischalten** legt für die Person einen eigenen Workspace an, in dem sie Owner ist. Sie sieht keine fremden Workspaces, bis jemand sie einlädt. **Ablehnen** löscht das wartende Konto. Wer über einen Einladungslink kommt, ist sofort freigeschaltet.
 
+### Einladungslinks für den Server
+
+Unter **Einladungslink für den Server** erstellt ein Admin einen Link mit optionaler Notiz (z. B. für wen), Anzahl der Nutzungen (1 bis 50) und Gültigkeit (1 bis 30 Tage). Wer sich darüber registriert, ist sofort freigeschaltet und bekommt einen eigenen Workspace, tritt aber keinem anderen Workspace bei. Das funktioniert auch, wenn die Registrierung aus ist. Aktive Links stehen darunter und lassen sich widerrufen.
+
+Ein Einladungslink eines Workspace (Einstellungen → Mitglieder) ist davon getrennt: Er nimmt die Person direkt in diesen Workspace auf.
+
 ## Konten
 
-- **Admin-Recht** geben oder entziehen.
+- **Admin-Recht** geben oder entziehen, jeweils mit Bestätigung.
 - **Sperren**: Die Person kann sich nicht mehr anmelden, laufende Sitzungen und ihre API-Tokens werden sofort beendet. Ihre Seiten bleiben erhalten. Entsperren macht das rückgängig (Tokens bleiben widerrufen).
-- Das eigene Konto lässt sich nicht sperren oder herabstufen, und es bleibt immer mindestens ein aktiver Admin.
+- **Löschen** (mit Bestätigung): Die Person wird abgemeldet und kann sich nicht mehr anmelden. Ihre privaten Seiten kommen in den Papierkorb und werden nach 30 Tagen endgültig gelöscht, Seiten in Team-Bereichen und Kommentare bleiben erhalten (als "Gelöschtes Konto"). Ist sie einziger Owner eines Workspace mit weiteren Mitgliedern, wird das älteste Mitglied Owner; Workspaces ohne weitere Mitglieder werden gelöscht. Die E-Mail-Adresse ist danach wieder frei.
+- Das eigene Konto lässt sich hier nicht sperren, herabstufen oder löschen, und es bleibt immer mindestens ein aktiver Admin.
+
+Jede Person kann ihr eigenes Konto unter **Einstellungen → Mein Konto → Konto löschen** löschen. Dazu gibt sie ihren Namen und ihr Passwort ein. Der letzte Admin kann sich so nicht löschen.
 
 ## Feedback
 

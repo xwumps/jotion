@@ -46,7 +46,10 @@
     "signupSubmit": "Create account",
     "signupPending": "Almost done. An admin still has to approve your account. Afterwards you can sign in with your email and password.",
     "signupClosed": "Sign-up is currently closed on this Jotion instance. Please ask for an invitation link.",
-    "haveAccount": "Already have an account?"
+    "haveAccount": "Already have an account?",
+    "serverInviteIntro": "You have been invited to this Jotion instance. After signing up you are logged in right away and have your own workspace.",
+    "serverInviteInvalid": "This invite link is invalid, expired or already used. Ask the admin for a new one.",
+    "accountDeleted": "Your account has been deleted."
   },
   "sidebar": {
     "search": "Search",
@@ -316,7 +319,13 @@
     "pushHint": "Applies to this browser only. Turn it on separately on other devices.",
     "pushDenied": "Notifications are blocked in the browser. Allow them in the site settings and reload the page.",
     "pushIos": "On iPhone and iPad, push only works when Jotion is added to the Home Screen (Share › Add to Home Screen, iOS 16.4 or later). Open Jotion from there and turn push on here.",
-    "pushUnsupported": "This browser does not support push notifications. Reminders appear in the inbox."
+    "pushUnsupported": "This browser does not support push notifications. Reminders appear in the inbox.",
+    "deleteAccountHint": "Deletes your account on this server. Private pages are deleted, pages in team spaces stay for the others.",
+    "deleteAccount": "Delete account",
+    "deleteAccountTitle": "Delete your account for good?",
+    "deleteAccountWarning": "You will be logged out and cannot log in again. Your private pages go to the trash and are deleted for good after 30 days. Workspaces where you are the only owner pass to another member; without other members they are deleted.",
+    "deleteAccountName": "Type your name to confirm ({name})",
+    "deleteAccountSubmit": "Delete account"
   },
   "theme": {
     "label": "Appearance",
@@ -1989,7 +1998,31 @@
     "feedbackReopen": "Reopen",
     "feedbackDelete": "Delete",
     "feedbackDeleteConfirm": "Delete this feedback?",
-    "feedbackDeletedUser": "Deleted account"
+    "feedbackDeletedUser": "Deleted account",
+    "serverInvite": "Invite link for the server",
+    "serverInviteHint": "Whoever signs up with this link is approved right away and gets their own workspace. They do not join any other workspace. Works even when registration is closed.",
+    "inviteNote": "Note (optional)",
+    "inviteNotePlaceholder": "e.g. who it is for",
+    "inviteUsesLabel": "Uses",
+    "inviteDays": "Valid (days)",
+    "createServerInvite": "Create link",
+    "copy": "Copy",
+    "inviteCopied": "Link copied",
+    "inviteNoNote": "No note",
+    "inviteUsage": "{uses}/{max} used",
+    "inviteUntil": "until {date}",
+    "revoke": "Revoke",
+    "deleteUser": "Delete",
+    "deleteUserTitle": "Delete account?",
+    "deleteUserText": "{name} ({email}) will be logged out and cannot log in again. Private pages are deleted, content in team spaces stays. This cannot be undone.",
+    "userDeleted": "Account deleted",
+    "rejectTitle": "Reject sign-up?",
+    "makeAdminTitle": "Make admin?",
+    "makeAdminText": "{name} gets full access to the server area: approve, disable and delete accounts, grant admin rights, backups and settings.",
+    "makeAdmin": "Make admin",
+    "removeAdminTitle": "Remove admin rights?",
+    "removeAdminText": "{name} will no longer have access to the server area.",
+    "removeAdmin": "Remove admin rights"
   },
   "feedback": {
     "title": "Send feedback",
