@@ -714,6 +714,13 @@ describe('Export', () => {
     expect(strFromU8(hf['Wiki/Liste/Äpfel.html']!)).toContain(
       '<table class="properties"><tr><th>Menge</th><td>3</td></tr></table>',
     );
+    // Datenbank wie bei Notion zusätzlich als HTML-Tabelle, Titel verlinken die Zeilenseiten
+    const table = strFromU8(hf['Wiki/Liste.html']!);
+    expect(table).toContain('<th><p>Name</p></th>\n<th><p>Menge</p></th>');
+    expect(table).toContain('<a href="Liste/%C3%84pfel.html">Äpfel</a>');
+    expect(table).toContain('<td><p>Birnen</p></td>\n<td><p>5</p></td>');
+    expect(hf['Wiki/Liste.csv']).toBeDefined();
+    expect(strFromU8(hf['Wiki.html']!)).toContain('<a href="Wiki/Liste.html">Liste</a>');
 
     const again = await importFile(owner, Buffer.from(res.rawPayload), 'wiki.zip');
     expect(again.body).toMatchObject({ databases: 1, rows: 2 });
