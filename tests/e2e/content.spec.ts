@@ -823,6 +823,8 @@ test('Strg+Enter hakt To-dos ab und klappt Toggles auf und zu', async () => {
   await k.press('Enter');
   await k.press('Enter');
   await k.type('> Mehr');
+  // Tiptap klappt neue Toggles per setTimeout auf: erst danach weitertippen
+  await expect(editor().locator('.jt-toggle.is-open')).toHaveCount(1);
   await k.press('Enter');
   await k.type('Inhalt');
   await expect(editor().getByText('Inhalt')).toBeVisible();
