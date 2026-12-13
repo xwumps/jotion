@@ -520,10 +520,25 @@ export function pmToMarkdown(title: string, content: PmNode[], o: ExportOptions 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** Notion-Farben für den HTML-Export: [Textfarbe, Hintergrund]. */
+const HTML_COLORS: Record<string, [string, string]> = {
+  gray: ['#787774', '#f1f1ef'],
+  brown: ['#9f6b53', '#f4eeee'],
+  orange: ['#d9730d', '#fbecdd'],
+  yellow: ['#cb912f', '#fbf3db'],
+  green: ['#448361', '#edf3ec'],
+  blue: ['#337ea9', '#e7f3f8'],
+  purple: ['#9065b0', '#f6f3f9'],
+  pink: ['#c14c8a', '#faf1f5'],
+  red: ['#d44c47', '#fdebec'],
+};
+
 function htmlInline(nodes: PmNode[] | undefined, o: ExportOptions): string {
   return (nodes ?? [])
     .map((n) => {
       if (n.type === 'hardBreak') return '<br>';
+      if (n.type === 'mathInline')
+        return `<code class="math">${esc(String(n.attrs?.latex ?? ''))}</code>`;
       if (n.type === 'mention') {
         const a = n.attrs ?? {};
         const ref =
@@ -540,6 +555,10 @@ function htmlInline(nodes: PmNode[] | undefined, o: ExportOptions): string {
         else if (m.type === 'strike') t = `<s>${t}</s>`;
         else if (m.type === 'underline') t = `<u>${t}</u>`;
         else if (m.type === 'code') t = `<code>${t}</code>`;
+        else if (m.type === 'textColor' && HTML_COLORS[String(m.attrs?.color)])
+          t = `<span style="color:${HTML_COLORS[String(m.attrs?.color)]![0]}">${t}</span>`;
+        else if (m.type === 'backgroundColor' && HTML_COLORS[String(m.attrs?.color)])
+          t = `<mark style="background:${HTML_COLORS[String(m.attrs?.color)]![1]}">${t}</mark>`;
         else if (m.type === 'link') {
           const href = String(m.attrs?.href ?? '');
           if (SAFE_URL.test(href)) t = `<a href="${esc(href)}">${t}</a>`;
@@ -575,7 +594,7 @@ function htmlBlocks(nodes: PmNode[], o: ExportOptions): string {
         case 'blockquote':
           return `<blockquote>${inner()}</blockquote>`;
         case 'callout':
-          return `<aside class="callout">${a.icon ? `<span>${esc(String(a.icon))}</span>` : ''}${inner()}</aside>`;
+          return `<aside class="callout">${a.icon ? `<span>${esc(String(a.icon))}</span>` : ''}<div>${inner()}</div></aside>`;
         case 'codeBlock':
           return `<pre><code${a.language ? ` class="language-${esc(String(a.language))}"` : ''}>${esc(textOf(n))}</code></pre>`;
         case 'horizontalRule':
@@ -643,7 +662,7 @@ export function pmToHtml(title: string, content: PmNode[], o: ExportOptions = {}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title || 'Ohne Titel')}</title>
-<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#37352f}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:.3rem .5rem}blockquote,.callout{border-left:3px solid #ccc;margin:0;padding-left:1rem}.columns{display:flex;gap:1rem}.column{flex:1}ul.tasks{list-style:none;padding-left:0}pre{background:#f6f5f4;padding:.75rem;overflow:auto}</style>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#37352f}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:.3rem .5rem;min-width:4rem;text-align:left}td>p,th>p{margin:0}details>:not(summary){margin-left:1.5rem}blockquote,.callout{border-left:3px solid #ccc;margin:0;padding-left:1rem}.columns{display:flex;gap:1rem}.column{flex:1}ul.tasks{list-style:none;padding-left:0}ul.tasks li{display:flex;gap:.5rem;align-items:baseline}li>p{margin:0}.callout{display:flex;gap:.5rem;background:#f7f6f3;border-radius:4px;padding:.75rem 1rem;border-left:0}.callout p{margin:.25rem 0}mark{color:inherit;border-radius:3px}code{background:#f6f5f4;border-radius:3px;padding:.1rem .3rem}pre code,code.math{background:none;padding:0}code.math{font-style:italic}pre{background:#f6f5f4;padding:.75rem;overflow:auto}</style>
 </head>
 <body>
 <h1>${esc(title || 'Ohne Titel')}</h1>

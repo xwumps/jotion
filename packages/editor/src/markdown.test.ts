@@ -222,4 +222,35 @@ describe('Markdown', () => {
     });
     expect(pmToHtml('Test', content)).toContain('<summary><h2>Kapitel</h2></summary>');
   });
+
+  it('HTML-Export zeigt Inline-Formeln, Farben und Callouts', () => {
+    const html = pmToHtml('Test', [
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: 'rot', marks: [{ type: 'textColor', attrs: { color: 'red' } }] },
+          {
+            type: 'text',
+            text: 'gelb',
+            marks: [{ type: 'backgroundColor', attrs: { color: 'yellow' } }],
+          },
+          { type: 'mathInline', attrs: { latex: 'x^2 < 3' } },
+        ],
+      },
+      {
+        type: 'callout',
+        attrs: { icon: '💡' },
+        content: [
+          { type: 'paragraph', content: [{ type: 'text', text: 'a' }] },
+          { type: 'paragraph', content: [{ type: 'text', text: 'b' }] },
+        ],
+      },
+    ]);
+    expect(html).toContain('<span style="color:#d44c47">rot</span>');
+    expect(html).toContain('<mark style="background:#fbf3db">gelb</mark>');
+    expect(html).toContain('<code class="math">x^2 &lt; 3</code>');
+    expect(html).toContain(
+      '<aside class="callout"><span>💡</span><div><p>a</p>\n<p>b</p></div></aside>',
+    );
+  });
 });
