@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.3] - 2026-12-13
+
 ### Neu
 
 - Export als Markdown oder HTML: Dateien aus Dateien-Eigenschaften liegen jetzt wie bei Notion im
@@ -114,6 +116,12 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - CSV-Import (auch aus Notion): Beträge wie "$1,200.00", "1.234,50 €" oder "12 %" werden zu
   Zahlen-Spalten mit passendem Format, Zeiträume "Datum → Datum" behalten ihr Ende, und Werte mit
   führender Null wie Postleitzahlen bleiben Text.
+
+### Update-Hinweise
+
+- Keine Handarbeit nötig. Eine Datenbank-Migration ergänzt den Ansichtstyp "Feed"; sie läuft beim
+  Update automatisch. Für Importe aus Notion mit Uhrzeiten gilt die Zeitzone aus
+  `JOTION_TIMEZONE` (Standard: Europe/Berlin).
 
 ## [1.3.2] - 2026-12-11
 
