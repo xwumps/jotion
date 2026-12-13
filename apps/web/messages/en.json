@@ -691,6 +691,10 @@
     }
   },
   "database": {
+    "includeTimeLong": "Include time",
+    "time": "Time",
+    "optionMenu": { "label": "Options for {name}", "delete": "Delete", "colors": "Colors" },
+    "selectOrCreate": "Select an option or create one",
     "untitled": "Untitled",
     "title": "Database title",
     "noAccess": "No access to this database",
@@ -1934,5 +1938,11 @@
     "untitled": "Untitled",
     "enterHint": "Press Enter to create the page “{title}”",
     "showAll": "Show all {count}"
+  },
+  "datePicker": {
+    "today": "Today",
+    "prev": "Previous month",
+    "next": "Next month",
+    "pick": "Pick a date"
   }
 }

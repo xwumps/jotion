@@ -385,6 +385,95 @@ test('Kalender: mehrtägige Einträge, Ziehen auf einen anderen Tag, Klick zum A
   await expect(page.getByTestId('calendar-day')).toHaveCount(7);
 });
 
+test('Notion-Bedienung: Eigenschaften im Kalender, Optionen bearbeiten, Datum wählen, Auswahlliste', async () => {
+  const s = await setupDb('Schule');
+  const fach = await api('POST', `/databases/${s.d.id}/properties`, {
+    name: 'Art',
+    type: 'select',
+    config: {
+      options: [
+        { id: crypto.randomUUID(), name: 'Arbeit', color: 'red' },
+        { id: crypto.randomUUID(), name: 'Test', color: 'green' },
+      ],
+    },
+  });
+  const arbeit = fach.config.options[0].id as string;
+  await api('PATCH', `/databases/${s.d.id}/rows/${s.rows['Steuer']!.id}/properties`, {
+    values: { [fach.id]: arbeit },
+  });
+  await openDb(s.d.id);
+  const cellOf = (row: string, prop: string) =>
+    page
+      .getByTestId('table-row')
+      .filter({ hasText: row })
+      .locator(`[data-testid="cell"][data-property="${prop}"]`);
+
+  // Option umbenennen und umfärben über die drei Punkte
+  await cellOf('Steuer', 'Art').click();
+  const opt = page.getByTestId('option').filter({ hasText: 'Arbeit' });
+  await opt.hover();
+  await opt.locator('xpath=..').getByTestId('option-menu').click();
+  await expect(page.getByTestId('option-menu-content')).toBeVisible();
+  await page.getByTestId('option-name').fill('Klausur');
+  await page.locator('[data-testid="option-color"][data-color="blue"]').click();
+  await page.getByTestId('option-name').press('Enter');
+  await expect
+    .poll(async () => {
+      const db = await api('GET', `/databases/${s.d.id}`);
+      const o = db.properties.find((x: { id: string }) => x.id === fach.id).config.options[0];
+      return `${o.name}/${o.color}`;
+    })
+    .toBe('Klausur/blue');
+  await page.keyboard.press('Escape');
+  await expect(cellOf('Steuer', 'Art')).toContainText('Klausur');
+
+  // Option löschen
+  await cellOf('Einkaufen', 'Art').click();
+  const test = page.getByTestId('option').filter({ hasText: 'Test' });
+  await test.hover();
+  await test.locator('xpath=..').getByTestId('option-menu').click();
+  await page.getByTestId('option-delete').click();
+  await expect(page.getByTestId('option').filter({ hasText: 'Test' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  // Datum über den eigenen Kalender wählen und tippen
+  await cellOf('Einkaufen', 'Fällig').click();
+  await expect(page.getByTestId('date-editor')).toBeVisible();
+  const day = `${dayIn(0).slice(0, 7)}-10`;
+  await page.locator(`[data-testid="calendar-picker"] [data-day="${day}"]`).first().click();
+  const fall = async () =>
+    (await api('GET', `/databases/${s.d.id}/rows/${s.rows['Einkaufen']!.id}`)).values[s.date.id]
+      ?.start;
+  await expect.poll(fall).toBe(day);
+  await page.getByTestId('date-start').fill('3.2.2027');
+  await page.getByTestId('date-start').press('Enter');
+  await expect.poll(fall).toBe('2027-02-03');
+  await page.keyboard.press('Escape');
+
+  // Eigene Auswahlliste statt Browser-Menü (Layout der Zeitleiste)
+  await addView('timeline');
+  await page.getByTestId('timeline-zoom').click();
+  await expect(page.getByTestId('select-list')).toBeVisible();
+  await page.getByTestId('select-list').getByRole('option', { name: 'Tag' }).click();
+  await expect(page.getByTestId('timeline-zoom')).toHaveValue('day');
+
+  // Kalender zeigt die gewählten Eigenschaften auf den Einträgen
+  await addView('calendar');
+  await page.getByTestId('view-settings').click();
+  await page.locator('[data-testid="card-property"][data-property="Art"]').click();
+  await page.keyboard.press('Escape');
+  const steuer = page.getByTestId('calendar-event').filter({ hasText: 'Steuer' });
+  await expect(steuer.getByTestId('calendar-event-prop')).toContainText('Klausur');
+
+  // Seiten in Datenbanken haben in der Vorschau dasselbe Drei-Punkte-Menü
+  await steuer.click();
+  await expect(page.getByTestId('row-peek')).toBeVisible();
+  await page.getByTestId('peek-menu').click();
+  await page.getByTestId('peek-trash').click();
+  await expect(page.getByTestId('row-peek')).toHaveCount(0);
+  await expect(page.getByTestId('calendar-event').filter({ hasText: 'Steuer' })).toHaveCount(0);
+});
+
 test('Zeitleiste: Balken verschieben und Ende ziehen, Heute-Linie', async () => {
   const s = await setupDb('Projektplan');
   await openDb(s.d.id);

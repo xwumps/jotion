@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { apiDelete, apiGet, apiPatch, apiPost, errorMessage } from '@/lib/api-client';
 import { useMe } from '../app/providers';
 import { AdminFeedback } from './admin-feedback';
+import { Select } from '@/components/ui/select';
 
 const KEY = ['admin'] as const;
 
@@ -198,7 +199,7 @@ export function AdminSettings() {
         <h2 className="text-[15px] font-semibold">{t('users')}</h2>
         <label className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
           {t('registration')}
-          <select
+          <Select
             className="h-7 rounded-md border border-border bg-bg px-2"
             value={settings.data?.registration ?? 'approval'}
             disabled={!settings.data || saveSettings.isPending}
@@ -211,7 +212,7 @@ export function AdminSettings() {
           >
             <option value="approval">{t('registrationApproval')}</option>
             <option value="closed">{t('registrationClosed')}</option>
-          </select>
+          </Select>
         </label>
         <p className="mt-1 text-[12px] text-fg-subtle">{t('registrationHint')}</p>
         <ul className="mt-3 divide-y divide-border rounded-md border border-border text-[13px]">

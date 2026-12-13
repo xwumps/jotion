@@ -36,6 +36,7 @@ import { apiDelete, apiGet, apiPatch, apiPost, errorMessage } from '@/lib/api-cl
 import { useDatabase } from '../database/use-database';
 import { Dialog, DialogContent } from '../ui/dialog';
 import { Field, FormError, inputClass } from '../ui/field';
+import { Select } from '@/components/ui/select';
 
 const primaryBtn =
   'h-8 rounded-md bg-accent px-3 text-[14px] font-medium text-white hover:bg-accent-hover disabled:opacity-50';
@@ -559,7 +560,7 @@ function ConnectionCard({ ws, conn }: { ws: string; conn: ConnectionDto }) {
             />
             {t('autoSync')}
           </label>
-          <select
+          <Select
             className={selectCls}
             value={conn.intervalMinutes}
             onChange={(e) => patch.mutate({ intervalMinutes: Number(e.target.value) })}
@@ -571,7 +572,7 @@ function ConnectionCard({ ws, conn }: { ws: string; conn: ConnectionDto }) {
                 {m < 60 ? t('minutes', { n: m }) : t('hours', { n: m / 60 })}
               </option>
             ))}
-          </select>
+          </Select>
           {conn.lastRun && <RunSummary run={conn.lastRun} />}
         </div>
         <div className="flex flex-col divide-y divide-border rounded-md border border-border">
@@ -879,7 +880,7 @@ function SourceRow({ ws, conn, source }: { ws: string; conn: ConnectionDto; sour
         <div className="flex flex-wrap items-center gap-3 text-[12px] text-fg-muted">
           <label className="inline-flex items-center gap-1.5">
             {t('deletionPolicy')}
-            <select
+            <Select
               className={selectCls}
               value={source.deletionPolicy}
               onChange={(e) => patch.mutate({ deletionPolicy: e.target.value as DeletionPolicy })}
@@ -890,7 +891,7 @@ function SourceRow({ ws, conn, source }: { ws: string; conn: ConnectionDto; sour
                   {t(`deletion.${p}`)}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           {source.kinds.includes('event') && (
             <label className="inline-flex items-center gap-1.5">
@@ -1070,7 +1071,7 @@ function MappingDialog({
                   >
                     <td className="py-1 pr-2">{p.name}</td>
                     <td className="py-1 pr-2">
-                      <select
+                      <Select
                         className={cn(selectCls, 'w-full')}
                         value={f?.source ?? ''}
                         onChange={(e) =>
@@ -1095,7 +1096,7 @@ function MappingDialog({
                           </option>
                         ))}
                         <option value={TEMPLATE_SOURCE}>{t('template')}</option>
-                      </select>
+                      </Select>
                       {f?.source === TEMPLATE_SOURCE && (
                         <input
                           className={cn(inputClass, 'mt-1 h-8')}
@@ -1107,7 +1108,7 @@ function MappingDialog({
                     </td>
                     <td className="py-1">
                       {f && (
-                        <select
+                        <Select
                           className={cn(selectCls, 'w-full')}
                           value={f.ownership}
                           onChange={(e) =>
@@ -1120,7 +1121,7 @@ function MappingDialog({
                               {t(`ownerships.${o}`)}
                             </option>
                           ))}
-                        </select>
+                        </Select>
                       )}
                     </td>
                   </tr>
@@ -1132,7 +1133,7 @@ function MappingDialog({
           <div className="flex flex-wrap items-center gap-4 text-[13px]">
             <label className="inline-flex items-center gap-1.5">
               {t('syncStatusProperty')}
-              <select
+              <Select
                 className={selectCls}
                 value={mapping.syncStatusPropertyId ?? ''}
                 onChange={(e) =>
@@ -1145,7 +1146,7 @@ function MappingDialog({
                     {p.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label className="inline-flex items-center gap-1.5">
               <input

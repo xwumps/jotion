@@ -8,6 +8,28 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Optionen bearbeiten wie in Notion: In Auswahl- und Status-Feldern hat jede Option drei Punkte.
+  Dort lässt sie sich umbenennen, löschen und aus einer Farbliste umfärben.
+- Eigene Datumsauswahl wie in Notion: Feld zum Tippen, Monatskalender mit „Heute“, Enddatum und
+  Uhrzeit als Schalter. Auch Filter, Automationen und Diagramme nutzen sie.
+- Seiten in Datenbanken haben in der Vorschau dasselbe Drei-Punkte-Menü wie normale Seiten
+  (Favorit, Link kopieren, Sperren, Export, Drucken, Papierkorb).
+
+### Verbessert
+
+- Alle Auswahllisten öffnen ein eigenes, rundes Menü statt der Liste des Browsers. Auf Handys bleibt
+  die gewohnte Auswahl des Systems.
+- Kalender: Die in den Ansichtsoptionen gewählten Eigenschaften stehen jetzt auf den Einträgen, auch
+  in der Monatsansicht.
+
+### Behoben
+
+- Inline-Datenbanken erscheinen wieder wie in Notion als Unterseiten ihrer Seite in der
+  Seitenleiste, zum Beispiel nach dem Import einer Notion-Seite mit eingebetteten Datenbanken.
+- Tabelle: Beim Überfahren einer Zeile schien die Spalte hinter der fixierten Namensspalte durch.
+
 ## [1.3.4] - 2026-12-13
 
 ### Verbessert

@@ -533,7 +533,9 @@ export function TableView({
                   <div
                     className={cn(
                       'sticky left-0 z-10 flex shrink-0 items-center justify-end gap-0.5 pr-1',
-                      isSel ? 'bg-[var(--cb-blue)]' : 'bg-bg group-hover/row:bg-hover',
+                      isSel
+                        ? 'bg-[var(--cb-blue)]'
+                        : 'bg-bg group-hover/row:bg-[linear-gradient(var(--hover),var(--hover))]',
                     )}
                     style={{ width: GUTTER }}
                   >
@@ -586,7 +588,9 @@ export function TableView({
                           left !== null &&
                             cn(
                               'sticky z-10',
-                              isSel ? 'bg-[var(--cb-blue)]' : 'bg-bg group-hover/row:bg-hover',
+                              isSel
+                                ? 'bg-[var(--cb-blue)]'
+                                : 'bg-bg group-hover/row:bg-[linear-gradient(var(--hover),var(--hover))]',
                             ),
                         )}
                         style={{ width: col.getSize(), left: left ?? undefined }}

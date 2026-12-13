@@ -21,9 +21,11 @@ import {
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { DateField } from '../ui/date-picker';
 import { useQuery } from '@tanstack/react-query';
 import { apiPost } from '@/lib/api-client';
 import { optionsOf } from './property-meta';
+import { Select } from '@/components/ui/select';
 
 const selectCls =
   'h-7 min-w-0 rounded-md border border-border bg-bg px-1.5 text-[13px] text-fg outline-none focus:border-accent';
@@ -214,7 +216,7 @@ function GroupRows({
             {i === 0 ? (
               t('filter.where')
             ) : i === 1 ? (
-              <select
+              <Select
                 value={group.op}
                 onChange={(e) => onChange({ ...group, op: e.target.value as 'and' | 'or' })}
                 className={selectCls}
@@ -223,7 +225,7 @@ function GroupRows({
               >
                 <option value="and">{t('filter.and')}</option>
                 <option value="or">{t('filter.or')}</option>
-              </select>
+              </Select>
             ) : (
               <span className="pl-1.5">{t(`filter.${group.op}`)}</span>
             )}
@@ -316,7 +318,7 @@ function ConditionRow({
       className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5"
       data-testid="filter-condition"
     >
-      <select
+      <Select
         value={cond.propertyId}
         onChange={(e) => {
           const p = props.find((x) => x.id === e.target.value);
@@ -332,9 +334,9 @@ function ConditionRow({
             {p.name}
           </option>
         ))}
-      </select>
+      </Select>
       {prop && (
-        <select
+        <Select
           value={cond.operator}
           onChange={(e) => {
             const operator = e.target.value as FilterOperator;
@@ -360,7 +362,7 @@ function ConditionRow({
               {t(`operators.${prop.type === 'checkbox' ? 'is_checkbox' : o}`)}
             </option>
           ))}
-        </select>
+        </Select>
       )}
       {prop && !NO_VALUE.includes(cond.operator) && (
         <ValueInput prop={prop} cond={cond} members={members} onChange={onChange} />
@@ -388,7 +390,7 @@ function ValueInput({
     case 'status':
     case 'multi_select':
       return (
-        <select
+        <Select
           value={typeof cond.value === 'string' ? cond.value : ''}
           onChange={(e) => set(e.target.value || undefined)}
           className={selectCls}
@@ -401,13 +403,13 @@ function ValueInput({
               {o.name}
             </option>
           ))}
-        </select>
+        </Select>
       );
     case 'person':
     case 'created_by':
     case 'last_edited_by':
       return (
-        <select
+        <Select
           value={typeof cond.value === 'string' ? cond.value : ''}
           onChange={(e) => set(e.target.value || undefined)}
           className={selectCls}
@@ -420,11 +422,11 @@ function ValueInput({
               {m.name}
             </option>
           ))}
-        </select>
+        </Select>
       );
     case 'checkbox':
       return (
-        <select
+        <Select
           value={cond.value === false ? 'false' : 'true'}
           onChange={(e) => set(e.target.value === 'true')}
           className={selectCls}
@@ -433,7 +435,7 @@ function ValueInput({
         >
           <option value="true">{t('filter.checked')}</option>
           <option value="false">{t('filter.unchecked')}</option>
-        </select>
+        </Select>
       );
     case 'date':
     case 'created_time':
@@ -468,7 +470,7 @@ function DateOperandInput({
   const t = useTranslations('database');
   if (cond.operator === 'is_within') {
     return (
-      <select
+      <Select
         value={typeof cond.value === 'string' ? cond.value : 'past_week'}
         onChange={(e) => onChange(e.target.value)}
         className={selectCls}
@@ -480,13 +482,13 @@ function DateOperandInput({
             {t(`dateRanges.${r}`)}
           </option>
         ))}
-      </select>
+      </Select>
     );
   }
   const v = (cond.value ?? { kind: 'relative', preset: 'today' }) as DateOperand;
   return (
     <>
-      <select
+      <Select
         value={v.kind === 'exact' ? 'exact' : v.preset}
         onChange={(e) =>
           onChange(
@@ -505,12 +507,11 @@ function DateOperandInput({
           </option>
         ))}
         <option value="exact">{t('relativeDates.exact')}</option>
-      </select>
+      </Select>
       {v.kind === 'exact' && (
-        <input
-          type="date"
+        <DateField
           value={v.date}
-          onChange={(e) => e.target.value && onChange({ kind: 'exact', date: e.target.value })}
+          onChange={(date) => onChange({ kind: 'exact', date })}
           className={selectCls}
           aria-label={t('filter.date')}
         />
@@ -576,7 +577,7 @@ export function SortEditor({
       {sorts.length === 0 && <p className="text-[13px] text-fg-subtle">{t('sort.empty')}</p>}
       {sorts.map((s, i) => (
         <div key={s.propertyId} className="flex items-center gap-1.5" data-testid="sort-row">
-          <select
+          <Select
             value={s.propertyId}
             onChange={(e) => {
               const next = [...sorts];
@@ -593,8 +594,8 @@ export function SortEditor({
                   {p.name}
                 </option>
               ))}
-          </select>
-          <select
+          </Select>
+          <Select
             value={s.direction}
             onChange={(e) => {
               const next = [...sorts];
@@ -607,7 +608,7 @@ export function SortEditor({
           >
             <option value="asc">{t('sort.asc')}</option>
             <option value="desc">{t('sort.desc')}</option>
-          </select>
+          </Select>
           <button
             type="button"
             disabled={i === 0}
@@ -682,7 +683,7 @@ function RelationValue({
     enabled: Boolean(target),
   });
   return (
-    <select
+    <Select
       value={typeof cond.value === 'string' ? cond.value : ''}
       onChange={(e) => onChange(e.target.value || undefined)}
       className={selectCls}
@@ -695,6 +696,6 @@ function RelationValue({
           {r.title || t('untitled')}
         </option>
       ))}
-    </select>
+    </Select>
   );
 }

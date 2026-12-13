@@ -16,6 +16,7 @@ import { invalidateTree } from '@/lib/hooks';
 import { Share } from 'lucide-react';
 import { useFlash } from '../ui/pending';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { Select } from '@/components/ui/select';
 
 const selectCls =
   'h-7 rounded-md border border-border bg-bg px-1.5 text-[13px] outline-none focus:border-accent disabled:opacity-60';
@@ -89,7 +90,7 @@ export function SharePopover({ page }: { page: PageDto }) {
               <div className="flex items-center gap-2">
                 <Users className="size-4 text-fg-muted" />
                 <span className="flex-1">{t('allMembers')}</span>
-                <select
+                <Select
                   className={selectCls}
                   value={d.general}
                   disabled={!manage}
@@ -103,7 +104,7 @@ export function SharePopover({ page }: { page: PageDto }) {
                       {levelLabel(l)}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             )}
             {own.length > 0 && (
@@ -123,7 +124,7 @@ export function SharePopover({ page }: { page: PageDto }) {
                         </span>
                       )}
                     </span>
-                    <select
+                    <Select
                       className={selectCls}
                       value={e.level}
                       disabled={!manage}
@@ -137,7 +138,7 @@ export function SharePopover({ page }: { page: PageDto }) {
                           {levelLabel(l)}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                     {manage && !e.inherited && (
                       <button
                         type="button"
@@ -154,7 +155,7 @@ export function SharePopover({ page }: { page: PageDto }) {
             )}
             {manage && candidates.length > 0 && (
               <div className="flex items-center gap-2">
-                <select
+                <Select
                   className={`${selectCls} min-w-0 flex-1`}
                   value={addUser}
                   onChange={(e) => setAddUser(e.target.value)}
@@ -167,8 +168,8 @@ export function SharePopover({ page }: { page: PageDto }) {
                       {m.name} ({m.email})
                     </option>
                   ))}
-                </select>
-                <select
+                </Select>
+                <Select
                   className={selectCls}
                   value={addLevel}
                   onChange={(e) => setAddLevel(e.target.value as PermissionLevel)}
@@ -180,7 +181,7 @@ export function SharePopover({ page }: { page: PageDto }) {
                       {levelLabel(l)}
                     </option>
                   ))}
-                </select>
+                </Select>
                 <button
                   type="button"
                   disabled={!addUser}

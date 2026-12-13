@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { apiDelete, apiGet, apiPost, errorMessage } from '@/lib/api-client';
 import { Field, inputClass } from '../ui/field';
+import { Select } from '@/components/ui/select';
 
 const KEY = ['apiTokens'] as const;
 
@@ -68,7 +69,7 @@ export function ApiTokens() {
         </div>
         <label className="flex flex-col gap-1 text-[13px]">
           <span className="font-medium">{t('scope')}</span>
-          <select
+          <Select
             className={inputClass}
             value={scope}
             onChange={(e) => setScope(e.target.value as 'read' | 'write')}
@@ -76,7 +77,7 @@ export function ApiTokens() {
           >
             <option value="read">{t('scopes.read')}</option>
             <option value="write">{t('scopes.write')}</option>
-          </select>
+          </Select>
         </label>
         <label className="flex w-[120px] flex-col gap-1 text-[13px]">
           <span className="font-medium">{t('days')}</span>

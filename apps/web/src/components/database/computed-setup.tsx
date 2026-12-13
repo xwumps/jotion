@@ -19,6 +19,7 @@ import { PageIcon } from '../page/page-icon';
 import { Dialog, DialogContent } from '../ui/dialog';
 import { FormulaEditor } from './formula-editor';
 import { useDatabase } from './use-database';
+import { Select } from '@/components/ui/select';
 
 export type ComputedType = 'relation' | 'rollup' | 'formula';
 
@@ -158,14 +159,14 @@ function RelationSetup({ db, prop, onClose, onSubmit }: Props) {
         </Field>
       ) : null}
       <Field label={t('relation.limit')}>
-        <select
+        <Select
           value={limit}
           onChange={(e) => setLimit(e.target.value as 'one' | 'many')}
           className={selectCls}
         >
           <option value="many">{t('relation.many')}</option>
           <option value="one">{t('relation.one')}</option>
-        </select>
+        </Select>
       </Field>
       <label className="flex items-center gap-2 text-[14px]">
         <input
@@ -228,7 +229,7 @@ function RollupSetup({ db, prop, onClose, onSubmit }: Props) {
   return (
     <div className="flex flex-col gap-3">
       <Field label={t('rollup.relation')}>
-        <select
+        <Select
           value={rel}
           onChange={(e) => setRel(e.target.value)}
           className={selectCls}
@@ -239,10 +240,10 @@ function RollupSetup({ db, prop, onClose, onSubmit }: Props) {
               {p.name}
             </option>
           ))}
-        </select>
+        </Select>
       </Field>
       <Field label={t('rollup.property')}>
-        <select
+        <Select
           value={targetProp?.id ?? ''}
           onChange={(e) => setTarget(e.target.value)}
           className={selectCls}
@@ -253,10 +254,10 @@ function RollupSetup({ db, prop, onClose, onSubmit }: Props) {
               {p.name}
             </option>
           ))}
-        </select>
+        </Select>
       </Field>
       <Field label={t('rollup.calculate')}>
-        <select
+        <Select
           value={aggValue}
           onChange={(e) => setAgg(e.target.value as RollupAggregation)}
           className={selectCls}
@@ -267,7 +268,7 @@ function RollupSetup({ db, prop, onClose, onSubmit }: Props) {
               {t(`aggregations.${a}`)}
             </option>
           ))}
-        </select>
+        </Select>
       </Field>
       <Buttons
         onClose={onClose}

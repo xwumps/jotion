@@ -11,6 +11,7 @@ import { apiPost, errorMessage } from '@/lib/api-client';
 import { pageHref } from '@/lib/format';
 import { invalidateTree } from '@/lib/hooks';
 import { Dialog, DialogContent } from '../ui/dialog';
+import { Select } from '@/components/ui/select';
 
 interface ImportResult {
   rootIds: string[];
@@ -105,14 +106,14 @@ export function ImportDialog({
           />
           <label className="flex items-center gap-2 text-[14px]">
             {t('scope')}
-            <select
+            <Select
               value={scope}
               onChange={(e) => setScope(e.target.value as 'TEAM' | 'PRIVATE')}
               className="h-8 rounded-md border border-border bg-bg px-2 text-[14px]"
             >
               <option value="TEAM">{t('team')}</option>
               <option value="PRIVATE">{t('private')}</option>
-            </select>
+            </Select>
           </label>
           <p className="text-[12px] text-fg-subtle">{t('notionHint')}</p>
           <div className="flex justify-end">

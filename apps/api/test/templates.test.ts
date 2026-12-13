@@ -265,9 +265,9 @@ describe('Eigene Vorlagen', () => {
     expect(dup.pages).toBe(1 + 2 + 2 + 1);
     const dbs = await dbIn(dup.id);
     expect(await rows(dbs[0]!.id)).toHaveLength(2);
-    // Zeilen und Inline-Datenbanken erscheinen nicht als Seiten im Baum
-    const children = ok<unknown[]>(await owner.get(`/api/pages/${dup.id}/children`));
-    expect(children).toHaveLength(0);
+    // Inline-Datenbanken erscheinen wie in Notion unter der Seite, Zeilen nicht
+    const children = ok<{ title: string }[]>(await owner.get(`/api/pages/${dup.id}/children`));
+    expect(children.map((c) => c.title).sort()).toEqual(['Aufgaben', 'Phasen']);
   });
 });
 

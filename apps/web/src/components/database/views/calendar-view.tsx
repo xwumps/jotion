@@ -50,6 +50,8 @@ interface Props {
 }
 
 const LANE_H = 24;
+/** Zusätzliche Höhe je angezeigter Eigenschaft (Karte wie in Notion) */
+const PROP_H = 22;
 /** Nur ganz am Rand automatisch scrollen (Standard: 20 % der Höhe, springt beim Ziehen weg) */
 export const AUTO_SCROLL = { threshold: { x: 0.05, y: 0.05 }, acceleration: 6 };
 const MAX_LANES_MONTH = 4;
@@ -142,6 +144,8 @@ export function CalendarView({
   const range = prop ? { startPropertyId: prop.id, from: allDays[0]!, to: allDays.at(-1)! } : null;
   const q = useRangeRows(db, view, search, range);
   const cardProps = cardProperties(db, view.config).slice(0, 3);
+  // Mit Eigenschaften wird jeder Eintrag eine kleine Karte: Titel, darunter je Eigenschaft eine Zeile
+  const laneH = LANE_H + cardProps.length * PROP_H + (cardProps.length ? 6 : 0);
 
   const items = useMemo(() => {
     if (!prop) return [];
@@ -276,7 +280,8 @@ export function CalendarView({
             const segs = layoutWeek(days, items);
             const maxLane = segs.reduce((m, s) => Math.max(m, s.lane + 1), 0);
             const shownLanes = month ? Math.min(maxLane, MAX_LANES_MONTH) : maxLane;
-            const height = 28 + Math.max(shownLanes, month ? 3 : 6) * LANE_H + 6;
+            const minLanes = cardProps.length ? (month ? 2 : 4) : month ? 3 : 6;
+            const height = 28 + Math.max(shownLanes, minLanes) * laneH + 6;
             return (
               <div
                 key={w}
@@ -317,16 +322,19 @@ export function CalendarView({
                       key={`${s.row.id}-${w}`}
                       seg={s}
                       cols={cols}
+                      laneH={laneH}
                       draggable={draggable}
                       onOpen={() => onOpenRow(s.row.id)}
                     >
-                      {cardProps.length > 0 && !month && (
-                        <span className="ml-1 hidden items-center gap-1 truncate text-fg-muted sm:flex [&_*]:text-[11px]">
-                          {cardProps.map((p) => (
-                            <ValueDisplay key={p.id} prop={p} row={s.row} members={members} />
-                          ))}
+                      {cardProps.map((p) => (
+                        <span
+                          key={p.id}
+                          className="flex h-[22px] min-w-0 items-center overflow-hidden text-fg-muted [&_*]:text-[12px]"
+                          data-testid="calendar-event-prop"
+                        >
+                          <ValueDisplay prop={p} row={s.row} members={members} />
                         </span>
-                      )}
+                      ))}
                     </EventBar>
                   ))}
               </div>
@@ -419,12 +427,14 @@ function DayCell({
 function EventBar({
   seg,
   cols,
+  laneH,
   draggable,
   onOpen,
   children,
 }: {
   seg: Segment;
   cols: number;
+  laneH: number;
   draggable: boolean;
   onOpen: () => void;
   children?: React.ReactNode;
@@ -436,10 +446,10 @@ function EventBar({
     disabled: !draggable,
   });
   const style: React.CSSProperties = {
-    top: 28 + seg.lane * LANE_H,
+    top: 28 + seg.lane * laneH,
     left: `calc(${(seg.col / cols) * 100}% + 4px)`,
     width: `calc(${(seg.span / cols) * 100}% - 8px)`,
-    height: LANE_H - 3,
+    height: laneH - 3,
     transform: transform ? `translate(${transform.x}px, ${transform.y}px)` : undefined,
     zIndex: isDragging ? 20 : 1,
   };
@@ -454,17 +464,20 @@ function EventBar({
       onKeyDown={(e) => e.key === 'Enter' && onOpen()}
       style={style}
       className={cn(
-        'absolute flex cursor-pointer items-center gap-1 overflow-hidden whitespace-nowrap border border-border bg-bg-elevated px-1.5 text-[12px] shadow-sm hover:bg-hover',
-        seg.startsBefore ? 'rounded-l-none border-l-0' : 'rounded-l-md',
-        seg.endsAfter ? 'rounded-r-none border-r-0' : 'rounded-r-md',
+        'absolute flex cursor-pointer flex-col justify-center overflow-hidden whitespace-nowrap border border-border bg-bg-elevated px-1.5 text-[12px] shadow-sm hover:bg-hover',
+        laneH > LANE_H ? 'justify-start py-0.5' : '',
+        seg.startsBefore ? 'rounded-l-none border-l-0' : 'rounded-l-lg',
+        seg.endsAfter ? 'rounded-r-none border-r-0' : 'rounded-r-lg',
         isDragging && 'opacity-80 shadow-popover',
       )}
       data-testid="calendar-event"
       data-row={seg.row.id}
     >
-      {seg.row.icon && <PageIcon icon={seg.row.icon} size={12} />}
-      <span className={cn('truncate font-medium', !seg.row.title && 'text-fg-subtle')}>
-        {seg.row.title || t('untitled')}
+      <span className="flex h-[20px] min-w-0 items-center gap-1">
+        {seg.row.icon && <PageIcon icon={seg.row.icon} size={12} />}
+        <span className={cn('truncate font-medium', !seg.row.title && 'text-fg-subtle')}>
+          {seg.row.title || t('untitled')}
+        </span>
       </span>
       {children}
     </div>

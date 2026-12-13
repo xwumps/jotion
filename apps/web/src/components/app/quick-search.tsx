@@ -13,6 +13,7 @@ import { pageHref, relativeTime } from '@/lib/format';
 import { closeQuickSearch, openQuickSearch, useQuickSearch } from '@/lib/quick-search-store';
 import { PageIcon } from '../page/page-icon';
 import { useMe } from './providers';
+import { Select as UiSelect } from '@/components/ui/select';
 
 function useDebounced<T>(value: T, ms: number): T {
   const [v, setV] = useState(value);
@@ -271,7 +272,7 @@ function Select<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <select
+    <UiSelect
       aria-label={label}
       title={label}
       value={value}
@@ -283,7 +284,7 @@ function Select<T extends string>({
           {l}
         </option>
       ))}
-    </select>
+    </UiSelect>
   );
 }
 

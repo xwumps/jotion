@@ -691,6 +691,10 @@
     }
   },
   "database": {
+    "includeTimeLong": "Uhrzeit einschließen",
+    "time": "Uhrzeit",
+    "optionMenu": { "label": "Optionen für {name}", "delete": "Löschen", "colors": "Farben" },
+    "selectOrCreate": "Option auswählen oder erstellen",
     "untitled": "Ohne Titel",
     "title": "Titel der Datenbank",
     "noAccess": "Kein Zugriff auf diese Datenbank",
@@ -1934,5 +1938,11 @@
     "untitled": "Ohne Titel",
     "enterHint": "Enter legt die Seite „{title}“ an",
     "showAll": "Alle {count} anzeigen"
+  },
+  "datePicker": {
+    "today": "Heute",
+    "prev": "Vorheriger Monat",
+    "next": "Nächster Monat",
+    "pick": "Datum wählen"
   }
 }
