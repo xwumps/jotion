@@ -10,7 +10,7 @@ import {
   type GroupsResultDto,
   type MemberDto,
   type MoveRowInput,
-  type OptionColor,
+  type OptionColorValue,
   type PropertyDto,
   type RowDto,
   type RowQueryResultDto,
@@ -176,7 +176,7 @@ export function useMoveRow(db: DatabaseDto) {
 export interface GroupInfo {
   key: string;
   label: string;
-  color: OptionColor | null;
+  color: OptionColorValue | null;
   count: number;
   hidden: boolean;
   /** Option der Gruppe (umbenennen, einfärben) */

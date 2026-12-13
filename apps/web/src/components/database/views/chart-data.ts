@@ -7,7 +7,7 @@ import {
   type MemberDto,
   type PropertyDto,
 } from '@jotion/shared';
-import { OPTION_HEX } from '@/lib/option-colors';
+import { optionHex } from '@/lib/option-colors';
 import { optionsOf } from '../property-meta';
 import { groupLabel } from './use-views';
 
@@ -120,7 +120,7 @@ export function prepareChart(
   const colorOf = (prop: PropertyDto | undefined, key: string): string | null => {
     if (!prop || !cfg.display.optionColors) return null;
     const o = optionsOf(prop).find((x) => x.id === key);
-    return o ? OPTION_HEX[o.color] : null;
+    return o ? optionHex(o.color) : null;
   };
 
   let xKeys = orderKeys(xProp, [...new Set(points.map((p) => p.x))]);

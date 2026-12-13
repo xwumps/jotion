@@ -307,6 +307,13 @@ export function ViewSettings({
                   testId="opt-vertical-lines"
                 />
               </Row>
+              <Row label={t('showRowCount')}>
+                <Toggle
+                  checked={cfg.showRowCount === true}
+                  onChange={(v) => saveConfig({ showRowCount: v })}
+                  testId="opt-row-count"
+                />
+              </Row>
               <Row label={t('wrapAll')}>
                 <Toggle
                   checked={cfg.wrapCells}

@@ -20,6 +20,9 @@ export function BlockSelectionLayer({ editor }: { editor: Editor }) {
 
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0 || !editor.isEditable) return;
+      // Nur mit Maus oder Trackpad (auch iPad mit Zeiger). Mit Finger oder Stift wird gescrollt,
+      // sonst entsteht beim Wischen versehentlich eine Auswahl.
+      if (e.pointerType !== 'mouse') return;
       const target = e.target as HTMLElement;
       if (target.closest('input, textarea, button, a, [role="button"], [data-no-block-select]'))
         return;

@@ -16,7 +16,7 @@ import {
   type createViewSchema,
   type DatabaseDto,
   type DatabaseSearchResultDto,
-  type OptionColor,
+  type OptionColorValue,
   type TablePreviewDto,
   type PageIcon,
   type PropertyDto,
@@ -268,7 +268,7 @@ export class DatabasesService {
       const cols = byDb.get(id) ?? [];
       const chip = (p: (typeof cols)[number], rowId: string) => {
         const options = (
-          p.config as { options?: { id: string; name: string; color: OptionColor }[] }
+          p.config as { options?: { id: string; name: string; color: OptionColorValue }[] }
         )?.options;
         const first = valueOf.get(`${rowId}:${p.id}`)?.[0];
         const o = first && Array.isArray(options) ? options.find((x) => x.id === first) : null;

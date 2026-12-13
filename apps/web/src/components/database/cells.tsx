@@ -1,5 +1,6 @@
 'use client';
 
+import { optionStrong } from '@/lib/option-colors';
 import {
   isReadonlyType,
   type DateValue,
@@ -120,7 +121,7 @@ export function OptionChip({
         <span
           className="size-1.5 shrink-0 rounded-full"
           style={{
-            background: color && color !== 'default' ? `var(--c-${color})` : 'var(--fg-subtle)',
+            background: optionStrong(color),
           }}
           aria-hidden
         />

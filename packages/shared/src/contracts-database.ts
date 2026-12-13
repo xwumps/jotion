@@ -103,6 +103,15 @@ export const OPTION_COLORS = [
 ] as const;
 export type OptionColor = (typeof OPTION_COLORS)[number];
 
+/** Eigene Farbe als Hex-Wert (#rrggbb), zusätzlich zu den Notion-Farben */
+export const CUSTOM_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+export const optionColorSchema = z.union([
+  z.enum(OPTION_COLORS),
+  z.string().regex(CUSTOM_COLOR_RE),
+]);
+/** Farbe einer Option: Notion-Farbe oder eigene Hex-Farbe */
+export type OptionColorValue = OptionColor | `#${string}`;
+
 export const STATUS_GROUPS = ['todo', 'in_progress', 'complete'] as const;
 export type StatusGroup = (typeof STATUS_GROUPS)[number];
 
@@ -126,7 +135,7 @@ const optionName = z.string().trim().min(1).max(100);
 export const selectOptionSchema = z.object({
   id,
   name: optionName,
-  color: z.enum(OPTION_COLORS).default('default'),
+  color: (optionColorSchema as z.ZodType<OptionColorValue>).default('default'),
 });
 export type SelectOption = z.infer<typeof selectOptionSchema>;
 
@@ -1127,6 +1136,8 @@ export const viewConfigSchema = z
     wrapCells: z.boolean().default(false),
     /** Tabelle: senkrechte Linien zwischen den Spalten */
     verticalLines: z.boolean().default(true),
+    /** Tabelle: Anzahl der Einträge unter der Tabelle anzeigen */
+    showRowCount: z.boolean().default(false),
     /** Seitensymbol vor dem Titel anzeigen */
     showPageIcon: z.boolean().default(true),
     /** Einträge öffnen als Seitenvorschau rechts, Fenster in der Mitte oder ganze Seite */
@@ -1228,7 +1239,7 @@ export type CalculationResultDto = Record<string, number | string | null>;
 export interface TablePreviewDto {
   columns: string[];
   /** Zeilen mit je einer Zelle pro Spalte; null zeigt einen grauen Platzhalter */
-  rows: ({ name: string; color: OptionColor } | null)[][];
+  rows: ({ name: string; color: OptionColorValue } | null)[][];
 }
 
 export interface DatabaseSearchResultDto {

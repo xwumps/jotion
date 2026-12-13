@@ -8,6 +8,23 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Eigene Farben: In den Farbmenüs von Optionen und Board-Spalten gibt es unter den Notion-Farben
+  „Eigene Farbe“ mit einem Farbwähler (Fläche, Farbtonregler, Hex-Feld).
+- Spaltenmenü der Tabelle: „Berechnen“ setzt Summe, Anzahl, Durchschnitt und mehr für die Spalte.
+
+### Verbessert
+
+- Tabelle wie in Notion: Griff und Auswahlkästchen stehen links neben der Tabelle statt in ihr.
+  Die Zeile für Berechnungen erscheint nur, wenn eine gesetzt ist; die Anzahl der Einträge lässt
+  sich in den Ansichtsoptionen einschalten. Unter der Tabelle bleibt so keine leere Lücke.
+- Kalender: Wochenenden sind wie in Notion grau hinterlegt.
+- Seitenleiste: Einträge unter „Kürzlich verwendet“ und „Favoriten“ haben dasselbe
+  Drei-Punkte-Menü wie Seiten im Seitenbaum.
+- Tablet und Handy: Die Rahmenauswahl von Blöcken startet nur noch mit Maus oder Trackpad, nicht
+  mehr beim Wischen mit dem Finger.
+
 ## [1.3.5] - 2026-12-13
 
 ### Neu

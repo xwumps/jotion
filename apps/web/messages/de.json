@@ -693,7 +693,12 @@
   "database": {
     "includeTimeLong": "Uhrzeit einschließen",
     "time": "Uhrzeit",
-    "optionMenu": { "label": "Optionen für {name}", "delete": "Löschen", "colors": "Farben" },
+    "optionMenu": {
+      "label": "Optionen für {name}",
+      "delete": "Löschen",
+      "colors": "Farben",
+      "customColor": "Eigene Farbe"
+    },
     "selectOrCreate": "Option auswählen oder erstellen",
     "untitled": "Ohne Titel",
     "title": "Titel der Datenbank",
@@ -1173,6 +1178,7 @@
       "quarter": "Quartal",
       "year": "Jahr"
     },
+    "showRowCount": "Anzahl der Einträge anzeigen",
     "verticalLines": "Senkrechte Linien",
     "wrapAll": "Alle Spalten umbrechen",
     "showPageIcon": "Seitensymbol anzeigen",
@@ -1939,6 +1945,7 @@
     "enterHint": "Enter legt die Seite „{title}“ an",
     "showAll": "Alle {count} anzeigen"
   },
+  "colorPicker": { "area": "Sättigung und Helligkeit", "hue": "Farbton", "hex": "Hex-Farbe" },
   "datePicker": {
     "today": "Heute",
     "prev": "Vorheriger Monat",
