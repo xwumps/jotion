@@ -14,10 +14,11 @@ import { cn } from '@jotion/ui';
 import { Copy, Link2, LogOut, Trash2, UserMinus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { apiDelete, apiGet, apiPatch, apiPost, errorMessage, logout } from '@/lib/api-client';
 import { qk } from '@/lib/query-keys';
+import { disablePush, enablePush, pushState, type PushState } from '@/lib/push';
 import { useMe } from '../app/providers';
 import { IconPicker } from '../page/icon-picker';
 import { PageIcon } from '../page/page-icon';
@@ -185,6 +186,9 @@ function AccountSettings() {
           </button>
         </form>
       </Section>
+      <Section title={t('notifications')} description={t('notificationsHint')}>
+        <PushSettings />
+      </Section>
       <Section title={t('apiTokens')} description={t('apiTokensHint')}>
         <ApiTokens />
       </Section>
@@ -202,6 +206,50 @@ function AccountSettings() {
         </button>
       </Section>
     </>
+  );
+}
+
+function PushSettings() {
+  const t = useTranslations('settings');
+  const [state, setState] = useState<PushState | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    void pushState().then(setState);
+  }, []);
+  if (state === null) return null;
+  if (state === 'unsupported' || state === 'needs-install')
+    return (
+      <p className="max-w-md text-[13px] text-fg-muted" data-testid="push-unavailable">
+        {t(state === 'needs-install' ? 'pushIos' : 'pushUnsupported')}
+      </p>
+    );
+  const toggle = async () => {
+    setBusy(true);
+    try {
+      setState(state === 'on' ? await disablePush() : await enablePush());
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="max-w-md space-y-2">
+      <label className="flex items-center gap-3 text-sm">
+        <input
+          type="checkbox"
+          data-testid="push-toggle"
+          className="size-4 accent-accent"
+          checked={state === 'on'}
+          disabled={busy || state === 'denied'}
+          onChange={() => void toggle()}
+        />
+        {t('pushOnDevice')}
+      </label>
+      <p className="text-[13px] text-fg-muted">
+        {t(state === 'denied' ? 'pushDenied' : 'pushHint')}
+      </p>
+    </div>
   );
 }
 

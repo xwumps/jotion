@@ -19,6 +19,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   erlaubten Benachrichtigungen auch vom System, solange Jotion in einem Tab offen ist.
 - Datumsformat direkt im Datumsmenü: Vollständig, Kurz, Monat/Tag/Jahr, Tag/Monat/Jahr,
   Jahr/Monat/Tag und Relativ („Morgen“, „In 3 Tagen“).
+- Push-Benachrichtigungen: Erinnerungen kommen auch dann aufs Gerät, wenn Jotion geschlossen ist.
+  Einschalten unter Einstellungen › Konto › Benachrichtigungen (oder beim ersten Setzen einer
+  Erinnerung). Funktioniert auf Android und am Computer, auf iPhone und iPad ab iOS 16.4, wenn
+  Jotion zum Home-Bildschirm hinzugefügt ist. Die Schlüssel dafür erzeugt der Server selbst.
 
 ### Verbessert
 
@@ -33,8 +37,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Update-Hinweise
 
-- Eine Datenbank-Migration (Tabelle für Erinnerungen) läuft beim Update automatisch. Der Worker
-  muss laufen, damit Erinnerungen verschickt werden.
+- Zwei Datenbank-Migrationen (Tabellen für Erinnerungen und Push-Anmeldungen) laufen beim Update
+  automatisch. Der Worker muss laufen, damit Erinnerungen verschickt werden. Für Push braucht der
+  Worker ausgehende Verbindungen zu den Push-Diensten der Browser (Google, Mozilla, Apple,
+  Microsoft), und Jotion muss über HTTPS erreichbar sein.
 
 ## [1.3.5] - 2026-12-13
 

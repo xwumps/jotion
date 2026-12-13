@@ -232,6 +232,19 @@ test('Einladung: zweites Mitglied sieht Team-, aber keine privaten Seiten', asyn
   await expect(page.getByTestId('member-row')).toHaveCount(2);
 });
 
+test('Benachrichtigungen: Push-Schalter und Service Worker', async () => {
+  await page.goto(`${workspaceUrl}/settings/account`);
+  await expect(page.getByRole('heading', { name: 'Benachrichtigungen' })).toBeVisible();
+  // Chromium kann Push, der Schalter steht also bereit (aus, bis man ihn einschaltet)
+  await expect(page.getByTestId('push-toggle')).not.toBeChecked();
+  const sw = await page.request.get('/sw.js');
+  expect(sw.ok()).toBe(true);
+  expect(await sw.text()).toContain("addEventListener('push'");
+  // Öffentlicher Schlüssel für die Anmeldung beim Push-Dienst
+  const key = await page.request.get('/api/push/key');
+  expect(((await key.json()) as { publicKey: string }).publicKey).toMatch(/^[A-Za-z0-9_-]{80,}$/);
+});
+
 test('Abmelden und wieder anmelden', async () => {
   await page.goto(`${workspaceUrl}/settings/account`);
   await page.getByRole('button', { name: 'Abmelden' }).click();

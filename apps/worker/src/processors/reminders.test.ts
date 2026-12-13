@@ -71,9 +71,21 @@ describe('Erinnerungen', () => {
     // Noch zu früh
     await runReminders(db, new Date('2027-05-10T09:40:00.000Z'));
     expect(await inbox(s.user.id)).toHaveLength(0);
-    // Fällig: genau eine Benachrichtigung samt Echtzeit-Ereignis
-    await runReminders(db, new Date('2027-05-10T09:46:00.000Z'));
-    await runReminders(db, new Date('2027-05-10T09:50:00.000Z'));
+    // Fällig: genau eine Benachrichtigung samt Echtzeit-Ereignis und Push
+    const pushed: { userId: string; title: string; url: string }[] = [];
+    const push = async (userId: string, m: { title: string; url: string }) => {
+      pushed.push({ userId, ...m });
+      return 1;
+    };
+    await runReminders(db, new Date('2027-05-10T09:46:00.000Z'), push);
+    await runReminders(db, new Date('2027-05-10T09:50:00.000Z'), push);
+    expect(pushed).toEqual([
+      expect.objectContaining({
+        userId: s.user.id,
+        title: 'Erinnerung: Zahnarzt',
+        url: `/w/${s.ws.id}/p/${s.row.id}`,
+      }),
+    ]);
     const items = await inbox(s.user.id);
     expect(items).toHaveLength(1);
     expect(items[0]!.payload).toMatchObject({ excerpt: 'Fällig', hasTime: true });

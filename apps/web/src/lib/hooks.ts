@@ -21,6 +21,7 @@ import { apiDelete, apiGet, apiPatch, apiPost, errorMessage } from './api-client
 import { pageHref } from './format';
 import { qk } from './query-keys';
 import { handleDatabaseEvent } from '../components/database/use-database';
+import { pushEnabledHere } from './push';
 
 export interface Sidebar {
   private: PageTreeNodeDto[];
@@ -151,6 +152,8 @@ function showSystemNotification(text: string, onClick: () => void): void {
   try {
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
     if (document.visibilityState === 'visible') return;
+    // Mit Push zeigt der Service Worker die Meldung schon an
+    if (pushEnabledHere()) return;
     const n = new Notification(text, { icon: '/icons/icon-192.png', tag: text });
     n.onclick = () => {
       window.focus();
