@@ -68,6 +68,8 @@ interface ImportCtx {
   rowByNotionId: Map<string, { dbId: string; rowId: string }>;
   /** Relations-Spalten, die erst nach allen Datenbanken aufgelöst werden */
   relations: PendingRelation[];
+  /** Mitglieder nach Name oder E-Mail (klein geschrieben), mehrdeutige Namen fehlen */
+  members?: Map<string, string>;
 }
 
 interface PendingRelation {
@@ -88,7 +90,8 @@ type ColumnType =
   | 'select'
   | 'multi_select'
   | 'status'
-  | 'files';
+  | 'files'
+  | 'person';
 
 type TreeNode = { key: string; md?: string; csv?: string; children: TreeNode[] };
 
@@ -746,8 +749,17 @@ export class TransferService {
           ? 'files'
           : inferColumn(values);
       // Notion-Status ("Not started", "In progress", "Done") wird ein echter Status mit Gruppen
-      const type: ColumnType =
-        inferred === 'select' && STATUS_COLUMN.test(colName) ? 'status' : inferred;
+      // Personen: alle Namen (oder E-Mails) passen zu Mitgliedern des Workspace
+      const members = await this.memberLookup(ctx);
+      const isPerson =
+        filled.length > 0 &&
+        ['text', 'select', 'multi_select', 'email'].includes(inferred) &&
+        filled.every((v) => splitNames(v).every((n) => members.has(n.toLowerCase())));
+      const type: ColumnType = isPerson
+        ? 'person'
+        : inferred === 'select' && STATUS_COLUMN.test(colName)
+          ? 'status'
+          : inferred;
       const options = new Map<string, string>();
       if (type === 'select' || type === 'multi_select' || type === 'status') {
         const names = new Set(
@@ -823,7 +835,9 @@ export class TransferService {
         const v =
           c.type === 'files'
             ? await this.fileValues(ctx, raw, path)
-            : this.cellValue(c.type, raw, c.options);
+            : c.type === 'person'
+              ? personIds(raw, ctx.members!)
+              : this.cellValue(c.type, raw, c.options);
         if (v !== null) values[c.prop.id] = v;
       }
       const title = (r[titleIdx] ?? '').trim().slice(0, 2000);
@@ -949,6 +963,27 @@ export class TransferService {
   // ---------------------------------------------------------------- Export
 
   /** Seite samt Unterseiten als ZIP (Markdown oder HTML, Bilder als Dateien, Datenbanken als CSV) */
+  /** Mitglieder des Workspace nach Name und E-Mail, für Personen-Spalten im Import. */
+  private async memberLookup(ctx: ImportCtx): Promise<Map<string, string>> {
+    if (ctx.members) return ctx.members;
+    const rows = await this.prisma.client.workspaceMember.findMany({
+      where: { workspaceId: ctx.workspaceId },
+      select: { user: { select: { id: true, name: true, email: true } } },
+    });
+    const map = new Map<string, string>();
+    const ambiguous = new Set<string>();
+    for (const { user } of rows) {
+      for (const key of [user.name.trim().toLowerCase(), user.email.toLowerCase()]) {
+        if (!key) continue;
+        if (map.has(key) && map.get(key) !== user.id) ambiguous.add(key);
+        map.set(key, user.id);
+      }
+    }
+    for (const k of ambiguous) map.delete(k);
+    ctx.members = map;
+    return map;
+  }
+
   private async docContent(pageId: string): Promise<PmNode[]> {
     const doc = await this.store.loadDoc(pageId);
     const content = (docToJson(doc).content ?? []) as PmNode[];
@@ -1118,6 +1153,19 @@ export class TransferService {
     }));
     return { header, rows };
   }
+}
+
+/** Namen in einer Personen-Zelle ("Alex Beispiel, Kim") */
+function splitNames(raw: string): string[] {
+  return raw
+    .split(/,\s*/)
+    .map((n) => n.trim())
+    .filter(Boolean);
+}
+
+function personIds(raw: string, members: Map<string, string>): string[] | null {
+  const ids = [...new Set(splitNames(raw).flatMap((n) => members.get(n.toLowerCase()) ?? []))];
+  return ids.length ? ids : null;
 }
 
 /** Eigenschaften einer Zeile unter die Überschrift setzen (Notion-Format der Zeilenseiten). */

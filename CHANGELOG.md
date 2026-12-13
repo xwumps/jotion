@@ -10,6 +10,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Neu
 
+- Import aus Notion und CSV erkennt Personen: Passen alle Namen (oder E-Mail-Adressen) einer Spalte
+  zu Mitgliedern des Workspace, wird sie eine Personen-Eigenschaft. So kommt auch der eigene
+  CSV-Export mit Personen wieder richtig an.
 - Export als Markdown oder HTML enthält jetzt auch die Inhalte von Datenbankzeilen: Jede Zeile mit
   Inhalt wird wie bei Notion eine eigene Datei im Ordner der Datenbank, mit ihren Eigenschaften
   oben. Ein erneuter Import stellt die Inhalte wieder her.
