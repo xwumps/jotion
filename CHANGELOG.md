@@ -10,6 +10,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Neu
 
+- Export als HTML: Datenbanken liegen wie bei Notion zusätzlich als HTML-Tabelle bei, die sich im
+  Browser ansehen lässt. Die Titel verlinken die Zeilenseiten, Links auf die Datenbank zeigen auf
+  die Tabelle. Die CSV-Datei bleibt dabei.
 - Das Seitenmenü (⋯ oben rechts) zeigt wie in Notion die Anzahl der Wörter auf der Seite.
 - Neue Datenbankansicht "Feed" wie in Notion: Die Einträge stehen als Beiträge untereinander,
   mit Titel, den gewählten Eigenschaften, dem Anfang des Seiteninhalts und dem ersten Bild. Ein

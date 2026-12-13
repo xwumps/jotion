@@ -1031,6 +1031,11 @@ export class TransferService {
       props?: [string, string][];
     }[] = [];
     let rowPages = 0;
+    const tables: {
+      id: string;
+      title: string;
+      table: { header: string[]; rows: { row: { id: string }; cells: string[] }[] };
+    }[] = [];
     for (const p of subtree) {
       const path = paths.get(p.id)!;
       if (p.kind !== 'DATABASE') {
@@ -1038,6 +1043,7 @@ export class TransferService {
         continue;
       }
       const table = await this.databaseTable(user, p.id);
+      tables.push({ id: p.id, title: p.title, table });
       zip[path] = new TextEncoder().encode(
         toCsv([table.header, ...table.rows.map((r) => r.cells)]),
       );
@@ -1069,6 +1075,49 @@ export class TransferService {
           .slice(1)
           .filter(([, v]) => v !== '');
         pages.push({ id: row.id, title: row.title, content, props });
+      }
+    }
+    // HTML wie bei Notion: Datenbank zusätzlich als Tabelle zum Anschauen, Titel verlinken die
+    // Zeilenseiten. Links auf die Datenbank zeigen dann auf diese Datei statt auf die CSV.
+    if (format === 'html') {
+      for (const { id, title, table } of tables) {
+        const csvPath = paths.get(id)!;
+        let htmlPath = csvPath.replace(/\.csv$/, '.html');
+        if (used.has(htmlPath.toLowerCase()))
+          htmlPath = fileName(csvPath.slice(0, csvPath.lastIndexOf('/') + 1), title, 'html');
+        else used.add(htmlPath.toLowerCase());
+        paths.set(id, htmlPath);
+        const text = (t: string): PmNode[] => (t ? [{ type: 'text', text: t }] : []);
+        const cell = (type: string, inline: PmNode[]): PmNode => ({
+          type,
+          content: [{ type: 'paragraph', content: inline }],
+        });
+        pages.push({
+          id,
+          title,
+          content: [
+            {
+              type: 'table',
+              content: [
+                {
+                  type: 'tableRow',
+                  content: table.header.map((h) => cell('tableHeader', text(h))),
+                },
+                ...table.rows.map(({ row, cells }) => ({
+                  type: 'tableRow',
+                  content: cells.map((c, i) =>
+                    cell(
+                      'tableCell',
+                      i === 0 && paths.has(row.id)
+                        ? [{ type: 'mention', attrs: { kind: 'page', targetId: row.id } }]
+                        : text(c),
+                    ),
+                  ),
+                })),
+              ],
+            },
+          ],
+        });
       }
     }
     const media = new Map<string, string>();
