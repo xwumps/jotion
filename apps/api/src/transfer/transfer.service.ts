@@ -13,6 +13,7 @@ import {
   type PropertyDto,
   type RowDto,
   type FileValue,
+  STATUS_GROUPS,
 } from '@jotion/shared';
 import { strFromU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import * as Y from 'yjs';
@@ -743,7 +744,19 @@ export class TransferService {
     }[] = [];
     const used = new Set([header[titleIdx]!.toLowerCase()]);
     const relationCols = new Map<number, PendingRelation>();
-    for (let i = 0; i < header.length; i++) {
+    // Notion: "_all.csv" ordnet die Spalten anders als die Ansicht; die Ansicht ("Titel <id>.csv")
+    // gibt die Reihenfolge vor, übrige Spalten folgen dahinter
+    const viewPath = path.replace(/_all\.csv$/i, '.csv');
+    const viewHeader =
+      viewPath !== path && ctx.files.has(viewPath)
+        ? (parseCsv(strFromU8(ctx.files.get(viewPath)!), 1)[0] ?? []).map((h) => h.trim())
+        : [];
+    const rank = (i: number) => {
+      const k = viewHeader.indexOf(header[i]!);
+      return k < 0 ? viewHeader.length + i : k;
+    };
+    const order = header.map((_, i) => i).sort((a, b) => rank(a) - rank(b));
+    for (const i of order) {
       if (i === titleIdx) continue;
       let colName = header[i]!.slice(0, 200);
       while (used.has(colName.toLowerCase())) colName = `${colName} (2)`;
@@ -781,6 +794,20 @@ export class TransferService {
             .filter(Boolean),
         );
         [...names].slice(0, 100).forEach((n) => options.set(n, randomUUID()));
+        // Notion-Status hat immer alle drei Gruppen; fehlende ergänzen, damit das Board sie zeigt
+        if (type === 'status') {
+          const de = [...names].some((n) =>
+            /(offen|erledigt|arbeit|bearbeitung|fertig|abgeschlossen|abgegeben|begonnen|geplant|[äöüß])/i.test(
+              n,
+            ),
+          );
+          const fallback = de
+            ? { todo: 'Offen', in_progress: 'In Arbeit', complete: 'Erledigt' }
+            : { todo: 'Not Started', in_progress: 'In Progress', complete: 'Done' };
+          const have = new Set([...names].map(statusGroup));
+          for (const g of STATUS_GROUPS)
+            if (!have.has(g) && !options.has(fallback[g])) options.set(fallback[g], randomUUID());
+        }
       }
       // Zahlen: einheitliches Format (Euro, Dollar, Prozent) an die Spalte übernehmen
       const formats = new Set(filled.map((v) => parseNumber(v)?.format ?? null));
@@ -823,6 +850,17 @@ export class TransferService {
       });
       await this.databases.updateView(ctx.user, db.id, view.id, {
         config: { calendar: { datePropertyId: dateCol.prop.id } },
+      });
+    }
+    // Status: zusätzlich ein Board nach Status, wie in Notions Vorlagen
+    const statusCol = columns.find((c) => c.type === 'status');
+    if (statusCol) {
+      const view = await this.databases.createView(ctx.user, db.id, {
+        name: 'Board',
+        type: 'board',
+      });
+      await this.databases.updateView(ctx.user, db.id, view.id, {
+        config: { groupBy: { propertyId: statusCol.prop.id } },
       });
     }
 

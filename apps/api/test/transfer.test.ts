@@ -395,7 +395,7 @@ describe('Import', () => {
       Object.fromEntries(
         status.config.options.map((o: { name: string; group: string }) => [o.name, o.group]),
       ),
-    ).toEqual({ Done: 'complete', 'Not started': 'todo' });
+    ).toEqual({ Done: 'complete', 'In Progress': 'in_progress', 'Not started': 'todo' });
     const vok = rows.find((x) => x.title === 'Vokabeln')!;
     const vc = await content(vok.id);
     expect(vc).toContain('Unit 3 bis Seite 40');
@@ -514,6 +514,24 @@ describe('Import', () => {
     const mathe = rows.find((row) => row.title === 'Mathe')!;
     const content = (await owner.get(`/api/pages/${mathe.id}/content`)).body.doc;
     expect(JSON.stringify(content)).toContain('Ableitungen');
+    // Spaltenfolge wie in der Notion-Ansicht, Status zusätzlich als Board
+    const aufgaben = (await owner.get(`/api/databases/${doc.content[0]!.attrs!.databaseId}`)).body;
+    const props = aufgaben.properties as { id: string; name: string; type: string }[];
+    expect(props.map((p) => p.name)).toEqual(['Name', 'Status', 'Fach']);
+    const status = props.find((p) => p.name === 'Status')!;
+    expect(status.type).toBe('status');
+    // Fehlende Status-Gruppen ergänzt, wie bei Notion
+    const opts = (status as unknown as { config: { options: { name: string; group: string }[] } })
+      .config.options;
+    expect(opts.map((o) => [o.name, o.group])).toEqual([
+      ['Offen', 'todo'],
+      ['In Arbeit', 'in_progress'],
+      ['Erledigt', 'complete'],
+    ]);
+    const board = (
+      aufgaben.views as { type: string; config: { groupBy?: { propertyId: string } } }[]
+    ).find((v) => v.type === 'board');
+    expect(board?.config.groupBy?.propertyId).toBe(status.id);
   });
 
   it('Notion-Seite mit zwei Inline-Datenbanken: eingebettet, nicht in der Seitenleiste', async () => {
@@ -597,7 +615,7 @@ describe('Import', () => {
       Status: 'status',
     });
     const prop = (d: Db, n: string) => d.properties.find((p) => p.name === n)!.id;
-    expect(aufgaben.views.map((v) => v.type)).toEqual(['table', 'calendar']);
+    expect(aufgaben.views.map((v) => v.type)).toEqual(['table', 'calendar', 'board']);
     expect(aufgaben.views[1]!.config.calendar?.datePropertyId).toBe(prop(aufgaben, 'Fällig'));
 
     const rowsOf = async (dbId: string) =>

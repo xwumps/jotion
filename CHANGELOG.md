@@ -8,6 +8,12 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Verbessert
+
+- Import aus Notion: Datenbanken mit Status-Spalte bekommen zusätzlich ein Board nach Status, mit
+  allen drei Status-Gruppen wie in Notion. Die Spalten stehen in der Reihenfolge der Notion-Ansicht.
+  Notion selbst exportiert keine Ansichten; Kalender und Board werden aus den Spalten abgeleitet.
+
 ### Behoben
 
 - Import aus Notion: Exportiert man in Notion eine einzelne Seite, liegen alle Dateien ohne Ordner
