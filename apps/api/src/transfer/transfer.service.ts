@@ -1176,7 +1176,7 @@ export class TransferService {
  * Dazu NFC, weil macOS Umlaute zerlegt speichert, Links im Text aber meist zusammengesetzt sind.
  */
 export function zipEntryName(name: string): string {
-  if (/[\u0080-\u00ff]/.test(name) && !/[^\u0000-\u00ff]/.test(name)) {
+  if (/[\u0080-\u00ff]/.test(name) && ![...name].some((c) => c.charCodeAt(0) > 0xff)) {
     try {
       const bytes = Uint8Array.from(name, (c) => c.charCodeAt(0));
       name = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
