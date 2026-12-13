@@ -644,7 +644,11 @@
     },
     "embedExpand": "Expand",
     "embedOpen": "Open in browser",
-    "embedClose": "Close"
+    "embedClose": "Close",
+    "codeLanguageSearch": "Search language …",
+    "codeCopy": "Copy",
+    "codeCopied": "Copied",
+    "mermaidError": "Diagram error"
   },
   "contentPrint": {
     "notFound": "Page not found or no access",

@@ -831,3 +831,34 @@ test('Strg+Enter hakt To-dos ab und klappt Toggles auf und zu', async () => {
   await k.press('Control+Enter');
   await expect(editor().getByText('Inhalt')).toBeHidden();
 });
+
+test('Codeblock wie in Notion: Sprache wählen, kopieren, Mermaid-Diagramm', async () => {
+  await newTeamPage(`Code ${Date.now()}`);
+  const k = page.keyboard;
+  await k.type('```mermaid ');
+  await k.type('graph TD');
+  await k.press('Enter');
+  await k.type('A-->B');
+  const block = editor().locator('[data-type="codeBlock"]');
+  await block.hover();
+  await expect(block.getByTestId('code-language')).toHaveText('Mermaid');
+  await expect(block.getByTestId('mermaid-preview').locator('svg')).toBeVisible({
+    timeout: 15_000,
+  });
+  // Sprache über die Suche wechseln: Vorschau verschwindet, Hervorhebung bleibt
+  await block.getByTestId('code-language').click();
+  await page.getByTestId('code-language-search').fill('pyth');
+  await page.keyboard.press('Enter');
+  await block.hover();
+  await expect(block.getByTestId('code-language')).toHaveText('Python');
+  await expect(block.getByTestId('mermaid-preview')).toHaveCount(0);
+  await expect(block.locator('code')).toHaveClass(/language-python/);
+  // Kopieren legt den Code in die Zwischenablage
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await block.getByTestId('code-copy').click();
+  await expect(block.getByTestId('code-copy')).toHaveText('Kopiert');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('graph TD\nA-->B');
+  await saved();
+  await page.reload();
+  await expect(editor().locator('[data-type="codeBlock"] code')).toHaveClass(/language-python/);
+});

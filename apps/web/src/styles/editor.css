@@ -136,6 +136,15 @@
   tab-size: 2;
   line-height: 1.6;
 }
+.jt-editor .jt-code-block {
+  background: var(--bg-sidebar);
+  border-radius: 6px;
+  margin: 6px 0;
+}
+.jt-editor .jt-code-block > pre {
+  margin: 0;
+  background: transparent;
+}
 .jt-editor pre code {
   background: none;
   color: inherit;
@@ -454,7 +463,8 @@
 }
 
 @media print {
-  .jt-drag-handle {
+  .jt-drag-handle,
+  .jt-code-tools {
     display: none !important;
   }
   .jt-editor pre,

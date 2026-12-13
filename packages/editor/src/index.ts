@@ -1,5 +1,6 @@
 export * from './constants';
 export { jotionExtensions, lowlight, type ExtensionOptions } from './extensions';
+export { default as CodeBlockLowlight } from '@tiptap/extension-code-block-lowlight';
 export { Callout } from './nodes/callout';
 export { PageLink, Subpage } from './nodes/page-ref';
 export { parseSyncedToken, SyncedBlock, SYNCED_TOKEN_PREFIX, syncedToken } from './nodes/synced';

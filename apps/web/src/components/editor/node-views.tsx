@@ -24,6 +24,7 @@ import { ButtonNode } from '../database/button-node-view';
 import { ChartNode } from '../database/chart-node-view';
 import { DatabaseNode } from '../database/database-node-view';
 import { SyncedNode } from './synced-block-view';
+import { CodeBlockWithView } from './code-block-view';
 
 function PageRefView({ node, selected, kind }: NodeViewProps & { kind: 'subpage' | 'pageLink' }) {
   const t = useTranslations('editor');
@@ -137,4 +138,5 @@ export const nodeViewOverrides = [
   ChartNode,
   ButtonNode,
   SyncedNode,
+  CodeBlockWithView,
 ];

@@ -13,6 +13,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Export als Markdown oder HTML enthält jetzt auch die Inhalte von Datenbankzeilen: Jede Zeile mit
   Inhalt wird wie bei Notion eine eigene Datei im Ordner der Datenbank, mit ihren Eigenschaften
   oben. Ein erneuter Import stellt die Inhalte wieder her.
+- Codeblöcke wie in Notion: Beim Überfahren erscheinen oben eine Sprachauswahl mit Suche und ein
+  Knopf zum Kopieren. Mit der Sprache "Mermaid" zeigt der Block das Diagramm direkt darunter an
+  (Flussdiagramme, Sequenz-, Gantt- und weitere Diagramme), passend zum hellen oder dunklen Modus.
 - Import aus Notion: Eine Spalte "Status" wird ein echter Status mit den Gruppen Zu erledigen,
   In Arbeit und Erledigt (erkannt an Namen wie "Not started", "In progress", "Done", "Submitted"
   oder den deutschen Entsprechungen) statt einer einfachen Auswahl.
