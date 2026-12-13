@@ -67,10 +67,10 @@ export class TransferController {
     @Param('id', UUID) id: string,
     @Res() res: FastifyReply,
   ) {
-    const csv = await this.transfer.databaseCsv(u, id);
+    const { name, csv } = await this.transfer.exportCsv(u, id);
     return res
       .header('content-type', 'text/csv; charset=utf-8')
-      .header('content-disposition', attachment('export.csv'))
+      .header('content-disposition', attachment(name))
       .header('cache-control', 'no-store')
       .send(csv);
   }

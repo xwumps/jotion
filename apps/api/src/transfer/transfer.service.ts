@@ -7,6 +7,7 @@ import { markdownToPm, pmToHtml, pmToMarkdown } from '@jotion/editor/markdown';
 import { appendPmContent, docToJson, projectDoc, type PmNode } from '@jotion/editor/projection';
 import {
   OPTION_COLORS,
+  type ComputedItem,
   type DatabaseDto,
   type NumberFormat,
   type PropertyDto,
@@ -982,56 +983,110 @@ export class TransferService {
   }
 
   /** Alle Zeilen einer Datenbank als CSV (Werte als Text wie in der Tabelle) */
+  /** CSV-Download einer Datenbank, Dateiname nach ihrem Titel. */
+  async exportCsv(user: AuthUser, databaseId: string) {
+    const db = await this.databases.get(user, databaseId);
+    const title = (db.title || 'Ohne Titel').replace(/[\\/:*?"<>|]/g, '_').slice(0, 80);
+    return { name: `${title}.csv`, csv: await this.databaseCsv(user, databaseId) };
+  }
+
   async databaseCsv(user: AuthUser, databaseId: string): Promise<string> {
     const db = await this.databases.get(user, databaseId);
     const props = db.properties.filter((p) => p.type !== 'button');
     const titleProp = props.find((p) => p.type === 'title');
     const others = props.filter((p) => p.type !== 'title');
-    const lines: string[][] = [[titleProp?.name ?? 'Name', ...others.map((p) => p.name)]];
+    const all: RowDto[] = [];
     let cursor: string | null = null;
     for (let page = 0; page < 500; page++) {
       const res = await this.rows.query(user, databaseId, { limit: 200, cursor });
-      for (const r of res.rows)
-        lines.push([r.title, ...others.map((p) => this.formatValue(p, r.values[p.id], r))]);
+      all.push(...res.rows);
       cursor = res.nextCursor;
       if (!cursor) break;
     }
+    // Personen mit Namen statt IDs ausgeben (wie die Tabelle)
+    const ids = new Set<string>();
+    for (const r of all) {
+      ids.add(r.createdById);
+      ids.add(r.lastEditedById);
+      for (const p of others)
+        if (p.type === 'person' && Array.isArray(r.values[p.id]))
+          for (const id of r.values[p.id] as string[]) ids.add(id);
+    }
+    const users = await this.prisma.client.user.findMany({
+      where: { id: { in: [...ids].filter(Boolean) } },
+      select: { id: true, name: true, email: true },
+    });
+    const names = new Map(users.map((u) => [u.id, u.name || u.email]));
+    const lines: string[][] = [[titleProp?.name ?? 'Name', ...others.map((p) => p.name)]];
+    for (const r of all)
+      lines.push([r.title, ...others.map((p) => csvCell(p, r, (id) => names.get(id) ?? id))]);
     return toCsv(lines);
   }
+}
 
-  private formatValue(p: PropertyDto, v: unknown, row: RowDto): string {
-    if (v === null || v === undefined) return '';
-    const opts = (p.config as { options?: { id: string; name: string }[] }).options ?? [];
-    const opt = (id: unknown) => opts.find((o) => o.id === id)?.name ?? '';
-    switch (p.type) {
-      case 'select':
-      case 'status':
-        return opt(v);
-      case 'multi_select':
-        return (v as string[]).map(opt).filter(Boolean).join(', ');
-      case 'checkbox':
-        return v ? 'Ja' : 'Nein';
-      case 'date': {
-        const d = v as { start: string; end: string | null };
-        return d.end ? `${d.start} → ${d.end}` : d.start;
-      }
-      case 'relation':
-        return (v as string[]).map((id) => row.refs?.[id]?.title ?? id).join(', ');
-      case 'person':
-      case 'files':
-        return Array.isArray(v)
-          ? v
-              .map((x) =>
-                typeof x === 'object' && x && 'name' in x
-                  ? String((x as { name: unknown }).name)
-                  : String(x),
-              )
-              .join(', ')
-          : String(v);
-      default:
-        return typeof v === 'object' ? JSON.stringify(v) : String(v);
-    }
+/** Text einer Zelle im CSV-Export, so wie die Tabelle sie zeigt. */
+export function csvCell(p: PropertyDto, row: RowDto, person: (id: string) => string): string {
+  switch (p.type) {
+    case 'created_time':
+      return row.createdAt;
+    case 'last_edited_time':
+      return row.lastEditedAt;
+    case 'created_by':
+      return person(row.createdById);
+    case 'last_edited_by':
+      return person(row.lastEditedById);
   }
+  const v = row.values[p.id];
+  if (v === null || v === undefined) return p.type === 'checkbox' ? 'Nein' : '';
+  const opts = (p.config as { options?: { id: string; name: string }[] }).options ?? [];
+  const opt = (id: unknown) => opts.find((o) => o.id === id)?.name ?? '';
+  switch (p.type) {
+    case 'select':
+    case 'status':
+      return opt(v);
+    case 'multi_select':
+      return (v as string[]).map(opt).filter(Boolean).join(', ');
+    case 'checkbox':
+      return v ? 'Ja' : 'Nein';
+    case 'date':
+      return dateText(v as { start: string; end: string | null });
+    case 'unique_id': {
+      const prefix = (p.config as { prefix?: string | null }).prefix;
+      return prefix ? `${prefix}-${String(v)}` : String(v);
+    }
+    case 'relation':
+      return (v as string[]).map((id) => row.refs?.[id]?.title ?? id).join(', ');
+    case 'person':
+      return Array.isArray(v) ? (v as string[]).map(person).join(', ') : String(v);
+    case 'files':
+      return Array.isArray(v)
+        ? v
+            .map((x) =>
+              typeof x === 'object' && x && 'name' in x
+                ? String((x as { name: unknown }).name)
+                : String(x),
+            )
+            .join(', ')
+        : String(v);
+    case 'formula':
+    case 'rollup':
+      return Array.isArray(v)
+        ? (v as ComputedItem[]).map(computedText).join(', ')
+        : computedText(v as ComputedItem);
+    default:
+      return typeof v === 'object' ? JSON.stringify(v) : String(v);
+  }
+}
+
+function dateText(d: { start: string; end: string | null }): string {
+  return d.end ? `${d.start} → ${d.end}` : d.start;
+}
+
+function computedText(v: ComputedItem): string {
+  if (typeof v === 'boolean') return v ? 'Ja' : 'Nein';
+  if (typeof v === 'number' || typeof v === 'string') return String(v);
+  if ('kind' in v) return v.kind === 'person' ? v.name : v.title;
+  return dateText(v);
 }
 
 interface RowPage {
