@@ -209,7 +209,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
             <Link
               href={pageHref(ws, c.id)}
               className={cn(
-                'flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 hover:bg-hover',
+                'flex min-w-0 items-center gap-1.5 rounded-full px-2 py-0.5 hover:bg-hover',
                 i === crumbs.length - 1 ? 'text-fg' : 'text-fg-muted',
               )}
               aria-current={i === crumbs.length - 1 ? 'page' : undefined}

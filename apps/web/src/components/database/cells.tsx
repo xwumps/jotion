@@ -97,16 +97,31 @@ export function OptionChip({
   name,
   color,
   onRemove,
+  dot,
 }: {
   name: string;
   color?: Parameters<typeof optionStyle>[0];
   onRemove?: () => void;
+  /** Status: runde Pille mit farbigem Punkt wie in Notion */
+  dot?: boolean;
 }) {
   return (
     <span
-      className="inline-flex h-5 max-w-full shrink-0 items-center gap-1 truncate rounded-[3px] px-1.5 text-[13px] leading-5"
+      className={cn(
+        'inline-flex h-5 max-w-full shrink-0 items-center gap-1 truncate px-1.5 text-[13px] leading-5',
+        dot ? 'rounded-full pl-2 pr-2' : 'rounded-[5px]',
+      )}
       style={optionStyle(color)}
     >
+      {dot && (
+        <span
+          className="size-1.5 shrink-0 rounded-full"
+          style={{
+            background: color && color !== 'default' ? `var(--c-${color})` : 'var(--fg-subtle)',
+          }}
+          aria-hidden
+        />
+      )}
       <span className="truncate">{name}</span>
       {onRemove && (
         <button
@@ -189,7 +204,7 @@ export function ValueDisplay({
     case 'select':
     case 'status': {
       const o = optionsOf(prop).find((x) => x.id === v);
-      return o ? <OptionChip name={o.name} color={o.color} /> : null;
+      return o ? <OptionChip name={o.name} color={o.color} dot={prop.type === 'status'} /> : null;
     }
     case 'multi_select': {
       const opts = optionsOf(prop);

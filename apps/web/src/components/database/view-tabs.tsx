@@ -179,8 +179,10 @@ function Tab({
       // Der aktive Tab darf schrumpfen (Name gekürzt), sonst ragt er auf schmalen Bildschirmen
       // über die Werkzeugleiste
       className={cn(
-        'group/tab flex h-7 items-center rounded-md',
-        active ? 'min-w-0 bg-hover' : 'shrink-0',
+        'group/tab flex h-7 items-center rounded-full border',
+        active
+          ? 'min-w-0 border-border bg-bg-elevated shadow-[0_1px_2px_rgba(15,15,15,0.06)]'
+          : 'shrink-0 border-transparent',
       )}
     >
       <button
@@ -190,7 +192,7 @@ function Tab({
         onClick={onSelect}
         onDoubleClick={() => canEdit && onRename()}
         className={cn(
-          'flex h-7 min-w-0 max-w-[220px] items-center gap-1.5 rounded-md px-2 text-[14px]',
+          'flex h-[26px] min-w-0 max-w-[220px] items-center gap-1.5 rounded-full px-2.5 text-[14px]',
           active ? 'font-medium text-fg' : 'text-fg-muted hover:bg-hover',
         )}
         title={v.name}
@@ -205,7 +207,7 @@ function Tab({
             <button
               type="button"
               aria-label={t('views.menu')}
-              className="-ml-1 mr-1 shrink-0 rounded-[4px] p-0.5 text-fg-subtle hover:bg-active"
+              className="-ml-1 mr-1 shrink-0 rounded-full p-0.5 text-fg-subtle hover:bg-active"
               data-testid="view-menu"
             >
               <MoreHorizontal className="size-3.5" />
@@ -277,7 +279,7 @@ function AddView({ actions, onSelect }: { actions: Actions; onSelect: (id: strin
           type="button"
           aria-label={t('views.add')}
           title={t('views.add')}
-          className="ml-1 flex h-7 shrink-0 items-center rounded-md px-1 text-fg-subtle hover:bg-hover"
+          className="ml-1 flex size-7 shrink-0 items-center justify-center rounded-full text-fg-subtle hover:bg-hover"
           data-testid="add-view"
         >
           <Plus className="size-4" />
@@ -353,7 +355,7 @@ function AllViews({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="ml-1 flex h-7 shrink-0 items-center rounded-md px-2 text-[14px] text-fg-muted hover:bg-hover"
+          className="ml-1 flex h-7 shrink-0 items-center rounded-full px-2.5 text-[14px] text-fg-muted hover:bg-hover"
           data-testid="more-views"
         >
           {t('views.more', { count })}

@@ -69,7 +69,7 @@ export function SharePopover({ page }: { page: PageDto }) {
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="flex h-7 items-center gap-1.5 rounded-md px-2 text-[14px] text-fg hover:bg-hover touch:size-8 touch:justify-center touch:px-0"
+          className="flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[14px] text-fg hover:bg-hover touch:size-8 touch:justify-center touch:px-0"
           aria-label={t('button')}
           data-testid="share-button"
         >

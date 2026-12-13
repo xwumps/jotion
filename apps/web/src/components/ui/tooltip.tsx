@@ -21,7 +21,7 @@ export function Tooltip({
         <T.Content
           side={side}
           sideOffset={6}
-          className="z-50 rounded-md bg-[rgba(15,15,15,0.86)] px-2 py-1 text-[12px] font-medium text-white/90 shadow-[0_4px_12px_rgba(0,0,0,0.18)] backdrop-blur-md dark:bg-[rgba(70,70,70,0.86)]"
+          className="z-50 rounded-lg bg-[rgba(15,15,15,0.86)] px-2 py-1 text-[12px] font-medium text-white/90 shadow-[0_4px_12px_rgba(0,0,0,0.18)] backdrop-blur-md dark:bg-[rgba(70,70,70,0.86)]"
         >
           {label}
         </T.Content>
