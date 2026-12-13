@@ -36,7 +36,7 @@ import { invalidateTree } from '@/lib/hooks';
 import { toast } from 'sonner';
 import { pageHref, relativeTime } from '@/lib/format';
 import { usePageActions } from '@/lib/hooks';
-import { historyState, redoInPage, undoInPage } from '@/lib/editor-registry';
+import { historyState, redoInPage, undoInPage, wordCount } from '@/lib/editor-registry';
 import { useKbd } from '@/lib/keys';
 import { pickPage } from '@/lib/quick-search-store';
 import { toggleSidebar } from '@/lib/sidebar-store';
@@ -115,7 +115,11 @@ export function PageTopbar({ page }: { page: PageDto }) {
   const canMove = page.level === 'full' && (page.kind === 'PAGE' || page.kind === 'DATABASE');
   const kbd = useKbd();
   const [hist, setHist] = useState({ undo: false, redo: false });
-  const refreshHist = () => setHist(historyState(page.id));
+  const [words, setWords] = useState<number | null>(null);
+  const refreshHist = () => {
+    setHist(historyState(page.id));
+    setWords(wordCount(page.id));
+  };
   const undo = () => {
     if (!undoInPage(page.id)) toast.message(t('nothingToUndo'));
     refreshHist();
@@ -562,6 +566,12 @@ export function PageTopbar({ page }: { page: PageDto }) {
                   name: page.lastEditedBy.name,
                   time: relativeTime(page.lastEditedAt, locale),
                 })}
+                {words !== null && (
+                  <>
+                    <br />
+                    <span data-testid="word-count">{t('wordCount', { count: words })}</span>
+                  </>
+                )}
               </div>
             </MenuContent>
           </Menu>

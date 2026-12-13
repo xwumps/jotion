@@ -138,6 +138,7 @@
     "edited": "Edited {time}",
     "createdBy": "Created by {name}, {time}",
     "editedBy": "Last edited by {name}, {time}",
+    "wordCount": "{count, plural, one {# word} other {# words}}",
     "favorite": "Add to favorites",
     "unfavorite": "Remove from favorites",
     "menu": "Page options",
