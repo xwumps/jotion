@@ -57,7 +57,7 @@ export function NewRowButton({
   const hasDefault = list.some((x) => x.isDefault);
 
   return (
-    <div className="ml-1 flex h-7 items-stretch overflow-hidden rounded-md bg-accent text-white shadow-[inset_0_0_0_1px_rgba(15,15,15,0.1),0_1px_2px_rgba(15,15,15,0.1)]">
+    <div className="ml-1 flex h-7 items-stretch overflow-hidden rounded-lg bg-accent text-white shadow-[inset_0_0_0_1px_rgba(15,15,15,0.1),0_1px_2px_rgba(15,15,15,0.1)]">
       <button
         type="button"
         onClick={() => !actions.createRow.isPending && create()}

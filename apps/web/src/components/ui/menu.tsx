@@ -22,7 +22,7 @@ export function MenuContent({
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(
-          'z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] max-w-[calc(100vw-16px)] min-w-[220px] overflow-y-auto overflow-x-hidden rounded-[10px] bg-bg-elevated p-1 text-fg shadow-popover outline-none',
+          'z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] max-w-[calc(100vw-16px)] min-w-[220px] overflow-y-auto overflow-x-hidden rounded-xl bg-bg-elevated p-1 text-fg shadow-popover outline-none',
           className,
         )}
         {...props}
@@ -147,7 +147,7 @@ export function MenuSubContent({ className, ...props }: ComponentProps<typeof M.
         sideOffset={6}
         collisionPadding={8}
         className={cn(
-          'z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] max-w-[calc(100vw-16px)] min-w-[220px] overflow-y-auto overflow-x-hidden rounded-[10px] bg-bg-elevated p-1 text-fg shadow-popover outline-none',
+          'z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] max-w-[calc(100vw-16px)] min-w-[220px] overflow-y-auto overflow-x-hidden rounded-xl bg-bg-elevated p-1 text-fg shadow-popover outline-none',
           className,
         )}
         {...props}

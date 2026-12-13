@@ -239,7 +239,7 @@ function DatabaseBody({
                   <button
                     type="button"
                     className={cn(
-                      'flex h-7 min-w-7 items-center justify-center gap-1 rounded-md px-1.5 text-[14px] hover:bg-hover',
+                      'flex h-7 min-w-7 items-center justify-center gap-1 rounded-full px-1.5 text-[14px] hover:bg-hover',
                       filterCount > 0 && 'text-accent',
                     )}
                     aria-label={t('toolbar.filter')}
@@ -264,7 +264,7 @@ function DatabaseBody({
                   <button
                     type="button"
                     className={cn(
-                      'flex h-7 min-w-7 items-center justify-center gap-1 rounded-md px-1.5 text-[14px] hover:bg-hover',
+                      'flex h-7 min-w-7 items-center justify-center gap-1 rounded-full px-1.5 text-[14px] hover:bg-hover',
                       cfg.sorts.length > 0 && 'text-accent',
                     )}
                     aria-label={t('toolbar.sort')}
@@ -286,7 +286,7 @@ function DatabaseBody({
                 </PopoverContent>
               </Popover>
               {searchOpen || search ? (
-                <div className="flex h-7 items-center gap-1 rounded-md border border-border px-1.5">
+                <div className="flex h-7 items-center gap-1 rounded-full border border-border px-2.5">
                   <Search className="size-3.5" />
                   <input
                     autoFocus
@@ -315,7 +315,7 @@ function DatabaseBody({
                   onClick={() => setSearchOpen(true)}
                   aria-label={t('toolbar.search')}
                   title={t('toolbar.search')}
-                  className="flex h-7 items-center rounded-md px-1.5 hover:bg-hover"
+                  className="flex size-7 items-center justify-center rounded-full hover:bg-hover"
                   data-testid="search-button"
                 >
                   <Search className="size-4" />
@@ -352,7 +352,7 @@ function DatabaseBody({
                       type="button"
                       aria-label={t('toolbar.properties')}
                       title={t('toolbar.properties')}
-                      className="flex h-7 items-center rounded-md px-1.5 hover:bg-hover"
+                      className="flex size-7 items-center justify-center rounded-full hover:bg-hover"
                       data-testid="properties-button"
                     >
                       <MoreHorizontal className="size-4" />
