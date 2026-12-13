@@ -1042,8 +1042,23 @@ export class TransferService {
         toCsv([table.header, ...table.rows.map((r) => r.cells)]),
       );
       const dir = `${path.replace(/\.csv$/, '')}/`;
+      // Nur Zeilen laden, für die überhaupt Inhalt gespeichert ist (große Datenbanken)
+      const ids = table.rows.map((r) => r.row.id);
+      const [docs, updates] = await Promise.all([
+        this.prisma.client.pageDoc.findMany({
+          where: { pageId: { in: ids } },
+          select: { pageId: true },
+        }),
+        this.prisma.client.pageDocUpdate.findMany({
+          where: { pageId: { in: ids } },
+          select: { pageId: true },
+          distinct: ['pageId'],
+        }),
+      ]);
+      const withDoc = new Set([...docs, ...updates].map((d) => d.pageId));
       for (const { row, cells } of table.rows) {
         if (rowPages >= MAX_EXPORT_PAGES) break;
+        if (!withDoc.has(row.id)) continue;
         const content = await this.docContent(row.id);
         if (!content.some((n) => n.type !== 'paragraph' || n.content?.length)) continue;
         rowPages++;
