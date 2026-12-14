@@ -15,10 +15,18 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Handy und Tablet: Suchfelder in Menüs (z. B. Emojis und Icons, Cover, Optionen, Filter,
   Code-Sprache) bekommen den Fokus erst beim Antippen, damit nicht sofort die Tastatur aufgeht. Am
   Computer kann man wie bisher direkt lostippen.
+- Handy und Tablet: Auch Dialoge (z. B. Papierkorb, Vorlagen, Import) öffnen ohne Tastatur.
+- Datenbanken: Das Filter-Icon klappt bei aktiven Filtern die Filterleiste ein und aus. Die Filter
+  bleiben dabei aktiv, das Icon bleibt blau. Der volle Filtereditor mit Gruppen liegt unter
+  „+ Filter“ → „Erweiterter Filter“.
+- Cover: Autor und Lizenz stehen jetzt klein und unauffällig oben links, die Knöpfe Ändern,
+  Positionieren und Herunterladen oben rechts.
 
 ### Behoben
 
 - Handy und Tablet: Das Drei-Punkte-Menü bei „Kürzlich verwendet“ ließ sich nicht öffnen.
+- Handy und Tablet: Antippen in Datenbanken (Ansicht wechseln, Haken links an der Zeile, Knöpfe der
+  Werkzeugleiste) öffnete die Tastatur.
 
 ## [1.3.7] - 2026-12-14
 

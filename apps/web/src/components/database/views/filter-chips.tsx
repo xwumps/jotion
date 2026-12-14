@@ -121,8 +121,14 @@ export function FilterChips({
           <FilterEditor props={props} members={members} filter={filter} onChange={onFilter} />
         </Chip>
       )}
-      {editable && simple && (
-        <AddFilter props={props} onPick={(p) => set([...root.children, defaultCondition(p)])} />
+      {editable && (
+        <AddFilter
+          props={props}
+          onPick={(p) => set([...root.children, defaultCondition(p)])}
+          advanced={
+            <FilterEditor props={props} members={members} filter={filter} onChange={onFilter} />
+          }
+        />
       )}
     </div>
   );
@@ -177,17 +183,30 @@ function Chip({
   );
 }
 
-function AddFilter({ props, onPick }: { props: PropertyDto[]; onPick: (p: PropertyDto) => void }) {
+function AddFilter({
+  props,
+  onPick,
+  advanced,
+}: {
+  props: PropertyDto[];
+  onPick: (p: PropertyDto) => void;
+  /** Voller Filtereditor (Gruppen, ODER) */
+  advanced: ReactNode;
+}) {
   const t = useTranslations('database');
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const list = filterable(props).filter((p) => p.name.toLowerCase().includes(q.toLowerCase()));
   return (
     <Popover
       open={open}
       onOpenChange={(o) => {
         setOpen(o);
-        if (!o) setQ('');
+        if (!o) {
+          setQ('');
+          setShowAdvanced(false);
+        }
       }}
     >
       <PopoverTrigger asChild>
@@ -200,31 +219,46 @@ function AddFilter({ props, onPick }: { props: PropertyDto[]; onPick: (p: Proper
           {t('chips.filter')}
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[240px] p-1">
-        <input
-          autoFocus={autoFocusSearch()}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={t('chips.filterBy')}
-          className="mb-1 h-7 w-full rounded-md border border-border bg-bg px-2 text-[13px] outline-none focus:border-accent"
-        />
-        <div className="max-h-[280px] overflow-y-auto">
-          {list.map((p) => (
+      <PopoverContent align="start" className={cn('p-1', !showAdvanced && 'w-[240px]')}>
+        {showAdvanced ? (
+          advanced
+        ) : (
+          <>
+            <input
+              autoFocus={autoFocusSearch()}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t('chips.filterBy')}
+              className="mb-1 h-7 w-full rounded-md border border-border bg-bg px-2 text-[13px] outline-none focus:border-accent"
+            />
+            <div className="max-h-[280px] overflow-y-auto">
+              {list.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    onPick(props.find((x) => x.id === p.id) ?? p);
+                  }}
+                  className="flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-[14px] hover:bg-hover"
+                  data-testid="chips-filter-property"
+                >
+                  <PropertyTypeIcon type={p.type} className="size-4 text-fg-muted" />
+                  <span className="truncate">{p.name}</span>
+                </button>
+              ))}
+            </div>
             <button
-              key={p.id}
               type="button"
-              onClick={() => {
-                setOpen(false);
-                onPick(props.find((x) => x.id === p.id) ?? p);
-              }}
-              className="flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-[14px] hover:bg-hover"
-              data-testid="chips-filter-property"
+              onClick={() => setShowAdvanced(true)}
+              className="mt-1 flex h-7 w-full items-center gap-2 rounded-md border-t border-border px-2 text-left text-[13px] text-fg-muted hover:bg-hover"
+              data-testid="chips-advanced-filter"
             >
-              <PropertyTypeIcon type={p.type} className="size-4 text-fg-muted" />
-              <span className="truncate">{p.name}</span>
+              <ListFilter className="size-4" />
+              {t('chips.advanced')}
             </button>
-          ))}
-        </div>
+          </>
+        )}
       </PopoverContent>
     </Popover>
   );

@@ -102,10 +102,8 @@ export function PageCoverView({
           href={cover.credit.url}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          className={cn(
-            'absolute bottom-3 left-3 z-20 max-w-[60%] truncate rounded bg-black/40 px-1.5 py-0.5 text-[11px] text-white/90 transition-opacity hover:text-white',
-            hover ? 'opacity-100' : 'opacity-0 focus:opacity-100 touch:opacity-100',
-          )}
+          // Immer sichtbar (Namensnennung bei CC BY), aber klein und zurückhaltend
+          className="absolute left-1.5 top-1.5 z-20 max-w-[40%] truncate rounded-sm bg-black/25 px-1 text-[9px] leading-[14px] text-white/70 hover:text-white"
           data-testid="cover-credit"
         >
           {[cover.credit.author, cover.credit.license].filter(Boolean).join(' · ') ||
@@ -115,8 +113,8 @@ export function PageCoverView({
       {editable && (
         <div
           className={cn(
-            // z-20: Der Seitenkopf mit Icon ragt in das Cover hinein und läge sonst über der Leiste
-            'absolute bottom-3 right-3 z-20 flex overflow-hidden rounded-md bg-bg-elevated/95 shadow-sm transition-opacity',
+            // Oben rechts wie die Herkunft oben links: unten ragt der Seitenkopf mit Icon hinein
+            'absolute right-2 top-2 z-20 flex overflow-hidden rounded-md bg-bg-elevated/95 shadow-sm transition-opacity',
             hover || repositioning
               ? 'opacity-100'
               : 'opacity-0 focus-within:opacity-100 touch:opacity-100',

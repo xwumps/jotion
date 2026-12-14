@@ -23,8 +23,9 @@ import {
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { pageHref } from '@/lib/format';
+import { isTouchDevice } from '@/lib/touch';
 import { usePageActions } from '@/lib/hooks';
 import { PageIcon } from '../page/page-icon';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
@@ -119,6 +120,8 @@ function DatabaseBody({
   }, [search]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
+  // Filterleiste pro Ansicht einklappbar (Filter bleiben aktiv), wie in Notion
+  const [chipsHidden, setChipsHidden] = useState<Record<string, boolean>>({});
   const [peek, setPeek] = useState<string | null>(null);
   const router = useRouter();
 
@@ -180,9 +183,19 @@ function DatabaseBody({
         ],
       },
     });
+    setChipsHidden((h) => ({ ...h, [view.id]: false }));
     setFilterOpen(true);
   };
   const filterCount = countConditions(cfg.filter);
+  const chipsShown = (filterCount > 0 || cfg.sorts.length > 0) && !chipsHidden[view.id];
+  // Mit aktiven Filtern klappt das Filter-Icon nur die Filterleiste ein und aus
+  const onFilterOpen = (open: boolean) => {
+    if (open && filterCount > 0) {
+      setChipsHidden((h) => ({ ...h, [view.id]: !h[view.id] }));
+      return;
+    }
+    setFilterOpen(open);
+  };
   // Ansichtsoption "Seiten öffnen in": Vorschau rechts, Fenster in der Mitte oder ganze Seite
   const openRow = (rowId: string) =>
     cfg.openPagesIn === 'full' ? router.push(pageHref(db.workspaceId, rowId)) : setPeek(rowId);
@@ -205,6 +218,7 @@ function DatabaseBody({
   return (
     <div
       className={cn('flex min-w-0 flex-col', mode === 'inline' && 'my-2')}
+      onMouseDown={keepKeyboardClosed}
       data-testid="database-view"
       data-hide-icons={cfg.showPageIcon === false || undefined}
     >
@@ -234,7 +248,7 @@ function DatabaseBody({
               actions={actions}
             />
             <div className="ml-auto flex shrink-0 items-center gap-0.5 text-fg-muted">
-              <Popover open={filterOpen} onOpenChange={setFilterOpen}>
+              <Popover open={filterOpen} onOpenChange={onFilterOpen}>
                 <PopoverTrigger asChild>
                   <button
                     type="button"
@@ -245,6 +259,7 @@ function DatabaseBody({
                     aria-label={t('toolbar.filter')}
                     title={t('toolbar.filter')}
                     data-testid="filter-button"
+                    data-chips={filterCount > 0 ? (chipsShown ? 'shown' : 'hidden') : undefined}
                   >
                     <ListFilter className="size-4" />
                     {filterCount > 0 && <span className="text-[12px]">{filterCount}</span>}
@@ -411,7 +426,7 @@ function DatabaseBody({
               {editable && <NewRowButton db={db} actions={actions} onOpen={openRow} />}
             </div>
           </div>
-          {(filterCount > 0 || cfg.sorts.length > 0) && (
+          {chipsShown && (
             <FilterChips
               props={props}
               members={members.data ?? []}
@@ -528,4 +543,21 @@ function InlineHeader({
       )}
     </div>
   );
+}
+
+/** Felder, in denen man tippt: Dort darf ein Antippen den Fokus (und die Tastatur) bekommen */
+const TEXT_ENTRY =
+  'textarea, select, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]):not([type="color"])';
+
+/**
+ * Touch: Antippen von Knöpfen, Reitern oder Auswahlkästchen soll keine Tastatur öffnen. iOS gibt
+ * den Fokus sonst an den umgebenden Editor (Inline-Datenbank) oder an das zuletzt fokussierte Feld.
+ */
+function keepKeyboardClosed(e: MouseEvent<HTMLDivElement>) {
+  if (!isTouchDevice()) return;
+  const target = e.target as HTMLElement;
+  if (target.closest(TEXT_ENTRY)) return;
+  e.preventDefault();
+  const active = document.activeElement as HTMLElement | null;
+  if (active?.closest(TEXT_ENTRY)) active.blur();
 }

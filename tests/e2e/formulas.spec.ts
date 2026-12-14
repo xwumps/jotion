@@ -178,7 +178,9 @@ test('Formel mit Editor: Fehler, Vorschau, Ergebnis, Filter danach', async () =>
 });
 
 test('Filtergruppen bis Tiefe 3', async () => {
-  await db().getByTestId('filter-button').click();
+  // Mit aktivem Filter klappt das Icon nur die Leiste; der volle Editor liegt unter "+ Filter"
+  await db().getByTestId('chips-add-filter').click();
+  await page.getByTestId('chips-advanced-filter').click();
   await page.getByTestId('add-filter-group').click();
   const nestedGroup = page.getByTestId('add-nested-group').first();
   await nestedGroup.click();
