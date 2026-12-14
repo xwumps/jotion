@@ -738,7 +738,7 @@ export class PagesService {
   }
 
   private async toDto(user: AuthUser, page: Page): Promise<PageDto> {
-    const [breadcrumbs, level, fav, people, childCount] = await Promise.all([
+    const [breadcrumbs, level, fav, people, childCount, shared] = await Promise.all([
       this.breadcrumbs(user.id, page.id),
       this.perms.level(user.id, page.id),
       this.prisma.client.favorite.findUnique({
@@ -756,6 +756,14 @@ export class PagesService {
           kind: { in: ['PAGE', 'DATABASE'] },
         },
       }),
+      // 1.3.9: Kann außer mir noch jemand abhaken (mindestens "interagieren")?
+      this.prisma.client.$queryRaw<{ shared: boolean }[]>`
+        SELECT EXISTS (
+          SELECT 1 FROM workspace_members m
+           WHERE m.workspace_id = p.workspace_id AND m.user_id <> ${user.id}::uuid
+             AND jotion_level_rank(jotion_page_level(p.path, p.scope, p.owner_id, p.workspace_id, m.user_id)) >= 3
+        ) AS shared
+          FROM pages p WHERE p.id = ${page.id}::uuid`,
     ]);
     const name = (id: string) => people.find((p) => p.id === id)?.name ?? '';
     return {
@@ -780,6 +788,7 @@ export class PagesService {
       breadcrumbs,
       canEdit: !page.deletedAt && atLeast(level, 'edit'),
       level,
+      sharedForInteraction: Boolean(shared[0]?.shared),
       kind: page.kind,
       isTemplate: page.isTemplate,
       databaseId: page.databaseId,

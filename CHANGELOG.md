@@ -21,6 +21,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Gäste in Personen-Spalten: Gäste lassen sich eintragen (auch per Automatisierung, z. B. "Besorgt
   von") und erscheinen mit ihrem Namen und einem kleinen grauen "G".
 
+- Geteilte To-do-Listen zeigen klein und grau neben einem abgehakten To-do, wer es abgehakt hat
+  (Vorname, voller Name beim Darüberfahren, Gäste mit "G"). Eigene Haken bekommen keinen Namen.
+  Das erscheint nur, wenn außer dir noch jemand auf der Seite mindestens "Interagieren" hat, nicht
+  bei privaten Seiten oder reinen Leselinks.
+
 ### Geändert
 
 - Sperren und Entsperren von Seiten und Datenbanken nur noch mit "Volle Rechte", nicht mehr mit
