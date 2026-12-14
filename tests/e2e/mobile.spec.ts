@@ -220,3 +220,21 @@ test('Handy: Suchfeld im Icon-Menü öffnet die Tastatur erst beim Antippen', as
     }),
   ).toBe(false);
 });
+
+test('Handy: Drei-Punkte-Menü auch bei „Kürzlich verwendet“', async ({ page }) => {
+  await login(page);
+  const ws = new URL(page.url()).pathname.split('/')[2]!;
+  const created = await page.request.post(`/api/workspaces/${ws}/pages`, {
+    data: { title: `Zuletzt ${Date.now().toString(36).slice(-5)}`, scope: 'PRIVATE' },
+  });
+  const { id } = (await created.json()) as { id: string };
+  // Besuch zählt für „Kürzlich verwendet“, danach neu laden
+  await page.goto(`/w/${ws}/p/${id}`);
+  await expect(page.getByTestId('page-title')).toBeVisible();
+  await page.goto(`/w/${ws}`);
+  await page.getByTestId('mobile-menu').tap();
+  const item = page.getByTestId('section-recent').getByTestId('section-item').first();
+  await expect(item).toBeVisible();
+  await item.getByRole('button', { name: 'Weitere Aktionen' }).tap();
+  await expect(page.getByTestId('page-item-sheet')).toBeVisible();
+});

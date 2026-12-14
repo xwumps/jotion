@@ -16,6 +16,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Code-Sprache) bekommen den Fokus erst beim Antippen, damit nicht sofort die Tastatur aufgeht. Am
   Computer kann man wie bisher direkt lostippen.
 
+### Behoben
+
+- Handy und Tablet: Das Drei-Punkte-Menü bei „Kürzlich verwendet“ ließ sich nicht öffnen.
+
 ## [1.3.7] - 2026-12-14
 
 ### Verbessert

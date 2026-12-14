@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { useState } from 'react';
 import { useFavorites, usePageActions } from '@/lib/hooks';
 import { useKbd } from '@/lib/keys';
 import { usePageCommands } from '@/lib/page-commands';
@@ -27,8 +28,8 @@ import { Sheet, SheetGroup, SheetItem } from '../ui/sheet';
 export function PageItemMenu({
   ws,
   node,
-  open,
-  onOpenChange,
+  open: openProp,
+  onOpenChange: onOpenChangeProp,
   onRename,
 }: {
   ws: string;
@@ -44,6 +45,14 @@ export function PageItemMenu({
   const tp = useTranslations('page');
   const tx = useTranslations('contentPage');
   const kbd = useKbd();
+  // Ohne Steuerung von außen (z. B. bei „Kürzlich verwendet“) hält das Menü den Zustand selbst,
+  // sonst ließe sich das Blatt auf Touch-Geräten nicht öffnen
+  const [innerOpen, setInnerOpen] = useState(false);
+  const open = openProp ?? innerOpen;
+  const onOpenChange = (o: boolean) => {
+    if (openProp === undefined) setInnerOpen(o);
+    onOpenChangeProp?.(o);
+  };
   const touch = useIsTouch();
   const favorites = useFavorites(ws);
   const { favorite, archive } = usePageActions(ws);
