@@ -17,6 +17,22 @@ export function useIsTouch(): boolean {
   return touch;
 }
 
+/**
+ * 1.3.9: true auf schmalen Bildschirmen (Handy hochkant). Dort kleben z. B. keine Spalten fest,
+ * damit beim seitlichen Wischen nicht nur der Name stehen bleibt.
+ */
+export function useIsNarrow(): boolean {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const update = () => setNarrow(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  return narrow;
+}
+
 export const LONG_PRESS_MS = 500;
 
 /**

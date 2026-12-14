@@ -19,6 +19,7 @@ import {
   type ColumnSizingState,
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { useIsNarrow } from '@/lib/touch';
 import { ChevronRight, GripVertical, Maximize2, Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -96,7 +97,10 @@ export function TableView({
   const visible = props.filter(
     (p) => p.type === 'title' || visibility.get(p.id)?.visible !== false,
   );
-  const frozenIds = visible.slice(0, cfg.frozenColumns).map((p) => p.id);
+  // 1.3.9: Auf dem Handy wandern alle Spalten (auch Name und Auswahl) beim Wischen mit
+  const narrow = useIsNarrow();
+  const frozenIds = narrow ? [] : visible.slice(0, cfg.frozenColumns).map((p) => p.id);
+  const stick = narrow ? 'relative' : 'sticky left-0';
   const manualOrder = cfg.sorts.length === 0;
 
   const saveConfig = (patch: Partial<ViewConfig>) =>
@@ -346,7 +350,7 @@ export function TableView({
             role="row"
           >
             <div
-              className="sticky left-0 z-30 -my-px flex shrink-0 items-center justify-end bg-bg pr-1"
+              className={cn(stick, 'z-30 -my-px flex shrink-0 items-center justify-end bg-bg pr-1')}
               style={{ width: GUTTER }}
             >
               <input
@@ -521,7 +525,7 @@ export function TableView({
                     style={{ transform: `translateY(${item.start}px)`, height: ROW_HEIGHT }}
                   >
                     <div
-                      className="sticky left-0 z-10 -mb-px shrink-0 self-stretch bg-bg"
+                      className={cn(stick, 'z-10 -mb-px shrink-0 self-stretch bg-bg')}
                       style={{ width: GUTTER }}
                     />
                     {ctx.editable && (
@@ -564,7 +568,8 @@ export function TableView({
                 >
                   <div
                     className={cn(
-                      'sticky left-0 z-10 -mb-px flex shrink-0 items-center justify-end gap-0.5 bg-bg pr-1',
+                      stick,
+                      'z-10 -mb-px flex shrink-0 items-center justify-end gap-0.5 bg-bg pr-1',
                     )}
                     style={{ width: GUTTER }}
                   >
@@ -681,10 +686,12 @@ export function TableView({
                                   onOpenRow(row.id);
                                 }}
                                 className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-md border border-border bg-bg-elevated px-1.5 py-0.5 text-[12px] text-fg-muted opacity-0 shadow-sm hover:bg-hover group-hover/row:opacity-100 touch:opacity-100"
+                                aria-label={t('table.open')}
                                 data-testid="open-row"
                               >
                                 <Maximize2 className="size-3" />
-                                {t('table.open')}
+                                {/* 1.3.9: auf Touch nur das Symbol, damit der Name Platz hat */}
+                                <span className="touch:sr-only">{t('table.open')}</span>
                               </button>
                             )}
                           </ValueEditor>
@@ -699,7 +706,7 @@ export function TableView({
 
           {ctx.editable && (
             <div className="flex">
-              <div className="sticky left-0 z-10 shrink-0 bg-bg" style={{ width: GUTTER }} />
+              <div className={cn(stick, 'z-10 shrink-0 bg-bg')} style={{ width: GUTTER }} />
               <button
                 type="button"
                 onClick={() =>
@@ -719,7 +726,7 @@ export function TableView({
           {/* Berechnungen: nur wenn eine gesetzt ist (hinzufügen über das Spaltenmenü) */}
           {hasCalc && (
             <div className="flex h-[34px] text-[12px] text-fg-subtle" role="row">
-              <div className="sticky left-0 shrink-0 bg-bg" style={{ width: GUTTER }} />
+              <div className={cn(stick, 'shrink-0 bg-bg')} style={{ width: GUTTER }} />
               {cols.map((col) => {
                 const prop = visible.find((p) => p.id === col.id)!;
                 const left = pinnedLeft(col.id);

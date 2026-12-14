@@ -250,191 +250,199 @@ function DatabaseBody({
         </div>
       ) : (
         <>
-          <div className="flex min-h-[40px] items-center gap-1 border-b border-border">
-            <ViewTabs
-              db={db}
-              current={view}
-              editable={canEditStructure}
-              onSelect={selectView}
-              actions={actions}
-            />
-            <div className="ml-auto flex shrink-0 items-center gap-0.5 text-fg-muted">
-              <Popover open={filterOpen} onOpenChange={onFilterOpen}>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    className={cn(
-                      'flex h-7 min-w-7 items-center justify-center gap-1 rounded-full px-1.5 text-[14px] hover:bg-hover',
-                      filterCount > 0 && 'text-accent',
-                    )}
-                    aria-label={t('toolbar.filter')}
-                    title={t('toolbar.filter')}
-                    data-testid="filter-button"
-                    data-chips={filterCount > 0 ? (chipsShown ? 'shown' : 'hidden') : undefined}
-                  >
-                    <ListFilter className="size-4" />
-                    {filterCount > 0 && <span className="text-[12px]">{filterCount}</span>}
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent align="end" className="p-0">
-                  <FilterEditor
-                    props={props}
-                    members={members.data ?? []}
-                    filter={cfg.filter}
-                    onChange={(filter) => saveConfig({ filter })}
-                  />
-                </PopoverContent>
-              </Popover>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    className={cn(
-                      'flex h-7 min-w-7 items-center justify-center gap-1 rounded-full px-1.5 text-[14px] hover:bg-hover',
-                      cfg.sorts.length > 0 && 'text-accent',
-                    )}
-                    aria-label={t('toolbar.sort')}
-                    title={t('toolbar.sort')}
-                    data-testid="sort-button"
-                  >
-                    <ArrowUpDown className="size-4" />
-                    {cfg.sorts.length > 0 && (
-                      <span className="text-[12px]">{cfg.sorts.length}</span>
-                    )}
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent align="end" className="p-0">
-                  <SortEditor
-                    props={props}
-                    sorts={cfg.sorts}
-                    onChange={(sorts) => saveConfig({ sorts })}
-                  />
-                </PopoverContent>
-              </Popover>
-              {searchOpen || search ? (
-                <div className="flex h-7 items-center gap-1 rounded-full border border-border px-2.5">
-                  <Search className="size-3.5" />
-                  <input
-                    autoFocus
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    onBlur={() => !search && setSearchOpen(false)}
-                    onKeyDown={(e) => e.key === 'Escape' && (setSearch(''), setSearchOpen(false))}
-                    placeholder={t('toolbar.searchPlaceholder')}
-                    aria-label={t('toolbar.search')}
-                    className="w-[140px] bg-transparent text-[14px] text-fg outline-none"
-                    data-testid="database-search"
-                  />
-                  {search && (
+          {/* 1.3.9: Ist es schmal (Handy), stehen die Reiter in einer eigenen Zeile über den
+              Knöpfen, statt vom Rest zusammengedrückt zu werden */}
+          <div className="@container">
+            <div className="flex min-h-[40px] flex-wrap items-center gap-x-1 border-b border-border">
+              <ViewTabs
+                db={db}
+                current={view}
+                editable={canEditStructure}
+                onSelect={selectView}
+                actions={actions}
+                className="@max-[34rem]:basis-full"
+              />
+              <div className="ml-auto flex shrink-0 items-center gap-0.5 text-fg-muted @max-[34rem]:pb-1.5">
+                <Popover open={filterOpen} onOpenChange={onFilterOpen}>
+                  <PopoverTrigger asChild>
                     <button
                       type="button"
-                      onClick={() => setSearch('')}
-                      aria-label={t('toolbar.clearSearch')}
+                      className={cn(
+                        'flex h-7 min-w-7 items-center justify-center gap-1 rounded-full px-1.5 text-[14px] hover:bg-hover',
+                        filterCount > 0 && 'text-accent',
+                      )}
+                      aria-label={t('toolbar.filter')}
+                      title={t('toolbar.filter')}
+                      data-testid="filter-button"
+                      data-chips={filterCount > 0 ? (chipsShown ? 'shown' : 'hidden') : undefined}
                     >
-                      <X className="size-3.5" />
+                      <ListFilter className="size-4" />
+                      {filterCount > 0 && <span className="text-[12px]">{filterCount}</span>}
                     </button>
-                  )}
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setSearchOpen(true)}
-                  aria-label={t('toolbar.search')}
-                  title={t('toolbar.search')}
-                  className="flex size-7 items-center justify-center rounded-full hover:bg-hover"
-                  data-testid="search-button"
-                >
-                  <Search className="size-4" />
-                </button>
-              )}
-              {db.locked && (
-                <span
-                  className="flex h-7 items-center gap-1 px-1 text-[12px] text-fg-subtle"
-                  title={tv('lockedHint')}
-                  data-testid="database-locked"
-                >
-                  <Lock className="size-3.5" />
-                  <span className="hidden sm:inline">{tv('locked')}</span>
-                </span>
-              )}
-              <ViewSettings
-                db={db}
-                view={view}
-                editable={canEditStructure}
-                onLayout={(type) =>
-                  actions.updateView.mutate({
-                    id: view.id,
-                    type: type as Exclude<ViewType, 'chart'>,
-                  })
-                }
-                saveConfig={saveConfig}
-                onLock={setLock}
-                onSubItems={canEditSchema ? toggleSubItems : undefined}
-              />
-              {view.type === 'table' && (
+                  </PopoverTrigger>
+                  <PopoverContent align="end" className="p-0">
+                    <FilterEditor
+                      props={props}
+                      members={members.data ?? []}
+                      filter={cfg.filter}
+                      onChange={(filter) => saveConfig({ filter })}
+                    />
+                  </PopoverContent>
+                </Popover>
                 <Popover>
                   <PopoverTrigger asChild>
                     <button
                       type="button"
-                      aria-label={t('toolbar.properties')}
-                      title={t('toolbar.properties')}
-                      className="flex size-7 items-center justify-center rounded-full hover:bg-hover"
-                      data-testid="properties-button"
+                      className={cn(
+                        'flex h-7 min-w-7 items-center justify-center gap-1 rounded-full px-1.5 text-[14px] hover:bg-hover',
+                        cfg.sorts.length > 0 && 'text-accent',
+                      )}
+                      aria-label={t('toolbar.sort')}
+                      title={t('toolbar.sort')}
+                      data-testid="sort-button"
                     >
-                      <MoreHorizontal className="size-4" />
+                      <ArrowUpDown className="size-4" />
+                      {cfg.sorts.length > 0 && (
+                        <span className="text-[12px]">{cfg.sorts.length}</span>
+                      )}
                     </button>
                   </PopoverTrigger>
-                  <PopoverContent align="end" className="w-[260px] p-1">
-                    <div className="px-2 pb-1 pt-1.5 text-[12px] font-medium text-fg-subtle">
-                      {t('toolbar.properties')}
-                    </div>
-                    {props.map((p) => {
-                      const vis =
-                        p.type === 'title' ||
-                        cfg.properties.find((x) => x.id === p.id)?.visible !== false;
-                      return (
-                        <button
-                          key={p.id}
-                          type="button"
-                          disabled={p.type === 'title'}
-                          onClick={() =>
-                            saveConfig({
-                              properties: props.map((x) => {
-                                const cur = cfg.properties.find((c) => c.id === x.id);
-                                return {
-                                  id: x.id,
-                                  visible: x.id === p.id ? !vis : (cur?.visible ?? true),
-                                  ...(cur?.width ? { width: cur.width } : {}),
-                                };
-                              }),
-                            })
-                          }
-                          className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[14px] hover:bg-hover disabled:opacity-60"
-                          data-testid="toggle-property"
-                          data-property={p.name}
-                        >
-                          <span className="flex-1 truncate">{p.name}</span>
-                          <Eye
-                            className={cn('size-4', vis ? 'text-fg' : 'text-fg-subtle opacity-40')}
-                          />
-                        </button>
-                      );
-                    })}
-                    <div className="my-1 h-px bg-border" />
-                    <button
-                      type="button"
-                      onClick={() => saveConfig({ wrapCells: !cfg.wrapCells })}
-                      className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[14px] hover:bg-hover"
-                    >
-                      <WrapText className="size-4" />
-                      <span className="flex-1">{t('toolbar.wrap')}</span>
-                      {cfg.wrapCells && <span className="text-fg-subtle">✓</span>}
-                    </button>
+                  <PopoverContent align="end" className="p-0">
+                    <SortEditor
+                      props={props}
+                      sorts={cfg.sorts}
+                      onChange={(sorts) => saveConfig({ sorts })}
+                    />
                   </PopoverContent>
                 </Popover>
-              )}
-              {editable && <AutomationsButton db={db} />}
-              {editable && <NewRowButton db={db} actions={actions} onOpen={openRow} />}
+                {searchOpen || search ? (
+                  <div className="flex h-7 items-center gap-1 rounded-full border border-border px-2.5">
+                    <Search className="size-3.5" />
+                    <input
+                      autoFocus
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      onBlur={() => !search && setSearchOpen(false)}
+                      onKeyDown={(e) => e.key === 'Escape' && (setSearch(''), setSearchOpen(false))}
+                      placeholder={t('toolbar.searchPlaceholder')}
+                      aria-label={t('toolbar.search')}
+                      className="w-[140px] bg-transparent text-[14px] text-fg outline-none"
+                      data-testid="database-search"
+                    />
+                    {search && (
+                      <button
+                        type="button"
+                        onClick={() => setSearch('')}
+                        aria-label={t('toolbar.clearSearch')}
+                      >
+                        <X className="size-3.5" />
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSearchOpen(true)}
+                    aria-label={t('toolbar.search')}
+                    title={t('toolbar.search')}
+                    className="flex size-7 items-center justify-center rounded-full hover:bg-hover"
+                    data-testid="search-button"
+                  >
+                    <Search className="size-4" />
+                  </button>
+                )}
+                {db.locked && (
+                  <span
+                    className="flex h-7 items-center gap-1 px-1 text-[12px] text-fg-subtle"
+                    title={tv('lockedHint')}
+                    data-testid="database-locked"
+                  >
+                    <Lock className="size-3.5" />
+                    <span className="hidden sm:inline">{tv('locked')}</span>
+                  </span>
+                )}
+                <ViewSettings
+                  db={db}
+                  view={view}
+                  editable={canEditStructure}
+                  onLayout={(type) =>
+                    actions.updateView.mutate({
+                      id: view.id,
+                      type: type as Exclude<ViewType, 'chart'>,
+                    })
+                  }
+                  saveConfig={saveConfig}
+                  onLock={setLock}
+                  onSubItems={canEditSchema ? toggleSubItems : undefined}
+                />
+                {view.type === 'table' && (
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label={t('toolbar.properties')}
+                        title={t('toolbar.properties')}
+                        className="flex size-7 items-center justify-center rounded-full hover:bg-hover"
+                        data-testid="properties-button"
+                      >
+                        <MoreHorizontal className="size-4" />
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent align="end" className="w-[260px] p-1">
+                      <div className="px-2 pb-1 pt-1.5 text-[12px] font-medium text-fg-subtle">
+                        {t('toolbar.properties')}
+                      </div>
+                      {props.map((p) => {
+                        const vis =
+                          p.type === 'title' ||
+                          cfg.properties.find((x) => x.id === p.id)?.visible !== false;
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            disabled={p.type === 'title'}
+                            onClick={() =>
+                              saveConfig({
+                                properties: props.map((x) => {
+                                  const cur = cfg.properties.find((c) => c.id === x.id);
+                                  return {
+                                    id: x.id,
+                                    visible: x.id === p.id ? !vis : (cur?.visible ?? true),
+                                    ...(cur?.width ? { width: cur.width } : {}),
+                                  };
+                                }),
+                              })
+                            }
+                            className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[14px] hover:bg-hover disabled:opacity-60"
+                            data-testid="toggle-property"
+                            data-property={p.name}
+                          >
+                            <span className="flex-1 truncate">{p.name}</span>
+                            <Eye
+                              className={cn(
+                                'size-4',
+                                vis ? 'text-fg' : 'text-fg-subtle opacity-40',
+                              )}
+                            />
+                          </button>
+                        );
+                      })}
+                      <div className="my-1 h-px bg-border" />
+                      <button
+                        type="button"
+                        onClick={() => saveConfig({ wrapCells: !cfg.wrapCells })}
+                        className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[14px] hover:bg-hover"
+                      >
+                        <WrapText className="size-4" />
+                        <span className="flex-1">{t('toolbar.wrap')}</span>
+                        {cfg.wrapCells && <span className="text-fg-subtle">✓</span>}
+                      </button>
+                    </PopoverContent>
+                  </Popover>
+                )}
+                {editable && <AutomationsButton db={db} />}
+                {editable && <NewRowButton db={db} actions={actions} onOpen={openRow} />}
+              </div>
             </div>
           </div>
           {chipsShown && (

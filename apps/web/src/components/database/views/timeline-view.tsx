@@ -1,5 +1,6 @@
 'use client';
 
+import { useIsNarrow } from '@/lib/touch';
 import {
   EMPTY_GROUP,
   TIMELINE_ZOOMS,
@@ -113,6 +114,7 @@ export function TimelineView({
       ? { startPropertyId: startProp.id, endPropertyId: endProp?.id ?? null, from, to }
       : null,
   );
+  const narrow = useIsNarrow();
   const [drag, setDrag] = useState<Drag | null>(null);
   /** Abhängigkeit ziehen: von Balken (Ende) zu einem anderen Balken */
   const [link, setLink] = useState<{ from: string; x: number; y: number } | null>(null);
@@ -306,7 +308,8 @@ export function TimelineView({
 
   const step = (n: number) => setAnchor((a) => addDays(a, Math.round((n * scale.days) / 3)));
   const cardProps = cardProperties(db, view.config).slice(0, 2);
-  const tableW = tl.showTable ? tl.tableWidth : 0;
+  // 1.3.9: Auf dem Handy bleibt neben der Liste genug Platz für die Balken
+  const tableW = tl.showTable ? (narrow ? Math.min(tl.tableWidth, 130) : tl.tableWidth) : 0;
 
   return (
     <div className="flex flex-col gap-2 pt-2" data-testid="timeline">

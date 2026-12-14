@@ -46,6 +46,15 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Tastatur oder Trackpad.
 - Handy und Tablet: Langes Drücken auf Seiten unter "Kürzlich verwendet" und "Favoriten" öffnet
   jetzt dasselbe Menü wie im Seitenbaum.
+- Handy: In Datenbanken quetschten die Knöpfe die Ansichts-Reiter zusammen, sodass Symbol und
+  "N weitere" übereinander lagen. Auf schmalen Bildschirmen stehen die Reiter jetzt in einer
+  eigenen Zeile über den Knöpfen.
+- Handy: In Tabellen blieb beim seitlichen Wischen die Namensspalte stehen, man sah kaum etwas von
+  den anderen Spalten. Auf schmalen Bildschirmen scrollt der Name jetzt mit. "Öffnen" zeigt dort nur
+  noch das Symbol, damit der Name mehr Platz hat.
+- Handy: In der Zeitleiste ist die Liste links schmaler, damit die Balken Platz haben.
+- Handy und Tablet: Nach dem Schließen eines Popups (z. B. "N weitere") blieb ein blauer Rahmen am
+  Knopf stehen.
 
 ## [1.3.8] - 2026-12-14
 
