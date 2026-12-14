@@ -12,6 +12,7 @@ import { Check, ChevronDown, Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { autoFocusSearch } from '@/lib/touch';
 
 /** Sprachen im Auswahlmenü (Namen wie bei lowlight, Mermaid zusätzlich mit Vorschau). */
 export const CODE_LANGUAGES: [id: string, label: string][] = [
@@ -120,7 +121,7 @@ function LanguagePicker({
         onCloseAutoFocus={(e) => e.preventDefault()}
       >
         <input
-          autoFocus
+          autoFocus={autoFocusSearch()}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {

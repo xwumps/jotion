@@ -217,3 +217,30 @@ test('Seitenleiste: Plus und „Neu hinzufügen“ öffnen den Dialog mit Bereic
   }[];
   expect(children.map((c) => c.id)).toContain(idFromUrl(page));
 });
+
+test('Popup: Klick außerhalb schließt nur, der Klick landet nicht im Feld darunter', async ({
+  page,
+}) => {
+  const ws = await login(page);
+  const created = await page.request.post(`/api/workspaces/${ws}/pages`, {
+    data: { title: `Außen ${suffix()}`, scope: 'PRIVATE', icon: { type: 'emoji', value: '🚀' } },
+  });
+  const { id } = (await created.json()) as { id: string };
+  await page.goto(`/w/${ws}/p/${id}`);
+  const title = page.getByTestId('page-title');
+  await expect(title).toBeVisible();
+
+  // Am Computer bekommt das Suchfeld direkt den Fokus
+  await page.getByTestId('page-icon').click();
+  await expect(page.getByTestId('icon-picker')).toBeVisible();
+  await expect(page.getByTestId('icon-search')).toBeFocused();
+
+  // Erster Klick auf den Titel schließt nur das Popup
+  const box = (await title.boundingBox())!;
+  await page.mouse.click(box.x + box.width - 20, box.y + box.height / 2);
+  await expect(page.getByTestId('icon-picker')).toBeHidden();
+  await expect(title).not.toBeFocused();
+  // Erst der zweite Klick setzt den Cursor in den Titel
+  await page.mouse.click(box.x + box.width - 20, box.y + box.height / 2);
+  await expect(title).toBeFocused();
+});

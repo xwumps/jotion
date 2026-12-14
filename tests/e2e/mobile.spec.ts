@@ -187,3 +187,36 @@ test('Handy: Seitenmenü als Blatt von unten, Werkzeugleiste über der Tastatur,
   await page.mouse.up();
   await expect(page.getByTestId('page-sheet')).toHaveCount(0);
 });
+
+test('Handy: Suchfeld im Icon-Menü öffnet die Tastatur erst beim Antippen', async ({ page }) => {
+  await login(page);
+  const ws = new URL(page.url()).pathname.split('/')[2]!;
+  const created = await page.request.post(`/api/workspaces/${ws}/pages`, {
+    data: {
+      title: `Tastatur ${Date.now().toString(36).slice(-5)}`,
+      scope: 'PRIVATE',
+      icon: { type: 'emoji', value: '🚀' },
+    },
+  });
+  const { id } = (await created.json()) as { id: string };
+  await page.goto(`/w/${ws}/p/${id}`);
+  await page.getByTestId('page-icon').tap();
+  await expect(page.getByTestId('icon-picker')).toBeVisible();
+  const search = page.getByTestId('icon-search');
+  await expect(search).toBeVisible();
+  await expect(search).not.toBeFocused();
+  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('INPUT');
+  await search.tap();
+  await expect(search).toBeFocused();
+
+  // Antippen außerhalb (unten im Editor) schließt nur das Menü, ohne Fokus darunter
+  const vp = page.viewportSize()!;
+  await page.touchscreen.tap(vp.width / 2, vp.height - 60);
+  await expect(page.getByTestId('icon-picker')).toBeHidden();
+  expect(
+    await page.evaluate(() => {
+      const a = document.activeElement as HTMLElement | null;
+      return !!a && (a.tagName === 'INPUT' || a.isContentEditable);
+    }),
+  ).toBe(false);
+});

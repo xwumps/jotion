@@ -3,8 +3,15 @@
 import * as P from '@radix-ui/react-popover';
 import { cn } from '@jotion/ui';
 import type { ComponentProps } from 'react';
+import { isTouchDevice } from '@/lib/touch';
 
-export const Popover = P.Root;
+/**
+ * Popups sind modal: Ein Klick außerhalb schließt nur das Popup und landet nicht im Element
+ * darunter (wie die Ausklappmenüs). Wichtig vor allem auf dem Handy.
+ */
+export function Popover({ modal = true, ...props }: ComponentProps<typeof P.Root>) {
+  return <P.Root modal={modal} {...props} />;
+}
 export const PopoverTrigger = P.Trigger;
 export const PopoverAnchor = P.Anchor;
 export const PopoverClose = P.Close;
@@ -14,6 +21,7 @@ export function PopoverContent({
   align = 'start',
   sideOffset = 6,
   collisionPadding = 8,
+  onOpenAutoFocus,
   ...props
 }: ComponentProps<typeof P.Content>) {
   return (
@@ -22,6 +30,13 @@ export function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
+        onOpenAutoFocus={(e) => {
+          onOpenAutoFocus?.(e);
+          if (e.defaultPrevented || !isTouchDevice()) return;
+          // Touch: nicht das erste Feld fokussieren (sonst öffnet sich die Tastatur)
+          e.preventDefault();
+          (e.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
+        }}
         className={cn(
           // Nie größer als der freie Platz im Fenster: lieber innen scrollen als abschneiden
           'z-50 max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-16px)] overflow-y-auto overflow-x-hidden rounded-xl bg-bg-elevated text-fg shadow-popover outline-none',

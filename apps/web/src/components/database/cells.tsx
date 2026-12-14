@@ -50,6 +50,7 @@ import { ComputedDisplay, RelationDisplay, RelationEditor } from './computed-cel
 import { OptionMenu, type OptionLike } from './option-menu';
 import type { DatabaseActions } from './use-database';
 import { enablePush, pushSupported } from '../../lib/push';
+import { autoFocusSearch } from '@/lib/touch';
 
 export interface CellContext {
   workspaceId: string;
@@ -666,7 +667,7 @@ function SelectEditor({
           ) : null;
         })}
         <input
-          autoFocus
+          autoFocus={autoFocusSearch()}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
@@ -835,7 +836,7 @@ function DateEditor({
         <DayInput
           value={cur.slice(0, 10)}
           locale={locale}
-          autoFocus={which === 'start'}
+          autoFocus={which === 'start' && autoFocusSearch()}
           onFocus={() => setTarget(which)}
           onCommit={(day) => setField(which, withDay(cur || start, day))}
           ariaLabel={which === 'start' ? t('startDate') : t('endDate')}
@@ -1129,7 +1130,7 @@ function PersonEditor({
   return (
     <div className="flex flex-col">
       <input
-        autoFocus
+        autoFocus={autoFocusSearch()}
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder={t('searchPeople')}

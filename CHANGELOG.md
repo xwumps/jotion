@@ -8,6 +8,14 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Verbessert
+
+- Popups und Menüs: Ein Klick oder Tippen außerhalb schließt sie sofort, löst darunter aber nichts
+  aus. Man landet also nicht versehentlich in einem Textfeld oder auf einem Knopf.
+- Handy und Tablet: Suchfelder in Menüs (z. B. Emojis und Icons, Cover, Optionen, Filter,
+  Code-Sprache) bekommen den Fokus erst beim Antippen, damit nicht sofort die Tastatur aufgeht. Am
+  Computer kann man wie bisher direkt lostippen.
+
 ## [1.3.7] - 2026-12-14
 
 ### Verbessert

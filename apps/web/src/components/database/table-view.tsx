@@ -253,6 +253,7 @@ export function TableView({
     prop?: PropertyDto;
     after?: string | null;
   } | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
   const addColumn = (type: CreatablePropertyType, afterPropertyId?: string | null) => {
     // Relation, Rollup und Formel brauchen erst Einstellungen
     if (type === 'relation' || type === 'rollup' || type === 'formula')
@@ -475,7 +476,7 @@ export function TableView({
               );
             })}
             {canEditSchema && (
-              <Popover>
+              <Popover open={addOpen} onOpenChange={setAddOpen}>
                 <PopoverTrigger asChild>
                   <button
                     type="button"
@@ -496,7 +497,12 @@ export function TableView({
                   <div className="px-3 pt-2 text-[12px] font-medium text-fg-subtle">
                     {t('table.propertyType')}
                   </div>
-                  <TypeList onPick={(type) => addColumn(type)} />
+                  <TypeList
+                    onPick={(type) => {
+                      setAddOpen(false);
+                      addColumn(type);
+                    }}
+                  />
                 </PopoverContent>
               </Popover>
             )}

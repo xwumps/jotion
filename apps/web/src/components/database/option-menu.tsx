@@ -9,6 +9,7 @@ import { isCustomColor } from '@/lib/option-colors';
 import { ColorPicker } from '../ui/color-picker';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { optionStyle } from './property-meta';
+import { autoFocusSearch } from '@/lib/touch';
 
 export interface OptionLike {
   id: string;
@@ -85,7 +86,7 @@ export function OptionMenu({
         data-testid="option-menu-content"
       >
         <input
-          autoFocus
+          autoFocus={autoFocusSearch()}
           value={name}
           onChange={(e) => setName(e.target.value)}
           onFocus={(e) => e.currentTarget.select()}
