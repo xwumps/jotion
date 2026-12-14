@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.9] - 2026-12-14
+
 ### Neu
 
 - Neue Freigabestufe "Interagieren" zwischen Kommentieren und Bearbeiten, für Mitglieder und für
