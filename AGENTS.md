@@ -9,8 +9,8 @@ Ausführlicher: `docs/development.md` (Befehle), `docs/architecture/` (Architekt
 
 - **Sprache:** Code-Kommentare, Commits, PRs, CHANGELOG, Doku und Oberflächentexte auf Deutsch.
   Oberflächentexte immer zusätzlich auf Englisch (`apps/web/messages/en.json`).
-- **Keine Gedankenstriche (—)** in Texten (Kommentare, Doku, CHANGELOG, PRs, Oberfläche). Stattdessen
-  Punkt, Komma, Doppelpunkt oder Klammern. Vor dem Commit prüfen: `git diff | grep -c "—"` muss `0` sein.
+- **Keine Gedankenstriche** (langer Strich, Unicode U+2014) in Texten (Kommentare, Doku, CHANGELOG, PRs, Oberfläche). Stattdessen
+  Punkt, Komma, Doppelpunkt oder Klammern. Vor dem Commit prüfen: `git diff | grep -c $'\u2014'` muss `0` sein.
 - **Keine persönlichen Daten** ins Repository, in Commits oder PRs: keine echten Namen, E-Mail-Adressen,
   Domains, Tokens oder Inhalte aus Exporten von Nutzern. In Beispielen `jotion.example.com`,
   `alex@example.com`, „Alex“ verwenden. Keine Links auf KI-Sitzungen in Commits oder PRs.
@@ -21,22 +21,22 @@ Ausführlicher: `docs/development.md` (Befehle), `docs/architecture/` (Architekt
 
 ## Aufbau in Kürze
 
-| Ordner | Inhalt |
-|---|---|
-| `apps/api` | NestJS (Fastify) und Prisma. Module je Bereich in `src/<bereich>/` (`*.controller.ts`, `*.service.ts`, `*.module.ts`), Collab-Server (Hocuspocus) in `src/collab` |
-| `apps/web` | Next.js (App Router), next-intl, TanStack Query, Tailwind v4. Seiten in `src/app`, Komponenten in `src/components/<bereich>`, Hooks und Helfer in `src/lib` |
-| `apps/worker` | BullMQ-Jobs (Sync, Erinnerungen, Automatisierungen, Aufräumen) |
-| `packages/shared` | Gemeinsame Zod-Schemas und DTO-Typen (`contracts*.ts`), Umgebungsvariablen (`env.ts`) |
-| `packages/db` | Prisma-Schema und Migrationen (`prisma/`), generierter Client |
-| `packages/editor` | Tiptap-Erweiterungen, Markdown/HTML, Projektion der Blöcke |
-| `packages/query`, `formula`, `compute` | Filter/Sortierung nach SQL, Formelsprache, Berechnungen |
-| `packages/integrations` | Connectoren (CalDAV, iCal, WebDAV, OAuth-Anbieter) und Sync-Engine |
-| `packages/ui` | Gemeinsame UI-Bausteine, Logo |
-| `tests/e2e` | Playwright-Tests (laufen nacheinander gegen eine leere Instanz) |
-| `tests/ops` | Upgrade-, Backup- und Home-Assistant-Tests (Shell) |
-| `docker`, `compose.yml` | Images und Produktions-Stack; `compose.dev.yml` nur PostgreSQL und Redis |
-| `homeassistant/` | Home-Assistant-App (ein Container mit allen Diensten) |
-| `wiki/` | Nutzerdoku, wird bei Änderungen auf `main` ins GitHub-Wiki veröffentlicht |
+| Ordner                                 | Inhalt                                                                                                                                                            |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/api`                             | NestJS (Fastify) und Prisma. Module je Bereich in `src/<bereich>/` (`*.controller.ts`, `*.service.ts`, `*.module.ts`), Collab-Server (Hocuspocus) in `src/collab` |
+| `apps/web`                             | Next.js (App Router), next-intl, TanStack Query, Tailwind v4. Seiten in `src/app`, Komponenten in `src/components/<bereich>`, Hooks und Helfer in `src/lib`       |
+| `apps/worker`                          | BullMQ-Jobs (Sync, Erinnerungen, Automatisierungen, Aufräumen)                                                                                                    |
+| `packages/shared`                      | Gemeinsame Zod-Schemas und DTO-Typen (`contracts*.ts`), Umgebungsvariablen (`env.ts`)                                                                             |
+| `packages/db`                          | Prisma-Schema und Migrationen (`prisma/`), generierter Client                                                                                                     |
+| `packages/editor`                      | Tiptap-Erweiterungen, Markdown/HTML, Projektion der Blöcke                                                                                                        |
+| `packages/query`, `formula`, `compute` | Filter/Sortierung nach SQL, Formelsprache, Berechnungen                                                                                                           |
+| `packages/integrations`                | Connectoren (CalDAV, iCal, WebDAV, OAuth-Anbieter) und Sync-Engine                                                                                                |
+| `packages/ui`                          | Gemeinsame UI-Bausteine, Logo                                                                                                                                     |
+| `tests/e2e`                            | Playwright-Tests (laufen nacheinander gegen eine leere Instanz)                                                                                                   |
+| `tests/ops`                            | Upgrade-, Backup- und Home-Assistant-Tests (Shell)                                                                                                                |
+| `docker`, `compose.yml`                | Images und Produktions-Stack; `compose.dev.yml` nur PostgreSQL und Redis                                                                                          |
+| `homeassistant/`                       | Home-Assistant-App (ein Container mit allen Diensten)                                                                                                             |
+| `wiki/`                                | Nutzerdoku, wird bei Änderungen auf `main` ins GitHub-Wiki veröffentlicht                                                                                         |
 
 ## Arbeitsablauf für jede Änderung
 
@@ -152,13 +152,13 @@ scripts/local-ci.sh e2e      # Browser-Tests, gezielt z. B. mit -g "Leselink"
 
 ### Die GitHub-Checks
 
-| Check | Prüft |
-|---|---|
-| Nur Version und CHANGELOG? | Erkennt Release-PRs; dann entfallen die langen Checks |
-| Lint, Typecheck, Tests | Format, Lint, Typecheck, alle Unit- und API-Tests |
-| Docker-Stack und E2E | Images bauen, Stack starten, Playwright, Backup-Roundtrip, Trivy, ZAP |
-| Upgrade von der Vorversion | Daten in der Vorversion anlegen, aktualisieren, Daten prüfen |
-| Home-Assistant-App | App-Image bauen, Start, Sicherung, Update, Wiederherstellung |
+| Check                      | Prüft                                                                 |
+| -------------------------- | --------------------------------------------------------------------- |
+| Nur Version und CHANGELOG? | Erkennt Release-PRs; dann entfallen die langen Checks                 |
+| Lint, Typecheck, Tests     | Format, Lint, Typecheck, alle Unit- und API-Tests                     |
+| Docker-Stack und E2E       | Images bauen, Stack starten, Playwright, Backup-Roundtrip, Trivy, ZAP |
+| Upgrade von der Vorversion | Daten in der Vorversion anlegen, aktualisieren, Daten prüfen          |
+| Home-Assistant-App         | App-Image bauen, Start, Sicherung, Update, Wiederherstellung          |
 
 Alle müssen grün sein, bevor gemergt wird. Bei einem roten Check: Log lesen
 (`gh run view <id> --log-failed`), Ursache beheben, neu pushen. Nicht mit Wiederholen „grün würfeln“.
