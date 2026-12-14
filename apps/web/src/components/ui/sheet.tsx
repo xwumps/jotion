@@ -58,7 +58,12 @@ export function Sheet({
 
   return createPortal(
     <div className="fixed inset-0 z-50" data-testid={testId}>
-      <div className="jt-overlay absolute inset-0" onClick={onClose} aria-hidden />
+      <div
+        className="jt-overlay absolute inset-0"
+        data-state="open"
+        onClick={onClose}
+        aria-hidden
+      />
       <div
         ref={panel}
         role="dialog"
@@ -66,7 +71,7 @@ export function Sheet({
         aria-label={label}
         tabIndex={-1}
         className={cn(
-          'absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-2xl bg-bg-sidebar pb-[env(safe-area-inset-bottom)] shadow-popover outline-none',
+          'jt-sheet absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-2xl bg-bg-sidebar pb-[env(safe-area-inset-bottom)] shadow-popover outline-none',
           start.current === null && 'transition-transform duration-200',
         )}
         style={{ transform: `translateY(${dy}px)` }}

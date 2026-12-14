@@ -25,7 +25,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type MouseEvent } from 'react';
 import { pageHref } from '@/lib/format';
-import { isTouchDevice } from '@/lib/touch';
+import { isTouchDevice, TEXT_ENTRY } from '@/lib/touch';
 import { usePageActions } from '@/lib/hooks';
 import { PageIcon } from '../page/page-icon';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
@@ -228,6 +228,7 @@ function DatabaseBody({
   return (
     <div
       className={cn('flex min-w-0 flex-col', mode === 'inline' && 'my-2')}
+      onPointerDownCapture={(e) => (lastPointer = e.pointerType)}
       onMouseDown={keepKeyboardClosed}
       data-testid="database-view"
       data-hide-icons={cfg.showPageIcon === false || undefined}
@@ -567,16 +568,16 @@ function InlineHeader({
   );
 }
 
-/** Felder, in denen man tippt: Dort darf ein Antippen den Fokus (und die Tastatur) bekommen */
-const TEXT_ENTRY =
-  'textarea, select, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]):not([type="color"])';
+/** Art des letzten Zeigers (touch, mouse, pen) in einer Datenbankansicht */
+let lastPointer = '';
 
 /**
  * Touch: Antippen von Knöpfen, Reitern oder Auswahlkästchen soll keine Tastatur öffnen. iOS gibt
  * den Fokus sonst an den umgebenden Editor (Inline-Datenbank) oder an das zuletzt fokussierte Feld.
  */
 function keepKeyboardClosed(e: MouseEvent<HTMLDivElement>) {
-  if (!isTouchDevice()) return;
+  // 1.3.9: auch auf Tablets, die eine Maus oder ein Trackpad melden, solange der Finger tippt
+  if (!isTouchDevice() && lastPointer !== 'touch') return;
   const target = e.target as HTMLElement;
   if (target.closest(TEXT_ENTRY)) return;
   e.preventDefault();

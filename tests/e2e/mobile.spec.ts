@@ -180,6 +180,10 @@ test('Handy: Seitenmenü als Blatt von unten, Werkzeugleiste über der Tastatur,
   // Wischen nach unten schließt das Blatt
   await page.getByTestId('page-menu-sheet-trigger').tap();
   const handle = page.getByTestId('sheet-handle');
+  // Erst messen, wenn das Blatt fertig hereingeglitten ist
+  await expect
+    .poll(() => handle.evaluate((el) => el.closest('[role="dialog"]')!.getAnimations().length))
+    .toBe(0);
   const box = (await handle.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
@@ -237,6 +241,20 @@ test('Handy: Drei-Punkte-Menü auch bei „Kürzlich verwendet“', async ({ pag
   await expect(item).toBeVisible();
   await item.getByRole('button', { name: 'Weitere Aktionen' }).tap();
   await expect(page.getByTestId('page-item-sheet')).toBeVisible();
+  // 1.3.9: Das Blatt gleitet von unten herein
+  expect(
+    await page
+      .getByTestId('page-item-sheet')
+      .getByRole('dialog')
+      .evaluate((el) => getComputedStyle(el).animationName),
+  ).toBe('jt-sheet-in');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('page-item-sheet')).toHaveCount(0);
+
+  // 1.3.9: Langes Drücken öffnet dasselbe Blatt, wie im Seitenbaum
+  const box = (await item.getByRole('link').boundingBox())!;
+  await longPress(page, box.x + 20, box.y + box.height / 2);
+  await expect(page.getByTestId('page-item-sheet')).toBeVisible();
 });
 
 test('Handy: Antippen in der Datenbank öffnet keine Tastatur', async ({ page }) => {
@@ -280,4 +298,54 @@ test('Handy: Antippen in der Datenbank öffnet keine Tastatur', async ({ page })
   await filter.tap();
   await expect(page.getByTestId('filter-chips')).toBeVisible();
   expect(await typing()).toBe(false);
+});
+
+test('Tablet: Antippen in einer Inline-Datenbank öffnet keine Tastatur und markiert nichts', async ({
+  page,
+}) => {
+  // Querformat wie auf dem iPad, damit alle Ansichten als Reiter sichtbar sind
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await login(page);
+  const ws = new URL(page.url()).pathname.split('/')[2]!;
+  const created = await page.request.post(`/api/workspaces/${ws}/pages`, {
+    data: { title: `Inline ${Date.now().toString(36).slice(-5)}`, scope: 'TEAM' },
+  });
+  const { id } = (await created.json()) as { id: string };
+  await page.goto(`/w/${ws}/p/${id}`);
+  const editor = page.locator('.jt-editor[contenteditable="true"]');
+  await editor.tap();
+  await page.keyboard.type('Liste');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('/datenbank');
+  await expect(page.getByTestId('slash-menu')).toContainText('Datenbank');
+  await page.keyboard.press('Enter');
+  const db = page.locator('.jt-editor [data-testid="database-view"]');
+  await expect(db).toBeVisible();
+  await db.getByTestId('add-row').tap();
+  await expect(db.getByTestId('row-select')).toHaveCount(1);
+  // Zweite Ansicht anlegen, damit es etwas zum Wechseln gibt
+  await db.getByTestId('add-view').tap();
+  await page.getByTestId('add-view-type').filter({ hasText: 'Board' }).tap();
+  await expect(db.getByTestId('view-tab')).toHaveCount(2);
+
+  const editorFocused = () => page.evaluate(() => !!document.activeElement?.closest('.jt-editor'));
+  const marked = page.locator(
+    '.jt-editor .ProseMirror-selectednode, .jt-editor .jt-block-selected',
+  );
+
+  // Wie auf dem Tablet: Der Editor hat noch den Fokus (Tastatur gerade geschlossen)
+  await editor.locator('p', { hasText: 'Liste' }).tap();
+  expect(await editorFocused()).toBe(true);
+  // Ansicht wechseln: kein Fokus im Editor, keine Werkzeugleiste, nichts markiert
+  await db.getByTestId('view-tab').first().tap();
+  await expect(db.getByTestId('view-tab').first()).toHaveAttribute('aria-selected', 'true');
+  expect(await editorFocused()).toBe(false);
+  await expect(page.getByTestId('mobile-toolbar')).toHaveCount(0);
+  await expect(marked).toHaveCount(0);
+  await db.getByTestId('view-tab').nth(1).tap();
+  await expect(db.getByTestId('view-tab').nth(1)).toHaveAttribute('aria-selected', 'true');
+  expect(await editorFocused()).toBe(false);
+  await expect(marked).toHaveCount(0);
+  // Danach ist der Editor wieder bearbeitbar
+  await expect(page.locator('.jt-editor').first()).toHaveAttribute('contenteditable', 'true');
 });

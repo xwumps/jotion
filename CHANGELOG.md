@@ -33,6 +33,20 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Gesperrte Seiten und Datenbanken lassen sich nicht in den Papierkorb verschieben, ebenso Seiten, unter
   denen etwas Gesperrtes liegt. Zeilen einer gesperrten Datenbank bleiben löschbar.
 
+### Verbessert
+
+- Handy und Tablet: Menüs als Blatt (z. B. "Weitere Aktionen") gleiten jetzt immer kurz von unten
+  herein, statt aufzuploppen.
+
+### Behoben
+
+- Tablet: Antippen in Inline-Datenbanken auf einer Seite (Ansicht wechseln, Häkchen, Knöpfe)
+  öffnete die Tastatur, setzte die Schreibmarke irgendwohin oder markierte den Block blau. Nach dem
+  Schließen der Tastatur brauchte der nächste Tipp zwei Anläufe. Das gilt jetzt auch für Tablets mit
+  Tastatur oder Trackpad.
+- Handy und Tablet: Langes Drücken auf Seiten unter "Kürzlich verwendet" und "Favoriten" öffnet
+  jetzt dasselbe Menü wie im Seitenbaum.
+
 ## [1.3.8] - 2026-12-14
 
 ### Neu

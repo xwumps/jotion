@@ -68,6 +68,10 @@ export function useLongPress(onLongPress: () => void, { ms = LONG_PRESS_MS, tole
   };
 }
 
+/** Felder, in denen man tippt: Dort darf ein Antippen den Fokus (und die Tastatur) bekommen */
+export const TEXT_ENTRY =
+  'textarea, select, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]):not([type="color"])';
+
 /** true auf Touch-Geräten (Handy, Tablet), für Entscheidungen außerhalb von Hooks. */
 export function isTouchDevice(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.(TOUCH_QUERY).matches === true;
