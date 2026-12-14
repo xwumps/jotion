@@ -65,7 +65,7 @@ export interface SharingDto {
 // ---------------------------------------------------------------- 1.3.8: Freigabelinks
 
 /** Stufen, die ein Freigabelink vergeben kann (nie "voll") */
-export const SHARE_LINK_LEVELS = ['view', 'comment', 'interact', 'edit'] as const;
+export const SHARE_LINK_LEVELS = ['full', 'edit', 'interact', 'comment', 'view'] as const;
 export type ShareLinkLevel = (typeof SHARE_LINK_LEVELS)[number];
 
 export interface ShareLinkGuestDto {

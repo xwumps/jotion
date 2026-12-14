@@ -58,8 +58,11 @@ export class SharingService {
   ) {}
 
   async get(user: AuthUser, pageId: string): Promise<SharingDto> {
-    const { page, level } = await this.perms.requirePage(user.id, pageId, { includeTrashed: true });
-    const canManage = atLeast(level, 'full') && SHAREABLE.has(page.kind);
+    const { page, level, role } = await this.perms.requirePage(user.id, pageId, {
+      includeTrashed: true,
+    });
+    // Gäste verwalten keine Freigaben, auch nicht mit vollen Rechten über einen Link
+    const canManage = atLeast(level, 'full') && SHAREABLE.has(page.kind) && role !== 'GUEST';
     const ancestors = await this.prisma.client.$queryRaw<
       { id: string; title: string; depth: number }[]
     >`SELECT id::text, title, nlevel(path) AS depth FROM pages

@@ -1141,7 +1141,8 @@
       "openPeek": "Side peek",
       "openFull": "Full page",
       "comment": "Comment"
-    }
+    },
+    "guestHint": "Guest via a share link"
   },
   "databaseCommands": {
     "database": {
@@ -1847,7 +1848,8 @@
       "view": "Can view",
       "comment": "Can comment",
       "interact": "Interact",
-      "edit": "Can edit"
+      "edit": "Can edit",
+      "full": "Full access"
     },
     "expiryLabel": "Validity",
     "expiryNever": "Never expires",
@@ -1867,7 +1869,8 @@
       "view": "You can view this page.",
       "comment": "You can view and comment on this page.",
       "interact": "You can view this page, check off to-dos, set status and select values and press buttons.",
-      "edit": "You can view and edit this page."
+      "edit": "You can view and edit this page.",
+      "full": "You can view, edit, lock and unlock this page."
     },
     "yourName": "Your name",
     "nameHint": "Others see this name next to your edits and comments. No account needed.",

@@ -9,6 +9,8 @@ export const qk = {
   trash: (ws: string) => ['trash', ws] as const,
   archive: (ws: string) => ['archive', ws] as const,
   members: (ws: string) => ['members', ws] as const,
+  /** Mitglieder und sichtbare Gäste (Personen-Spalten); wird mit members ungültig */
+  people: (ws: string) => ['members', ws, 'people'] as const,
   invitations: (ws: string) => ['invitations', ws] as const,
   inbox: (ws: string) => ['inbox', ws] as const,
   comments: (pageId: string) => ['comments', pageId] as const,

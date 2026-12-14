@@ -1329,6 +1329,8 @@ export interface DatabaseDto {
   canEdit: boolean;
   /** 1.3.9: Häkchen, Status, Auswahl setzen und Knöpfe drücken (ab "interagieren") */
   canInteract: boolean;
+  /** 1.3.9: Sperren und Entsperren (nur mit vollen Rechten) */
+  canLock: boolean;
   /** Gesperrt: Properties und Ansichten unveränderlich, Zeilen weiter bearbeitbar */
   locked: boolean;
   deleted: boolean;

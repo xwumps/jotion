@@ -270,8 +270,15 @@ export class PagesService {
     pageId: string,
     input: z.output<typeof updatePageSchema>,
   ): Promise<PageDto> {
-    const { page } = await this.perms.requireEditablePage(user.id, pageId);
+    const { page, level } = await this.perms.requireEditablePage(user.id, pageId);
     const settings = (page.settings ?? {}) as PageSettings;
+    // 1.3.9: Sperren und Entsperren nur mit vollen Rechten
+    if (
+      input.settings?.locked !== undefined &&
+      input.settings.locked !== Boolean(settings.locked) &&
+      !atLeast(level, 'full')
+    )
+      throw forbidden('Sperren und Entsperren nur mit vollen Rechten');
     const touchesContent =
       input.title !== undefined || input.icon !== undefined || input.cover !== undefined;
     const unlocking = input.settings?.locked === false;
@@ -400,6 +407,17 @@ export class PagesService {
   /** In den Papierkorb: die Seite samt Teilbaum, als Einheit wiederherstellbar. */
   async trash(user: AuthUser, pageId: string): Promise<void> {
     const { page } = await this.perms.requireEditablePage(user.id, pageId);
+    // 1.3.9: Gesperrte Seiten (auch darunter) erst entsperren, dann löschen
+    const [locked] = await this.prisma.client.$queryRaw<{ n: number }[]>`
+      SELECT count(*)::int AS n FROM pages
+       WHERE path <@ (SELECT path FROM pages WHERE id = ${page.id}::uuid)
+         AND deleted_at IS NULL AND settings->>'locked' = 'true'`;
+    if (locked && locked.n > 0)
+      throw forbidden(
+        (page.settings as PageSettings | null)?.locked
+          ? 'Gesperrte Seiten lassen sich nicht löschen'
+          : 'Enthält gesperrte Seiten oder Datenbanken',
+      );
     await this.prisma.client.$transaction(async (tx) => {
       await tx.$executeRaw`
         UPDATE pages SET deleted_at = now(), deleted_by_id = ${user.id}::uuid, trash_root_id = ${page.id}::uuid

@@ -287,6 +287,8 @@ export interface MemberDto {
   email: string;
   role: WorkspaceRole;
   joinedAt: string;
+  /** 1.3.9: Gast über einen Freigabelink (nur mit ?guests=1, für Personen-Spalten) */
+  guest?: boolean;
 }
 
 export interface InvitationDto {

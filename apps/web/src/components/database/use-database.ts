@@ -58,8 +58,9 @@ export const useDatabase = (id: string) =>
 
 export const useMembers = (ws: string) =>
   useQuery({
-    queryKey: qk.members(ws),
-    queryFn: () => apiGet<MemberDto[]>(`/workspaces/${ws}/members`),
+    // 1.3.9: mit Gästen (Personen-Spalten), eigener Schlüssel unter "members"
+    queryKey: qk.people(ws),
+    queryFn: () => apiGet<MemberDto[]>(`/workspaces/${ws}/members?guests=1`),
     staleTime: 60_000,
   });
 

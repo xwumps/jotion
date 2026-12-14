@@ -197,6 +197,7 @@ export class DatabasesService {
       properties: properties.map(propertyDto),
       views: views.map(viewDto),
       canEdit: !a.page.deletedAt && atLeast(a.level, 'edit') && atLeast(a.dataLevel, 'edit'),
+      canLock: !a.page.deletedAt && atLeast(a.level, 'full'),
       canInteract:
         !a.page.deletedAt && atLeast(a.level, 'interact') && atLeast(a.dataLevel, 'interact'),
       locked: Boolean((a.page.settings as { locked?: boolean } | null)?.locked),

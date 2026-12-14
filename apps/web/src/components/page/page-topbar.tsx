@@ -113,6 +113,8 @@ export function PageTopbar({ page }: { page: PageDto }) {
   const canUndo =
     page.kind !== 'DATABASE' && !page.deletedAt && !page.settings.locked && page.canEdit;
   const canMove = page.level === 'full' && (page.kind === 'PAGE' || page.kind === 'DATABASE');
+  // 1.3.9: Sperren und Entsperren nur mit vollen Rechten
+  const canLock = page.level === 'full' && !page.deletedAt;
   const kbd = useKbd();
   const [hist, setHist] = useState({ undo: false, redo: false });
   const [words, setWords] = useState<number | null>(null);
@@ -326,13 +328,15 @@ export function PageTopbar({ page }: { page: PageDto }) {
                         (v: boolean) => setSetting({ hideBacklinks: !v }),
                       ],
                     ] as const
-                  ).map(([key, Icon, on, set]) => (
-                    <label key={key} className="flex h-12 items-center gap-3 px-4 text-[16px]">
-                      <Icon className="size-5 shrink-0 opacity-80" />
-                      <span className="flex-1">{t(key)}</span>
-                      <Switch checked={on} onCheckedChange={set} data-testid={`sheet-${key}`} />
-                    </label>
-                  ))}
+                  )
+                    .filter(([key]) => key !== 'lock' || canLock)
+                    .map(([key, Icon, on, set]) => (
+                      <label key={key} className="flex h-12 items-center gap-3 px-4 text-[16px]">
+                        <Icon className="size-5 shrink-0 opacity-80" />
+                        <span className="flex-1">{t(key)}</span>
+                        <Switch checked={on} onCheckedChange={set} data-testid={`sheet-${key}`} />
+                      </label>
+                    ))}
                 </SheetGroup>
                 {canUndo && historyButtons(true)}
                 <SheetGroup>
@@ -380,16 +384,18 @@ export function PageTopbar({ page }: { page: PageDto }) {
                       {th('title')}
                     </SheetItem>
                   )}
-                  <SheetItem
-                    icon={Trash2}
-                    destructive
-                    onClick={() => {
-                      setSheetOpen(false);
-                      trash.mutate(page.id);
-                    }}
-                  >
-                    {t('trash')}
-                  </SheetItem>
+                  {!page.settings.locked && (
+                    <SheetItem
+                      icon={Trash2}
+                      destructive
+                      onClick={() => {
+                        setSheetOpen(false);
+                        trash.mutate(page.id);
+                      }}
+                    >
+                      {t('trash')}
+                    </SheetItem>
+                  )}
                 </SheetGroup>
                 <SheetGroup>
                   <SheetItem
@@ -464,13 +470,15 @@ export function PageTopbar({ page }: { page: PageDto }) {
                   >
                     {t('fullWidth')}
                   </MenuCheckboxItem>
-                  <MenuCheckboxItem
-                    icon={Lock}
-                    checked={!!page.settings.locked}
-                    onCheckedChange={(v) => setSetting({ locked: v })}
-                  >
-                    {t('lock')}
-                  </MenuCheckboxItem>
+                  {canLock && (
+                    <MenuCheckboxItem
+                      icon={Lock}
+                      checked={!!page.settings.locked}
+                      onCheckedChange={(v) => setSetting({ locked: v })}
+                    >
+                      {t('lock')}
+                    </MenuCheckboxItem>
+                  )}
                   <MenuCheckboxItem
                     icon={ArrowUpLeft}
                     checked={!page.settings.hideBacklinks}
@@ -569,9 +577,11 @@ export function PageTopbar({ page }: { page: PageDto }) {
                   >
                     {page.archivedAt ? t('unarchive') : t('archive')}
                   </MenuItem>
-                  <MenuItem icon={Trash2} destructive onSelect={() => trash.mutate(page.id)}>
-                    {t('trash')}
-                  </MenuItem>
+                  {!page.settings.locked && (
+                    <MenuItem icon={Trash2} destructive onSelect={() => trash.mutate(page.id)}>
+                      {t('trash')}
+                    </MenuItem>
+                  )}
                   <MenuSeparator />
                   <div className="px-2 py-1 text-[12px] leading-relaxed text-fg-subtle">
                     {t('createdBy', {

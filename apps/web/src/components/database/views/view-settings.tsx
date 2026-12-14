@@ -534,7 +534,7 @@ export function ViewSettings({
             </>
           )}
         </fieldset>
-        {editable && (
+        {editable && db.canLock && (
           <>
             <div className="my-1 h-px bg-border" />
             <button

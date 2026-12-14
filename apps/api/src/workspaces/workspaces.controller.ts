@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import {
   createInvitationSchema,
   createWorkspaceSchema,
@@ -48,8 +48,12 @@ export class WorkspacesController {
   }
 
   @Get(':id/members')
-  members(@CurrentUser() user: AuthUser, @Param('id', UUID) id: string) {
-    return this.workspaces.members(user, id);
+  members(
+    @CurrentUser() user: AuthUser,
+    @Param('id', UUID) id: string,
+    @Query('guests') guests?: string,
+  ) {
+    return this.workspaces.members(user, id, guests === '1');
   }
 
   @Patch(':id/members/:userId')
