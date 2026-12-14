@@ -6,7 +6,7 @@
 - **Ordnen**: Seiten in der Seitenleiste per Ziehen davor, dahinter oder hinein schieben.
 - **Privat oder Geteilt**: Private Seiten sieht nur ihr Owner (außer sie werden geteilt, siehe [Zusammenarbeit](Zusammenarbeit)), Seiten unter Geteilt alle Mitglieder des Workspace.
 - **Aussehen**: Icon (Emoji oder eigenes Bild), Titelbild (Verläufe oder Upload), Schriftart, kleine Schrift, volle Breite.
-- **Sperren**: Seitenoptionen (`…` oben rechts) → Sperren schützt vor versehentlichem Bearbeiten.
+- **Sperren**: Seitenoptionen (`…` oben rechts) → Sperren schützt vor versehentlichem Bearbeiten. Sperren und Entsperren dürfen nur Personen mit vollen Rechten; gesperrte Seiten (und Seiten, unter denen etwas Gesperrtes liegt) lassen sich nicht in den Papierkorb verschieben.
 - **Favoriten** und **Kürzlich verwendet** stehen in der Seitenleiste, der **Papierkorb** (mit dem Reiter **Archiv**) im Profil-Menü (Profil-Knopf oben links). Mit **Strg \\** blendest du die Seitenleiste aus und ein. Gelöschte Seiten samt Unterseiten lassen sich 30 Tage lang wiederherstellen.
 - **Duplizieren** (samt Unterseiten und Datenbanken), **in einen anderen Workspace verschieben**, **als Vorlage speichern**, **exportieren** und **drucken** über die Seitenoptionen.
 

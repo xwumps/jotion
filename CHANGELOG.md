@@ -15,6 +15,18 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   vorhandenen Optionen), Knöpfe drücken (auch Knopf-Blöcke auf Seiten, für Gäste mit Freigabelink) und kommentieren. Text, Zahlen, Daten, Titel, neue Optionen,
   neue Zeilen, Blöcke oder Seiten sowie Ansichten und Eigenschaften bleiben "Bearbeiten"
   vorbehalten. Der Editor bleibt dabei schreibgeschützt, das Abhaken läuft über den Server.
+- Freigabelinks auch mit "Volle Rechte". Gäste können damit zusätzlich sperren und entsperren,
+  Freigaben verwalten bleibt Mitgliedern vorbehalten. Die Stufen stehen jetzt in derselben Reihenfolge
+  wie bei Mitgliedern.
+- Gäste in Personen-Spalten: Gäste lassen sich eintragen (auch per Automatisierung, z. B. "Besorgt
+  von") und erscheinen mit ihrem Namen und einem kleinen grauen "G".
+
+### Geändert
+
+- Sperren und Entsperren von Seiten und Datenbanken nur noch mit "Volle Rechte", nicht mehr mit
+  "Bearbeiten".
+- Gesperrte Seiten und Datenbanken lassen sich nicht in den Papierkorb verschieben, ebenso Seiten, unter
+  denen etwas Gesperrtes liegt. Zeilen einer gesperrten Datenbank bleiben löschbar.
 
 ## [1.3.8] - 2026-12-14
 

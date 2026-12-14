@@ -148,7 +148,7 @@ export class WorkspacesService {
     return { id: ws.id, name: ws.name, icon: (ws.icon as PageIcon | null) ?? null, role: 'OWNER' };
   }
 
-  async members(user: AuthUser, workspaceId: string): Promise<MemberDto[]> {
+  async members(user: AuthUser, workspaceId: string, withGuests = false): Promise<MemberDto[]> {
     // 1.3.8: Gäste sehen Namen (für Personen-Spalten), aber keine E-Mail-Adressen
     const role = await this.perms.requireMember(user.id, workspaceId, { guests: true });
     const rows = await this.prisma.client.workspaceMember.findMany({
@@ -156,13 +156,39 @@ export class WorkspacesService {
       include: { user: { select: { name: true, email: true } } },
       orderBy: { joinedAt: 'asc' },
     });
-    return rows.map((m) => ({
+    const list: MemberDto[] = rows.map((m) => ({
       userId: m.userId,
       name: m.user.name,
       email: role === 'GUEST' ? '' : m.user.email,
       role: m.role as 'OWNER' | 'MEMBER',
       joinedAt: m.joinedAt.toISOString(),
     }));
+    if (!withGuests) return list;
+    // 1.3.9: Gäste für Personen-Spalten, nur mit Namen. Mitglieder sehen alle Gäste des
+    // Workspace, Gäste nur die, die über einen Link auf dieselbe Seite gekommen sind.
+    const guests = await this.prisma.client.$queryRaw<
+      { user_id: string; name: string; joined_at: Date }[]
+    >`SELECT m.user_id::text, u.name, m.joined_at
+        FROM workspace_members m JOIN users u ON u.id = m.user_id
+       WHERE m.workspace_id = ${workspaceId}::uuid AND m.role::text = 'GUEST'
+         AND (${role !== 'GUEST'} OR m.user_id = ${user.id}::uuid OR EXISTS (
+           SELECT 1 FROM share_link_guests g1
+             JOIN share_links l1 ON l1.id = g1.link_id
+             JOIN share_links l2 ON l2.page_id = l1.page_id
+             JOIN share_link_guests g2 ON g2.link_id = l2.id
+            WHERE g1.user_id = ${user.id}::uuid AND g2.user_id = m.user_id))
+       ORDER BY m.joined_at`;
+    return [
+      ...list,
+      ...guests.map((g) => ({
+        userId: g.user_id,
+        name: g.name,
+        email: '',
+        role: 'MEMBER' as const,
+        joinedAt: g.joined_at.toISOString(),
+        guest: true,
+      })),
+    ];
   }
 
   async updateMember(

@@ -36,7 +36,7 @@ Owner löschen einen Workspace unter **Einstellungen → Workspace → Gefahrenb
 
 Im Teilen-Dialog unter **Freigabelinks → Link erstellen** entsteht ein Link, mit dem Personen ohne Konto die Seite und ihre Unterseiten öffnen. Je Seite gehen mehrere Links, jeder mit:
 
-- **Stufe**: ansehen, kommentieren, interagieren oder bearbeiten.
+- **Stufe**: volle Rechte, bearbeiten, interagieren, kommentieren oder ansehen. Mit vollen Rechten können Gäste zusätzlich sperren und entsperren; Freigaben verwalten können nur Mitglieder.
 - **Bezeichnung** (optional), z. B. für wen der Link gedacht ist.
 - **Gültigkeit**: unbegrenzt, 1, 7 oder 30 Tage oder bis zu einem gewählten Datum. Ein abgelaufener Link lässt sich durch eine neue Gültigkeit wieder freischalten.
 

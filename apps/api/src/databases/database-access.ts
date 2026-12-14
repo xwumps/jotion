@@ -141,7 +141,8 @@ export class DatabaseAccessService {
   async assertMembers(workspaceId: string, userIds: string[]): Promise<void> {
     if (!userIds.length) return;
     const n = await this.prisma.client.workspaceMember.count({
-      where: { workspaceId, userId: { in: userIds }, role: { not: 'GUEST' } },
+      // 1.3.9: Gäste dürfen in Personen-Spalten stehen (z. B. "Besorgt von")
+      where: { workspaceId, userId: { in: userIds } },
     });
     if (n !== new Set(userIds).size)
       throw new AppError('validation_failed', 'Person ist kein Mitglied des Workspace');

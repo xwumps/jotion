@@ -1141,7 +1141,8 @@
       "openPeek": "Seitenvorschau",
       "openFull": "Ganze Seite",
       "comment": "Kommentieren"
-    }
+    },
+    "guestHint": "Gast über einen Freigabelink"
   },
   "databaseCommands": {
     "database": {
@@ -1847,7 +1848,8 @@
       "view": "Ansehen",
       "comment": "Kommentieren",
       "interact": "Interagieren",
-      "edit": "Bearbeiten"
+      "edit": "Bearbeiten",
+      "full": "Volle Rechte"
     },
     "expiryLabel": "Gültigkeit",
     "expiryNever": "Unbegrenzt gültig",
@@ -1867,7 +1869,8 @@
       "view": "Du kannst diese Seite ansehen.",
       "comment": "Du kannst diese Seite ansehen und kommentieren.",
       "interact": "Du kannst diese Seite ansehen, To-dos abhaken, Status und Auswahl setzen und Knöpfe drücken.",
-      "edit": "Du kannst diese Seite ansehen und bearbeiten."
+      "edit": "Du kannst diese Seite ansehen und bearbeiten.",
+      "full": "Du kannst diese Seite ansehen, bearbeiten, sperren und entsperren."
     },
     "yourName": "Dein Name",
     "nameHint": "Andere sehen diesen Namen bei deinen Änderungen und Kommentaren. Ein Konto brauchst du nicht.",

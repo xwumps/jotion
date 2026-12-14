@@ -345,3 +345,32 @@ test('Freigabe "interagieren": Mitglied hakt To-dos und Datenbank-Häkchen ab, s
   expect(rows.rows[0].values[done.id]).toBe(true);
   await expect(member.getByTestId('add-row')).toHaveCount(0);
 });
+
+test('Gast in Personen-Spalte: Name mit grauem G', async ({ browser }) => {
+  const db = await api(owner, 'POST', `/workspaces/${ws}/databases`, {
+    title: `Urlaub ${RUN}`,
+    scope: 'TEAM',
+  });
+  const by = await api(owner, 'POST', `/databases/${db.id}/properties`, {
+    name: 'Besorgt von',
+    type: 'person',
+  });
+  const row = await api(owner, 'POST', `/databases/${db.id}/rows`, { title: 'Sonnencreme' });
+  const link = await api(owner, 'POST', `/pages/${db.id}/share-links`, { level: 'edit' });
+
+  const anon = await browser.newPage(ctxOptions);
+  await anon.goto(new URL(link.url).pathname);
+  await anon.getByTestId('share-name').fill('Sam Gast');
+  await anon.getByTestId('share-join').click();
+  await expect(anon).toHaveURL(new RegExp(`/w/${ws}/p/${db.id}`));
+  const guestId = (await api(anon, 'GET', '/auth/me')).user.id;
+  await api(anon, 'PATCH', `/databases/${db.id}/rows/${row.id}/properties`, {
+    values: { [by.id]: [guestId] },
+  });
+
+  await owner.goto(`/w/${ws}/p/${db.id}`);
+  const cell = owner.locator('[data-testid="cell"][data-property="Besorgt von"]').first();
+  await expect(cell).toContainText('Sam Gast');
+  await expect(cell.getByTestId('guest-badge')).toHaveText('G');
+  await anon.close();
+});

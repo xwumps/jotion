@@ -46,7 +46,9 @@ Jede Datenbank kann mehrere Ansichten als Tabs haben, jede mit eigenen Filtern, 
 | **Zeitleiste** | Zoom von Stunden bis Jahr, Balken verschieben und in der Länge ziehen, Gruppierung                                                                                      |
 | **Diagramm**   | siehe unten                                                                                                                                                             |
 
-**Sperren** (Ansichtseinstellungen): Properties und Ansichten sind fest, Einträge bleiben bearbeitbar.
+**Sperren** (Ansichtseinstellungen): Properties und Ansichten sind fest, Einträge bleiben bearbeitbar. Sperren und Entsperren geht nur mit vollen Rechten, und eine gesperrte Datenbank lässt sich nicht in den Papierkorb verschieben.
+
+**Gäste in Personen-Spalten**: Auch Gäste über einen Freigabelink lassen sich eintragen. Sie erscheinen mit einem kleinen grauen "G" hinter dem Namen.
 
 ## Filtern, sortieren, berechnen
 

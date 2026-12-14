@@ -71,6 +71,8 @@ export const canChangeValue = (ctx: CellContext, type: string) =>
 
 const memberName = (members: MemberDto[], id: string) =>
   members.find((m) => m.userId === id)?.name ?? '?';
+const isGuest = (members: MemberDto[], id: string) =>
+  Boolean(members.find((m) => m.userId === id)?.guest);
 
 /** Zahl wie in Notion als Zahl, Balken oder Ring (Anteil = Wert / "Teilen durch"). */
 export function NumberValue({ value, config }: { value: number; config?: NumberConfig }) {
@@ -170,13 +172,25 @@ export function OptionChip({
   );
 }
 
-function PersonChip({ name }: { name: string }) {
+function PersonChip({ name, guest }: { name: string; guest?: boolean }) {
+  const t = useTranslations('database');
   return (
     <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px]">
       <span className="flex size-5 items-center justify-center rounded-full bg-active text-[11px] font-medium uppercase">
         {name.slice(0, 1)}
       </span>
       <span className="truncate">{name}</span>
+      {/* 1.3.9: Gäste über Freigabelinks mit kleinem grauen G */}
+      {guest && (
+        <span
+          className="flex h-4 shrink-0 items-center rounded-sm bg-active px-1 text-[10px] font-semibold leading-none text-fg-subtle"
+          title={t('guestHint')}
+          aria-label={t('guestHint')}
+          data-testid="guest-badge"
+        >
+          G
+        </span>
+      )}
     </span>
   );
 }
@@ -254,13 +268,15 @@ export function ValueDisplay({
       return (
         <span className={cn('flex min-w-0 gap-2', wrap ? 'flex-wrap' : 'overflow-hidden')}>
           {(v as string[]).map((id) => (
-            <PersonChip key={id} name={memberName(members, id)} />
+            <PersonChip key={id} name={memberName(members, id)} guest={isGuest(members, id)} />
           ))}
         </span>
       );
     case 'created_by':
     case 'last_edited_by':
-      return <PersonChip name={memberName(members, String(v))} />;
+      return (
+        <PersonChip name={memberName(members, String(v))} guest={isGuest(members, String(v))} />
+      );
     case 'checkbox':
       return <CheckboxBox checked={v === true} />;
     case 'date':
@@ -1167,7 +1183,7 @@ function PersonEditor({
               className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left hover:bg-hover"
               data-testid="person-option"
             >
-              <PersonChip name={m.name} />
+              <PersonChip name={m.name} guest={m.guest} />
               {on && <Check className="ml-auto size-4 text-fg-muted" />}
             </button>
           );
