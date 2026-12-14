@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.7] - 2026-12-14
+
 ### Verbessert
 
 - Der Dialog „Neue Seite“ öffnet sich jetzt auch über das Plus an „Privat“ und „Geteilt“, über das
@@ -22,6 +24,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 - Cover: Die Leiste mit „Ändern“, „Neu positionieren“ und „Herunterladen“ verschwand bei Seiten mit
   Icon, sobald die Maus darauf zeigte, und „Position speichern“ ließ sich nicht anklicken.
+
+### Update-Hinweise
+
+- Keine Handarbeit nötig, keine Datenbank-Migration.
 
 ## [1.3.6] - 2026-12-13
 
