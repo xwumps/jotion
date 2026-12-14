@@ -54,6 +54,21 @@ Die Umgebungsvariablen müssen in der Shell gesetzt sein (z. B. `set -a; source 
 | `pnpm format` | Prettier |
 | `pnpm db:migrate:dev` | Neue Migration aus Schemaänderung erzeugen |
 
+## Lokale CI
+
+`scripts/local-ci.sh` führt dieselben Prüfungen wie die GitHub-Checks auf dem eigenen Rechner aus, damit Fehler vor dem Push auffallen. Es nutzt `compose.dev.yml` für PostgreSQL und Redis und braucht keine `.env` (feste Testwerte).
+
+| Befehl | Zweck |
+|---|---|
+| `scripts/local-ci.sh all` | Alles nacheinander: starten, Format/Lint/Typecheck, Tests, Build, Browser-Tests |
+| `scripts/local-ci.sh static` | Format, Lint, Typecheck |
+| `scripts/local-ci.sh test` | Unit- und Integrationstests gegen `jotion_test` |
+| `scripts/local-ci.sh e2e -g "Leselink"` | Browser-Tests (nach `build`) mit leerer Datenbank; Argumente gehen an Playwright |
+| `scripts/local-ci.sh start` / `stop` | Gebaute App mit leerer Datenbank unter http://localhost:8080 starten oder beenden |
+| `scripts/local-ci.sh down` | Alles beenden |
+
+Die Browser-Tests laufen dabei ohne Docker-Images und Caddy. Was nur im Docker-Stack geht (Sicherheits-Header, Sicherungsdienst, Container-Neustart, Radicale), überspringt Playwright lokal; das prüft die CI. Logs liegen in `.local-ci/`.
+
 ## Aufbau
 
 ```

@@ -47,6 +47,8 @@ const snap = async (name: string) => {
 };
 
 test('Infrastruktur: Healthcheck und Sicherheits-Header', async ({ request }) => {
+  // Header setzt Caddy; nur im Docker-Stack (CI, scripts/local-ci.sh startet ohne Caddy)
+  test.skip(process.env.JOTION_E2E_DOCKER !== '1', 'benötigt den Docker-Stack');
   expect((await request.get('/healthz')).ok()).toBe(true);
   const res = await request.get('/login');
   expect(res.headers()['x-content-type-options']).toBe('nosniff');

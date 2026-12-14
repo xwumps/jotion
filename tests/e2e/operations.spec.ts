@@ -87,6 +87,8 @@ test('API-Token erstellen und damit lesen', async () => {
 });
 
 test('Server-Bereich: Zustand und Sicherung auf Knopfdruck', async () => {
+  // Die Sicherung erstellt der Sicherungsdienst; den gibt es nur im Docker-Stack
+  test.skip(process.env.JOTION_E2E_DOCKER !== '1', 'benötigt den Sicherungsdienst');
   test.setTimeout(120_000);
   await page.goto(`/w/${ws}/settings/server`);
   const admin = page.getByTestId('admin-settings');
