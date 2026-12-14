@@ -69,6 +69,7 @@ IDs sind UUIDs. Zeitpunkte sind ISO 8601 in UTC.
 | DELETE | `/api/pages/{id}` | in den Papierkorb |
 | GET | `/api/pages/{id}/comments` | Kommentare |
 | POST | `/api/pages/{id}/comments` | kommentieren (`body`, optional `blockId`, `threadId`) |
+| PUT | `/api/pages/{id}/tasks/{blockId}` | To-do abhaken (`checked`), ab Stufe interagieren |
 | GET | `/api/pages/{id}/history` | Versionen |
 
 ### Datenbanken

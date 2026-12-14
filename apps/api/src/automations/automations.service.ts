@@ -318,7 +318,8 @@ export class AutomationsService {
     rowId: string,
     propertyId: string,
   ): Promise<{ queued: boolean; status: RunResult['status'] | null }> {
-    const d = await this.access.requireData(user.id, databaseId, { level: 'edit' });
+    // 1.3.9: Knöpfe drücken ist Interagieren, nicht Bearbeiten
+    const d = await this.access.requireData(user.id, databaseId, { level: 'interact' });
     const prop = (await this.access.properties(d.data.db.id)).find((p) => p.id === propertyId);
     if (!prop || prop.type !== 'button') throw notFound('Button');
     const automationId = (prop.config as { automationId: string | null }).automationId;
@@ -341,7 +342,8 @@ export class AutomationsService {
     status: RunResult['status'] | null;
     createdRow: { id: string; databaseId: string } | null;
   }> {
-    const a = await this.requireAutomation(user, id, 'edit');
+    // 1.3.9: Knöpfe drücken ist Interagieren, nicht Bearbeiten
+    const a = await this.requireAutomation(user, id, 'interact');
     const t = triggerSchema.parse(a.trigger);
     if (t.type !== 'button' || t.propertyId)
       throw new AppError('bad_request', 'Diese Automatisierung ist kein Button');

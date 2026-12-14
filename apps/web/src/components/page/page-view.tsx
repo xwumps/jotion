@@ -1,6 +1,6 @@
 'use client';
 
-import type { PageDto } from '@jotion/shared';
+import { atLeastLevel, type PageDto } from '@jotion/shared';
 import { cn } from '@jotion/ui';
 import { FileText, ImageIcon, SmilePlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -59,8 +59,7 @@ function PageBody({ page }: { page: PageDto }) {
   // Phase 10: ansehen und kommentieren sind schreibgeschützt
   const editable = !page.deletedAt && !locked && page.canEdit;
   const comments = useCommentsUi();
-  const canComment =
-    !page.deletedAt && (page.level === 'full' || page.level === 'edit' || page.level === 'comment');
+  const canComment = !page.deletedAt && atLeastLevel(page.level, 'comment');
   const font = page.settings.font ?? 'default';
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const editorRef = useRef<PageEditorHandle>(null);

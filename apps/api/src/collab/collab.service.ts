@@ -178,6 +178,44 @@ export class CollabService implements OnApplicationBootstrap, OnModuleDestroy {
     }
   }
 
+  /**
+   * 1.3.9: Setzt den Haken eines To-dos (Block-ID) als normale Änderung des Nutzers, damit
+   * offene Editoren sie live übernehmen. Für die Stufe "interagieren", deren Editor
+   * schreibgeschützt bleibt. Liefert false, wenn es das To-do nicht gibt.
+   */
+  async setTaskChecked(
+    pageId: string,
+    blockId: string,
+    checked: boolean,
+    userId: string,
+  ): Promise<boolean> {
+    const conn = await this.hocuspocus.openDirectConnection(pageDocName(pageId), {
+      userId,
+      pageId,
+    } satisfies CollabContext);
+    let found = false;
+    try {
+      await conn.transact((doc) => {
+        const walker = doc
+          .getXmlFragment(DOC_FRAGMENT)
+          .createTreeWalker(
+            (n) =>
+              n instanceof Y.XmlElement &&
+              n.nodeName === 'taskItem' &&
+              n.getAttribute('id') === blockId,
+          );
+        const el = walker.next().value as Y.XmlElement | undefined;
+        if (!el) return;
+        found = true;
+        if (Boolean(el.getAttribute('checked')) !== checked)
+          el.setAttribute('checked', checked as unknown as string);
+      });
+    } finally {
+      await conn.disconnect();
+    }
+    return found;
+  }
+
   /** Serverseitige Änderung am Dokument einer Seite (z. B. Unterseiten-Block). Fehler werden nur protokolliert. */
   private async withDocument(pageId: string, fn: (doc: Document) => void): Promise<void> {
     try {

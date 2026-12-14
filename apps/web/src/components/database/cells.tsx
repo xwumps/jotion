@@ -4,6 +4,7 @@ import { optionStrong } from '@/lib/option-colors';
 import {
   DATE_FORMAT_MENU,
   DAY_REMINDERS,
+  canInteractWith,
   isReadonlyType,
   TIME_REMINDERS,
   type DateFormat,
@@ -57,7 +58,16 @@ export interface CellContext {
   members: MemberDto[];
   actions: DatabaseActions;
   editable: boolean;
+  /**
+   * 1.3.9: Stufe "interagieren" ohne Bearbeiten: Häkchen, Status und Auswahl (nur vorhandene
+   * Optionen) setzen und Knöpfe drücken.
+   */
+  interactive?: boolean;
 }
+
+/** Darf der Wert dieses Property geändert werden (bearbeiten oder interagieren)? */
+export const canChangeValue = (ctx: CellContext, type: string) =>
+  ctx.editable || (Boolean(ctx.interactive) && canInteractWith(type));
 
 const memberName = (members: MemberDto[], id: string) =>
   members.find((m) => m.userId === id)?.name ?? '?';
@@ -332,7 +342,7 @@ export function ValueEditor({
       triggerRef.current?.focus();
     }
   }, [editing]);
-  const readonly = !ctx.editable || isReadonlyType(prop.type);
+  const readonly = !canChangeValue(ctx, prop.type) || isReadonlyType(prop.type);
   const save = (value: unknown) =>
     prop.type === 'title'
       ? ctx.actions.updateRow.mutate({ rowId: row.id, title: String(value ?? '') })
@@ -357,7 +367,11 @@ export function ValueEditor({
   if (prop.type === 'button')
     return (
       <div className={base}>
-        <ButtonCell prop={prop} row={row} actions={ctx.editable ? ctx.actions : undefined} />
+        <ButtonCell
+          prop={prop}
+          row={row}
+          actions={ctx.editable || ctx.interactive ? ctx.actions : undefined}
+        />
       </div>
     );
   if (prop.type === 'checkbox') {
@@ -610,9 +624,11 @@ function SelectEditor({
       onClose();
     }
   };
+  // Neue Optionen und Optionsmenü nur mit "bearbeiten"
+  const canCreate = ctx.editable && prop.type !== 'status';
   const create = () => {
     const name = q.trim();
-    if (!name || prop.type === 'status') return;
+    if (!name || !canCreate) return;
     const colors = [
       'gray',
       'brown',
@@ -673,17 +689,17 @@ function SelectEditor({
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
-              if (filtered[0] && (exact || prop.type === 'status')) toggle(filtered[0].id);
+              if (filtered[0] && (exact || !canCreate)) toggle(filtered[0].id);
               else if (!exact) create();
             }
           }}
-          placeholder={prop.type === 'status' ? t('searchOption') : t('searchOrCreate')}
+          placeholder={canCreate ? t('searchOrCreate') : t('searchOption')}
           className="min-w-[80px] flex-1 bg-transparent text-[14px] outline-none"
           data-testid="option-search"
         />
       </div>
       <div className="max-h-[260px] overflow-y-auto p-1">
-        {prop.type !== 'status' && filtered.length > 0 && (
+        {canCreate && filtered.length > 0 && (
           <div className="px-2 pb-1 pt-1.5 text-[12px] font-medium text-fg-subtle">
             {t('selectOrCreate')}
           </div>
@@ -707,18 +723,20 @@ function SelectEditor({
                   <OptionChip name={o.name} color={o.color} dot={prop.type === 'status'} />
                   {selected.includes(o.id) && <Check className="ml-auto size-4 text-fg-muted" />}
                 </button>
-                <OptionMenu
-                  option={o}
-                  onChange={(patch) => editOption(o.id, patch)}
-                  onDelete={() => deleteOption(o.id)}
-                  canDelete={!(prop.type === 'status' && options.length <= 1)}
-                  className="opacity-0 focus-visible:opacity-100 group-hover/opt:opacity-100 data-[state=open]:opacity-100 touch:opacity-100"
-                />
+                {ctx.editable && (
+                  <OptionMenu
+                    option={o}
+                    onChange={(patch) => editOption(o.id, patch)}
+                    onDelete={() => deleteOption(o.id)}
+                    canDelete={!(prop.type === 'status' && options.length <= 1)}
+                    className="opacity-0 focus-visible:opacity-100 group-hover/opt:opacity-100 data-[state=open]:opacity-100 touch:opacity-100"
+                  />
+                )}
               </div>
             ))}
           </div>
         ))}
-        {q.trim() && !exact && prop.type !== 'status' && (
+        {q.trim() && !exact && canCreate && (
           <button
             type="button"
             onClick={create}

@@ -304,3 +304,44 @@ test('Bearbeiten-Link: Gast gibt einen Namen an und bearbeitet live mit', async 
   await expect(owner.getByTestId('editor')).toContainText('Milch vom Gast', { timeout: 15_000 });
   await anon.close();
 });
+
+test('Freigabe "interagieren": Mitglied hakt To-dos und Datenbank-Häkchen ab, schreibt aber nicht', async () => {
+  const page = await api(owner, 'POST', `/workspaces/${ws}/pages`, {
+    title: `Putzplan ${RUN}`,
+    scope: 'TEAM',
+  });
+  await owner.goto(`/w/${ws}/p/${page.id}`);
+  await owner.getByTestId('editor').click();
+  await owner.keyboard.type('[ ] Bad putzen');
+  await expect(owner.getByTestId('editor')).toContainText('Bad putzen');
+  const ownerTodo = owner.locator('li[data-checked]').first();
+  await expect(ownerTodo).toHaveAttribute('data-checked', 'false');
+  const db = await api(owner, 'POST', `/workspaces/${ws}/databases`, {
+    title: `Dienste ${RUN}`,
+    parentId: page.id,
+  });
+  const done = await api(owner, 'POST', `/databases/${db.id}/properties`, {
+    name: 'Erledigt',
+    type: 'checkbox',
+  });
+  await api(owner, 'POST', `/databases/${db.id}/rows`, { title: 'Küche' });
+  await api(owner, 'PUT', `/pages/${page.id}/permissions`, { userId: memberId, level: 'interact' });
+
+  await member.goto(`/w/${ws}/p/${page.id}`);
+  const editor = member.getByTestId('editor');
+  await expect(editor).toContainText('Bad putzen');
+  await expect(editor).toHaveAttribute('contenteditable', 'false');
+  await member.locator('li[data-checked] input[type="checkbox"]').first().click();
+  await expect(ownerTodo).toHaveAttribute('data-checked', 'true', { timeout: 15_000 });
+  await expect(member.locator('li[data-checked]').first()).toHaveAttribute('data-checked', 'true');
+
+  // Datenbank darunter: Häkchen setzen geht, Titel bleibt schreibgeschützt
+  await member.goto(`/w/${ws}/p/${db.id}`);
+  const box = member.getByTestId('cell-checkbox').first();
+  await expect(box).toBeEnabled();
+  await box.click();
+  await expect(box).toHaveAttribute('aria-checked', 'true');
+  const rows = await api(owner, 'POST', `/databases/${db.id}/query`, {});
+  expect(rows.rows[0].values[done.id]).toBe(true);
+  await expect(member.getByTestId('add-row')).toHaveCount(0);
+});

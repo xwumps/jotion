@@ -1327,6 +1327,8 @@ export interface DatabaseDto {
   properties: PropertyDto[];
   views: ViewDto[];
   canEdit: boolean;
+  /** 1.3.9: Häkchen, Status, Auswahl setzen und Knöpfe drücken (ab "interagieren") */
+  canInteract: boolean;
   /** Gesperrt: Properties und Ansichten unveränderlich, Zeilen weiter bearbeitbar */
   locked: boolean;
   deleted: boolean;

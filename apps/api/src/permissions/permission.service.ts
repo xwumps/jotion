@@ -130,7 +130,9 @@ export class PermissionService {
       throw forbidden(
         opts.level === 'comment'
           ? 'Keine Berechtigung zum Kommentieren'
-          : 'Keine Berechtigung zum Bearbeiten',
+          : opts.level === 'interact'
+            ? 'Keine Berechtigung zum Interagieren'
+            : 'Keine Berechtigung zum Bearbeiten',
       );
     return { page, role, level };
   }

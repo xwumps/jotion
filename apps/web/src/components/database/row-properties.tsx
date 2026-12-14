@@ -109,6 +109,7 @@ function RowPropertiesInner({
     members: members.data ?? [],
     actions,
     editable: editable && db.canEdit,
+    interactive: db.canInteract,
   };
   const values = row.data.values;
   const isHidden = (p: PropertyDto) =>

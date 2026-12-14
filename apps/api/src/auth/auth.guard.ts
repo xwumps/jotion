@@ -23,6 +23,7 @@ const GUEST_ALLOWED = [
   new RegExp(`^(GET|PATCH) /api/pages/${ID}$`),
   new RegExp(`^GET /api/pages/${ID}/(content|children|backlinks|summary|synced|history(/${ID})?)$`),
   new RegExp(`^[A-Z]+ /api/pages/${ID}/comments$`),
+  new RegExp(`^PUT /api/pages/${ID}/tasks/[\\w-]{1,100}$`),
   new RegExp(`^[A-Z]+ /api/comments/${ID}(/resolved)?$`),
   new RegExp(`^[A-Z]+ /api/databases/${ID}(/.*)?$`),
   new RegExp(`^GET /api/files/${ID}$`),

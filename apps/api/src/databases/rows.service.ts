@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma, type Page } from '@jotion/db';
 import {
+  atLeastLevel,
   calculationsFor,
+  canInteractWith,
   chartConfigSchema,
   isReadonlyType,
   keyBetween,
@@ -50,7 +52,7 @@ import {
 } from '@jotion/query';
 import type { z } from 'zod';
 import { CollabService } from '../collab/collab.service';
-import { AppError, notFound } from '../common/errors';
+import { AppError, forbidden, notFound } from '../common/errors';
 import type { AuthUser } from '../common/request-context';
 import { RowEventsBus, type ChangeContext } from '../common/row-events';
 import { PageCopier } from '../templates/page-copier';
@@ -504,9 +506,23 @@ export class RowsService {
     input: z.output<typeof updateRowSchema>,
     ctx: ChangeContext = {},
   ): Promise<RowDto> {
-    const a = await this.access.requireData(user.id, databaseId, { level: 'edit' });
-    const row = await this.requireRow(user, a.data.db.id, rowId, { allowTemplate: true });
+    const a = await this.access.requireData(user.id, databaseId, { level: 'interact' });
+    const interactOnly = !atLeastLevel(a.dataLevel, 'edit');
+    const row = await this.requireRow(user, a.data.db.id, rowId, {
+      allowTemplate: !interactOnly,
+    });
     const props = await this.access.properties(a.data.db.id);
+    // 1.3.9: "interagieren" darf nur Häkchen, Status und Auswahl setzen (vorhandene Optionen
+    // prüft validateValues), aber keinen Titel und keine anderen Werte
+    if (interactOnly) {
+      const blocked =
+        input.title !== undefined ||
+        Object.keys(input.values).some((pid) => {
+          const p = props.find((x) => x.id === pid);
+          return !p || !canInteractWith(p.type);
+        });
+      if (blocked) throw forbidden('Keine Berechtigung zum Bearbeiten');
+    }
     const values = await this.validateValues(a.data.page.workspaceId, props, input.values);
     const title = input.title !== undefined ? input.title.replace(/\s+/g, ' ').trim() : undefined;
     let extra: Record<string, string[]> = {};
