@@ -5,7 +5,7 @@ import { cn } from '@jotion/ui';
 import { FileText, ImageIcon, SmilePlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { usePage, usePageActions } from '@/lib/hooks';
 import { PageEditor, type PageEditorHandle } from '../editor/page-editor';
 import { SaveStatusProvider } from '../editor/save-status';
@@ -20,14 +20,13 @@ import { TitleEditor } from './title-editor';
 import { DatabaseView } from '../database/database-view';
 import { RowEmptyHint, RowProperties } from '../database/row-properties';
 import { Backlinks } from './backlinks';
+import { useDocumentTitle } from '@/lib/use-document-title';
 
 export function PageView({ pageId }: { pageId: string }) {
   const t = useTranslations('page');
   const query = usePage(pageId);
 
-  useEffect(() => {
-    if (query.data) document.title = `${query.data.title || t('untitledTitle')} | Jotion`;
-  }, [query.data, t]);
+  useDocumentTitle(query.data ? `${query.data.title || t('untitledTitle')} | Jotion` : null);
 
   if (query.isError) {
     return (
