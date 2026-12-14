@@ -87,6 +87,7 @@ export function ShareLanding({ token, info }: { token: string; info: ShareLinkIn
       </p>
       {needsName ? (
         <form
+          method="post"
           className="mt-4 flex flex-col gap-3"
           onSubmit={(e) => {
             e.preventDefault();
