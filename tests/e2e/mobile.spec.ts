@@ -219,6 +219,7 @@ test('Handy: Suchfeld im Icon-Menü öffnet die Tastatur erst beim Antippen', as
       return !!a && (a.tagName === 'INPUT' || a.isContentEditable);
     }),
   ).toBe(false);
+});
 
 test('Handy: Drei-Punkte-Menü auch bei „Kürzlich verwendet“', async ({ page }) => {
   await login(page);
