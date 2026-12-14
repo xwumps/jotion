@@ -35,7 +35,7 @@ export function SignupForm({ code }: { code?: string } = {}) {
             name: f.get('name'),
             email: f.get('email'),
             password: f.get('password'),
-            ...(code ? { code } : {}),
+            ...(code ? { code, workspaceName: f.get('workspaceName') } : {}),
           });
           // 1.3.6: über einen Einladungslink sofort angemeldet
           if (!res.pending) {
@@ -67,6 +67,17 @@ export function SignupForm({ code }: { code?: string } = {}) {
         required
         hint={t('passwordHint', { min: PASSWORD_MIN_LENGTH })}
       />
+      {/* 1.3.9: Einladungslink: eigener Workspace, dessen Namen man gleich selbst wählt */}
+      {code && (
+        <Field
+          label={t('workspaceName')}
+          name="workspaceName"
+          placeholder={t('workspaceNamePlaceholder')}
+          required
+          maxLength={100}
+          data-testid="signup-workspace-name"
+        />
+      )}
       <FormError>{error}</FormError>
       <button type="submit" className={submitClass} disabled={busy}>
         {t('signupSubmit')}

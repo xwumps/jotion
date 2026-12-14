@@ -47,7 +47,7 @@
     "signupPending": "Fast geschafft. Ein Admin muss dein Konto noch freischalten. Danach kannst du dich mit deiner E-Mail und deinem Passwort anmelden.",
     "signupClosed": "Auf dieser Jotion-Instanz kann man sich gerade nicht selbst registrieren. Bitte lass dir einen Einladungslink geben.",
     "haveAccount": "Schon ein Konto?",
-    "serverInviteIntro": "Du wurdest zu dieser Jotion-Instanz eingeladen. Nach der Registrierung bist du direkt angemeldet und hast einen eigenen Workspace.",
+    "serverInviteIntro": "Du wurdest zu dieser Jotion-Instanz eingeladen. Nach der Registrierung bist du direkt angemeldet und hast einen eigenen Workspace. Gib ihm unten einen Namen.",
     "serverInviteInvalid": "Dieser Einladungslink ist ungültig, abgelaufen oder schon benutzt. Frag beim Admin nach einem neuen.",
     "accountDeleted": "Dein Konto wurde gelöscht."
   },

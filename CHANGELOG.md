@@ -28,6 +28,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Gesperrte Seiten und Datenbanken lassen sich nicht in den Papierkorb verschieben, ebenso Seiten, unter
   denen etwas Gesperrtes liegt. Zeilen einer gesperrten Datenbank bleiben löschbar.
 
+### Verbessert
+
+- Wer sich über einen Einladungslink für den Server registriert, gibt dem eigenen Workspace gleich
+  einen Namen, statt "Workspace von …" zu bekommen.
+
 ## [1.3.8] - 2026-12-14
 
 ### Neu

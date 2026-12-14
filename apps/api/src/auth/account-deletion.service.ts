@@ -14,11 +14,13 @@ export async function createPersonalWorkspace(
   tx: Prisma.TransactionClient,
   user: { id: string; name: string; locale: string | null },
   defaultLocale: string,
+  name?: string,
 ): Promise<string> {
   const locale = user.locale ?? defaultLocale;
   const ws = await tx.workspace.create({
     data: {
-      name: locale === 'en' ? `${user.name}'s workspace` : `Workspace von ${user.name}`,
+      // 1.3.9: selbst gewählter Name (Einladungslink), sonst „Workspace von …“
+      name: name || (locale === 'en' ? `${user.name}'s workspace` : `Workspace von ${user.name}`),
       members: { create: { userId: user.id, role: 'OWNER' } },
     },
   });

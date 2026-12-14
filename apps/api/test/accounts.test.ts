@@ -43,11 +43,14 @@ describe('Server-Einladungslinks', () => {
       email: 'alex@test.local',
       password: PASSWORD,
       code,
+      workspaceName: '  Urlaub 2027  ',
     });
     expect(res.status).toBe(202);
     expect(res.body).toEqual({ pending: false });
     const me = (await c.get('/api/auth/me')).body;
     expect(me.workspaces).toHaveLength(1);
+    // 1.3.9: selbst gewählter Name statt „Workspace von Alex“
+    expect(me.workspaces[0].name).toBe('Urlaub 2027');
     expect(me.workspaces[0].id).not.toBe(ws);
     expect(me.workspaces[0].role).toBe('OWNER');
 
@@ -75,6 +78,28 @@ describe('Server-Einladungslinks', () => {
       code: codeOf(inv.body.url),
     });
     expect(res.status).toBe(400);
+  });
+
+  it('ohne Workspace-Namen: „Workspace von …“, zu langer Name wird abgelehnt', async () => {
+    const inv = await admin.post('/api/admin/invites', { maxUses: 5 });
+    const code = codeOf(inv.body.url);
+    const long = await new Client(app).post('/api/auth/signup', {
+      name: 'Lang',
+      email: 'lang@test.local',
+      password: PASSWORD,
+      code,
+      workspaceName: 'x'.repeat(101),
+    });
+    expect(long.status).toBe(422);
+    const c = new Client(app);
+    const res = await c.post('/api/auth/signup', {
+      name: 'Kim',
+      email: 'kim@test.local',
+      password: PASSWORD,
+      code,
+    });
+    expect(res.status).toBe(202);
+    expect((await c.get('/api/auth/me')).body.workspaces[0].name).toBe('Workspace von Kim');
   });
 });
 

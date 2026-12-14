@@ -26,7 +26,7 @@ Unter **Registrierung** legt ein Admin fest, ob sich neue Personen selbst ein Ko
 
 ### Einladungslinks für den Server
 
-Unter **Einladungslink für den Server** erstellt ein Admin einen Link mit optionaler Notiz (z. B. für wen), Anzahl der Nutzungen (1 bis 50) und Gültigkeit (1 bis 30 Tage). Wer sich darüber registriert, ist sofort freigeschaltet und bekommt einen eigenen Workspace, tritt aber keinem anderen Workspace bei. Das funktioniert auch, wenn die Registrierung aus ist. Aktive Links stehen darunter und lassen sich widerrufen.
+Unter **Einladungslink für den Server** erstellt ein Admin einen Link mit optionaler Notiz (z. B. für wen), Anzahl der Nutzungen (1 bis 50) und Gültigkeit (1 bis 30 Tage). Wer sich darüber registriert, ist sofort freigeschaltet und bekommt einen eigenen Workspace, dessen Namen sie bei der Registrierung selbst wählt. Sie tritt keinem anderen Workspace bei. Das funktioniert auch, wenn die Registrierung aus ist. Aktive Links stehen darunter und lassen sich widerrufen.
 
 Ein Einladungslink eines Workspace (Einstellungen → Mitglieder) ist davon getrennt: Er nimmt die Person direkt in diesen Workspace auf.
 

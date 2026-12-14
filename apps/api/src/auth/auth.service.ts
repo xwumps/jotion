@@ -136,7 +136,12 @@ export class AuthService {
         const user = await tx.user.create({
           data: { email: input.email, name: input.name, passwordHash, approvedAt: new Date() },
         });
-        await createPersonalWorkspace(tx, user, this.env.JOTION_DEFAULT_LOCALE);
+        await createPersonalWorkspace(
+          tx,
+          user,
+          this.env.JOTION_DEFAULT_LOCALE,
+          input.workspaceName,
+        );
         return user.id;
       });
       return this.sessions.create(userId, meta);

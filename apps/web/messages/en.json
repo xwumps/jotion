@@ -47,7 +47,7 @@
     "signupPending": "Almost done. An admin still has to approve your account. Afterwards you can sign in with your email and password.",
     "signupClosed": "Sign-up is currently closed on this Jotion instance. Please ask for an invitation link.",
     "haveAccount": "Already have an account?",
-    "serverInviteIntro": "You have been invited to this Jotion instance. After signing up you are logged in right away and have your own workspace.",
+    "serverInviteIntro": "You have been invited to this Jotion instance. After signing up you are logged in right away and have your own workspace. Give it a name below.",
     "serverInviteInvalid": "This invite link is invalid, expired or already used. Ask the admin for a new one.",
     "accountDeleted": "Your account has been deleted."
   },

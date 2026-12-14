@@ -63,6 +63,8 @@ export const signupSchema = z.object({
   password,
   /** 1.3.6: Server-Einladungslink eines Admins: sofort freigeschaltet, auch bei geschlossener Registrierung */
   code: z.string().min(20).max(200).optional(),
+  /** 1.3.9: Name des eigenen Workspace bei Registrierung über einen Server-Einladungslink */
+  workspaceName: z.string().trim().min(1).max(100).optional(),
 });
 export type SignupInput = z.input<typeof signupSchema>;
 

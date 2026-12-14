@@ -54,9 +54,11 @@ async function signupWith(p: Page, path: string, user: typeof GUEST) {
   await p.getByLabel('Name', { exact: true }).fill(user.name);
   await p.getByLabel('E-Mail').fill(user.email);
   await p.getByLabel('Passwort').fill(user.password);
+  // 1.3.9: Name des eigenen Workspace wird bei der Registrierung abgefragt
+  await p.getByTestId('signup-workspace-name').fill(`Urlaub ${user.name}`);
   await p.getByRole('button', { name: 'Konto erstellen' }).click();
   await p.waitForURL(/\/w\/[0-9a-f-]+$/);
-  await expect(p.getByTestId('workspace-switcher')).toContainText(`Workspace von ${user.name}`);
+  await expect(p.getByTestId('workspace-switcher')).toContainText(`Urlaub ${user.name}`);
 }
 
 test('Einladungslink: sofort freigeschaltet, eigener Workspace, Link danach verbraucht', async ({
