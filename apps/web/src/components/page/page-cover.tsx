@@ -13,7 +13,7 @@ const btn =
 
 /**
  * 1.3.6: Cover einer Seite mit Leiste wie in Notion: Ändern, Neu positionieren (nur Bilder,
- * durch Ziehen), Herunterladen.
+ * durch Ziehen), Herunterladen. Stockbilder zeigen ihre Herkunft.
  */
 export function PageCoverView({
   cover,
@@ -97,10 +97,23 @@ export function PageCoverView({
           {t('cover.dragHint')}
         </span>
       )}
+      {cover.type === 'file' && cover.credit && !repositioning && (
+        <a
+          href={cover.credit.url}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          // Immer sichtbar (Namensnennung bei CC BY), aber klein und zurückhaltend
+          className="absolute left-1.5 top-1.5 z-20 max-w-[40%] truncate rounded-sm bg-black/25 px-1 text-[9px] leading-[14px] text-white/70 hover:text-white"
+          data-testid="cover-credit"
+        >
+          {[cover.credit.author, cover.credit.license].filter(Boolean).join(' · ') ||
+            t('cover.source')}
+        </a>
+      )}
       {editable && (
         <div
           className={cn(
-            // Oben rechts: unten ragt der Seitenkopf mit Icon in das Cover hinein
+            // Oben rechts wie die Herkunft oben links: unten ragt der Seitenkopf mit Icon hinein
             'absolute right-2 top-2 z-20 flex overflow-hidden rounded-md bg-bg-elevated/95 shadow-sm transition-opacity',
             hover || repositioning
               ? 'opacity-100'

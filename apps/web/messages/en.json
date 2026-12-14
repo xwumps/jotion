@@ -222,13 +222,14 @@
       "defaultQuery": "nature",
       "noImages": "No images found",
       "more": "Load more",
-      "openverse": "Openly licensed images via Openverse. The chosen image is stored on your server.",
+      "openverse": "Openly licensed images via Openverse. The chosen image is stored on your server, its source is shown on the cover.",
       "change": "Change",
       "reposition": "Reposition",
       "download": "Download",
       "savePosition": "Save position",
       "cancel": "Cancel",
-      "dragHint": "Drag to reposition"
+      "dragHint": "Drag to reposition",
+      "source": "Source"
     }
   },
   "home": {

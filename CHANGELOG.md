@@ -19,8 +19,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Datenbanken: Das Filter-Icon klappt bei aktiven Filtern die Filterleiste ein und aus. Die Filter
   bleiben dabei aktiv, das Icon bleibt blau. Der volle Filtereditor mit Gruppen liegt unter
   „+ Filter“ → „Erweiterter Filter“.
-- Cover: Autor und Lizenz werden auf dem Cover nicht mehr angezeigt. Die Knöpfe Ändern,
-  Positionieren und Herunterladen stehen oben rechts.
+- Cover: Autor und Lizenz stehen jetzt klein und unauffällig oben links, die Knöpfe Ändern,
+  Positionieren und Herunterladen oben rechts.
 
 ### Behoben
 
