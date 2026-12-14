@@ -36,6 +36,7 @@ import { isMod } from '@/lib/keys';
 import { usePageCommands } from '@/lib/page-commands';
 import { useLongPress } from '@/lib/touch';
 import { applySection, useSectionPref } from '@/lib/section-prefs';
+import { openNewPage } from '@/lib/new-page-store';
 import { useExpanded } from '@/lib/use-expanded';
 import { PageIcon } from '../page/page-icon';
 import { IconButton } from '../ui/icon-button';
@@ -246,14 +247,15 @@ export function TreeSection({
       <div ref={setNodeRef} className={cn('mx-1 h-3 rounded', isTarget && 'bg-accent/15')}>
         {nodes.length === 0 && !isTarget && <span className="sr-only">{t('emptyTree')}</span>}
       </div>
-      {nodes.length === 0 && (
+      {!folded && (
         <button
           type="button"
           onClick={onAdd}
           className="-mt-3 flex h-[30px] w-full items-center gap-2 rounded-md px-2 text-[14px] text-fg-subtle hover:bg-hover"
+          data-testid="section-add-new"
         >
           <Plus className="size-4" />
-          {t('addPage')}
+          {t('addNew')}
         </button>
       )}
     </div>
@@ -281,7 +283,7 @@ function TreeItem({ node, depth }: { node: PageTreeNodeDto; depth: number }) {
   const t = useTranslations('sidebar');
   const tc = useTranslations('common');
   const { ws, activePageId, expanded, toggle, dragId, target, register, nodeOf } = useTree();
-  const { create, update, move } = usePageActions(ws);
+  const { update, move } = usePageActions(ws);
   const cmd = usePageCommands(ws);
   const router = useRouter();
   const open = expanded.has(node.id);
@@ -476,7 +478,7 @@ function TreeItem({ node, depth }: { node: PageTreeNodeDto; depth: number }) {
             aria-label={t('addSubpage')}
             onClick={() => {
               toggle(node.id, true);
-              create.mutate({ parentId: node.id });
+              openNewPage({ parentId: node.id, parentTitle: node.title });
             }}
           >
             <Plus />

@@ -58,7 +58,7 @@
     "settings": "Settings",
     "favorites": "Favorites",
     "private": "Private",
-    "team": "Team",
+    "team": "Shared",
     "trash": "Trash",
     "emptyTree": "No pages yet",
     "comingSoon": "Coming in a later phase",
@@ -117,7 +117,8 @@
       "close": "Close"
     },
     "rename": "Rename",
-    "openInNewTab": "Open in new tab"
+    "openInNewTab": "Open in new tab",
+    "addNew": "Add new"
   },
   "trash": {
     "title": "Trash",
@@ -320,7 +321,7 @@
     "pushDenied": "Notifications are blocked in the browser. Allow them in the site settings and reload the page.",
     "pushIos": "On iPhone and iPad, push only works when Jotion is added to the Home Screen (Share › Add to Home Screen, iOS 16.4 or later). Open Jotion from there and turn push on here.",
     "pushUnsupported": "This browser does not support push notifications. Reminders appear in the inbox.",
-    "deleteAccountHint": "Deletes your account on this server. Private pages are deleted, pages in team spaces stay for the others.",
+    "deleteAccountHint": "Deletes your account on this server. Private pages are deleted, pages in the Shared section stay for the others.",
     "deleteAccount": "Delete account",
     "deleteAccountTitle": "Delete your account for good?",
     "deleteAccountWarning": "You will be logged out and cannot log in again. Your private pages go to the trash and are deleted for good after 30 days. Workspaces where you are the only owner pass to another member; without other members they are deleted.",
@@ -713,7 +714,7 @@
     "scopes": {
       "all": "All sections",
       "private": "Private",
-      "team": "Team"
+      "team": "Shared"
     },
     "edited": "Edited",
     "editedRange": {
@@ -1682,9 +1683,9 @@
     },
     "createIn": "Create in",
     "private": "Private",
-    "team": "Team",
+    "team": "Shared",
     "untitled": "Untitled",
-    "ownTeam": "Custom template (team)",
+    "ownTeam": "Custom template (shared)",
     "ownPrivate": "Custom template (private)",
     "noCustom": "No custom templates yet. Choose “As template” in a page menu.",
     "asTemplate": "As template",
@@ -1928,7 +1929,7 @@
     "choose": "Choose a file or drop it here",
     "formats": "Markdown (.md), CSV (.csv) or ZIP (Notion export, Markdown folder)",
     "scope": "Place under",
-    "team": "Team",
+    "team": "Shared",
     "private": "Private",
     "notionHint": "Notion: Settings → Export → Markdown & CSV, including subpages. Upload the ZIP file here.",
     "run": "Import",
@@ -2014,7 +2015,7 @@
     "revoke": "Revoke",
     "deleteUser": "Delete",
     "deleteUserTitle": "Delete account?",
-    "deleteUserText": "{name} ({email}) will be logged out and cannot log in again. Private pages are deleted, content in team spaces stays. This cannot be undone.",
+    "deleteUserText": "{name} ({email}) will be logged out and cannot log in again. Private pages are deleted, content in the Shared section stays. This cannot be undone.",
     "userDeleted": "Account deleted",
     "rejectTitle": "Reject sign-up?",
     "makeAdminTitle": "Make admin?",
@@ -2043,7 +2044,7 @@
     "close": "Close",
     "addTo": "Add to",
     "private": "Private",
-    "team": "Team",
+    "team": "Shared",
     "search": "Search",
     "blankPage": "Blank page",
     "blankDatabase": "Blank database",
@@ -2051,7 +2052,8 @@
     "templates": "Templates",
     "untitled": "Untitled",
     "enterHint": "Press Enter to create the page “{title}”",
-    "showAll": "Show all {count}"
+    "showAll": "Show all {count}",
+    "untitledParent": "Untitled"
   },
   "colorPicker": {
     "area": "Saturation and brightness",

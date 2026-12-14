@@ -26,7 +26,7 @@ Owner löschen einen Workspace unter **Einstellungen → Workspace → Gefahrenb
 
 - Stufen gelten für einzelne Mitglieder oder für "Alle Mitglieder des Workspace".
 - Unterseiten erben die Stufe, solange auf ihnen nichts anderes eingestellt ist. Die nächstgelegene Angabe gewinnt.
-- Team-Seiten sind ohne Angabe für alle Mitglieder voll nutzbar, private Seiten nur für ihren Owner. Private Seiten lassen sich gezielt mit einzelnen Personen teilen. Sie erscheinen dort unter "Mit mir geteilt".
+- Seiten unter Geteilt sind ohne Angabe für alle Mitglieder voll nutzbar, private Seiten nur für ihren Owner. Private Seiten lassen sich gezielt mit einzelnen Personen teilen. Sie erscheinen dort unter "Mit mir geteilt".
 - Zeilen einer Datenbank erben die Rechte der Datenbank.
 - Was jemand nicht sehen darf, taucht auch nicht in Suche, Erwähnungen, Brotkrumen oder Relationen auf.
 

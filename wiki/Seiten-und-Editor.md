@@ -2,9 +2,9 @@
 
 ## Seiten anlegen und ordnen
 
-- **Neue Seite**: in der Seitenleiste bei "Privat" oder "Team" auf "+", oder im Editor über `/seite` als Unterseite.
+- **Neue Seite**: unten in der Seitenleiste auf den Stift, bei "Privat" oder "Geteilt" auf "+" bzw. "Neu hinzufügen", an einer Seite auf "+" (legt darunter an), oder im Editor über `/seite` als Unterseite. Es öffnet sich der Dialog "Neue Seite" mit leerer Seite, Datenbank, bestehenden Datenquellen und Vorlagen.
 - **Ordnen**: Seiten in der Seitenleiste per Ziehen davor, dahinter oder hinein schieben.
-- **Privat oder Team**: Private Seiten sieht nur ihr Owner (außer sie werden geteilt, siehe [Zusammenarbeit](Zusammenarbeit)), Team-Seiten alle Mitglieder des Workspace.
+- **Privat oder Geteilt**: Private Seiten sieht nur ihr Owner (außer sie werden geteilt, siehe [Zusammenarbeit](Zusammenarbeit)), Seiten unter Geteilt alle Mitglieder des Workspace.
 - **Aussehen**: Icon (Emoji oder eigenes Bild), Titelbild (Verläufe oder Upload), Schriftart, kleine Schrift, volle Breite.
 - **Sperren**: Seitenoptionen (`…` oben rechts) → Sperren schützt vor versehentlichem Bearbeiten.
 - **Favoriten** und **Kürzlich verwendet** stehen in der Seitenleiste, der **Papierkorb** (mit dem Reiter **Archiv**) im Profil-Menü (Profil-Knopf oben links). Mit **Strg \\** blendest du die Seitenleiste aus und ein. Gelöschte Seiten samt Unterseiten lassen sich 30 Tage lang wiederherstellen.
@@ -41,7 +41,7 @@ Text aus Google Docs, Word und Markdown behält Überschriften, Listen (auch ver
 
 ## Suchen
 
-Strg+K öffnet die Schnellsuche über Titel und Inhalte aller Seiten, die du sehen darfst. Treffer zeigen einen Ausschnitt, ein Klick springt zum Block. Filter: nur Titel, von mir erstellt, privat oder Team, Bearbeitungszeitraum, Sortierung.
+Strg+K öffnet die Schnellsuche über Titel und Inhalte aller Seiten, die du sehen darfst. Treffer zeigen einen Ausschnitt, ein Klick springt zum Block. Filter: nur Titel, von mir erstellt, privat oder geteilt, Bearbeitungszeitraum, Sortierung.
 
 ## Gemeinsam bearbeiten und offline
 

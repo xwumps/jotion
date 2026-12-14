@@ -29,6 +29,7 @@ import { apiGet, apiPost, errorMessage } from '@/lib/api-client';
 import { pageHref } from '@/lib/format';
 import { invalidateTree } from '@/lib/hooks';
 import { matches } from '@/lib/icon-data';
+import { closeNewPage, useNewPage } from '@/lib/new-page-store';
 import { OptionChip } from '../database/cells';
 import { PageIcon } from '../page/page-icon';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../ui/menu';
@@ -60,15 +61,13 @@ function readScope(): PageScope {
 }
 
 /** Dialog „Neue Seite“: leere Seite oder Datenbank, bestehende Datenquelle oder Vorlage. */
-export function NewPageDialog({
-  ws,
-  open,
-  onOpenChange,
-}: {
-  ws: string;
-  open: boolean;
-  onOpenChange: (o: boolean) => void;
-}) {
+export function NewPageDialog({ ws }: { ws: string }) {
+  const state = useNewPage();
+  const open = state.open;
+  const parentId = state.open ? state.parentId : undefined;
+  const parentTitle = state.open ? state.parentTitle : undefined;
+  const presetScope = state.open ? state.scope : undefined;
+  const onOpenChange = (o: boolean) => !o && closeNewPage();
   const t = useTranslations('newPage');
   const router = useRouter();
   const qc = useQueryClient();
@@ -79,10 +78,10 @@ export function NewPageDialog({
 
   useEffect(() => {
     if (!open) return;
-    setScope(readScope());
+    setScope(presetScope ?? readScope());
     setQuery('');
     setAllSources(false);
-  }, [open]);
+  }, [open, presetScope]);
 
   const sources = useQuery({
     queryKey: ['new-page-sources', ws],
@@ -107,15 +106,17 @@ export function NewPageDialog({
   const run = useMutation({
     mutationFn: async (c: Choice): Promise<string> => {
       const title = c.kind === 'page' ? query.trim() || undefined : undefined;
+      // Unter einer Seite erbt die neue Seite deren Bereich, sonst der gewählte Bereich
+      const place = parentId ? { parentId } : { scope };
       switch (c.kind) {
         case 'page':
-          return (await apiPost<{ id: string }>(`/workspaces/${ws}/pages`, { scope, title })).id;
+          return (await apiPost<{ id: string }>(`/workspaces/${ws}/pages`, { ...place, title })).id;
         case 'database':
-          return (await apiPost<{ id: string }>(`/workspaces/${ws}/databases`, { scope })).id;
+          return (await apiPost<{ id: string }>(`/workspaces/${ws}/databases`, place)).id;
         case 'source':
           return (
             await apiPost<{ id: string }>(`/workspaces/${ws}/databases`, {
-              scope,
+              ...place,
               sourceDatabaseId: c.db.id,
               title: c.db.title,
             })
@@ -124,7 +125,7 @@ export function NewPageDialog({
           return (
             await apiPost<{ id: string }>(`/workspaces/${ws}/templates/use`, {
               templateId: c.tpl.id,
-              scope,
+              ...place,
             })
           ).id;
       }
@@ -182,27 +183,37 @@ export function NewPageDialog({
               <X className="size-4" />
             </D.Close>
             <span className="text-[15px] text-fg-muted">{t('addTo')}</span>
-            <Menu>
-              <MenuTrigger asChild>
-                <button
-                  type="button"
-                  className="-ml-1 flex h-8 items-center gap-1.5 rounded-md px-2 text-[15px] font-medium hover:bg-hover"
-                  data-testid="new-page-scope"
-                >
-                  {scope === 'TEAM' ? <Users className="size-4" /> : <Lock className="size-4" />}
-                  {t(scope === 'TEAM' ? 'team' : 'private')}
-                  <ChevronDown className="size-3.5 text-fg-muted" />
-                </button>
-              </MenuTrigger>
-              <MenuContent align="start" className="w-[200px]">
-                <MenuItem icon={Lock} onSelect={() => pickScope('PRIVATE')}>
-                  {t('private')}
-                </MenuItem>
-                <MenuItem icon={Users} onSelect={() => pickScope('TEAM')}>
-                  {t('team')}
-                </MenuItem>
-              </MenuContent>
-            </Menu>
+            {parentId ? (
+              <span
+                className="flex h-8 min-w-0 max-w-[240px] items-center gap-1.5 px-1 text-[15px] font-medium"
+                data-testid="new-page-parent"
+              >
+                <FileText className="size-4 shrink-0" />
+                <span className="truncate">{parentTitle || t('untitledParent')}</span>
+              </span>
+            ) : (
+              <Menu>
+                <MenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="-ml-1 flex h-8 items-center gap-1.5 rounded-md px-2 text-[15px] font-medium hover:bg-hover"
+                    data-testid="new-page-scope"
+                  >
+                    {scope === 'TEAM' ? <Users className="size-4" /> : <Lock className="size-4" />}
+                    {t(scope === 'TEAM' ? 'team' : 'private')}
+                    <ChevronDown className="size-3.5 text-fg-muted" />
+                  </button>
+                </MenuTrigger>
+                <MenuContent align="start" className="w-[200px]">
+                  <MenuItem icon={Lock} onSelect={() => pickScope('PRIVATE')}>
+                    {t('private')}
+                  </MenuItem>
+                  <MenuItem icon={Users} onSelect={() => pickScope('TEAM')}>
+                    {t('team')}
+                  </MenuItem>
+                </MenuContent>
+              </Menu>
+            )}
             <label className="order-last flex h-10 w-full items-center gap-2 rounded-xl border border-border bg-bg px-3 text-[15px] md:order-none md:mx-auto md:w-[372px]">
               <Search className="size-4 shrink-0 text-fg-subtle" />
               <input

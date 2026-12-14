@@ -10,7 +10,7 @@ import { useEffect, useState, type ComponentType } from 'react';
 import { pageHref } from '@/lib/format';
 import { setMobileNav, useMobileNav } from '@/lib/mobile-nav-store';
 import { openQuickSearch } from '@/lib/quick-search-store';
-import { useFavorites, usePageActions, useRealtime, useRecent, useSidebar } from '@/lib/hooks';
+import { useFavorites, useRealtime, useRecent, useSidebar } from '@/lib/hooks';
 import { applySection, useSectionOrder, useSectionPref, type SectionId } from '@/lib/section-prefs';
 import { toggleSidebar, useSidebarCollapsed } from '@/lib/sidebar-store';
 import { PageIcon } from '../page/page-icon';
@@ -22,6 +22,7 @@ import { QuickSearch } from './quick-search';
 import { ShortcutsDialog } from './shortcuts-dialog';
 import { useGlobalShortcuts } from '@/lib/shortcuts';
 import { NewPageDialog } from './new-page-dialog';
+import { openNewPage } from '@/lib/new-page-store';
 import { TemplateGallery } from './template-gallery';
 import { FeedbackDialog } from './feedback-dialog';
 import { ImportDialog } from './import-dialog';
@@ -143,12 +144,10 @@ export function Sidebar({ ws }: { ws: string }) {
   const pathname = usePathname();
   const sidebar = useSidebar(ws);
   const favorites = useFavorites(ws);
-  const { create } = usePageActions(ws);
   const [trashOpen, setTrashOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [gallery, setGallery] = useState(false);
-  const [newPage, setNewPage] = useState(false);
   const recent = useRecent(ws);
   const order = useSectionOrder();
   const collapsed = useSidebarCollapsed();
@@ -235,7 +234,7 @@ export function Sidebar({ ws }: { ws: string }) {
                       scope={id}
                       title={t(id === 'TEAM' ? 'team' : 'private')}
                       nodes={(id === 'TEAM' ? sidebar.data?.team : sidebar.data?.private) ?? []}
-                      onAdd={() => create.mutate({ scope: id })}
+                      onAdd={() => openNewPage({ scope: id })}
                     />
                   );
                 case 'SHARED':
@@ -266,7 +265,7 @@ export function Sidebar({ ws }: { ws: string }) {
           <Tooltip label={t('newPage')} side="top">
             <button
               type="button"
-              onClick={() => setNewPage(true)}
+              onClick={() => openNewPage()}
               className="jt-pill jt-pill-raised size-11"
               aria-label={t('newPage')}
               data-testid="nav-new-page"
@@ -279,7 +278,7 @@ export function Sidebar({ ws }: { ws: string }) {
         <ImportDialog ws={ws} open={importOpen} onOpenChange={setImportOpen} />
         <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
         <TemplateGallery ws={ws} open={gallery} onOpenChange={setGallery} />
-        <NewPageDialog ws={ws} open={newPage} onOpenChange={setNewPage} />
+        <NewPageDialog ws={ws} />
         <QuickSearch ws={ws} />
         <ShortcutsDialog />
       </aside>
