@@ -82,6 +82,8 @@ export class WorkspaceMoveService {
           to,
         );
         await tx.$executeRaw`UPDATE page_permissions SET workspace_id = ${to}::uuid WHERE page_id = ANY(${ids}::uuid[])`;
+        // 1.3.9: Freigabelinks gelten nur im alten Workspace (Gäste gehören dorthin)
+        await tx.$executeRaw`DELETE FROM share_links WHERE page_id = ANY(${ids}::uuid[])`;
         await tx.$executeRawUnsafe(
           `DELETE FROM notifications WHERE page_id = ANY($1::uuid[]) AND ${notMember('user_id')}`,
           ids,

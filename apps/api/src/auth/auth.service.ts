@@ -87,7 +87,8 @@ export class AuthService {
       await this.passwords.verifyDummy(input.password);
       throw new AppError('invalid_credentials', 'E-Mail oder Passwort falsch');
     }
-    const ok = await this.passwords.verify(user.passwordHash, input.password);
+    // Gäste (Freigabelinks) haben kein Passwort und melden sich nie so an
+    const ok = !user.isGuest && (await this.passwords.verify(user.passwordHash, input.password));
     if (!ok || user.disabledAt)
       throw new AppError('invalid_credentials', 'E-Mail oder Passwort falsch');
     // Erst nach richtigem Passwort verraten, dass das Konto noch wartet
@@ -236,7 +237,8 @@ export class AuthService {
     });
     if (!inv || !isUsable(inv))
       throw new AppError('token_invalid', 'Einladung ungültig oder abgelaufen');
-    return { workspaceName: inv.workspace.name, role: inv.role };
+    // Einladungen vergeben nie die Gast-Rolle
+    return { workspaceName: inv.workspace.name, role: inv.role as 'OWNER' | 'MEMBER' };
   }
 
   /** Neues Konto über Einladungslink. */
@@ -311,8 +313,17 @@ function toUserDto(u: {
   name: string;
   locale: string | null;
   isAdmin?: boolean;
+  isGuest?: boolean;
 }): UserDto {
-  return { id: u.id, email: u.email, name: u.name, locale: u.locale, isAdmin: !!u.isAdmin };
+  return {
+    id: u.id,
+    // Gäste haben nur eine interne Platzhalter-Adresse
+    email: u.isGuest ? '' : u.email,
+    name: u.name,
+    locale: u.locale,
+    isAdmin: !!u.isAdmin,
+    ...(u.isGuest ? { isGuest: true } : {}),
+  };
 }
 
 function isUsable(inv: {

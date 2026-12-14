@@ -32,6 +32,8 @@ model SystemSetting {
 enum WorkspaceRole {
   OWNER
   MEMBER
+  /// 1.3.9: Gast über einen Freigabelink (sieht nur die über den Link geteilten Seiten)
+  GUEST
 }
 
 /// PRIVATE: nur für den Ersteller sichtbar. TEAM: für alle Mitglieder des Workspace.
@@ -54,6 +56,8 @@ model User {
   approvedAt   DateTime? @map("approved_at") @db.Timestamptz(3)
   /// 1.3.6: gelöscht (Name und E-Mail anonymisiert, Inhalte in Team-Bereichen bleiben)
   deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(3)
+  /// 1.3.9: Gast ohne Konto (über einen Freigabelink, keine Anmeldung mit Passwort)
+  isGuest      Boolean   @default(false) @map("is_guest")
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -68,6 +72,7 @@ model User {
   feedback          Feedback[]
   reminders         DateReminder[]
   pushSubscriptions PushSubscription[]
+  shareLinkGuests   ShareLinkGuest[]
 
   @@map("users")
 }
@@ -125,6 +130,7 @@ model Workspace {
   comments               Comment[]
   notifications          Notification[]
   reminders              DateReminder[]
+  shareLinks             ShareLink[]
 
   @@map("workspaces")
 }
@@ -228,7 +234,7 @@ model Page {
   relationsTo      RelationLink[]   @relation("RelationTo")
   externalEntities ExternalEntity[]
   permissions      PagePermission[]
-  shareLink        PageShareLink?
+  shareLinks       ShareLink[]
   comments         Comment[]
   notifications    Notification[]
   reminders        DateReminder[]
@@ -821,14 +827,42 @@ model PagePermission {
 }
 
 /// Phase 10: Öffentlicher Lese-Link einer Seite (mit Unterseiten)
-model PageShareLink {
-  pageId      String   @id @map("page_id") @db.Uuid
-  token       String   @unique
-  createdById String   @map("created_by_id") @db.Uuid
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  page        Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+/// 1.3.9: Freigabelink einer Seite (samt Unterseiten) mit Stufe und optionalem Ablauf.
+/// Wer ihn öffnet, wird Gast (eigener Nutzer ohne Passwort, Rolle GUEST im Workspace).
+model ShareLink {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  workspaceId String          @map("workspace_id") @db.Uuid
+  pageId      String          @map("page_id") @db.Uuid
+  token       String          @unique
+  /// view, comment oder edit
+  level       PermissionLevel
+  label       String?
+  expiresAt   DateTime?       @map("expires_at") @db.Timestamptz(3)
+  createdById String          @map("created_by_id") @db.Uuid
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  @@map("page_share_links")
+  workspace Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  page      Page             @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  guests    ShareLinkGuest[]
+
+  @@index([pageId])
+  @@index([workspaceId])
+  @@map("share_links")
+}
+
+/// 1.3.9: Gast, der einen Freigabelink geöffnet hat
+model ShareLinkGuest {
+  linkId     String   @map("link_id") @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+
+  link ShareLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([linkId, userId])
+  @@index([userId])
+  @@map("share_link_guests")
 }
 
 /// Phase 10: Kommentar; der erste eines Threads hat thread_id = id

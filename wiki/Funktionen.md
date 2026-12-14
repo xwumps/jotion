@@ -48,7 +48,7 @@ Auf iPhone und iPad hat die Home-Bildschirm-App eigene Cookies. Du meldest dich 
 ## [Zusammenarbeit](Zusammenarbeit)
 
 - Zugriffsstufen je Person und Seite (volle Rechte, bearbeiten, kommentieren, ansehen, kein Zugriff), vererbt an Unterseiten.
-- Lese-Link für Personen ohne Konto.
+- Freigabelinks für Gäste ohne Konto (ansehen, kommentieren oder bearbeiten, mit Ablaufdatum und Gästeliste).
 - Kommentare mit Erwähnungen, Posteingang, Versionsverlauf mit Vergleich und Wiederherstellen.
 
 ## [Integrationen](Integrationen)

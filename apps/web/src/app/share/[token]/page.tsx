@@ -1,48 +1,36 @@
-import type { PublicPageDto } from '@jotion/shared';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { PublicPageView } from '@/components/page/public-page-view';
+import { redirect } from 'next/navigation';
+import { AuthShell } from '@/components/auth/auth-shell';
+import { ShareLanding } from '@/components/page/share-landing';
+import { pageHref } from '@/lib/format';
+import { getShareInfo } from '@/lib/server-api';
 
 export const dynamic = 'force-dynamic';
-
-async function load(token: string, page?: string): Promise<PublicPageDto | null> {
-  const q = page ? `?page=${encodeURIComponent(page)}` : '';
-  try {
-    const res = await fetch(
-      `${process.env.API_INTERNAL_URL ?? 'http://localhost:4000'}/api/share/${encodeURIComponent(token)}${q}`,
-      { cache: 'no-store' },
-    );
-    return res.ok ? ((await res.json()) as PublicPageDto) : null;
-  } catch {
-    return null;
-  }
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   // Titel nicht in Metadaten: Vorschau-Crawler sollen keine Inhalte sehen
   return { title: (await getTranslations('sharing'))('publicTitle'), robots: { index: false } };
 }
 
-/** Phase 10: Leseansicht über einen Lese-Link (ohne Konto). */
-export default async function SharePage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ token: string }>;
-  searchParams: Promise<{ page?: string }>;
-}) {
+/**
+ * 1.3.9: Einstieg über einen Freigabelink. Mitglieder mit Zugriff landen direkt auf der Seite,
+ * alle anderen werden zum Gast (mit Namen, wenn der Link Kommentieren oder Bearbeiten erlaubt)
+ * und sehen die Seite dann in der normalen App-Ansicht.
+ */
+export default async function SharePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const { page } = await searchParams;
-  const data = await load(token, typeof page === 'string' ? page : undefined);
+  const info = await getShareInfo(token);
   const t = await getTranslations('sharing');
-  if (!data)
+  if (!info)
     return (
-      <div
-        className="flex h-dvh items-center justify-center text-[14px] text-fg-muted"
-        data-testid="public-not-found"
-      >
-        {t('publicNotFound')}
-      </div>
+      <AuthShell title={t('linkInvalidTitle')}>
+        <p className="text-center text-[14px] text-fg-muted" data-testid="public-not-found">
+          {t('publicNotFound')}
+        </p>
+      </AuthShell>
     );
-  return <PublicPageView token={token} data={data} />;
+  if (info.status === 'ok' && (info.memberAccess || info.joined))
+    redirect(pageHref(info.page.workspaceId, info.page.id));
+  return <ShareLanding token={token} info={info} />;
 }

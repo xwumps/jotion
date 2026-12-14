@@ -4,13 +4,31 @@ import type { FastifyRequest } from 'fastify';
 import { AppError } from '../common/errors';
 import { IS_PUBLIC } from '../common/request-context';
 import { ApiTokensService, TOKEN_PREFIX } from '../tokens/api-tokens.service';
-import { SESSION_COOKIE, SessionService } from './session.service';
+import { SessionService } from './session.service';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 /** Pfade, die ein API-Token nie erreicht (Konto, Tokens, Admin, OAuth-Anmeldung) */
 const TOKEN_BLOCKED = ['/api/auth/', '/api/me/tokens', '/api/admin', '/api/integrations/oauth/'];
 /** Abfragen, die per POST einen Filter mitschicken, aber nichts ändern (auch für lesende Tokens) */
 const READ_ONLY_POST = /^\/api\/databases\/[0-9a-f-]{36}\/(query|calculate|chart|groups)$/i;
+const ID = '[0-9a-f-]{36}';
+/**
+ * 1.3.9: Was Gäste über einen Freigabelink erreichen dürfen. Alles andere (Workspaces, Konto,
+ * Admin, Integrationen, Suche, Export ...) bleibt gesperrt; die Seitenrechte prüft dann wie
+ * immer jotion_page_level.
+ */
+const GUEST_ALLOWED = [
+  /^GET \/api\/auth\/me$/,
+  /^[A-Z]+ \/api\/share\//,
+  new RegExp(`^(GET|PATCH) /api/pages/${ID}$`),
+  new RegExp(`^GET /api/pages/${ID}/(content|children|backlinks|summary|synced|history(/${ID})?)$`),
+  new RegExp(`^[A-Z]+ /api/pages/${ID}/comments$`),
+  new RegExp(`^[A-Z]+ /api/comments/${ID}(/resolved)?$`),
+  new RegExp(`^[A-Z]+ /api/databases/${ID}(/.*)?$`),
+  new RegExp(`^GET /api/files/${ID}$`),
+  new RegExp(`^POST /api/workspaces/${ID}/(files|uploads|pages)$`),
+  new RegExp(`^GET /api/workspaces/${ID}/members$`),
+];
 
 /** Globaler Guard: jede Route verlangt eine gültige Session, außer sie ist @Public(). */
 @Injectable()
@@ -40,11 +58,13 @@ export class AuthGuard implements CanActivate {
       req.user = user;
       return true;
     }
-    const token = req.cookies?.[SESSION_COOKIE];
     // Auch auf öffentlichen Routen den Nutzer erkennen, falls angemeldet
-    if (token) {
-      const user = await this.sessions.validate(token);
-      if (user) req.user = user;
+    const user = await this.sessions.fromCookies(req.cookies ?? {});
+    if (user) req.user = user;
+    if (user?.isGuest) {
+      const line = `${req.method} ${(req.url ?? '').split('?')[0]}`;
+      if (!GUEST_ALLOWED.some((r) => r.test(line)))
+        throw new AppError('not_found', 'Nicht gefunden');
     }
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, [
       ctx.getHandler(),

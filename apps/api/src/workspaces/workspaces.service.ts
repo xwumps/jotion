@@ -1,3 +1,4 @@
+import type { WorkspaceRole as WorkspaceRoleDb } from '@jotion/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { WORKSPACE_TRASH_DAYS } from '@jotion/shared';
 import type {
@@ -148,17 +149,18 @@ export class WorkspacesService {
   }
 
   async members(user: AuthUser, workspaceId: string): Promise<MemberDto[]> {
-    await this.perms.requireMember(user.id, workspaceId);
+    // 1.3.9: Gäste sehen Namen (für Personen-Spalten), aber keine E-Mail-Adressen
+    const role = await this.perms.requireMember(user.id, workspaceId, { guests: true });
     const rows = await this.prisma.client.workspaceMember.findMany({
-      where: { workspaceId },
+      where: { workspaceId, role: { not: 'GUEST' } },
       include: { user: { select: { name: true, email: true } } },
       orderBy: { joinedAt: 'asc' },
     });
     return rows.map((m) => ({
       userId: m.userId,
       name: m.user.name,
-      email: m.user.email,
-      role: m.role,
+      email: role === 'GUEST' ? '' : m.user.email,
+      role: m.role as 'OWNER' | 'MEMBER',
       joinedAt: m.joinedAt.toISOString(),
     }));
   }
@@ -174,7 +176,8 @@ export class WorkspacesService {
       const member = await tx.workspaceMember.findUnique({
         where: { workspaceId_userId: { workspaceId, userId } },
       });
-      if (!member) throw notFound('Mitglied');
+      // Gäste werden über ihre Freigabelinks verwaltet, nicht hier
+      if (!member || member.role === 'GUEST') throw notFound('Mitglied');
       if (member.role === 'OWNER' && input.role !== 'OWNER')
         await assertNotLastOwner(tx, workspaceId);
       await tx.workspaceMember.update({
@@ -263,7 +266,7 @@ export class WorkspacesService {
     if (targetUserId === user.id)
       throw new AppError('bad_request', 'Eigenes Passwort bitte in den Kontoeinstellungen ändern');
     const targetWorkspaces = await this.prisma.client.workspaceMember.findMany({
-      where: { userId: targetUserId },
+      where: { userId: targetUserId, role: { not: 'GUEST' } },
       select: { workspaceId: true },
     });
     if (!targetWorkspaces.some((w) => w.workspaceId === workspaceId)) throw notFound('Mitglied');
@@ -322,7 +325,7 @@ async function assertNotLastOwner(
 
 function toInvitationDto(i: {
   id: string;
-  role: 'OWNER' | 'MEMBER';
+  role: WorkspaceRoleDb;
   note: string | null;
   expiresAt: Date;
   maxUses: number;
@@ -331,7 +334,8 @@ function toInvitationDto(i: {
 }): InvitationDto {
   return {
     id: i.id,
-    role: i.role,
+    // Einladungen vergeben nie die Gast-Rolle
+    role: i.role as 'OWNER' | 'MEMBER',
     note: i.note,
     expiresAt: i.expiresAt.toISOString(),
     maxUses: i.maxUses,

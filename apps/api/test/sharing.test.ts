@@ -86,7 +86,7 @@ const ACTIONS: Action[] = [
   },
   {
     name: 'Lese-Link erzeugen',
-    run: async (id) => (await member.post(`/api/pages/${id}/share-link`)).status,
+    run: async (id) => (await member.post(`/api/pages/${id}/share-links`)).status,
   },
   {
     name: 'In den Papierkorb',
@@ -294,26 +294,161 @@ describe('Leak-Tests', () => {
   });
 });
 
-describe('Lese-Link', () => {
-  it('zeigt Seite und Unterseiten ohne Anmeldung, nichts außerhalb', async () => {
+const tokenOf = (link: { url: string }) => link.url.split('/share/')[1]!;
+
+describe('Freigabelinks und Gäste', () => {
+  it('Lese-Link: Gast sieht Seite und Unterseiten samt Datenbank, nichts außerhalb', async () => {
     const page = (await create(owner, { title: 'Rezept', scope: 'TEAM' })).body;
     const child = (await create(owner, { title: 'Variante', parentId: page.id })).body;
+    const db = (
+      await owner.post(`/api/workspaces/${ws}/databases`, { title: 'Zutaten', parentId: page.id })
+    ).body;
+    await owner.post(`/api/databases/${db.id}/rows`, { title: 'Mehl' });
     const outside = (await create(owner, { title: 'Draußen', scope: 'TEAM' })).body;
-    const link = (await owner.post(`/api/pages/${page.id}/share-link`)).body;
+    const link = (await owner.post(`/api/pages/${page.id}/share-links`, { level: 'view' })).body;
     expect(link.url).toMatch(/\/share\//);
+    expect(link.level).toBe('view');
+
     const anon = new Client(app);
-    const r = await anon.get(`/api/share/${link.token}`);
-    expect(r.status).toBe(200);
-    expect(r.body.page.title).toBe('Rezept');
-    expect(r.body.children.map((c: { id: string }) => c.id)).toEqual([child.id]);
-    expect((await anon.get(`/api/share/${link.token}?page=${child.id}`)).body.page.title).toBe(
-      'Variante',
-    );
-    expect((await anon.get(`/api/share/${link.token}?page=${outside.id}`)).status).toBe(404);
+    const info = await anon.get(`/api/share/${tokenOf(link)}`);
+    expect(info.status).toBe(200);
+    expect(info.body).toMatchObject({ status: 'ok', requiresName: false, joined: false });
+    expect(info.body.page.title).toBe('Rezept');
+    // Vor dem Beitritt keine Inhalte
     expect((await anon.get(`/api/pages/${page.id}`)).status).toBe(401);
-    // Deaktivieren macht den Link ungültig
-    expect((await owner.del(`/api/pages/${page.id}/share-link`)).status).toBe(204);
-    expect((await anon.get(`/api/share/${link.token}`)).status).toBe(404);
+
+    const joined = await anon.post(`/api/share/${tokenOf(link)}/join`, {});
+    expect(joined.status).toBe(200);
+    expect(joined.body).toEqual({ workspaceId: ws, pageId: page.id });
+    const me = (await anon.get('/api/auth/me')).body;
+    expect(me.user).toMatchObject({ isGuest: true, email: '' });
+    expect(me.workspaces).toEqual([expect.objectContaining({ id: ws, role: 'GUEST' })]);
+
+    expect((await anon.get(`/api/pages/${page.id}`)).status).toBe(200);
+    expect((await anon.get(`/api/pages/${child.id}/content`)).status).toBe(200);
+    const rows = await anon.post(`/api/databases/${db.id}/query`, {});
+    expect(rows.status).toBe(200);
+    expect(JSON.stringify(rows.body)).toContain('Mehl');
+    expect((await anon.get(`/api/pages/${outside.id}`)).status).toBe(404);
+    // Nur lesen
+    expect((await anon.patch(`/api/pages/${page.id}`, { title: 'x' })).status).toBe(403);
+    expect((await anon.post(`/api/databases/${db.id}/rows`, { title: 'Zucker' })).status).toBe(403);
+    // Workspace-weite Bereiche bleiben gesperrt
+    expect((await anon.get(`/api/workspaces/${ws}/sidebar`)).status).toBe(404);
+    expect((await anon.get(`/api/workspaces/${ws}/search?q=Draußen`)).status).toBe(404);
+    expect((await anon.post('/api/workspaces', { name: 'Eigener' })).status).toBe(404);
+    expect((await anon.get(`/api/workspaces/${ws}/members`)).body[0].email).toBe('');
+    const roots = (await anon.get(`/api/share/guest/workspaces/${ws}/roots`)).body;
+    expect(roots).toEqual([expect.objectContaining({ pageId: page.id, level: 'view' })]);
+
+    // Gast erscheint am Link und nicht bei den Mitgliedern
+    const sharing = (await owner.get(`/api/pages/${page.id}/sharing`)).body;
+    expect(sharing.links[0].guests).toEqual([expect.objectContaining({ name: 'Gast' })]);
+    expect(sharing.members.map((m: { userId: string }) => m.userId)).not.toContain(me.user.id);
+    expect(
+      (await owner.get(`/api/workspaces/${ws}/members`)).body.map(
+        (m: { userId: string }) => m.userId,
+      ),
+    ).not.toContain(me.user.id);
+
+    // Link löschen: Zugriff weg, Gast wird entfernt
+    expect((await owner.del(`/api/share-links/${link.id}`)).status).toBe(204);
+    expect((await anon.get(`/api/share/${tokenOf(link)}`)).status).toBe(404);
+    expect((await anon.get(`/api/pages/${page.id}`)).status).toBe(401);
+  });
+
+  it('Bearbeiten-Link: Name nötig, Gast bearbeitet und legt Unterseiten an', async () => {
+    const page = (await create(owner, { title: 'Plan', scope: 'TEAM' })).body;
+    const db = (
+      await owner.post(`/api/workspaces/${ws}/databases`, { title: 'Aufgaben', parentId: page.id })
+    ).body;
+    const link = (await owner.post(`/api/pages/${page.id}/share-links`, { level: 'edit' })).body;
+    const guest = new Client(app);
+    expect((await guest.get(`/api/share/${tokenOf(link)}`)).body.requiresName).toBe(true);
+    expect((await guest.post(`/api/share/${tokenOf(link)}/join`, {})).status).toBe(422);
+    expect(
+      (await guest.post(`/api/share/${tokenOf(link)}/join`, { name: 'Alex Gast' })).status,
+    ).toBe(200);
+    expect((await guest.patch(`/api/pages/${page.id}`, { title: 'Plan 2' })).status).toBe(200);
+    expect((await guest.post(`/api/databases/${db.id}/rows`, { title: 'Einkaufen' })).status).toBe(
+      201,
+    );
+    const sub = await guest.post(`/api/workspaces/${ws}/pages`, {
+      title: 'Notizen',
+      parentId: page.id,
+    });
+    expect(sub.status).toBe(201);
+    // Ohne Elternseite (oberste Ebene) nicht
+    expect((await guest.post(`/api/workspaces/${ws}/pages`, { title: 'Oben' })).status).toBe(404);
+    // Keine Rechte verwalten
+    expect((await guest.post(`/api/pages/${page.id}/share-links`, {})).status).toBe(404);
+    // Erneutes Öffnen im selben Browser: kein neuer Gast
+    expect((await guest.post(`/api/share/${tokenOf(link)}/join`, {})).status).toBe(200);
+    const links = (await owner.get(`/api/pages/${page.id}/sharing`)).body.links;
+    expect(links[0].guests.map((g: { name: string }) => g.name)).toEqual(['Alex Gast']);
+
+    // Stufe herabsetzen wirkt sofort
+    await owner.patch(`/api/share-links/${link.id}`, { level: 'view' });
+    expect((await guest.patch(`/api/pages/${page.id}`, { title: 'Plan 3' })).status).toBe(403);
+
+    // Gast entfernen
+    const guestId = links[0].guests[0].userId;
+    expect((await owner.del(`/api/share-links/${link.id}/guests/${guestId}`)).status).toBe(204);
+    expect((await guest.get(`/api/pages/${page.id}`)).status).toBe(401);
+  });
+
+  it('Ablauf: abgelaufene Links öffnen nicht mehr und sperren Gäste aus', async () => {
+    const page = (await create(owner, { title: 'Kurz', scope: 'TEAM' })).body;
+    const soon = new Date(Date.now() + 60_000).toISOString();
+    const link = (
+      await owner.post(`/api/pages/${page.id}/share-links`, { level: 'view', expiresAt: soon })
+    ).body;
+    expect(link.expiresAt).toBe(soon);
+    const past = await owner.post(`/api/pages/${page.id}/share-links`, {
+      expiresAt: new Date(Date.now() - 1000).toISOString(),
+    });
+    expect(past.status).toBe(422);
+    const guest = new Client(app);
+    await guest.post(`/api/share/${tokenOf(link)}/join`, {});
+    expect((await guest.get(`/api/pages/${page.id}`)).status).toBe(200);
+    // Ablauf in die Vergangenheit setzen (direkt in der Datenbank)
+    await app
+      .get(PrismaService)
+      .client.shareLink.update({ where: { id: link.id }, data: { expiresAt: new Date(0) } });
+    expect((await guest.get(`/api/pages/${page.id}`)).status).toBe(404);
+    expect((await new Client(app).get(`/api/share/${tokenOf(link)}`)).body.status).toBe('expired');
+    expect((await new Client(app).post(`/api/share/${tokenOf(link)}/join`, {})).status).toBe(403);
+    // Unbegrenzt machen gibt den Zugriff zurück
+    await owner.patch(`/api/share-links/${link.id}`, { expiresAt: null });
+    expect((await guest.get(`/api/pages/${page.id}`)).status).toBe(200);
+  });
+
+  it('Gäste melden sich nie mit Passwort an und lassen sich nicht befördern', async () => {
+    const page = (await create(owner, { title: 'Offen', scope: 'TEAM' })).body;
+    const link = (await owner.post(`/api/pages/${page.id}/share-links`, { level: 'edit' })).body;
+    const guest = new Client(app);
+    await guest.post(`/api/share/${tokenOf(link)}/join`, { name: 'Gast Zwei' });
+    const id = (await guest.get('/api/auth/me')).body.user.id as string;
+    expect(
+      (await owner.patch(`/api/workspaces/${ws}/members/${id}`, { role: 'MEMBER' })).status,
+    ).toBe(404);
+    expect((await owner.post(`/api/workspaces/${ws}/members/${id}/reset-link`)).status).toBe(404);
+    // Angemeldete Konten treten nicht als Gast bei
+    expect((await member.post(`/api/share/${tokenOf(link)}/join`, { name: 'x' })).status).toBe(409);
+    expect((await member.get(`/api/share/${tokenOf(link)}`)).body.memberAccess).toBe(true);
+    // Abmelden als Gast
+    expect((await guest.post('/api/share/guest/leave')).status).toBe(200);
+    expect((await guest.get('/api/auth/me')).status).toBe(401);
+  });
+
+  it('nur volle Rechte verwalten Links', async () => {
+    const page = (await create(owner, { title: 'Nur Ansicht', scope: 'TEAM' })).body;
+    await share(owner, page.id, memberId, 'edit');
+    expect((await member.post(`/api/pages/${page.id}/share-links`, {})).status).toBe(403);
+    const link = (await owner.post(`/api/pages/${page.id}/share-links`, {})).body;
+    expect((await member.patch(`/api/share-links/${link.id}`, { level: 'edit' })).status).toBe(403);
+    expect((await member.del(`/api/share-links/${link.id}`)).status).toBe(403);
+    expect((await member.get(`/api/pages/${page.id}/sharing`)).body.links).toEqual([]);
   });
 });
 

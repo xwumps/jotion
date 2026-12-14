@@ -200,7 +200,7 @@ export class SearchService {
     const like = `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
     const users = await this.prisma.client.$queryRaw<{ id: string; name: string }[]>`
       SELECT u.id::text, u.name FROM workspace_members m JOIN users u ON u.id = m.user_id
-       WHERE m.workspace_id = ${workspaceId}::uuid AND u.disabled_at IS NULL
+       WHERE m.workspace_id = ${workspaceId}::uuid AND u.disabled_at IS NULL AND NOT u.is_guest
          ${q ? Prisma.sql`AND (jotion_unaccent(u.name) ILIKE jotion_unaccent(${like}) OR u.email ILIKE ${like})` : Prisma.empty}
        ORDER BY (u.id = ${user.id}::uuid) DESC, u.name LIMIT 6`;
     const pages = await this.search(user, workspaceId, {
