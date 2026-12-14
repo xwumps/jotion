@@ -1033,7 +1033,7 @@ export class TransferService {
   private async memberLookup(ctx: ImportCtx): Promise<Map<string, string>> {
     if (ctx.members) return ctx.members;
     const rows = await this.prisma.client.workspaceMember.findMany({
-      where: { workspaceId: ctx.workspaceId },
+      where: { workspaceId: ctx.workspaceId, role: { not: 'GUEST' } },
       select: { user: { select: { id: true, name: true, email: true } } },
     });
     const map = new Map<string, string>();

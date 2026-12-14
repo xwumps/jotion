@@ -275,7 +275,7 @@ export class CommentsService {
   private async validMentions(page: Page, ids: string[]): Promise<string[]> {
     if (!ids.length) return [];
     const members = await this.prisma.client.workspaceMember.findMany({
-      where: { workspaceId: page.workspaceId, userId: { in: ids } },
+      where: { workspaceId: page.workspaceId, userId: { in: ids }, role: { not: 'GUEST' } },
       select: { userId: true },
     });
     return [...new Set(members.map((m) => m.userId))];

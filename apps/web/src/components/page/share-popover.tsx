@@ -7,14 +7,14 @@ import {
   type SharingDto,
 } from '@jotion/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Globe, Link2, Users } from 'lucide-react';
+import { Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { apiDelete, apiGet, apiPost, apiPut, errorMessage } from '@/lib/api-client';
+import { apiGet, apiPut, errorMessage } from '@/lib/api-client';
 import { invalidateTree } from '@/lib/hooks';
 import { Share } from 'lucide-react';
-import { useFlash } from '../ui/pending';
+import { ShareLinks } from './share-links';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Select } from '@/components/ui/select';
 
@@ -23,7 +23,7 @@ const selectCls =
 
 /**
  * Phase 10: Teilen. Stufe für alle Mitglieder (Team-Seiten), Angaben je Mitglied (vererbt an
- * Unterseiten) und Lese-Link für Personen ohne Konto.
+ * Unterseiten) und (1.3.8) Freigabelinks für Personen ohne Konto.
  */
 export function SharePopover({ page }: { page: PageDto }) {
   const t = useTranslations('sharing');
@@ -31,12 +31,13 @@ export function SharePopover({ page }: { page: PageDto }) {
   const [open, setOpen] = useState(false);
   const [addUser, setAddUser] = useState('');
   const [addLevel, setAddLevel] = useState<PermissionLevel>('edit');
-  const [copied, flashCopied] = useFlash();
   const key = ['sharing', page.id] as const;
   const sharing = useQuery({
     queryKey: key,
     queryFn: () => apiGet<SharingDto>(`/pages/${page.id}/sharing`),
     enabled: open,
+    // Gäste und Ablauf ändern sich ohne Echtzeit-Ereignis: bei jedem Öffnen neu laden
+    staleTime: 0,
   });
   const done = (data?: SharingDto) => {
     if (data) qc.setQueryData(key, data);
@@ -48,12 +49,6 @@ export function SharePopover({ page }: { page: PageDto }) {
     mutationFn: (body: { userId: string | null; level: PermissionLevel | null }) =>
       apiPut<SharingDto>(`/pages/${page.id}/permissions`, body),
     onSuccess: (d) => done(d),
-    onError: (e) => toast.error(errorMessage(e)),
-  });
-  const link = useMutation({
-    mutationFn: (on: boolean) =>
-      on ? apiPost(`/pages/${page.id}/share-link`) : apiDelete(`/pages/${page.id}/share-link`),
-    onSuccess: () => done(),
     onError: (e) => toast.error(errorMessage(e)),
   });
 
@@ -78,7 +73,11 @@ export function SharePopover({ page }: { page: PageDto }) {
           <span className="touch:hidden">{t('button')}</span>
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[380px] p-3 text-fg" data-testid="share-popover">
+      <PopoverContent
+        align="end"
+        className="max-h-[min(80dvh,640px)] w-[400px] max-w-[calc(100vw-16px)] overflow-y-auto p-3 text-fg"
+        data-testid="share-popover"
+      >
         {!d ? (
           <p className="text-[13px] text-fg-muted">{t('loading')}</p>
         ) : (
@@ -197,51 +196,7 @@ export function SharePopover({ page }: { page: PageDto }) {
               </div>
             )}
             {!manage && <p className="text-[12px] text-fg-subtle">{t('noManage')}</p>}
-            {manage && (
-              <div className="border-t border-border pt-3">
-                <label className="flex items-center gap-2">
-                  <Globe className="size-4 text-fg-muted" />
-                  <span className="flex-1">{t('publicLink')}</span>
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    className="jt-switch"
-                    checked={!!d.shareLink}
-                    onChange={(e) => link.mutate(e.target.checked)}
-                    data-testid="share-link-toggle"
-                  />
-                </label>
-                {d.shareLink && (
-                  <div className="mt-2 flex items-center gap-2">
-                    <input
-                      readOnly
-                      value={d.shareLink.url}
-                      className="h-7 min-w-0 flex-1 rounded-md border border-border bg-hover px-2 text-[12px]"
-                      data-testid="share-link-url"
-                      onFocus={(e) => e.currentTarget.select()}
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void navigator.clipboard.writeText(d.shareLink!.url).then(() => {
-                          flashCopied();
-                          toast.success(t('linkCopied'));
-                        })
-                      }
-                      className="flex h-7 items-center gap-1 rounded-md border border-border px-2 text-[12px] hover:bg-hover"
-                    >
-                      {copied ? (
-                        <Check className="size-3.5 text-[var(--c-green)]" />
-                      ) : (
-                        <Link2 className="size-3.5" />
-                      )}
-                      {t('copy')}
-                    </button>
-                  </div>
-                )}
-                <p className="mt-1 text-[12px] text-fg-subtle">{t('publicLinkHint')}</p>
-              </div>
-            )}
+            {manage && <ShareLinks pageId={page.id} links={d.links} done={() => done()} />}
           </div>
         )}
       </PopoverContent>

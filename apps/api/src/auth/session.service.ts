@@ -6,6 +6,8 @@ import { generateToken, hashToken } from '../common/tokens';
 import { PrismaService } from '../infra/prisma.service';
 
 export const SESSION_COOKIE = 'jotion_session';
+/** 1.3.8: Gäste über Freigabelinks (eigenes Cookie, damit ein angemeldetes Konto bleibt) */
+export const GUEST_COOKIE = 'jotion_guest';
 const SESSION_DAYS = 30;
 const TOUCH_INTERVAL_MS = 5 * 60 * 1000;
 
@@ -49,6 +51,24 @@ export class SessionService {
     return token;
   }
 
+  /**
+   * Nutzer aus den Cookies: zuerst die normale Anmeldung, sonst ein Gast. Ein Konto im
+   * Gast-Cookie (oder ein Gast im Konto-Cookie) zählt nicht.
+   */
+  async fromCookies(cookies: Record<string, string | undefined>): Promise<AuthUser | null> {
+    const session = cookies[SESSION_COOKIE];
+    if (session) {
+      const user = await this.validate(session);
+      if (user && !user.isGuest) return user;
+    }
+    const guest = cookies[GUEST_COOKIE];
+    if (guest) {
+      const user = await this.validate(guest);
+      if (user?.isGuest) return user;
+    }
+    return null;
+  }
+
   /** Prüft ein Token. Verlängert die Session gleitend, höchstens alle 5 Minuten. */
   async validate(token: string): Promise<AuthUser | null> {
     if (!token || token.length > 200) return null;
@@ -78,6 +98,7 @@ export class SessionService {
       locale: user.locale,
       sessionId: session.id,
       isAdmin: user.isAdmin,
+      ...(user.isGuest ? { isGuest: true } : {}),
     };
   }
 

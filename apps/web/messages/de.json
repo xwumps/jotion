@@ -1824,8 +1824,6 @@
     "levelLabel": "Zugriffsstufe",
     "add": "Hinzufügen",
     "noManage": "Freigaben ändern kann nur, wer volle Rechte hat.",
-    "publicLink": "Lese-Link für alle mit dem Link",
-    "publicLinkHint": "Wer den Link kennt, kann diese Seite und ihre Unterseiten ohne Konto lesen.",
     "linkCopied": "Link kopiert",
     "copy": "Kopieren",
     "level": {
@@ -1837,10 +1835,43 @@
     },
     "publicTitle": "Geteilte Seite | Jotion",
     "publicNotFound": "Dieser Link ist ungültig oder wurde deaktiviert.",
-    "back": "Zurück",
-    "readOnly": "Nur lesen",
-    "databaseNotShown": "Datenbanken werden in der Leseansicht nicht angezeigt.",
-    "subpages": "Unterseiten"
+    "links": "Freigabelinks",
+    "linksHint": "Wer einen Link hat, kann diese Seite und ihre Unterseiten ohne eigenes Konto öffnen. Du legst fest, ob ansehen, kommentieren oder bearbeiten erlaubt ist.",
+    "createLink": "Link erstellen",
+    "linkCreatedCopied": "Link erstellt und kopiert",
+    "labelPlaceholder": "Bezeichnung (optional)",
+    "deleteLink": "Link löschen",
+    "deleteLinkConfirm": "Link löschen? Alle Gäste dieses Links verlieren den Zugriff.",
+    "linkLevel": {
+      "view": "Ansehen",
+      "comment": "Kommentieren",
+      "edit": "Bearbeiten"
+    },
+    "expiryLabel": "Gültigkeit",
+    "expiryNever": "Unbegrenzt gültig",
+    "expiryDays": "{count, plural, one {1 Tag gültig} other {# Tage gültig}}",
+    "expiryPick": "Datum wählen …",
+    "expiresOn": "Gültig bis {date}",
+    "expiredOn": "Abgelaufen am {date}",
+    "expired": "Abgelaufen",
+    "cancel": "Abbrechen",
+    "guestCount": "{count, plural, =0 {Noch keine Gäste} one {1 Gast} other {# Gäste}}",
+    "lastSeen": "zuletzt {time}",
+    "linkInvalidTitle": "Link nicht verfügbar",
+    "linkExpiredTitle": "Link abgelaufen",
+    "linkExpired": "Dieser Link ist nicht mehr gültig. Bitte die Person, die ihn geteilt hat, um einen neuen.",
+    "landingTitle": "Geteilt aus {workspace}",
+    "landingLevel": {
+      "view": "Du kannst diese Seite ansehen.",
+      "comment": "Du kannst diese Seite ansehen und kommentieren.",
+      "edit": "Du kannst diese Seite ansehen und bearbeiten."
+    },
+    "yourName": "Dein Name",
+    "nameHint": "Andere sehen diesen Namen bei deinen Änderungen und Kommentaren. Ein Konto brauchst du nicht.",
+    "openPage": "Seite öffnen",
+    "opening": "Wird geöffnet …",
+    "signedInWithoutAccess": "Du bist mit einem Konto angemeldet, das keinen Zugriff auf diese Seite hat. Melde dich ab, um sie als Gast zu öffnen.",
+    "logoutAndOpen": "Abmelden und als Gast öffnen"
   },
   "inbox": {
     "title": "Posteingang",
@@ -2066,5 +2097,16 @@
     "prev": "Vorheriger Monat",
     "next": "Nächster Monat",
     "pick": "Datum wählen"
+  },
+  "guest": {
+    "sharedWithYou": "Mit dir geteilt",
+    "nothingShared": "Keine geteilten Seiten mehr verfügbar.",
+    "badge": "Gast",
+    "rename": "Namen ändern",
+    "namePrompt": "Dein Name",
+    "leave": "Gastzugang beenden",
+    "leaveConfirm": "Gastzugang in diesem Browser beenden? Mit dem Link kannst du die Seite später wieder öffnen.",
+    "haveAccount": "Du hast ein Konto? Anmelden",
+    "expand": "Unterseiten ein- oder ausklappen"
   }
 }

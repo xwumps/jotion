@@ -165,6 +165,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
   const setSetting = (patch: PageSettings) => update.mutate({ id: page.id, settings: patch });
   const th = useTranslations('history');
   const me = useMe();
+  const guest = !!me.user.isGuest;
   const otherWorkspaces = me.workspaces.filter((w) => w.id !== ws);
   const moveToWorkspace = async (target: { id: string; name: string }) => {
     if (!window.confirm(t('moveWorkspaceConfirm', { name: target.name }))) return;
@@ -236,345 +237,363 @@ export function PageTopbar({ page }: { page: PageDto }) {
       {!page.deletedAt && (
         <>
           {page.kind !== 'DATABASE' && <CommentsToggle page={page} />}
-          {(page.kind === 'PAGE' || page.kind === 'DATABASE') && <SharePopover page={page} />}
-          <Tooltip label={page.isFavorite ? t('unfavorite') : t('favorite')}>
-            <IconButton
-              aria-label={page.isFavorite ? t('unfavorite') : t('favorite')}
-              aria-pressed={page.isFavorite}
-              onClick={() => favorite.mutate({ id: page.id, on: !page.isFavorite })}
-              className="size-7"
-            >
-              <Star
-                className={cn(page.isFavorite && 'fill-[var(--c-yellow)] text-[var(--c-yellow)]')}
-              />
-            </IconButton>
-          </Tooltip>
-          {touch && (
-            <IconButton
-              aria-label={t('menu')}
-              className="size-7"
-              onClick={() => {
-                refreshHist();
-                setSheetOpen(true);
-              }}
-              data-testid="page-menu-sheet-trigger"
-            >
-              <MoreHorizontal />
-            </IconButton>
-          )}
-          <Sheet
-            open={sheetOpen}
-            onClose={() => setSheetOpen(false)}
-            label={t('menu')}
-            testId="page-sheet"
-          >
-            <div className="mb-3 grid grid-cols-3 gap-2">
-              {FONTS.map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setSetting({ font: f })}
-                  className={cn(
-                    'flex flex-col items-center rounded-xl bg-bg py-2 active:bg-pressed',
-                    (page.settings.font ?? 'default') === f && 'text-accent ring-2 ring-accent',
-                  )}
+          {/* 1.3.8: Gäste über Freigabelinks bekommen weder Teilen, Favoriten noch das Seitenmenü */}
+          {!guest && (
+            <>
+              {(page.kind === 'PAGE' || page.kind === 'DATABASE') && <SharePopover page={page} />}
+              <Tooltip label={page.isFavorite ? t('unfavorite') : t('favorite')}>
+                <IconButton
+                  aria-label={page.isFavorite ? t('unfavorite') : t('favorite')}
+                  aria-pressed={page.isFavorite}
+                  onClick={() => favorite.mutate({ id: page.id, on: !page.isFavorite })}
+                  className="size-7"
                 >
-                  <span
+                  <Star
                     className={cn(
-                      'text-[24px] leading-tight',
-                      f === 'serif' && 'font-serif',
-                      f === 'mono' && 'font-mono',
+                      page.isFavorite && 'fill-[var(--c-yellow)] text-[var(--c-yellow)]',
                     )}
-                  >
-                    Ag
-                  </span>
-                  <span className="text-[12px] text-fg-muted">{t(`font.${f}`)}</span>
-                </button>
-              ))}
-            </div>
-            <SheetGroup>
-              {(
-                [
-                  [
-                    'smallText',
-                    Type,
-                    !!page.settings.smallText,
-                    (v: boolean) => setSetting({ smallText: v }),
-                  ],
-                  [
-                    'fullWidth',
-                    ArrowLeftRight,
-                    !!page.settings.fullWidth,
-                    (v: boolean) => setSetting({ fullWidth: v }),
-                  ],
-                  ['lock', Lock, !!page.settings.locked, (v: boolean) => setSetting({ locked: v })],
-                  [
-                    'showBacklinks',
-                    ArrowUpLeft,
-                    !page.settings.hideBacklinks,
-                    (v: boolean) => setSetting({ hideBacklinks: !v }),
-                  ],
-                ] as const
-              ).map(([key, Icon, on, set]) => (
-                <label key={key} className="flex h-12 items-center gap-3 px-4 text-[16px]">
-                  <Icon className="size-5 shrink-0 opacity-80" />
-                  <span className="flex-1">{t(key)}</span>
-                  <Switch checked={on} onCheckedChange={set} data-testid={`sheet-${key}`} />
-                </label>
-              ))}
-            </SheetGroup>
-            {canUndo && historyButtons(true)}
-            <SheetGroup>
-              <SheetItem
-                icon={Star}
-                onClick={() => favorite.mutate({ id: page.id, on: !page.isFavorite })}
-              >
-                {page.isFavorite ? t('unfavorite') : t('favorite')}
-              </SheetItem>
-              <SheetItem
-                icon={Link2}
-                onClick={() => {
-                  setSheetOpen(false);
-                  void copyLink();
-                }}
-              >
-                {t('copyLink')}
-              </SheetItem>
-              <SheetItem
-                icon={Copy}
-                onClick={() => {
-                  setSheetOpen(false);
-                  void duplicate();
-                }}
-              >
-                {tx('duplicate')}
-              </SheetItem>
-              {canMove && (
-                <SheetItem
-                  icon={CornerDownRight}
-                  onClick={() => void moveTo()}
-                  testId="sheet-move-to"
-                >
-                  {t('moveTo')}
-                </SheetItem>
-              )}
-              {page.kind !== 'DATABASE' && (
-                <SheetItem
-                  icon={History}
+                  />
+                </IconButton>
+              </Tooltip>
+              {touch && (
+                <IconButton
+                  aria-label={t('menu')}
+                  className="size-7"
                   onClick={() => {
-                    setSheetOpen(false);
-                    setHistoryOpen(true);
+                    refreshHist();
+                    setSheetOpen(true);
                   }}
+                  data-testid="page-menu-sheet-trigger"
                 >
-                  {th('title')}
-                </SheetItem>
+                  <MoreHorizontal />
+                </IconButton>
               )}
-              <SheetItem
-                icon={Trash2}
-                destructive
-                onClick={() => {
-                  setSheetOpen(false);
-                  trash.mutate(page.id);
-                }}
+              <Sheet
+                open={sheetOpen}
+                onClose={() => setSheetOpen(false)}
+                label={t('menu')}
+                testId="page-sheet"
               >
-                {t('trash')}
-              </SheetItem>
-            </SheetGroup>
-            <SheetGroup>
-              <SheetItem
-                icon={Download}
-                onClick={() =>
-                  window.location.assign(`/api/pages/${page.id}/export?format=markdown`)
-                }
-              >
-                {tx('exportMarkdown')}
-              </SheetItem>
-              <SheetItem
-                icon={Download}
-                onClick={() => window.location.assign(`/api/pages/${page.id}/export?format=html`)}
-              >
-                {tx('exportHtml')}
-              </SheetItem>
-              <SheetItem icon={Printer} onClick={() => router.push(`/print/${page.id}`)}>
-                {tx('print')}
-              </SheetItem>
-            </SheetGroup>
-          </Sheet>
-          <Menu onOpenChange={(o) => o && refreshHist()}>
-            <MenuTrigger asChild>
-              <IconButton aria-label={t('menu')} className={cn('size-7', touch && 'hidden')}>
-                <MoreHorizontal />
-              </IconButton>
-            </MenuTrigger>
-            <MenuContent align="end" className="w-[280px]">
-              {canUndo && (
-                <>
-                  {historyButtons(false)}
-                  <MenuSeparator />
-                </>
-              )}
-              <MenuLabel>{t('style')}</MenuLabel>
-              <div className="grid grid-cols-3 gap-1 px-1 pb-1">
-                {FONTS.map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    onClick={() => setSetting({ font: f })}
-                    className={cn(
-                      'flex flex-col items-center rounded-md py-1.5 hover:bg-hover',
-                      (page.settings.font ?? 'default') === f && 'bg-active text-accent',
-                    )}
-                  >
-                    <span
+                <div className="mb-3 grid grid-cols-3 gap-2">
+                  {FONTS.map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setSetting({ font: f })}
                       className={cn(
-                        'text-[22px] leading-tight',
-                        f === 'serif' && 'font-serif',
-                        f === 'mono' && 'font-mono',
+                        'flex flex-col items-center rounded-xl bg-bg py-2 active:bg-pressed',
+                        (page.settings.font ?? 'default') === f && 'text-accent ring-2 ring-accent',
                       )}
                     >
-                      Ag
-                    </span>
-                    <span className="text-[12px] text-fg-muted">{t(`font.${f}`)}</span>
-                  </button>
-                ))}
-              </div>
-              <MenuCheckboxItem
-                icon={Type}
-                checked={!!page.settings.smallText}
-                onCheckedChange={(v) => setSetting({ smallText: v })}
-              >
-                {t('smallText')}
-              </MenuCheckboxItem>
-              <MenuCheckboxItem
-                checked={!!page.settings.fullWidth}
-                onCheckedChange={(v) => setSetting({ fullWidth: v })}
-              >
-                {t('fullWidth')}
-              </MenuCheckboxItem>
-              <MenuCheckboxItem
-                icon={Lock}
-                checked={!!page.settings.locked}
-                onCheckedChange={(v) => setSetting({ locked: v })}
-              >
-                {t('lock')}
-              </MenuCheckboxItem>
-              <MenuCheckboxItem
-                icon={ArrowUpLeft}
-                checked={!page.settings.hideBacklinks}
-                onCheckedChange={(v) => setSetting({ hideBacklinks: !v })}
-              >
-                {t('showBacklinks')}
-              </MenuCheckboxItem>
-              <MenuSeparator />
-              <MenuItem icon={Link2} onSelect={() => void copyLink()}>
-                {t('copyLink')}
-              </MenuItem>
-              {canMove && (
-                <MenuItem
-                  icon={CornerDownRight}
-                  onSelect={() => void moveTo()}
-                  data-testid="page-move-to"
-                >
-                  {t('moveTo')}
-                </MenuItem>
-              )}
-              {page.kind !== 'DATABASE' && (
-                <MenuItem icon={History} onSelect={() => setHistoryOpen(true)}>
-                  {th('title')}
-                </MenuItem>
-              )}
-              <MenuItem icon={Copy} onSelect={() => void duplicate()}>
-                {tx('duplicate')}
-              </MenuItem>
-              {(page.kind === 'PAGE' || page.kind === 'DATABASE') && (
-                <MenuCheckboxItem
-                  icon={LayoutTemplate}
-                  checked={page.isTemplate}
-                  onCheckedChange={(v) =>
-                    void apiPut(`/pages/${page.id}/template`, { isTemplate: v })
-                      .then(() => {
-                        toast.success(v ? tt('savedAsTemplate') : tt('removedTemplate'));
-                        void qc.invalidateQueries({ queryKey: ['page', page.id] });
-                        void qc.invalidateQueries({ queryKey: ['templates', ws] });
-                      })
-                      .catch((e: unknown) => toast.error(errorMessage(e)))
-                  }
-                >
-                  {tt('asTemplate')}
-                </MenuCheckboxItem>
-              )}
-              {/* Phase 12: Export (Seite samt Unterseiten als ZIP, Datenbank als CSV) */}
-              <MenuItem
-                icon={Download}
-                onSelect={() =>
-                  window.location.assign(`/api/pages/${page.id}/export?format=markdown`)
-                }
-                data-testid="export-markdown"
-              >
-                {tx('exportMarkdown')}
-              </MenuItem>
-              <MenuItem
-                icon={Download}
-                onSelect={() => window.location.assign(`/api/pages/${page.id}/export?format=html`)}
-              >
-                {tx('exportHtml')}
-              </MenuItem>
-              {page.kind === 'DATABASE' && (
-                <MenuItem
-                  icon={Download}
-                  onSelect={() => window.location.assign(`/api/databases/${page.id}/export.csv`)}
-                  data-testid="export-csv"
-                >
-                  {tx('exportCsv')}
-                </MenuItem>
-              )}
-              <MenuItem
-                icon={Printer}
-                shortcut="Strg+P"
-                onSelect={() => router.push(`/print/${page.id}`)}
-              >
-                {tx('print')}
-              </MenuItem>
-              {page.level === 'full' &&
-                (page.kind === 'PAGE' || page.kind === 'DATABASE') &&
-                otherWorkspaces.map((w) => (
-                  <MenuItem
-                    key={w.id}
-                    icon={ArrowRightLeft}
-                    onSelect={() => void moveToWorkspace(w)}
+                      <span
+                        className={cn(
+                          'text-[24px] leading-tight',
+                          f === 'serif' && 'font-serif',
+                          f === 'mono' && 'font-mono',
+                        )}
+                      >
+                        Ag
+                      </span>
+                      <span className="text-[12px] text-fg-muted">{t(`font.${f}`)}</span>
+                    </button>
+                  ))}
+                </div>
+                <SheetGroup>
+                  {(
+                    [
+                      [
+                        'smallText',
+                        Type,
+                        !!page.settings.smallText,
+                        (v: boolean) => setSetting({ smallText: v }),
+                      ],
+                      [
+                        'fullWidth',
+                        ArrowLeftRight,
+                        !!page.settings.fullWidth,
+                        (v: boolean) => setSetting({ fullWidth: v }),
+                      ],
+                      [
+                        'lock',
+                        Lock,
+                        !!page.settings.locked,
+                        (v: boolean) => setSetting({ locked: v }),
+                      ],
+                      [
+                        'showBacklinks',
+                        ArrowUpLeft,
+                        !page.settings.hideBacklinks,
+                        (v: boolean) => setSetting({ hideBacklinks: !v }),
+                      ],
+                    ] as const
+                  ).map(([key, Icon, on, set]) => (
+                    <label key={key} className="flex h-12 items-center gap-3 px-4 text-[16px]">
+                      <Icon className="size-5 shrink-0 opacity-80" />
+                      <span className="flex-1">{t(key)}</span>
+                      <Switch checked={on} onCheckedChange={set} data-testid={`sheet-${key}`} />
+                    </label>
+                  ))}
+                </SheetGroup>
+                {canUndo && historyButtons(true)}
+                <SheetGroup>
+                  <SheetItem
+                    icon={Star}
+                    onClick={() => favorite.mutate({ id: page.id, on: !page.isFavorite })}
                   >
-                    {t('moveToWorkspace', { name: w.name })}
+                    {page.isFavorite ? t('unfavorite') : t('favorite')}
+                  </SheetItem>
+                  <SheetItem
+                    icon={Link2}
+                    onClick={() => {
+                      setSheetOpen(false);
+                      void copyLink();
+                    }}
+                  >
+                    {t('copyLink')}
+                  </SheetItem>
+                  <SheetItem
+                    icon={Copy}
+                    onClick={() => {
+                      setSheetOpen(false);
+                      void duplicate();
+                    }}
+                  >
+                    {tx('duplicate')}
+                  </SheetItem>
+                  {canMove && (
+                    <SheetItem
+                      icon={CornerDownRight}
+                      onClick={() => void moveTo()}
+                      testId="sheet-move-to"
+                    >
+                      {t('moveTo')}
+                    </SheetItem>
+                  )}
+                  {page.kind !== 'DATABASE' && (
+                    <SheetItem
+                      icon={History}
+                      onClick={() => {
+                        setSheetOpen(false);
+                        setHistoryOpen(true);
+                      }}
+                    >
+                      {th('title')}
+                    </SheetItem>
+                  )}
+                  <SheetItem
+                    icon={Trash2}
+                    destructive
+                    onClick={() => {
+                      setSheetOpen(false);
+                      trash.mutate(page.id);
+                    }}
+                  >
+                    {t('trash')}
+                  </SheetItem>
+                </SheetGroup>
+                <SheetGroup>
+                  <SheetItem
+                    icon={Download}
+                    onClick={() =>
+                      window.location.assign(`/api/pages/${page.id}/export?format=markdown`)
+                    }
+                  >
+                    {tx('exportMarkdown')}
+                  </SheetItem>
+                  <SheetItem
+                    icon={Download}
+                    onClick={() =>
+                      window.location.assign(`/api/pages/${page.id}/export?format=html`)
+                    }
+                  >
+                    {tx('exportHtml')}
+                  </SheetItem>
+                  <SheetItem icon={Printer} onClick={() => router.push(`/print/${page.id}`)}>
+                    {tx('print')}
+                  </SheetItem>
+                </SheetGroup>
+              </Sheet>
+              <Menu onOpenChange={(o) => o && refreshHist()}>
+                <MenuTrigger asChild>
+                  <IconButton aria-label={t('menu')} className={cn('size-7', touch && 'hidden')}>
+                    <MoreHorizontal />
+                  </IconButton>
+                </MenuTrigger>
+                <MenuContent align="end" className="w-[280px]">
+                  {canUndo && (
+                    <>
+                      {historyButtons(false)}
+                      <MenuSeparator />
+                    </>
+                  )}
+                  <MenuLabel>{t('style')}</MenuLabel>
+                  <div className="grid grid-cols-3 gap-1 px-1 pb-1">
+                    {FONTS.map((f) => (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => setSetting({ font: f })}
+                        className={cn(
+                          'flex flex-col items-center rounded-md py-1.5 hover:bg-hover',
+                          (page.settings.font ?? 'default') === f && 'bg-active text-accent',
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            'text-[22px] leading-tight',
+                            f === 'serif' && 'font-serif',
+                            f === 'mono' && 'font-mono',
+                          )}
+                        >
+                          Ag
+                        </span>
+                        <span className="text-[12px] text-fg-muted">{t(`font.${f}`)}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <MenuCheckboxItem
+                    icon={Type}
+                    checked={!!page.settings.smallText}
+                    onCheckedChange={(v) => setSetting({ smallText: v })}
+                  >
+                    {t('smallText')}
+                  </MenuCheckboxItem>
+                  <MenuCheckboxItem
+                    checked={!!page.settings.fullWidth}
+                    onCheckedChange={(v) => setSetting({ fullWidth: v })}
+                  >
+                    {t('fullWidth')}
+                  </MenuCheckboxItem>
+                  <MenuCheckboxItem
+                    icon={Lock}
+                    checked={!!page.settings.locked}
+                    onCheckedChange={(v) => setSetting({ locked: v })}
+                  >
+                    {t('lock')}
+                  </MenuCheckboxItem>
+                  <MenuCheckboxItem
+                    icon={ArrowUpLeft}
+                    checked={!page.settings.hideBacklinks}
+                    onCheckedChange={(v) => setSetting({ hideBacklinks: !v })}
+                  >
+                    {t('showBacklinks')}
+                  </MenuCheckboxItem>
+                  <MenuSeparator />
+                  <MenuItem icon={Link2} onSelect={() => void copyLink()}>
+                    {t('copyLink')}
                   </MenuItem>
-                ))}
-              <MenuItem
-                icon={Archive}
-                onSelect={() => archive.mutate({ id: page.id, archived: !page.archivedAt })}
-              >
-                {page.archivedAt ? t('unarchive') : t('archive')}
-              </MenuItem>
-              <MenuItem icon={Trash2} destructive onSelect={() => trash.mutate(page.id)}>
-                {t('trash')}
-              </MenuItem>
-              <MenuSeparator />
-              <div className="px-2 py-1 text-[12px] leading-relaxed text-fg-subtle">
-                {t('createdBy', {
-                  name: page.createdBy.name,
-                  time: relativeTime(page.createdAt, locale),
-                })}
-                <br />
-                {t('editedBy', {
-                  name: page.lastEditedBy.name,
-                  time: relativeTime(page.lastEditedAt, locale),
-                })}
-                {words !== null && (
-                  <>
+                  {canMove && (
+                    <MenuItem
+                      icon={CornerDownRight}
+                      onSelect={() => void moveTo()}
+                      data-testid="page-move-to"
+                    >
+                      {t('moveTo')}
+                    </MenuItem>
+                  )}
+                  {page.kind !== 'DATABASE' && (
+                    <MenuItem icon={History} onSelect={() => setHistoryOpen(true)}>
+                      {th('title')}
+                    </MenuItem>
+                  )}
+                  <MenuItem icon={Copy} onSelect={() => void duplicate()}>
+                    {tx('duplicate')}
+                  </MenuItem>
+                  {(page.kind === 'PAGE' || page.kind === 'DATABASE') && (
+                    <MenuCheckboxItem
+                      icon={LayoutTemplate}
+                      checked={page.isTemplate}
+                      onCheckedChange={(v) =>
+                        void apiPut(`/pages/${page.id}/template`, { isTemplate: v })
+                          .then(() => {
+                            toast.success(v ? tt('savedAsTemplate') : tt('removedTemplate'));
+                            void qc.invalidateQueries({ queryKey: ['page', page.id] });
+                            void qc.invalidateQueries({ queryKey: ['templates', ws] });
+                          })
+                          .catch((e: unknown) => toast.error(errorMessage(e)))
+                      }
+                    >
+                      {tt('asTemplate')}
+                    </MenuCheckboxItem>
+                  )}
+                  {/* Phase 12: Export (Seite samt Unterseiten als ZIP, Datenbank als CSV) */}
+                  <MenuItem
+                    icon={Download}
+                    onSelect={() =>
+                      window.location.assign(`/api/pages/${page.id}/export?format=markdown`)
+                    }
+                    data-testid="export-markdown"
+                  >
+                    {tx('exportMarkdown')}
+                  </MenuItem>
+                  <MenuItem
+                    icon={Download}
+                    onSelect={() =>
+                      window.location.assign(`/api/pages/${page.id}/export?format=html`)
+                    }
+                  >
+                    {tx('exportHtml')}
+                  </MenuItem>
+                  {page.kind === 'DATABASE' && (
+                    <MenuItem
+                      icon={Download}
+                      onSelect={() =>
+                        window.location.assign(`/api/databases/${page.id}/export.csv`)
+                      }
+                      data-testid="export-csv"
+                    >
+                      {tx('exportCsv')}
+                    </MenuItem>
+                  )}
+                  <MenuItem
+                    icon={Printer}
+                    shortcut="Strg+P"
+                    onSelect={() => router.push(`/print/${page.id}`)}
+                  >
+                    {tx('print')}
+                  </MenuItem>
+                  {page.level === 'full' &&
+                    (page.kind === 'PAGE' || page.kind === 'DATABASE') &&
+                    otherWorkspaces.map((w) => (
+                      <MenuItem
+                        key={w.id}
+                        icon={ArrowRightLeft}
+                        onSelect={() => void moveToWorkspace(w)}
+                      >
+                        {t('moveToWorkspace', { name: w.name })}
+                      </MenuItem>
+                    ))}
+                  <MenuItem
+                    icon={Archive}
+                    onSelect={() => archive.mutate({ id: page.id, archived: !page.archivedAt })}
+                  >
+                    {page.archivedAt ? t('unarchive') : t('archive')}
+                  </MenuItem>
+                  <MenuItem icon={Trash2} destructive onSelect={() => trash.mutate(page.id)}>
+                    {t('trash')}
+                  </MenuItem>
+                  <MenuSeparator />
+                  <div className="px-2 py-1 text-[12px] leading-relaxed text-fg-subtle">
+                    {t('createdBy', {
+                      name: page.createdBy.name,
+                      time: relativeTime(page.createdAt, locale),
+                    })}
                     <br />
-                    <span data-testid="word-count">{t('wordCount', { count: words })}</span>
-                  </>
-                )}
-              </div>
-            </MenuContent>
-          </Menu>
+                    {t('editedBy', {
+                      name: page.lastEditedBy.name,
+                      time: relativeTime(page.lastEditedAt, locale),
+                    })}
+                    {words !== null && (
+                      <>
+                        <br />
+                        <span data-testid="word-count">{t('wordCount', { count: words })}</span>
+                      </>
+                    )}
+                  </div>
+                </MenuContent>
+              </Menu>
+            </>
+          )}
         </>
       )}
       <HistoryDialog page={page} open={historyOpen} onOpenChange={setHistoryOpen} />

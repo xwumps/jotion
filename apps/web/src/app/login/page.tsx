@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { AuthShell } from '@/components/auth/auth-shell';
 import { LoginForm } from '@/components/auth/login-form';
-import { getMe, getSetupStatus } from '@/lib/server-api';
+import { getAccount, getSetupStatus } from '@/lib/server-api';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +20,7 @@ export default async function LoginPage({
 }) {
   const status = await getSetupStatus();
   if (status?.setupRequired) redirect('/setup');
-  if (await getMe()) redirect('/');
+  if (await getAccount()) redirect('/');
   const t = await getTranslations('auth');
   const { deleted } = await searchParams;
   return (

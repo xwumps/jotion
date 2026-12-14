@@ -1,5 +1,5 @@
 import 'server-only';
-import type { MeDto, SetupStatusDto } from '@jotion/shared';
+import type { GuestRootDto, MeDto, SetupStatusDto, ShareLinkInfoDto } from '@jotion/shared';
 import { cookies } from 'next/headers';
 
 const API_URL = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
@@ -33,4 +33,23 @@ export async function serverInviteValid(code: string): Promise<boolean> {
   if (!/^[\w-]{20,200}$/.test(code)) return false;
   const res = await serverFetch(`/auth/server-invites/${encodeURIComponent(code)}`);
   return Boolean(res?.ok);
+}
+
+/** 1.3.8: Angemeldetes Konto ohne Gastzugänge (Gäste zählen auf Login- und Einladungsseiten nicht) */
+export async function getAccount(): Promise<MeDto | null> {
+  const me = await getMe();
+  return me && !me.user.isGuest ? me : null;
+}
+
+/** 1.3.8: Geteilte Einstiegsseiten eines Gasts */
+export async function getGuestRoots(workspaceId: string): Promise<GuestRootDto[]> {
+  const res = await serverFetch(`/share/guest/workspaces/${encodeURIComponent(workspaceId)}/roots`);
+  return res?.ok ? ((await res.json()) as GuestRootDto[]) : [];
+}
+
+/** 1.3.8: Vorschau eines Freigabelinks (mit den Cookies dieses Browsers) */
+export async function getShareInfo(token: string): Promise<ShareLinkInfoDto | null> {
+  if (!/^[\w-]{10,200}$/.test(token)) return null;
+  const res = await serverFetch(`/share/${encodeURIComponent(token)}`);
+  return res?.ok ? ((await res.json()) as ShareLinkInfoDto) : null;
 }

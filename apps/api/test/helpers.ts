@@ -77,10 +77,21 @@ export class Client {
       ...(body !== undefined ? { payload: body as object } : {}),
     });
     const setCookie = res.headers['set-cookie'];
-    const first = Array.isArray(setCookie) ? setCookie[0] : setCookie;
-    if (first?.startsWith('jotion_session=')) {
-      const value = first.split(';')[0]!;
-      this.cookie = value === 'jotion_session=' ? null : value;
+    const all = Array.isArray(setCookie) ? setCookie : setCookie ? [setCookie] : [];
+    for (const c of all) {
+      const value = c.split(';')[0]!;
+      const [name, v] = [value.slice(0, value.indexOf('=')), value.slice(value.indexOf('=') + 1)];
+      if (name !== 'jotion_session' && name !== 'jotion_guest') continue;
+      // Konto- und Gast-Cookie getrennt halten (1.3.8), beide mitsenden
+      const jar = new Map(
+        (this.cookie ?? '')
+          .split('; ')
+          .filter(Boolean)
+          .map((p) => [p.slice(0, p.indexOf('=')), p] as const),
+      );
+      if (v) jar.set(name, value);
+      else jar.delete(name);
+      this.cookie = jar.size ? [...jar.values()].join('; ') : null;
     }
     let parsed: unknown = res.body;
     try {

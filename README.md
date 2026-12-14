@@ -65,7 +65,7 @@ Selbst gehostet, ohne Cloud-Abo, deine Daten bleiben bei dir.
 ### 👥 Zusammenarbeit
 
 - Workspaces mit Einladungslinks
-- Rechte je Mitglied und Lese-Links
+- Rechte je Mitglied und Freigabelinks für Gäste ohne Konto (ansehen, kommentieren, bearbeiten, mit Ablaufdatum)
 - Kommentare mit Posteingang
 - Seitenhistorie zum Zurückspringen
 - Dashboard als Startseite

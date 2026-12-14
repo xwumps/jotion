@@ -10,6 +10,20 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [1.3.8] - 2026-12-14
 
+### Neu
+
+- Freigabelinks statt Lese-Link: Im Teilen-Dialog lassen sich pro Seite mehrere Links anlegen, je mit
+  eigener Stufe (ansehen, kommentieren, bearbeiten), optionaler Bezeichnung und Gültigkeit
+  (unbegrenzt, 1, 7 oder 30 Tage oder bis zu einem Datum). Links lassen sich jederzeit ändern oder
+  löschen.
+- Gäste ohne Konto: Wer einen Link öffnet, sieht die Seite samt Unterseiten in der normalen
+  App-Ansicht, mit Datenbanken, Diagrammen, Bildern und Dateien. Mit einem Kommentieren- oder
+  Bearbeiten-Link gibt der Gast seinen Namen an und arbeitet live mit. Gäste haben eine eigene
+  schlanke Seitenleiste mit den geteilten Seiten, können ihren Namen ändern und den Gastzugang
+  beenden.
+- Gäste verwalten: Am Link steht, wer ihn geöffnet hat und wann zuletzt. Einzelne Gäste lassen sich
+  entfernen. Abgelaufene oder gelöschte Links sperren ihre Gäste sofort aus.
+
 ### Verbessert
 
 - Popups und Menüs: Ein Klick oder Tippen außerhalb schließt sie sofort, löst darunter aber nichts
@@ -26,6 +40,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Behoben
 
+- Über einen Lese-Link geteilte Seiten zeigten Datenbanken und einige andere Blöcke nur als
+  Platzhalter. Bestehende Lese-Links funktionieren weiter und werden zu Freigabelinks mit der Stufe
+  „ansehen“.
 - Handy und Tablet: Das Drei-Punkte-Menü bei „Kürzlich verwendet“ ließ sich nicht öffnen.
 - Handy und Tablet: Antippen in Datenbanken (Ansicht wechseln, Haken links an der Zeile, Knöpfe der
   Werkzeugleiste) öffnete die Tastatur.

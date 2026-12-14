@@ -8,7 +8,7 @@ Eine Person kann in mehreren Workspaces sein. Gewechselt wird oben in der Seiten
 
 ## Workspace löschen
 
-Owner löschen einen Workspace unter **Einstellungen → Workspace → Gefahrenbereich**, zur Bestätigung tippt man seinen Namen ein. Der Workspace verschwindet sofort für alle Mitglieder, Lese-Links, Einladungen, Integrationen und Automatisierungen hören auf zu arbeiten.
+Owner löschen einen Workspace unter **Einstellungen → Workspace → Gefahrenbereich**, zur Bestätigung tippt man seinen Namen ein. Der Workspace verschwindet sofort für alle Mitglieder, Freigabelinks, Einladungen, Integrationen und Automatisierungen hören auf zu arbeiten.
 
 30 Tage lang lässt er sich unter **Einstellungen → Mein Konto → Gelöschte Workspaces** wiederherstellen (offene Einladungen bleiben widerrufen). Danach löscht Jotion ihn endgültig mit allen Seiten, Datenbanken und Dateien.
 
@@ -30,9 +30,17 @@ Owner löschen einen Workspace unter **Einstellungen → Workspace → Gefahrenb
 - Zeilen einer Datenbank erben die Rechte der Datenbank.
 - Was jemand nicht sehen darf, taucht auch nicht in Suche, Erwähnungen, Brotkrumen oder Relationen auf.
 
-## Lese-Link
+## Freigabelinks für Gäste
 
-Im Teilen-Dialog "Lese-Link für alle mit dem Link" einschalten: Wer den Link kennt, liest die Seite und ihre Unterseiten ohne Konto. Datenbanken und Dateien erscheinen dort nicht. Ausschalten macht den Link sofort ungültig.
+Im Teilen-Dialog unter **Freigabelinks → Link erstellen** entsteht ein Link, mit dem Personen ohne Konto die Seite und ihre Unterseiten öffnen. Je Seite gehen mehrere Links, jeder mit:
+
+- **Stufe**: ansehen, kommentieren oder bearbeiten.
+- **Bezeichnung** (optional), z. B. für wen der Link gedacht ist.
+- **Gültigkeit**: unbegrenzt, 1, 7 oder 30 Tage oder bis zu einem gewählten Datum. Ein abgelaufener Link lässt sich durch eine neue Gültigkeit wieder freischalten.
+
+Gäste sehen die Seiten in der normalen Ansicht, mit Datenbanken, Bildern und Dateien. Bei Kommentieren- und Bearbeiten-Links geben sie zuerst ihren Namen an, der bei Kommentaren und Live-Cursorn erscheint. Leselinks öffnen ohne Rückfrage. Gäste sehen nur die geteilten Seiten, nicht den restlichen Workspace, und können sich nicht anmelden oder zum Mitglied werden.
+
+Unter jedem Link steht, welche Gäste ihn geöffnet haben und wann zuletzt. **Entfernen** sperrt einen Gast sofort aus, **Link löschen** sperrt alle Gäste dieses Links aus. Wer bereits mit einem Konto angemeldet ist und die Seite ohnehin sehen darf, landet über den Link direkt auf der Seite.
 
 ## Kommentare
 

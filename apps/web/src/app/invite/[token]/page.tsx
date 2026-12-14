@@ -2,7 +2,7 @@ import type { InvitationPreviewDto } from '@jotion/shared';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { InviteView } from '@/components/auth/invite-view';
-import { getMe } from '@/lib/server-api';
+import { getAccount } from '@/lib/server-api';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +24,6 @@ async function preview(token: string): Promise<InvitationPreviewDto | null> {
 
 export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const [p, me] = await Promise.all([preview(token), getMe()]);
+  const [p, me] = await Promise.all([preview(token), getAccount()]);
   return <InviteView token={token} preview={p} me={me} />;
 }

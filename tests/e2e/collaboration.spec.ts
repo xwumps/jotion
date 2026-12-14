@@ -237,19 +237,70 @@ test('Synced Block: gleicher Inhalt auf zwei Seiten, Änderungen erscheinen übe
   await expect(syncedEditor).toContainText('Packliste für alle und Snacks', { timeout: 15_000 });
 });
 
-test('Lese-Link zeigt die Seite ohne Anmeldung', async ({ browser }) => {
+test('Leselink: Gast ohne Konto sieht Seite und Datenbank in der App-Ansicht', async ({
+  browser,
+}) => {
   const page = await api(owner, 'POST', `/workspaces/${ws}/pages`, {
     title: `Rezept ${RUN}`,
     scope: 'TEAM',
   });
+  const db = await api(owner, 'POST', `/workspaces/${ws}/databases`, {
+    title: `Zutaten ${RUN}`,
+    parentId: page.id,
+  });
+  await api(owner, 'POST', `/databases/${db.id}/rows`, { title: 'Tomaten' });
   await owner.goto(`/w/${ws}/p/${page.id}`);
   await owner.getByTestId('share-button').click();
-  await owner.getByTestId('share-link-toggle').click();
-  await expect(owner.getByTestId('share-link-url')).toBeVisible();
-  const url = await owner.getByTestId('share-link-url').inputValue();
+  await owner.getByTestId('share-link-create').click();
+  const link = owner.getByTestId('share-link');
+  await expect(link).toHaveAttribute('data-level', 'view');
+  const url = await link.getByTestId('share-link-url').inputValue();
   await owner.keyboard.press('Escape');
+
   const anon = await browser.newPage(ctxOptions);
   await anon.goto(new URL(url).pathname);
-  await expect(anon.getByTestId('public-title')).toHaveText(`Rezept ${RUN}`);
+  // Leselinks öffnen ohne Rückfrage direkt in der normalen Seitenansicht
+  await expect(anon).toHaveURL(new RegExp(`/w/${ws}/p/${page.id}`));
+  await expect(anon.getByTestId('page-title')).toHaveValue(`Rezept ${RUN}`);
+  await expect(anon.getByTestId('guest-sidebar')).toBeVisible();
+  await expect(anon.getByTestId('share-button')).toHaveCount(0);
+  // Datenbank unter der geteilten Seite ist erreichbar und zeigt ihre Zeilen
+  await anon.goto(`/w/${ws}/p/${db.id}`);
+  await expect(anon.getByText('Tomaten')).toBeVisible();
+  await anon.close();
+
+  // Der Gast erscheint am Link und lässt sich entfernen
+  await owner.getByTestId('share-button').click();
+  await owner.getByTestId('share-link-guests-toggle').click();
+  await expect(owner.getByTestId('share-link-guest')).toHaveCount(1);
+  await owner.getByTestId('share-link-guest-remove').click();
+  await expect(owner.getByTestId('share-link-guest')).toHaveCount(0);
+  await owner.keyboard.press('Escape');
+});
+
+test('Bearbeiten-Link: Gast gibt einen Namen an und bearbeitet live mit', async ({ browser }) => {
+  const page = await api(owner, 'POST', `/workspaces/${ws}/pages`, {
+    title: `Einkauf ${RUN}`,
+    scope: 'TEAM',
+  });
+  await owner.goto(`/w/${ws}/p/${page.id}`);
+  await owner.getByTestId('share-button').click();
+  await owner.getByTestId('share-link-create').click();
+  await owner.getByTestId('share-link-level').selectOption('edit');
+  await expect(owner.getByTestId('share-link')).toHaveAttribute('data-level', 'edit');
+  await owner.getByTestId('share-link-expiry').selectOption('7');
+  await expect(owner.getByTestId('share-link-expiry')).toHaveValue('set');
+  const url = await owner.getByTestId('share-link-url').inputValue();
+  await owner.keyboard.press('Escape');
+
+  const anon = await browser.newPage(ctxOptions);
+  await anon.goto(new URL(url).pathname);
+  await anon.getByTestId('share-name').fill('Sam Gast');
+  await anon.getByTestId('share-join').click();
+  await expect(anon).toHaveURL(new RegExp(`/w/${ws}/p/${page.id}`));
+  await expect(anon.getByTestId('guest-name')).toHaveText('Sam Gast');
+  await anon.getByTestId('editor').click();
+  await anon.keyboard.type('Milch vom Gast');
+  await expect(owner.getByTestId('editor')).toContainText('Milch vom Gast', { timeout: 15_000 });
   await anon.close();
 });

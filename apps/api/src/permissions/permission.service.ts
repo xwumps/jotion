@@ -25,6 +25,9 @@ export const atLeast = (level: PermissionLevel, required: PermissionLevel) =>
  *  - Endgültig löschen: Owner der Seite, bei Team-Seiten zusätzlich Workspace-Owner und Ersteller.
  *  - Mitglieder, Einladungen und Workspace-Einstellungen verwaltet nur der Workspace-Owner.
  *  - Gelöschte Workspaces (1.2, Papierkorb) gelten als nicht vorhanden.
+ *  - 1.3.8: Gäste (Rolle GUEST, über Freigabelinks) sind keine Mitglieder: memberRole und
+ *    requireMember lassen sie nur auf ausdrücklichen Wunsch zu, Seiten erreichen sie über
+ *    requirePage mit der Stufe aus ihren Links.
  * Fehlender Lesezugriff wird als 404 gemeldet, damit keine Existenz verraten wird; wer lesen,
  * aber nicht ändern darf, bekommt 403.
  */
@@ -32,19 +35,43 @@ export const atLeast = (level: PermissionLevel, required: PermissionLevel) =>
 export class PermissionService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Rolle im Workspace; null ohne Mitgliedschaft oder wenn der Workspace gelöscht ist (1.2). */
-  async memberRole(userId: string, workspaceId: string): Promise<WorkspaceRole | null> {
+  /**
+   * Rolle im Workspace; null ohne Mitgliedschaft oder wenn der Workspace gelöscht ist (1.2).
+   * Gäste gelten nur mit guests: true als Mitglied.
+   */
+  async memberRole(
+    userId: string,
+    workspaceId: string,
+    opts: { guests?: boolean } = {},
+  ): Promise<WorkspaceRole | null> {
     const m = await this.prisma.client.workspaceMember.findFirst({
       where: { workspaceId, userId, workspace: { deletedAt: null } },
       select: { role: true },
     });
+    if (m?.role === 'GUEST' && !opts.guests) return null;
     return m?.role ?? null;
   }
 
-  async requireMember(userId: string, workspaceId: string): Promise<WorkspaceRole> {
-    const role = await this.memberRole(userId, workspaceId);
+  async requireMember(
+    userId: string,
+    workspaceId: string,
+    opts: { guests?: boolean } = {},
+  ): Promise<WorkspaceRole> {
+    const role = await this.memberRole(userId, workspaceId, opts);
     if (!role) throw notFound('Workspace');
     return role;
+  }
+
+  /** 1.3.8: Höchste Stufe, die ein Gast über seine gültigen Links in diesem Workspace hat. */
+  async guestMaxLevel(userId: string, workspaceId: string): Promise<PermissionLevel> {
+    const rows = await this.prisma.client.$queryRaw<{ level: PermissionLevel }[]>`
+      SELECT l.level::text AS level FROM share_link_guests g
+        JOIN share_links l ON l.id = g.link_id
+        JOIN pages a ON a.id = l.page_id
+       WHERE g.user_id = ${userId}::uuid AND l.workspace_id = ${workspaceId}::uuid
+         AND a.deleted_at IS NULL AND (l.expires_at IS NULL OR l.expires_at > now())
+       ORDER BY jotion_level_rank(l.level::text) DESC LIMIT 1`;
+    return rows[0]?.level ?? 'none';
   }
 
   async requireOwner(userId: string, workspaceId: string): Promise<void> {
@@ -94,7 +121,7 @@ export class PermissionService {
   ): Promise<PageAccess> {
     const page = await this.prisma.client.page.findUnique({ where: { id: pageId } });
     if (!page) throw notFound('Seite');
-    const role = await this.memberRole(userId, page.workspaceId);
+    const role = await this.memberRole(userId, page.workspaceId, { guests: true });
     if (!role) throw notFound('Seite');
     const level = await this.level(userId, page.id);
     if (!atLeast(level, 'view')) throw notFound('Seite');

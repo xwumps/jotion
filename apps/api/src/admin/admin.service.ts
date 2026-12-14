@@ -68,7 +68,7 @@ export class AdminService {
     ]);
     const db = this.prisma.client;
     const [users, workspaces, pages, databases, files, sizes] = await Promise.all([
-      db.user.count(),
+      db.user.count({ where: { isGuest: false } }),
       db.workspace.count(),
       db.page.count({ where: { deletedAt: null, kind: 'PAGE' } }),
       db.page.count({ where: { deletedAt: null, kind: 'DATABASE' } }),
@@ -181,7 +181,7 @@ export class AdminService {
   async users(user: AuthUser): Promise<AdminUserDto[]> {
     this.requireAdmin(user);
     const rows = await this.prisma.client.user.findMany({
-      where: { deletedAt: null },
+      where: { deletedAt: null, isGuest: false },
       orderBy: { createdAt: 'asc' },
       include: { _count: { select: { memberships: true } } },
     });
@@ -207,7 +207,7 @@ export class AdminService {
     this.requireAdmin(user);
     const input = parse(updateAdminUserSchema, body);
     const target = await this.prisma.client.user.findUnique({ where: { id } });
-    if (!target) throw notFound('Konto');
+    if (!target || target.isGuest) throw notFound('Konto');
     if (id === user.id && (input.isAdmin === false || input.disabled === true))
       throw new AppError(
         'validation_failed',
@@ -332,7 +332,7 @@ export class AdminService {
     const db = this.prisma.client;
     const [users, active, pages, rows, files, connections, failedRuns, sessions] =
       await Promise.all([
-        db.user.count({ where: { disabledAt: null } }),
+        db.user.count({ where: { disabledAt: null, isGuest: false } }),
         db.session.count({ where: { lastSeenAt: { gt: new Date(Date.now() - 86_400_000) } } }),
         db.page.count({ where: { deletedAt: null, kind: { in: ['PAGE', 'DATABASE'] } } }),
         db.page.count({ where: { deletedAt: null, kind: 'DATABASE_ROW' } }),

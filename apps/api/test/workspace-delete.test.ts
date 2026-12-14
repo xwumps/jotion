@@ -26,9 +26,10 @@ describe('Workspace löschen', () => {
     const page = (
       await owner.post(`/api/workspaces/${ws}/pages`, { title: 'Geheim', scope: 'TEAM' })
     ).body;
-    const link = (await owner.post(`/api/pages/${page.id}/share-link`)).body;
+    const link = (await owner.post(`/api/pages/${page.id}/share-links`)).body;
+    const token = link.url.split('/share/')[1];
     const anon = new Client(app);
-    expect((await anon.get(`/api/share/${link.token}`)).status).toBe(200);
+    expect((await anon.get(`/api/share/${token}`)).status).toBe(200);
 
     expect((await member.del(`/api/workspaces/${ws}`, { confirmName: 'Team' })).status).toBe(403);
     const wrong = await owner.del(`/api/workspaces/${ws}`, { confirmName: 'Falsch' });
@@ -40,7 +41,7 @@ describe('Workspace löschen', () => {
       expect((await c.get(`/api/workspaces/${ws}`)).status).toBe(404);
       expect((await c.get(`/api/pages/${page.id}`)).status).toBe(404);
     }
-    expect((await anon.get(`/api/share/${link.token}`)).status).toBe(404);
+    expect((await anon.get(`/api/share/${token}`)).status).toBe(404);
 
     // Liste gelöschter Workspaces nur für Owner
     expect((await member.get('/api/workspaces/deleted')).body).toEqual([]);

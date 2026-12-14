@@ -15,7 +15,7 @@ import * as Y from 'yjs';
 import type { ServerEnv } from '@jotion/shared/env';
 import { randomUUID } from 'node:crypto';
 import { WebSocketServer } from 'ws';
-import { SESSION_COOKIE, SessionService } from '../auth/session.service';
+import { GUEST_COOKIE, SESSION_COOKIE, SessionService } from '../auth/session.service';
 import { SERVER_ENV } from '../config/config.module';
 import { atLeast, PermissionService } from '../permissions/permission.service';
 import { DocStore } from './doc-store';
@@ -69,8 +69,10 @@ export class CollabService implements OnApplicationBootstrap, OnModuleDestroy {
       timeout: 30_000,
       onConnect: async ({ documentName, requestHeaders, connectionConfig }) => {
         const pageId = pageIdFromDocName(documentName);
-        const token = readCookie(requestHeaders.cookie, SESSION_COOKIE);
-        const user = token ? await this.sessions.validate(token) : null;
+        const user = await this.sessions.fromCookies({
+          [SESSION_COOKIE]: readCookie(requestHeaders.cookie, SESSION_COOKIE) ?? undefined,
+          [GUEST_COOKIE]: readCookie(requestHeaders.cookie, GUEST_COOKIE) ?? undefined,
+        });
         if (!pageId || !user) throw new Error('unauthorized');
         const { page, level } = await this.perms.requirePage(user.id, pageId, {
           includeTrashed: true,

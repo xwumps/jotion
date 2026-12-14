@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { getMe } from '@/lib/server-api';
 import { SettingsView, type SettingsTab } from '@/components/settings/settings-view';
 
 const TABS = new Set<SettingsTab>(['account', 'workspace', 'members', 'integrations', 'server']);
@@ -16,5 +17,6 @@ export default async function SettingsPage({
 }) {
   const { workspaceId, tab } = await params;
   if (!TABS.has(tab as SettingsTab)) notFound();
+  if ((await getMe())?.user.isGuest) notFound();
   return <SettingsView ws={workspaceId} tab={tab as SettingsTab} />;
 }

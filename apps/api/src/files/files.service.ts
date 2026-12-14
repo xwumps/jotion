@@ -5,7 +5,7 @@ import type { ServerEnv } from '@jotion/shared/env';
 import sharp, { type FormatEnum, type Metadata } from 'sharp';
 import type { Readable } from 'node:stream';
 import { SERVER_ENV } from '../config/config.module';
-import { AppError, notFound } from '../common/errors';
+import { AppError, forbidden, notFound } from '../common/errors';
 import type { AuthUser } from '../common/request-context';
 import { PrismaService } from '../infra/prisma.service';
 import { PermissionService } from '../permissions/permission.service';
@@ -45,7 +45,7 @@ export class FilesService {
     data: Buffer,
     originalName?: string,
   ): Promise<FileDto> {
-    await this.perms.requireMember(user.id, workspaceId);
+    await this.requireUploader(user, workspaceId);
     if (data.length > MAX_IMAGE_UPLOAD_BYTES)
       throw new AppError('payload_too_large', 'Bild ist größer als 10 MB');
 
@@ -98,7 +98,7 @@ export class FilesService {
     source: Readable,
     originalName?: string,
   ): Promise<UploadedFileDto> {
-    await this.perms.requireMember(user.id, workspaceId);
+    await this.requireUploader(user, workspaceId);
     let temp: Awaited<ReturnType<LocalStorageDriver['writeTemp']>>;
     try {
       temp = await this.storage.writeTemp(source, this.maxUploadBytes);
@@ -150,6 +150,13 @@ export class FilesService {
     }
   }
 
+  /** Mitglieder laden hoch; Gäste nur mit einem gültigen Link zum Bearbeiten (1.3.8). */
+  private async requireUploader(user: AuthUser, workspaceId: string): Promise<void> {
+    const role = await this.perms.requireMember(user.id, workspaceId, { guests: true });
+    if (role === 'GUEST' && (await this.perms.guestMaxLevel(user.id, workspaceId)) !== 'edit')
+      throw forbidden('Keine Berechtigung zum Hochladen');
+  }
+
   async open(
     user: AuthUser,
     fileId: string,
@@ -157,7 +164,8 @@ export class FilesService {
   ): Promise<{ stream: Readable; mime: string; size: number; name: string | null }> {
     const file = await this.prisma.client.file.findUnique({ where: { id: fileId } });
     if (!file) throw notFound('Datei');
-    await this.perms.requireMember(user.id, file.workspaceId).catch(() => {
+    // 1.3.8: Gäste öffnen Dateien des Workspace (IDs sind nicht zu erraten), wie Mitglieder
+    await this.perms.requireMember(user.id, file.workspaceId, { guests: true }).catch(() => {
       throw notFound('Datei');
     });
     return {
@@ -172,7 +180,8 @@ export class FilesService {
   async meta(user: AuthUser, fileId: string): Promise<{ size: number; mime: string }> {
     const file = await this.prisma.client.file.findUnique({ where: { id: fileId } });
     if (!file) throw notFound('Datei');
-    await this.perms.requireMember(user.id, file.workspaceId).catch(() => {
+    // 1.3.8: Gäste öffnen Dateien des Workspace (IDs sind nicht zu erraten), wie Mitglieder
+    await this.perms.requireMember(user.id, file.workspaceId, { guests: true }).catch(() => {
       throw notFound('Datei');
     });
     return { size: file.size, mime: file.mime };

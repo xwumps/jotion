@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AuthShell } from '@/components/auth/auth-shell';
 import { SignupForm } from '@/components/auth/signup-form';
-import { getMe, getSetupStatus, serverInviteValid } from '@/lib/server-api';
+import { getAccount, getSetupStatus, serverInviteValid } from '@/lib/server-api';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +20,7 @@ export default async function SignupPage({
 }) {
   const status = await getSetupStatus();
   if (status?.setupRequired) redirect('/setup');
-  if (await getMe()) redirect('/');
+  if (await getAccount()) redirect('/');
   const t = await getTranslations('auth');
   // 1.3.6: Einladungslink eines Admins (gilt auch bei geschlossener Registrierung)
   const { code } = await searchParams;

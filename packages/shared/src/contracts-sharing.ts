@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import type { PageIcon } from './contracts';
-import type { PageContentDto } from './contracts-content';
 
 /** Phase 10: Zugriffsstufen, Teilen, Lese-Links. */
 
@@ -57,24 +56,95 @@ export interface SharingDto {
     /** Stufe lässt sich nicht ändern (Workspace-Owner auf Team-Seiten, Owner privater Seiten) */
     fixed: boolean;
   }[];
-  shareLink: { token: string; url: string } | null;
+  /** 1.3.8: Freigabelinks der Seite (nur für Personen mit vollen Rechten) */
+  links: ShareLinkDto[];
 }
 
-/** Öffentliche Leseansicht über einen Lese-Link */
-export interface PublicPageDto {
-  /** Geteilte Seite (Einstieg); Unterseiten sind über ?page= erreichbar */
-  rootId: string;
-  page: {
-    id: string;
-    title: string;
-    icon: PageIcon | null;
-    kind: 'PAGE' | 'DATABASE';
-    /** Elternseite innerhalb des geteilten Bereichs (null auf der Einstiegsseite) */
-    parentId: string | null;
-  };
-  doc: PageContentDto['doc'];
-  children: { id: string; title: string; icon: PageIcon | null }[];
+// ---------------------------------------------------------------- 1.3.8: Freigabelinks
+
+/** Stufen, die ein Freigabelink vergeben kann (nie "voll") */
+export const SHARE_LINK_LEVELS = ['view', 'comment', 'edit'] as const;
+export type ShareLinkLevel = (typeof SHARE_LINK_LEVELS)[number];
+
+export interface ShareLinkGuestDto {
+  userId: string;
+  name: string;
+  joinedAt: string;
+  lastSeenAt: string;
 }
+
+export interface ShareLinkDto {
+  id: string;
+  pageId: string;
+  url: string;
+  level: ShareLinkLevel;
+  label: string | null;
+  /** null = unbegrenzt gültig */
+  expiresAt: string | null;
+  expired: boolean;
+  createdAt: string;
+  /** Gäste, die den Link geöffnet haben */
+  guests: ShareLinkGuestDto[];
+}
+
+const expiresAt = z.iso
+  .datetime({ offset: true })
+  .refine((v) => new Date(v).getTime() > Date.now(), 'Ablauf muss in der Zukunft liegen')
+  .nullable();
+
+export const createShareLinkSchema = z
+  .object({
+    level: z.enum(SHARE_LINK_LEVELS).default('view'),
+    label: z.string().trim().max(100).nullish(),
+    expiresAt: expiresAt.optional(),
+  })
+  .strict();
+
+export const updateShareLinkSchema = z
+  .object({
+    level: z.enum(SHARE_LINK_LEVELS).optional(),
+    label: z.string().trim().max(100).nullish(),
+    expiresAt: expiresAt.optional(),
+  })
+  .strict();
+
+/** Vorschau eines Freigabelinks vor dem Öffnen (ohne Inhalte) */
+export interface ShareLinkInfoDto {
+  status: 'ok' | 'expired';
+  level: ShareLinkLevel;
+  page: { id: string; workspaceId: string; title: string; icon: PageIcon | null };
+  workspaceName: string;
+  /** Kommentieren und bearbeiten verlangen einen Namen (sichtbar für andere) */
+  requiresName: boolean;
+  /** Angemeldet mit einem Konto, das die Seite ohnehin sieht: direkt dorthin */
+  memberAccess: boolean;
+  /** Angemeldet mit einem Konto ohne Zugriff (Gastzugang erst nach dem Abmelden) */
+  signedInWithoutAccess: boolean;
+  /** Dieser Browser ist bereits Gast über diesen Link */
+  joined: boolean;
+  /** Name des Gasts in diesem Browser (falls schon vorhanden) */
+  guestName: string | null;
+}
+
+export const joinShareLinkSchema = z
+  .object({ name: z.string().trim().min(1).max(60).optional() })
+  .strict();
+
+export interface JoinShareLinkResultDto {
+  workspaceId: string;
+  pageId: string;
+}
+
+/** Geteilte Einstiegsseiten eines Gasts in einem Workspace (Seitenleiste der Gastansicht) */
+export interface GuestRootDto {
+  pageId: string;
+  title: string;
+  icon: PageIcon | null;
+  kind: 'PAGE' | 'DATABASE';
+  level: ShareLinkLevel;
+}
+
+export const updateGuestSchema = z.object({ name: z.string().trim().min(1).max(60) }).strict();
 
 /** Phase 10: Synced Block (Inhalt in eigener Seite unter der Ursprungsseite) */
 export interface SyncedBlockInfoDto {
