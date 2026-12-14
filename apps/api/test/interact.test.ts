@@ -216,3 +216,62 @@ describe('Stufe interagieren: Freigabelink', () => {
     expect((await guest.patch(`/api/pages/${pageId}`, { title: 'x' })).status).toBe(403);
   });
 });
+
+describe('Stufe interagieren: Button-Blöcke', () => {
+  /** Seite mit einem Button-Block, der eine Automatisierung auslöst, die eine Zeile anlegt */
+  async function pageWithButton() {
+    const page = (
+      await owner.post(`/api/workspaces/${ws}/pages`, { title: 'Knöpfe', scope: 'TEAM' })
+    ).body;
+    const d = (
+      await owner.post(`/api/workspaces/${ws}/databases`, { title: 'Log', parentId: page.id })
+    ).body;
+    const a = (
+      await owner.post(`/api/workspaces/${ws}/automations`, {
+        name: 'Eintragen',
+        databaseId: null,
+        trigger: { type: 'button' },
+        actions: [{ type: 'create_row', databaseId: d.id, title: 'Gedrückt' }],
+      })
+    ).body;
+    const store = app.get(DocStore);
+    const doc = await store.loadDoc(page.id);
+    const before = Y.encodeStateVector(doc);
+    doc.transact(() => {
+      const btn = new Y.XmlElement('buttonBlock');
+      doc.getXmlFragment(DOC_FRAGMENT).push([btn]);
+      btn.setAttribute('id', 'btn-1');
+      btn.setAttribute('label', 'Eintragen');
+      btn.setAttribute('automationId', a.id);
+    });
+    await store.append(page.id, Y.encodeStateAsUpdate(doc, before), null);
+    await store.compact(page.id, doc, null);
+    doc.destroy();
+    return { pageId: page.id as string, automationId: a.id as string, dbId: d.id as string };
+  }
+
+  const rowCount = async (dbId: string) =>
+    (await owner.post(`/api/databases/${dbId}/query`, {})).body.rows.length;
+
+  it('Gast mit Interagieren-Link drückt einen Knopf der geteilten Seite', async () => {
+    const { pageId, automationId, dbId } = await pageWithButton();
+    const join = async (level: string) => {
+      const link = (await owner.post(`/api/pages/${pageId}/share-links`, { level })).body;
+      const guest = new Client(app);
+      const token = link.url.split('/share/')[1]!;
+      await guest.post(`/api/share/${token}/join`, { name: 'Alex Gast' });
+      return guest;
+    };
+    const run = (c: Client, body: object) => c.post(`/api/automations/${automationId}/run`, body);
+
+    const commenter = await join('comment');
+    expect((await run(commenter, { pageId })).status).toBe(404);
+    const guest = await join('interact');
+    // Ohne Seite oder mit einer Seite, auf der der Knopf nicht steht, gibt es keinen Zugriff
+    expect((await run(guest, {})).status).toBe(404);
+    const res = await run(guest, { pageId });
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('succeeded');
+    expect(await rowCount(dbId)).toBe(1);
+  });
+});

@@ -271,3 +271,6 @@ export type SetTaskCheckedInput = z.infer<typeof setTaskCheckedSchema>;
 export const INTERACT_PROPERTY_TYPES = ['checkbox', 'status', 'select', 'multi_select'] as const;
 export const canInteractWith = (type: string) =>
   (INTERACT_PROPERTY_TYPES as readonly string[]).includes(type);
+
+/** 1.3.9: Button-Block drücken; mit Seite reicht "interagieren" auf ihr (auch für Gäste). */
+export const runButtonSchema = z.object({ pageId: z.uuid().optional() }).strict();

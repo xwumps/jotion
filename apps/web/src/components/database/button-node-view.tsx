@@ -20,7 +20,7 @@ import { Select } from '@/components/ui/select';
 /** Phase 9: Button-Block. Klick löst die zugeordnete Automatisierung aus (Auslöser "Button"). */
 function ButtonNodeView({ node, updateAttributes, editor, selected }: NodeViewProps) {
   const t = useTranslations('automations');
-  const { workspaceId } = useEditorPage();
+  const { workspaceId, pageId } = useEditorPage();
   const automationId = node.attrs.automationId as string | null;
   const label = String(node.attrs.label ?? '');
   const [busy, setBusy] = useState(false);
@@ -41,14 +41,14 @@ function ButtonNodeView({ node, updateAttributes, editor, selected }: NodeViewPr
     enabled: editable,
   });
   const run = async () => {
-    if (!automationId) return setDialog(true);
+    if (!automationId) return editable ? setDialog(true) : undefined;
     setBusy(true);
     try {
       const r = await apiPost<{
         queued: boolean;
         status: string | null;
         createdRow?: { id: string; databaseId: string } | null;
-      }>(`/automations/${automationId}/run`);
+      }>(`/automations/${automationId}/run`, pageId ? { pageId } : {});
       if (r.status === 'failed') toast.error(t('runFailed'));
       else if (r.createdRow) {
         invalidateRows(qc, r.createdRow.databaseId);

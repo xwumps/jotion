@@ -25,7 +25,7 @@ Owner löschen einen Workspace unter **Einstellungen → Workspace → Gefahrenb
 | Ansehen      | nur lesen                                |
 | Kein Zugriff | Seite ist unsichtbar                     |
 
-- **Interagieren** ist für Listen, die andere nur abhaken sollen: To-dos in Seiten abhaken, in Datenbanken Häkchen, Status und Auswahl setzen (nur vorhandene Optionen) und Knöpfe drücken, dazu kommentieren. Text, Titel, Zahlen, Daten, neue Optionen, Zeilen oder Blöcke ändern geht damit nicht, und auf gesperrten Seiten lässt sich nichts abhaken.
+- **Interagieren** ist für Listen, die andere nur abhaken sollen: To-dos in Seiten abhaken, in Datenbanken Häkchen, Status und Auswahl setzen (nur vorhandene Optionen) und Knöpfe drücken (in Datenbankzeilen und Knopf-Blöcke auf der Seite, auch als Gast über einen Freigabelink), dazu kommentieren. Text, Titel, Zahlen, Daten, neue Optionen, Zeilen oder Blöcke ändern geht damit nicht, und auf gesperrten Seiten lässt sich nichts abhaken.
 - Stufen gelten für einzelne Mitglieder oder für "Alle Mitglieder des Workspace".
 - Unterseiten erben die Stufe, solange auf ihnen nichts anderes eingestellt ist. Die nächstgelegene Angabe gewinnt.
 - Seiten unter Geteilt sind ohne Angabe für alle Mitglieder voll nutzbar, private Seiten nur für ihren Owner. Private Seiten lassen sich gezielt mit einzelnen Personen teilen. Sie erscheinen dort unter "Mit mir geteilt".
