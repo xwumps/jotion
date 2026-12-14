@@ -6,7 +6,7 @@ import { generateToken, hashToken } from '../common/tokens';
 import { PrismaService } from '../infra/prisma.service';
 
 export const SESSION_COOKIE = 'jotion_session';
-/** 1.3.9: Gäste über Freigabelinks (eigenes Cookie, damit ein angemeldetes Konto bleibt) */
+/** 1.3.8: Gäste über Freigabelinks (eigenes Cookie, damit ein angemeldetes Konto bleibt) */
 export const GUEST_COOKIE = 'jotion_guest';
 const SESSION_DAYS = 30;
 const TOUCH_INTERVAL_MS = 5 * 60 * 1000;

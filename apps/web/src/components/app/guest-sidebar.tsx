@@ -17,7 +17,7 @@ import { PageIcon } from '../page/page-icon';
 import { useMe } from './providers';
 
 /**
- * 1.3.9: Seitenleiste für Gäste, die über einen Freigabelink gekommen sind. Zeigt nur die
+ * 1.3.8: Seitenleiste für Gäste, die über einen Freigabelink gekommen sind. Zeigt nur die
  * geteilten Seiten samt Unterseiten, den eigenen Namen und "Gastzugang beenden".
  */
 export function GuestSidebar({ ws }: { ws: string }) {

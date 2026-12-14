@@ -13,7 +13,7 @@ const TOKEN_BLOCKED = ['/api/auth/', '/api/me/tokens', '/api/admin', '/api/integ
 const READ_ONLY_POST = /^\/api\/databases\/[0-9a-f-]{36}\/(query|calculate|chart|groups)$/i;
 const ID = '[0-9a-f-]{36}';
 /**
- * 1.3.9: Was Gäste über einen Freigabelink erreichen dürfen. Alles andere (Workspaces, Konto,
+ * 1.3.8: Was Gäste über einen Freigabelink erreichen dürfen. Alles andere (Workspaces, Konto,
  * Admin, Integrationen, Suche, Export ...) bleibt gesperrt; die Seitenrechte prüft dann wie
  * immer jotion_page_level.
  */

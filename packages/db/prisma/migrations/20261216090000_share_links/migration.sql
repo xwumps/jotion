@@ -1,4 +1,4 @@
--- 1.3.9: Freigabelinks mit Stufe (ansehen, kommentieren, bearbeiten), Ablauf und Gästen ohne Konto
+-- 1.3.8: Freigabelinks mit Stufe (ansehen, kommentieren, bearbeiten), Ablauf und Gästen ohne Konto
 ALTER TYPE "WorkspaceRole" ADD VALUE IF NOT EXISTS 'GUEST';
 
 ALTER TABLE "users" ADD COLUMN "is_guest" BOOLEAN NOT NULL DEFAULT false;

@@ -11,7 +11,7 @@ export interface AuthUser {
   isAdmin?: boolean;
   /** Phase 12: Anmeldung über ein API-Token (read: nur lesend) */
   tokenScope?: 'read' | 'write';
-  /** 1.3.9: Gast über einen Freigabelink (kein Konto, sieht nur geteilte Seiten) */
+  /** 1.3.8: Gast über einen Freigabelink (kein Konto, sieht nur geteilte Seiten) */
   isGuest?: boolean;
 }
 

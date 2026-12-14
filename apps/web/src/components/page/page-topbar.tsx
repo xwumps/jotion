@@ -237,7 +237,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
       {!page.deletedAt && (
         <>
           {page.kind !== 'DATABASE' && <CommentsToggle page={page} />}
-          {/* 1.3.9: Gäste über Freigabelinks bekommen weder Teilen, Favoriten noch das Seitenmenü */}
+          {/* 1.3.8: Gäste über Freigabelinks bekommen weder Teilen, Favoriten noch das Seitenmenü */}
           {!guest && (
             <>
               {(page.kind === 'PAGE' || page.kind === 'DATABASE') && <SharePopover page={page} />}

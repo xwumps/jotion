@@ -23,7 +23,7 @@ const selectCls =
 
 /**
  * Phase 10: Teilen. Stufe für alle Mitglieder (Team-Seiten), Angaben je Mitglied (vererbt an
- * Unterseiten) und (1.3.9) Freigabelinks für Personen ohne Konto.
+ * Unterseiten) und (1.3.8) Freigabelinks für Personen ohne Konto.
  */
 export function SharePopover({ page }: { page: PageDto }) {
   const t = useTranslations('sharing');

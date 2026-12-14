@@ -149,7 +149,7 @@ export class WorkspacesService {
   }
 
   async members(user: AuthUser, workspaceId: string): Promise<MemberDto[]> {
-    // 1.3.9: Gäste sehen Namen (für Personen-Spalten), aber keine E-Mail-Adressen
+    // 1.3.8: Gäste sehen Namen (für Personen-Spalten), aber keine E-Mail-Adressen
     const role = await this.perms.requireMember(user.id, workspaceId, { guests: true });
     const rows = await this.prisma.client.workspaceMember.findMany({
       where: { workspaceId, role: { not: 'GUEST' } },

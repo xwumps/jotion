@@ -36,7 +36,7 @@ export class SharingController {
     return this.sharing.setPermission(u, id, body);
   }
 
-  // ---------------------------------------------------------- 1.3.9: Freigabelinks verwalten
+  // ---------------------------------------------------------- 1.3.8: Freigabelinks verwalten
 
   @Post('pages/:id/share-links')
   @HttpCode(201)
@@ -65,7 +65,7 @@ export class SharingController {
     return this.sharing.removeGuest(u, id, userId);
   }
 
-  // ---------------------------------------------------------- 1.3.9: Links öffnen (Gäste)
+  // ---------------------------------------------------------- 1.3.8: Links öffnen (Gäste)
 
   /** Gast: geteilte Einstiegsseiten in einem Workspace (vor den Token-Routen registriert) */
   @Get('share/guest/workspaces/:id/roots')

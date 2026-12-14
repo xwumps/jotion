@@ -150,7 +150,7 @@ export class FilesService {
     }
   }
 
-  /** Mitglieder laden hoch; Gäste nur mit einem gültigen Link zum Bearbeiten (1.3.9). */
+  /** Mitglieder laden hoch; Gäste nur mit einem gültigen Link zum Bearbeiten (1.3.8). */
   private async requireUploader(user: AuthUser, workspaceId: string): Promise<void> {
     const role = await this.perms.requireMember(user.id, workspaceId, { guests: true });
     if (role === 'GUEST' && (await this.perms.guestMaxLevel(user.id, workspaceId)) !== 'edit')
@@ -164,7 +164,7 @@ export class FilesService {
   ): Promise<{ stream: Readable; mime: string; size: number; name: string | null }> {
     const file = await this.prisma.client.file.findUnique({ where: { id: fileId } });
     if (!file) throw notFound('Datei');
-    // 1.3.9: Gäste öffnen Dateien des Workspace (IDs sind nicht zu erraten), wie Mitglieder
+    // 1.3.8: Gäste öffnen Dateien des Workspace (IDs sind nicht zu erraten), wie Mitglieder
     await this.perms.requireMember(user.id, file.workspaceId, { guests: true }).catch(() => {
       throw notFound('Datei');
     });
@@ -180,7 +180,7 @@ export class FilesService {
   async meta(user: AuthUser, fileId: string): Promise<{ size: number; mime: string }> {
     const file = await this.prisma.client.file.findUnique({ where: { id: fileId } });
     if (!file) throw notFound('Datei');
-    // 1.3.9: Gäste öffnen Dateien des Workspace (IDs sind nicht zu erraten), wie Mitglieder
+    // 1.3.8: Gäste öffnen Dateien des Workspace (IDs sind nicht zu erraten), wie Mitglieder
     await this.perms.requireMember(user.id, file.workspaceId, { guests: true }).catch(() => {
       throw notFound('Datei');
     });

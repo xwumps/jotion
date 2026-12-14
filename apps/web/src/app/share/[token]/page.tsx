@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * 1.3.9: Einstieg über einen Freigabelink. Mitglieder mit Zugriff landen direkt auf der Seite,
+ * 1.3.8: Einstieg über einen Freigabelink. Mitglieder mit Zugriff landen direkt auf der Seite,
  * alle anderen werden zum Gast (mit Namen, wenn der Link Kommentieren oder Bearbeiten erlaubt)
  * und sehen die Seite dann in der normalen App-Ansicht.
  */

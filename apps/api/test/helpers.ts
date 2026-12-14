@@ -82,7 +82,7 @@ export class Client {
       const value = c.split(';')[0]!;
       const [name, v] = [value.slice(0, value.indexOf('=')), value.slice(value.indexOf('=') + 1)];
       if (name !== 'jotion_session' && name !== 'jotion_guest') continue;
-      // Konto- und Gast-Cookie getrennt halten (1.3.9), beide mitsenden
+      // Konto- und Gast-Cookie getrennt halten (1.3.8), beide mitsenden
       const jar = new Map(
         (this.cookie ?? '')
           .split('; ')

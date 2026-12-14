@@ -8,7 +8,7 @@ import { pageHref } from '@/lib/format';
 import { AuthShell, submitClass } from '../auth/auth-shell';
 import { PageIcon } from './page-icon';
 
-/** 1.3.9: Landeseite eines Freigabelinks (Name eingeben, beitreten, weiter zur Seite). */
+/** 1.3.8: Landeseite eines Freigabelinks (Name eingeben, beitreten, weiter zur Seite). */
 export function ShareLanding({ token, info }: { token: string; info: ShareLinkInfoDto }) {
   const t = useTranslations('sharing');
   const tc = useTranslations('common');

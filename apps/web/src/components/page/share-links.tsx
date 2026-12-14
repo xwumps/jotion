@@ -24,7 +24,7 @@ function endOfDay(date: string): string {
 }
 
 /**
- * 1.3.9: Freigabelinks einer Seite. Jeder Link vergibt eine Stufe (ansehen, kommentieren,
+ * 1.3.8: Freigabelinks einer Seite. Jeder Link vergibt eine Stufe (ansehen, kommentieren,
  * bearbeiten), kann ablaufen und zeigt die Gäste, die ihn geöffnet haben.
  */
 export function ShareLinks({

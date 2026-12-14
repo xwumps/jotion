@@ -227,7 +227,7 @@ export class PagesService {
     workspaceId: string,
     input: z.output<typeof createPageSchema>,
   ): Promise<PageDto> {
-    // 1.3.9: Gäste legen nur Unterseiten an (Bearbeiten-Recht auf die Elternseite prüft unten)
+    // 1.3.8: Gäste legen nur Unterseiten an (Bearbeiten-Recht auf die Elternseite prüft unten)
     await this.perms.requireMember(user.id, workspaceId, { guests: !!input.parentId });
     let parent: Page | null = null;
     if (input.parentId) {

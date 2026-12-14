@@ -94,7 +94,7 @@ export interface UserDto {
   locale: string | null;
   /** Phase 12: Instanz-Admin (Admin-Bereich) */
   isAdmin?: boolean;
-  /** 1.3.9: Gast über einen Freigabelink (kein Konto) */
+  /** 1.3.8: Gast über einen Freigabelink (kein Konto) */
   isGuest?: boolean;
 }
 
@@ -102,7 +102,7 @@ export interface WorkspaceSummaryDto {
   id: string;
   name: string;
   icon: PageIcon | null;
-  /** 1.3.9: GUEST = Gast über einen Freigabelink */
+  /** 1.3.8: GUEST = Gast über einen Freigabelink */
   role: WorkspaceRole | 'GUEST';
 }
 

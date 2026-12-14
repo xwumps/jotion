@@ -56,11 +56,11 @@ export interface SharingDto {
     /** Stufe lässt sich nicht ändern (Workspace-Owner auf Team-Seiten, Owner privater Seiten) */
     fixed: boolean;
   }[];
-  /** 1.3.9: Freigabelinks der Seite (nur für Personen mit vollen Rechten) */
+  /** 1.3.8: Freigabelinks der Seite (nur für Personen mit vollen Rechten) */
   links: ShareLinkDto[];
 }
 
-// ---------------------------------------------------------------- 1.3.9: Freigabelinks
+// ---------------------------------------------------------------- 1.3.8: Freigabelinks
 
 /** Stufen, die ein Freigabelink vergeben kann (nie "voll") */
 export const SHARE_LINK_LEVELS = ['view', 'comment', 'edit'] as const;

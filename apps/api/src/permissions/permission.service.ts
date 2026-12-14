@@ -25,7 +25,7 @@ export const atLeast = (level: PermissionLevel, required: PermissionLevel) =>
  *  - Endgültig löschen: Owner der Seite, bei Team-Seiten zusätzlich Workspace-Owner und Ersteller.
  *  - Mitglieder, Einladungen und Workspace-Einstellungen verwaltet nur der Workspace-Owner.
  *  - Gelöschte Workspaces (1.2, Papierkorb) gelten als nicht vorhanden.
- *  - 1.3.9: Gäste (Rolle GUEST, über Freigabelinks) sind keine Mitglieder: memberRole und
+ *  - 1.3.8: Gäste (Rolle GUEST, über Freigabelinks) sind keine Mitglieder: memberRole und
  *    requireMember lassen sie nur auf ausdrücklichen Wunsch zu, Seiten erreichen sie über
  *    requirePage mit der Stufe aus ihren Links.
  * Fehlender Lesezugriff wird als 404 gemeldet, damit keine Existenz verraten wird; wer lesen,
@@ -62,7 +62,7 @@ export class PermissionService {
     return role;
   }
 
-  /** 1.3.9: Höchste Stufe, die ein Gast über seine gültigen Links in diesem Workspace hat. */
+  /** 1.3.8: Höchste Stufe, die ein Gast über seine gültigen Links in diesem Workspace hat. */
   async guestMaxLevel(userId: string, workspaceId: string): Promise<PermissionLevel> {
     const rows = await this.prisma.client.$queryRaw<{ level: PermissionLevel }[]>`
       SELECT l.level::text AS level FROM share_link_guests g

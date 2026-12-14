@@ -42,7 +42,7 @@ type LinkWithGuests = ShareLink & {
 /**
  * Phase 10: Teilen. Angaben je Mitglied oder für alle Mitglieder (Team-Seiten), vererbt an
  * Unterseiten.
- * 1.3.9: Freigabelinks (ansehen, kommentieren, bearbeiten; optional mit Ablauf). Wer einen Link
+ * 1.3.8: Freigabelinks (ansehen, kommentieren, bearbeiten; optional mit Ablauf). Wer einen Link
  * öffnet, wird Gast: ein Nutzer ohne Passwort mit der Rolle GUEST im Workspace, der über
  * jotion_page_level nur die per Link geteilten Seiten samt Unterseiten erreicht.
  */

@@ -32,7 +32,7 @@ model SystemSetting {
 enum WorkspaceRole {
   OWNER
   MEMBER
-  /// 1.3.9: Gast über einen Freigabelink (sieht nur die über den Link geteilten Seiten)
+  /// 1.3.8: Gast über einen Freigabelink (sieht nur die über den Link geteilten Seiten)
   GUEST
 }
 
@@ -56,7 +56,7 @@ model User {
   approvedAt   DateTime? @map("approved_at") @db.Timestamptz(3)
   /// 1.3.6: gelöscht (Name und E-Mail anonymisiert, Inhalte in Team-Bereichen bleiben)
   deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(3)
-  /// 1.3.9: Gast ohne Konto (über einen Freigabelink, keine Anmeldung mit Passwort)
+  /// 1.3.8: Gast ohne Konto (über einen Freigabelink, keine Anmeldung mit Passwort)
   isGuest      Boolean   @default(false) @map("is_guest")
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -827,7 +827,7 @@ model PagePermission {
 }
 
 /// Phase 10: Öffentlicher Lese-Link einer Seite (mit Unterseiten)
-/// 1.3.9: Freigabelink einer Seite (samt Unterseiten) mit Stufe und optionalem Ablauf.
+/// 1.3.8: Freigabelink einer Seite (samt Unterseiten) mit Stufe und optionalem Ablauf.
 /// Wer ihn öffnet, wird Gast (eigener Nutzer ohne Passwort, Rolle GUEST im Workspace).
 model ShareLink {
   id          String          @id @default(uuid(7)) @db.Uuid
@@ -850,7 +850,7 @@ model ShareLink {
   @@map("share_links")
 }
 
-/// 1.3.9: Gast, der einen Freigabelink geöffnet hat
+/// 1.3.8: Gast, der einen Freigabelink geöffnet hat
 model ShareLinkGuest {
   linkId     String   @map("link_id") @db.Uuid
   userId     String   @map("user_id") @db.Uuid

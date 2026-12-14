@@ -20,7 +20,7 @@ export default async function WorkspaceLayout({
   const me = await getMe();
   if (!me) redirect(`/login?next=/w/${workspaceId}`);
   if (!me.workspaces.some((w) => w.id === workspaceId)) notFound();
-  // 1.3.9: Gäste über Freigabelinks sehen nur die geteilten Seiten
+  // 1.3.8: Gäste über Freigabelinks sehen nur die geteilten Seiten
   const guest = !!me.user.isGuest;
 
   return (

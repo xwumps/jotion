@@ -13,7 +13,7 @@ export default async function WorkspaceHome({
   const { workspaceId } = await params;
   const me = await getMe();
   if (me?.user.isGuest) {
-    // 1.3.9: Gäste haben keine Startseite, sondern landen auf der ersten geteilten Seite
+    // 1.3.8: Gäste haben keine Startseite, sondern landen auf der ersten geteilten Seite
     const first = (await getGuestRoots(workspaceId))[0];
     if (!first) notFound();
     redirect(pageHref(workspaceId, first.pageId));
