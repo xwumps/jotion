@@ -3,7 +3,7 @@ import type { PageIcon } from './contracts';
 
 /** Phase 10: Zugriffsstufen, Teilen, Lese-Links. */
 
-export const PERMISSION_LEVELS = ['full', 'edit', 'comment', 'view', 'none'] as const;
+export const PERMISSION_LEVELS = ['full', 'edit', 'interact', 'comment', 'view', 'none'] as const;
 export type PermissionLevel = (typeof PERMISSION_LEVELS)[number];
 
 /** Rang für Vergleiche ("mindestens bearbeiten") */
@@ -11,8 +11,10 @@ export const LEVEL_RANK: Record<PermissionLevel, number> = {
   none: 0,
   view: 1,
   comment: 2,
-  edit: 3,
-  full: 4,
+  /** 1.3.9: abhaken, vorhandene Optionen wählen, Knöpfe drücken (kein Text, nichts Neues) */
+  interact: 3,
+  edit: 4,
+  full: 5,
 };
 
 export const atLeastLevel = (level: PermissionLevel, required: PermissionLevel) =>
@@ -63,7 +65,7 @@ export interface SharingDto {
 // ---------------------------------------------------------------- 1.3.8: Freigabelinks
 
 /** Stufen, die ein Freigabelink vergeben kann (nie "voll") */
-export const SHARE_LINK_LEVELS = ['view', 'comment', 'edit'] as const;
+export const SHARE_LINK_LEVELS = ['view', 'comment', 'interact', 'edit'] as const;
 export type ShareLinkLevel = (typeof SHARE_LINK_LEVELS)[number];
 
 export interface ShareLinkGuestDto {
@@ -260,3 +262,15 @@ export const createServerInviteSchema = z
 export const updateAdminUserSchema = z
   .object({ isAdmin: z.boolean().optional(), disabled: z.boolean().optional() })
   .strict();
+
+/** 1.3.9: To-do in einer Seite abhaken (ab Stufe "interagieren", Editor bleibt schreibgeschützt). */
+export const setTaskCheckedSchema = z.object({ checked: z.boolean() }).strict();
+export type SetTaskCheckedInput = z.infer<typeof setTaskCheckedSchema>;
+
+/** Eigenschaftstypen, deren Werte ab "interagieren" geändert werden dürfen (nur vorhandene Optionen). */
+export const INTERACT_PROPERTY_TYPES = ['checkbox', 'status', 'select', 'multi_select'] as const;
+export const canInteractWith = (type: string) =>
+  (INTERACT_PROPERTY_TYPES as readonly string[]).includes(type);
+
+/** 1.3.9: Button-Block drücken; mit Seite reicht "interagieren" auf ihr (auch für Gäste). */
+export const runButtonSchema = z.object({ pageId: z.uuid().optional() }).strict();

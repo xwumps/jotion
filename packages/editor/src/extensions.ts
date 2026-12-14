@@ -315,6 +315,11 @@ export interface ExtensionOptions {
   extra?: AnyExtension[];
   /** Mit Collaboration übernimmt Yjs Undo/Redo */
   collaborative?: boolean;
+  /**
+   * 1.3.9: To-do im schreibgeschützten Editor abhaken (Stufe "interagieren"). Bekommt die
+   * Block-ID; true lässt den Haken stehen, bis die Änderung vom Server zurückkommt.
+   */
+  onReadOnlyTaskToggle?: (blockId: string, checked: boolean) => boolean;
 }
 
 /** Alle Inhalts-Erweiterungen von Jotion. Gleiches Schema in Browser und Tests. */
@@ -342,7 +347,16 @@ export function jotionExtensions(options: ExtensionOptions = {}): AnyExtension[]
       tabSize: 2,
     }),
     TaskList,
-    TaskItem.configure({ nested: true }),
+    TaskItem.configure({
+      nested: true,
+      ...(options.onReadOnlyTaskToggle
+        ? {
+            onReadOnlyChecked: (node, checked) =>
+              typeof node.attrs.id === 'string' &&
+              options.onReadOnlyTaskToggle!(node.attrs.id, checked),
+          }
+        : {}),
+    }),
     Toggle,
     ToggleEnter,
     NotionBlockShortcuts,

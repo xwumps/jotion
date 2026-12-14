@@ -23,6 +23,9 @@ import { SERVER_ENV } from '../config/config.module';
 import { ComputeService } from '../databases/compute.service';
 import { DatabaseAccessService } from '../databases/database-access';
 import { PrismaService } from '../infra/prisma.service';
+import { DocStore } from '../collab/doc-store';
+import { DOC_FRAGMENT } from '@jotion/editor';
+import * as Y from 'yjs';
 import { atLeast, PermissionService } from '../permissions/permission.service';
 import {
   AutomationEngine,
@@ -46,6 +49,7 @@ export class AutomationsService {
     private readonly access: DatabaseAccessService,
     private readonly compute: ComputeService,
     private readonly engine: AutomationEngine,
+    private readonly docs: DocStore,
     @Inject(SERVER_ENV) env: ServerEnv,
   ) {
     this.box = new SecretBox(env.JOTION_MASTER_KEY, env.JOTION_MASTER_KEY_PREVIOUS);
@@ -318,7 +322,8 @@ export class AutomationsService {
     rowId: string,
     propertyId: string,
   ): Promise<{ queued: boolean; status: RunResult['status'] | null }> {
-    const d = await this.access.requireData(user.id, databaseId, { level: 'edit' });
+    // 1.3.9: Knöpfe drücken ist Interagieren, nicht Bearbeiten
+    const d = await this.access.requireData(user.id, databaseId, { level: 'interact' });
     const prop = (await this.access.properties(d.data.db.id)).find((p) => p.id === propertyId);
     if (!prop || prop.type !== 'button') throw notFound('Button');
     const automationId = (prop.config as { automationId: string | null }).automationId;
@@ -336,12 +341,17 @@ export class AutomationsService {
   async clickBlockButton(
     user: AuthUser,
     id: string,
+    pageId?: string,
   ): Promise<{
     queued: boolean;
     status: RunResult['status'] | null;
     createdRow: { id: string; databaseId: string } | null;
   }> {
-    const a = await this.requireAutomation(user, id, 'edit');
+    // 1.3.9: Knöpfe drücken ist Interagieren, nicht Bearbeiten. Steht der Knopf auf einer Seite,
+    // auf der die Person mindestens interagieren darf, genügt das (auch für Gäste).
+    const a =
+      (pageId && (await this.buttonOnPage(user, id, pageId))) ||
+      (await this.requireAutomation(user, id, 'interact'));
     const t = triggerSchema.parse(a.trigger);
     if (t.type !== 'button' || t.propertyId)
       throw new AppError('bad_request', 'Diese Automatisierung ist kein Button');
@@ -356,6 +366,36 @@ export class AutomationsService {
     const last = res.created?.at(-1);
     const visible = last ? atLeast(await this.perms.level(user.id, last.id), 'view') : false;
     return { queued: false, status: res.status, createdRow: last && visible ? last : null };
+  }
+
+  /** Automatisierung, wenn ein Button-Block der Seite auf sie zeigt und die Person interagieren darf */
+  private async buttonOnPage(
+    user: AuthUser,
+    automationId: string,
+    pageId: string,
+  ): Promise<Automation | null> {
+    const page = await this.perms
+      .requirePage(user.id, pageId, { level: 'interact' })
+      .then((r) => r.page)
+      .catch(() => null);
+    if (!page) return null;
+    const a = await this.prisma.client.automation.findUnique({ where: { id: automationId } });
+    if (!a || a.workspaceId !== page.workspaceId) return null;
+    const doc = await this.docs.loadDoc(page.id);
+    try {
+      const found = doc
+        .getXmlFragment(DOC_FRAGMENT)
+        .createTreeWalker(
+          (n) =>
+            n instanceof Y.XmlElement &&
+            n.nodeName === 'buttonBlock' &&
+            n.getAttribute('automationId') === automationId,
+        )
+        .next().value;
+      return found ? a : null;
+    } finally {
+      doc.destroy();
+    }
   }
 
   private async fire(automationId: string, rowId: string | null, actorId: string) {

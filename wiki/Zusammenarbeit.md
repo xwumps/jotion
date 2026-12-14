@@ -20,10 +20,12 @@ Owner löschen einen Workspace unter **Einstellungen → Workspace → Gefahrenb
 | ------------ | ---------------------------------------- |
 | Volle Rechte | alles, auch Freigaben ändern und löschen |
 | Bearbeiten   | Inhalt und Datenbankeinträge ändern      |
+| Interagieren | abhaken, Status wählen, Knöpfe drücken   |
 | Kommentieren | lesen und kommentieren                   |
 | Ansehen      | nur lesen                                |
 | Kein Zugriff | Seite ist unsichtbar                     |
 
+- **Interagieren** ist für Listen, die andere nur abhaken sollen: To-dos in Seiten abhaken, in Datenbanken Häkchen, Status und Auswahl setzen (nur vorhandene Optionen) und Knöpfe drücken (in Datenbankzeilen und Knopf-Blöcke auf der Seite, auch als Gast über einen Freigabelink), dazu kommentieren. Text, Titel, Zahlen, Daten, neue Optionen, Zeilen oder Blöcke ändern geht damit nicht, und auf gesperrten Seiten lässt sich nichts abhaken.
 - Stufen gelten für einzelne Mitglieder oder für "Alle Mitglieder des Workspace".
 - Unterseiten erben die Stufe, solange auf ihnen nichts anderes eingestellt ist. Die nächstgelegene Angabe gewinnt.
 - Seiten unter Geteilt sind ohne Angabe für alle Mitglieder voll nutzbar, private Seiten nur für ihren Owner. Private Seiten lassen sich gezielt mit einzelnen Personen teilen. Sie erscheinen dort unter "Mit mir geteilt".
@@ -34,11 +36,11 @@ Owner löschen einen Workspace unter **Einstellungen → Workspace → Gefahrenb
 
 Im Teilen-Dialog unter **Freigabelinks → Link erstellen** entsteht ein Link, mit dem Personen ohne Konto die Seite und ihre Unterseiten öffnen. Je Seite gehen mehrere Links, jeder mit:
 
-- **Stufe**: ansehen, kommentieren oder bearbeiten.
+- **Stufe**: ansehen, kommentieren, interagieren oder bearbeiten.
 - **Bezeichnung** (optional), z. B. für wen der Link gedacht ist.
 - **Gültigkeit**: unbegrenzt, 1, 7 oder 30 Tage oder bis zu einem gewählten Datum. Ein abgelaufener Link lässt sich durch eine neue Gültigkeit wieder freischalten.
 
-Gäste sehen die Seiten in der normalen Ansicht, mit Datenbanken, Bildern und Dateien. Bei Kommentieren- und Bearbeiten-Links geben sie zuerst ihren Namen an, der bei Kommentaren und Live-Cursorn erscheint. Leselinks öffnen ohne Rückfrage. Gäste sehen nur die geteilten Seiten, nicht den restlichen Workspace, und können sich nicht anmelden oder zum Mitglied werden.
+Gäste sehen die Seiten in der normalen Ansicht, mit Datenbanken, Bildern und Dateien. Bei allen Links außer Leselinks geben sie zuerst ihren Namen an, der bei Kommentaren und Live-Cursorn erscheint. Leselinks öffnen ohne Rückfrage. Gäste sehen nur die geteilten Seiten, nicht den restlichen Workspace, und können sich nicht anmelden oder zum Mitglied werden.
 
 Unter jedem Link steht, welche Gäste ihn geöffnet haben und wann zuletzt. **Entfernen** sperrt einen Gast sofort aus, **Link löschen** sperrt alle Gäste dieses Links aus. Wer bereits mit einem Konto angemeldet ist und die Seite ohnehin sehen darf, landet über den Link direkt auf der Seite.
 

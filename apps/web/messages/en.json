@@ -1829,6 +1829,7 @@
     "level": {
       "full": "Full access",
       "edit": "Can edit",
+      "interact": "Interact",
       "comment": "Can comment",
       "view": "Can view",
       "none": "No access"
@@ -1845,6 +1846,7 @@
     "linkLevel": {
       "view": "Can view",
       "comment": "Can comment",
+      "interact": "Interact",
       "edit": "Can edit"
     },
     "expiryLabel": "Validity",
@@ -1864,6 +1866,7 @@
     "landingLevel": {
       "view": "You can view this page.",
       "comment": "You can view and comment on this page.",
+      "interact": "You can view this page, check off to-dos, set status and select values and press buttons.",
       "edit": "You can view and edit this page."
     },
     "yourName": "Your name",

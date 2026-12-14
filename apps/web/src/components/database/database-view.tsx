@@ -80,17 +80,27 @@ export function DatabaseView({
       </div>
     );
   if (!q.data) return <div className="h-24" aria-busy="true" />;
-  return <DatabaseBody db={q.data} mode={mode} editable={editable && q.data.canEdit} />;
+  return (
+    <DatabaseBody
+      db={q.data}
+      mode={mode}
+      editable={editable && q.data.canEdit}
+      interactive={editable && q.data.canInteract}
+    />
+  );
 }
 
 function DatabaseBody({
   db,
   mode,
   editable,
+  interactive,
 }: {
   db: DatabaseDto;
   mode: 'page' | 'inline';
   editable: boolean;
+  /** 1.3.9: Häkchen, Status, Auswahl und Knöpfe (Stufe "interagieren") */
+  interactive: boolean;
 }) {
   const t = useTranslations('database');
   const [viewId, setViewId] = useState<string | null>(null);
@@ -452,7 +462,13 @@ function DatabaseBody({
               db={db}
               view={view}
               search={debounced}
-              ctx={{ workspaceId: db.workspaceId, members: members.data ?? [], actions, editable }}
+              ctx={{
+                workspaceId: db.workspaceId,
+                members: members.data ?? [],
+                actions,
+                editable,
+                interactive,
+              }}
               actions={actions}
               canEditSchema={canEditSchema}
               onOpenRow={openRow}
@@ -469,7 +485,13 @@ function DatabaseBody({
               fetchNextPage={() => void rowsQ.fetchNextPage()}
               loading={rowsQ.isFetching}
               calculations={calc.data ?? {}}
-              ctx={{ workspaceId: db.workspaceId, members: members.data ?? [], actions, editable }}
+              ctx={{
+                workspaceId: db.workspaceId,
+                members: members.data ?? [],
+                actions,
+                editable,
+                interactive,
+              }}
               actions={actions}
               canEditSchema={canEditSchema}
               onOpenRow={openRow}

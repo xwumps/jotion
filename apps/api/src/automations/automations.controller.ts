@@ -1,6 +1,8 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { CurrentUser, type AuthUser } from '../common/request-context';
 import { UUID } from '../common/uuid.pipe';
+import { parse } from '../common/validation';
+import { runButtonSchema } from '@jotion/shared';
 import { AutomationsService } from './automations.service';
 
 /** Phase 9: Automatisierungen, Ausführungsprotokoll, Buttons. */
@@ -49,8 +51,9 @@ export class AutomationsController {
 
   @Post('automations/:id/run')
   @HttpCode(200)
-  run(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string) {
-    return this.automations.clickBlockButton(u, id);
+  run(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string, @Body() body: unknown) {
+    const { pageId } = parse(runButtonSchema, body);
+    return this.automations.clickBlockButton(u, id, pageId);
   }
 
   @Post('databases/:id/rows/:rowId/buttons/:propertyId')

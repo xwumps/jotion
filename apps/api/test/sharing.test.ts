@@ -97,6 +97,7 @@ const ACTIONS: Action[] = [
 const EXPECTED: Record<PermissionLevel, number[]> = {
   full: [200, 200, 200, 200, 201, 200, 201, 200, 201, 204],
   edit: [200, 200, 200, 200, 201, 200, 201, 403, 403, 204],
+  interact: [200, 200, 200, 403, 403, 200, 403, 403, 403, 403],
   comment: [200, 200, 200, 403, 403, 200, 403, 403, 403, 403],
   view: [200, 200, 200, 403, 403, 200, 403, 403, 403, 403],
   none: [404, 404, 404, 404, 404, 404, 404, 404, 404, 404],
@@ -124,7 +125,11 @@ describe('Berechtigungsmatrix (Team-Seite, Angabe für das Mitglied)', () => {
 
   afterAll(() => {
     // Generierte Doku (JOTION_WRITE_MATRIX=1 pnpm test sharing)
-    if (process.env.JOTION_WRITE_MATRIX !== '1' || Object.keys(results).length < 5) return;
+    if (
+      process.env.JOTION_WRITE_MATRIX !== '1' ||
+      Object.keys(results).length < PERMISSION_LEVELS.length
+    )
+      return;
     const head = `| Aktion | ${PERMISSION_LEVELS.join(' | ')} |`;
     const sep = `|---|${PERMISSION_LEVELS.map(() => '---').join('|')}|`;
     const rows = ACTIONS.map(

@@ -1829,6 +1829,7 @@
     "level": {
       "full": "Volle Rechte",
       "edit": "Bearbeiten",
+      "interact": "Interagieren",
       "comment": "Kommentieren",
       "view": "Ansehen",
       "none": "Kein Zugriff"
@@ -1845,6 +1846,7 @@
     "linkLevel": {
       "view": "Ansehen",
       "comment": "Kommentieren",
+      "interact": "Interagieren",
       "edit": "Bearbeiten"
     },
     "expiryLabel": "Gültigkeit",
@@ -1864,6 +1866,7 @@
     "landingLevel": {
       "view": "Du kannst diese Seite ansehen.",
       "comment": "Du kannst diese Seite ansehen und kommentieren.",
+      "interact": "Du kannst diese Seite ansehen, To-dos abhaken, Status und Auswahl setzen und Knöpfe drücken.",
       "edit": "Du kannst diese Seite ansehen und bearbeiten."
     },
     "yourName": "Dein Name",

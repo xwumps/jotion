@@ -8,6 +8,14 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Neue Freigabestufe "Interagieren" zwischen Kommentieren und Bearbeiten, für Mitglieder und für
+  Freigabelinks. Erlaubt: To-dos abhaken, in Datenbanken Häkchen, Status und Auswahl setzen (nur mit
+  vorhandenen Optionen), Knöpfe drücken (auch Knopf-Blöcke auf Seiten, für Gäste mit Freigabelink) und kommentieren. Text, Zahlen, Daten, Titel, neue Optionen,
+  neue Zeilen, Blöcke oder Seiten sowie Ansichten und Eigenschaften bleiben "Bearbeiten"
+  vorbehalten. Der Editor bleibt dabei schreibgeschützt, das Abhaken läuft über den Server.
+
 ## [1.3.8] - 2026-12-14
 
 ### Neu

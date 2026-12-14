@@ -2,7 +2,7 @@
 
 import type { HocuspocusProvider } from '@hocuspocus/provider';
 import { DOC_FRAGMENT, jotionExtensions } from '@jotion/editor';
-import type { PageDto } from '@jotion/shared';
+import { atLeastLevel, type PageDto } from '@jotion/shared';
 import Collaboration from '@tiptap/extension-collaboration';
 import CollaborationCaret from '@tiptap/extension-collaboration-caret';
 import { Selection } from '@tiptap/pm/state';
@@ -21,7 +21,7 @@ import {
 } from 'react';
 import { toast } from 'sonner';
 import type { PageDto as CreatedPage } from '@jotion/shared';
-import { apiPost, errorMessage } from '@/lib/api-client';
+import { apiPost, apiPut, errorMessage } from '@/lib/api-client';
 import { registerEditor } from '@/lib/editor-registry';
 import { invalidateTree } from '@/lib/hooks';
 import { setPresence, userColor, type PresenceUser } from '@/lib/presence-store';
@@ -225,10 +225,27 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
       },
     };
 
+    // 1.3.9: Stufe "interagieren" hakt To-dos über die API ab, der Editor bleibt schreibgeschützt
+    const taskToggleRef = useRef<(id: string, checked: boolean) => boolean>(() => false);
+    taskToggleRef.current = (id, checked) => {
+      const locked = Boolean(page.settings.locked);
+      if (page.deletedAt || locked || !atLeastLevel(page.level, 'interact')) return false;
+      apiPut(`/pages/${page.id}/tasks/${encodeURIComponent(id)}`, { checked }).catch((err) => {
+        // Haken zurücksetzen, der Server hat nichts geändert
+        const box = document.querySelector<HTMLInputElement>(
+          `li[data-id="${CSS.escape(id)}"] > label input[type="checkbox"]`,
+        );
+        if (box) box.checked = !checked;
+        toast.error(errorMessage(err));
+      });
+      return true;
+    };
+
     const extensions = useMemo(
       () =>
         jotionExtensions({
           collaborative: true,
+          onReadOnlyTaskToggle: (id, checked) => taskToggleRef.current(id, checked),
           overrides: nodeViewOverrides,
           placeholder: (type, level) =>
             type === 'heading' || (type === 'detailsSummary' && level)
