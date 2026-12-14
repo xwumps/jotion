@@ -15,6 +15,7 @@ import { pageHref } from '@/lib/format';
 import { EditorPageContext } from '../editor/editor-context';
 import { nodeViewOverrides } from '../editor/node-views';
 import { PageIcon } from './page-icon';
+import { useDocumentTitle } from '@/lib/use-document-title';
 
 interface PrintOptions {
   expandToggles: boolean;
@@ -109,9 +110,7 @@ export function PrintView({ pageId }: { pageId: string }) {
     [doc],
   );
 
-  useEffect(() => {
-    if (page.data) document.title = `${page.data.title || tc('untitled')} | Jotion`;
-  }, [page.data, tc]);
+  useDocumentTitle(page.data ? `${page.data.title || tc('untitled')} | Jotion` : null);
 
   const back = () =>
     page.data ? router.push(pageHref(page.data.workspaceId, page.data.id)) : router.back();

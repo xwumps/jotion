@@ -27,6 +27,7 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Handy und Tablet: Das Drei-Punkte-Menü bei „Kürzlich verwendet“ ließ sich nicht öffnen.
 - Handy und Tablet: Antippen in Datenbanken (Ansicht wechseln, Haken links an der Zeile, Knöpfe der
   Werkzeugleiste) öffnete die Tastatur.
+- Im Browser-Tab stand nach dem Öffnen einer Seite manchmal nur „Jotion“ statt des Seitennamens.
 
 ## [1.3.7] - 2026-12-14
 
