@@ -238,3 +238,46 @@ test('Handy: Drei-Punkte-Menü auch bei „Kürzlich verwendet“', async ({ pag
   await item.getByRole('button', { name: 'Weitere Aktionen' }).tap();
   await expect(page.getByTestId('page-item-sheet')).toBeVisible();
 });
+
+test('Handy: Antippen in der Datenbank öffnet keine Tastatur', async ({ page }) => {
+  await login(page);
+  const ws = new URL(page.url()).pathname.split('/')[2]!;
+  const post = async (path: string, data: unknown) => {
+    const res = await page.request.post(`/api${path}`, { data });
+    expect(res.ok()).toBe(true);
+    return (await res.json()) as { id: string };
+  };
+  const d = await post(`/workspaces/${ws}/databases`, { title: 'Tippen', scope: 'TEAM' });
+  await post(`/databases/${d.id}/rows`, {});
+  await page.goto(`/w/${ws}/p/${d.id}`);
+  const typing = () =>
+    page.evaluate(() => {
+      const a = document.activeElement as HTMLElement | null;
+      return (
+        !!a &&
+        (a.matches('input[type="search"], input[type="text"], input:not([type]), textarea') ||
+          a.isContentEditable)
+      );
+    });
+
+  // Suchfeld offen (Tastatur), Antippen des Auswahlkästchens schließt sie und wählt die Zeile
+  await page.getByTestId('search-button').tap();
+  await expect(page.getByTestId('database-search')).toBeFocused();
+  const select = page.getByTestId('row-select').first();
+  await select.tap();
+  await expect(select).toBeChecked();
+  expect(await typing()).toBe(false);
+
+  // Filter-Icon: Leiste mit aktivem Filter ein- und ausklappen
+  const filter = page.getByTestId('filter-button');
+  await filter.tap();
+  await page.getByTestId('add-filter').tap();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('filter-chips')).toBeVisible();
+  await filter.tap();
+  await expect(page.getByTestId('filter-chips')).toHaveCount(0);
+  await expect(filter).toHaveAttribute('data-chips', 'hidden');
+  await filter.tap();
+  await expect(page.getByTestId('filter-chips')).toBeVisible();
+  expect(await typing()).toBe(false);
+});

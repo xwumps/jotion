@@ -1086,7 +1086,8 @@
       "sorts": "{count, plural, one {# sort} other {# sorts}}",
       "rules": "{count, plural, one {# rule} other {# rules}}",
       "filter": "Filter",
-      "filterBy": "Filter by …"
+      "filterBy": "Filter by …",
+      "advanced": "Advanced filter"
     },
     "subItems": {
       "parent": "Parent item",

@@ -640,6 +640,20 @@ test('Ansichten: Überlauf mit Suche, Filter-Chips und Ansichtsoptionen', async 
   await chips.getByTestId('chips-add-filter').click();
   await page.getByTestId('chips-filter-property').filter({ hasText: 'Punkte' }).click();
   await expect(chips.getByTestId('filter-chip')).toContainText('Punkte');
+  // Filter-Icon klappt die Leiste nur ein und aus, der Filter bleibt aktiv
+  const filterButton = page.getByTestId('filter-button');
+  await filterButton.click();
+  await expect(page.getByTestId('filter-chips')).toHaveCount(0);
+  await expect(filterButton).toHaveAttribute('data-chips', 'hidden');
+  await expect(filterButton).toContainText('1');
+  await expect(page.getByTestId('filter-editor')).toHaveCount(0);
+  await filterButton.click();
+  await expect(chips.getByTestId('filter-chip')).toContainText('Punkte');
+  // Der volle Editor (Gruppen) ist über "+ Filter" erreichbar
+  await chips.getByTestId('chips-add-filter').click();
+  await page.getByTestId('chips-advanced-filter').click();
+  await expect(page.getByTestId('filter-editor')).toBeVisible();
+  await page.keyboard.press('Escape');
   // Sortierung löschen lässt die Chip-Zeile verschwinden, sobald auch der Filter weg ist
   await chips.getByTestId('sort-chip').click();
   await page.getByTestId('clear-sorts').click();
