@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.8] - 2026-12-14
+
 ### Verbessert
 
 - Popups und Menüs: Ein Klick oder Tippen außerhalb schließt sie sofort, löst darunter aber nichts
