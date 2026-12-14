@@ -33,6 +33,8 @@ async function createAndName(click: () => Promise<void>, title: string) {
   const before = page.url();
   await click();
   await expect(page).not.toHaveURL(before);
+  // Der Dialog „Neue Seite“ samt Overlay muss weg sein, bevor es weitergeht
+  await expect(page.getByTestId('new-page-dialog')).toHaveCount(0);
   await expect(page.getByTestId('page-title')).toHaveValue('');
   await page.getByTestId('page-title').fill(title);
   await page.getByTestId('page-title').blur();
@@ -73,11 +75,8 @@ test('Ersteinrichtung legt Owner und Workspace an', async () => {
 });
 
 test('Teamseite anlegen, benennen, Icon und Cover setzen', async () => {
-  await page
-    .getByTestId('section-TEAM')
-    .getByRole('button', { name: 'Seite hinzufügen' })
-    .first()
-    .click();
+  await page.getByTestId('section-TEAM').getByTestId('section-add-new').click();
+  await page.getByTestId('new-page-blank').click();
   await expect(page).toHaveURL(/\/p\/[0-9a-f-]+$/);
   const title = page.getByTestId('page-title');
   await title.fill('Projektplan');
@@ -93,6 +92,9 @@ test('Teamseite anlegen, benennen, Icon und Cover setzen', async () => {
   await page.getByRole('button', { name: 'Cover hinzufügen' }).click();
   await expect(page.getByTestId('page-cover')).toBeVisible();
 
+  // Schmales Fenster: Der Seitenkopf mit Icon ragt dann unter die Cover-Leiste
+  const viewport = page.viewportSize()!;
+  await page.setViewportSize({ width: 900, height: 720 });
   // Galerie: einfarbiges Cover und Muster
   const cover = page.getByTestId('page-cover');
   await cover.hover();
@@ -132,6 +134,7 @@ test('Teamseite anlegen, benennen, Icon und Cover setzen', async () => {
   await expect(page.getByTestId('cover-reposition')).toBeAttached();
   const saved = await cover.getAttribute('data-position');
   expect(Number(saved)).toBeGreaterThan(50);
+  await page.setViewportSize(viewport);
 
   await page.reload();
   await expect(page.getByTestId('page-title')).toHaveValue('Projektplan');
@@ -159,15 +162,17 @@ test('Unterseite über das Slash-Menü, mit Breadcrumbs', async () => {
 });
 
 test('Drag-and-drop verschiebt eine Seite in eine andere', async () => {
-  await createAndName(
-    () =>
-      page
-        .getByTestId('section-TEAM')
-        .getByRole('button', { name: 'Seite in Team hinzufügen' })
-        .click({ force: true }),
-    'Notizen',
-  );
+  await createAndName(async () => {
+    await page
+      .getByTestId('section-TEAM')
+      .getByRole('button', { name: 'Seite in Geteilt hinzufügen' })
+      .click({ force: true });
+    await page.getByTestId('new-page-blank').click();
+  }, 'Notizen');
 
+  // Erst messen, wenn „Kürzlich verwendet“ die neue Seite zeigt (sonst verschiebt sich die Liste)
+  await expect(page.getByTestId('section-recent')).toContainText('Notizen');
+  await page.waitForLoadState('networkidle');
   const source = await treeItem('Notizen').boundingBox();
   const target = await treeItem('Projektplan').boundingBox();
   if (!source || !target) throw new Error('Baumelemente nicht gefunden');
@@ -217,14 +222,13 @@ test('Papierkorb und Wiederherstellen als Einheit', async () => {
 });
 
 test('Private Seite anlegen', async () => {
-  await createAndName(
-    () =>
-      page
-        .getByTestId('section-PRIVATE')
-        .getByRole('button', { name: 'Seite in Privat hinzufügen' })
-        .click({ force: true }),
-    'Mein Tagebuch',
-  );
+  await createAndName(async () => {
+    await page
+      .getByTestId('section-PRIVATE')
+      .getByRole('button', { name: 'Seite in Privat hinzufügen' })
+      .click({ force: true });
+    await page.getByTestId('new-page-blank').click();
+  }, 'Mein Tagebuch');
   await expect(page.getByTestId('section-PRIVATE')).toContainText('Mein Tagebuch');
 });
 
@@ -324,14 +328,13 @@ async function newTeamPage(title: string) {
   await page.goto(workspaceUrl);
   // Warten, bis die Seite hydriert ist (Sidebar-Daten per Client geladen)
   await expect(treeItem('Projektplan')).toBeVisible();
-  await createAndName(
-    () =>
-      page
-        .getByTestId('section-TEAM')
-        .getByRole('button', { name: 'Seite in Team hinzufügen' })
-        .click({ force: true }),
-    title,
-  );
+  await createAndName(async () => {
+    await page
+      .getByTestId('section-TEAM')
+      .getByRole('button', { name: 'Seite in Geteilt hinzufügen' })
+      .click({ force: true });
+    await page.getByTestId('new-page-blank').click();
+  }, title);
   await page.getByTestId('page-title').press('Enter');
   await expect(editor()).toBeFocused();
 }

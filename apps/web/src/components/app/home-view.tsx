@@ -5,12 +5,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { pageHref, relativeTime } from '@/lib/format';
-import { usePageActions, useRecent } from '@/lib/hooks';
+import { useRecent } from '@/lib/hooks';
+import { openNewPage } from '@/lib/new-page-store';
 import { Dashboard } from '../dashboard/dashboard';
 import { Greeting } from '../greeting';
 import { PageIcon } from '../page/page-icon';
 import { useMe } from './providers';
-import { PendingIcon } from '../ui/pending';
 
 export function HomeView({ ws, status }: { ws: string; status: ReactNode }) {
   const t = useTranslations('home');
@@ -18,7 +18,6 @@ export function HomeView({ ws, status }: { ws: string; status: ReactNode }) {
   const locale = useLocale();
   const me = useMe();
   const recent = useRecent(ws);
-  const { create } = usePageActions(ws);
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 pb-24 pt-[10vh] sm:px-12">
@@ -55,12 +54,11 @@ export function HomeView({ ws, status }: { ws: string; status: ReactNode }) {
           ))}
           <button
             type="button"
-            onClick={() => !create.isPending && create.mutate({ scope: 'PRIVATE' })}
-            aria-busy={create.isPending || undefined}
+            onClick={() => openNewPage()}
             className="flex h-[136px] w-[144px] shrink-0 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border text-[14px] text-fg-muted hover:bg-hover"
             data-testid="home-new-page"
           >
-            <PendingIcon busy={create.isPending} icon={Plus} className="size-5" />
+            <Plus className="size-5" />
             {t('newPage')}
           </button>
         </div>

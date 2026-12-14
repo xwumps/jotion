@@ -63,8 +63,8 @@ test('Neue Seite: Datenquelle, Vorlage, leere Seite per Enter und Bereich', asyn
   // Vorlage im Bereich Team
   await page.getByTestId('nav-new-page').click();
   await page.getByTestId('new-page-scope').click();
-  await page.getByRole('menuitem', { name: 'Team' }).click();
-  await expect(page.getByTestId('new-page-scope')).toContainText('Team');
+  await page.getByRole('menuitem', { name: 'Geteilt' }).click();
+  await expect(page.getByTestId('new-page-scope')).toContainText('Geteilt');
   await dialog.locator('[data-testid="new-page-template"][data-title="Aufgaben"]').click();
   await expect(dialog).toBeHidden();
   await expect(page.getByTestId('page-title')).toHaveValue('Aufgaben');
@@ -76,7 +76,7 @@ test('Neue Seite: Datenquelle, Vorlage, leere Seite per Enter und Bereich', asyn
   // Kein Treffer: Enter legt eine leere Seite mit dem Suchtext als Titel an (Bereich gemerkt)
   const title = `Notiz ${suffix()} ohne Treffer`;
   await page.getByTestId('nav-new-page').click();
-  await expect(page.getByTestId('new-page-scope')).toContainText('Team');
+  await expect(page.getByTestId('new-page-scope')).toContainText('Geteilt');
   await page.getByTestId('new-page-search').fill(title);
   await expect(dialog.getByText(`Enter legt die Seite „${title}“ an`)).toBeVisible();
   await page.keyboard.press('Enter');
@@ -168,4 +168,52 @@ test('Emojis im Text: ":" plus Name schlägt Emojis vor, Uhrzeiten nicht', async
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('emoji-menu')).toHaveCount(0);
   await expect(editor).toContainText('Treffen um 10:30 Start 🚀');
+});
+
+test('Seitenleiste: Plus und „Neu hinzufügen“ öffnen den Dialog mit Bereich bzw. Elternseite', async ({
+  page,
+}) => {
+  const ws = await login(page);
+  const dialog = page.getByTestId('new-page-dialog');
+  const team = page.getByTestId('section-TEAM');
+  await expect(team.getByText('Geteilt').first()).toBeVisible();
+
+  // „Neu hinzufügen“ unter den Seiten im Bereich Geteilt
+  await team.getByTestId('section-add-new').click();
+  await expect(dialog).toBeVisible();
+  await expect(page.getByTestId('new-page-scope')).toContainText('Geteilt');
+  const parentTitle = `Eltern ${suffix()}`;
+  await page.getByTestId('new-page-search').fill(parentTitle);
+  await dialog.getByTestId('new-page-blank').click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId('page-title')).toHaveValue(parentTitle);
+  const parentId = idFromUrl(page);
+  const parent = (await (await page.request.get(`/api/pages/${parentId}`)).json()) as {
+    scope: string;
+  };
+  expect(parent.scope).toBe('TEAM');
+
+  // Plus am Bereich Privat: Dialog mit Bereich Privat
+  const priv = page.getByTestId('section-PRIVATE');
+  await priv.hover();
+  await priv.getByRole('button', { name: 'Seite in Privat hinzufügen' }).click();
+  await expect(dialog).toBeVisible();
+  await expect(page.getByTestId('new-page-scope')).toContainText('Privat');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+
+  // Plus an einer Seite: Dialog mit Elternseite, Datenbank landet darunter
+  const item = team.locator(`[data-testid="tree-item"][data-title="${parentTitle}"]`);
+  await item.hover();
+  await item.getByRole('button', { name: 'Unterseite hinzufügen' }).first().click();
+  await expect(dialog).toBeVisible();
+  await expect(page.getByTestId('new-page-parent')).toContainText(parentTitle);
+  await expect(page.getByTestId('new-page-scope')).toHaveCount(0);
+  await dialog.getByTestId('new-page-database').click();
+  await expect(dialog).toBeHidden();
+  await expect.poll(() => idFromUrl(page)).not.toBe(parentId);
+  const children = (await (await page.request.get(`/api/pages/${parentId}/children`)).json()) as {
+    id: string;
+  }[];
+  expect(children.map((c) => c.id)).toContain(idFromUrl(page));
 });

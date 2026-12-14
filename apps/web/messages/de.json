@@ -58,7 +58,7 @@
     "settings": "Einstellungen",
     "favorites": "Favoriten",
     "private": "Privat",
-    "team": "Team",
+    "team": "Geteilt",
     "trash": "Papierkorb",
     "emptyTree": "Noch keine Seiten",
     "comingSoon": "Folgt in einer späteren Phase",
@@ -117,7 +117,8 @@
       "close": "Schließen"
     },
     "rename": "Umbenennen",
-    "openInNewTab": "In neuem Tab öffnen"
+    "openInNewTab": "In neuem Tab öffnen",
+    "addNew": "Neu hinzufügen"
   },
   "trash": {
     "title": "Papierkorb",
@@ -320,7 +321,7 @@
     "pushDenied": "Benachrichtigungen sind im Browser blockiert. Erlaube sie in den Website-Einstellungen und lade die Seite neu.",
     "pushIos": "Auf iPhone und iPad gibt es Push nur, wenn Jotion zum Home-Bildschirm hinzugefügt ist (Teilen › Zum Home-Bildschirm, ab iOS 16.4). Öffne Jotion dann von dort und schalte Push hier ein.",
     "pushUnsupported": "Dieser Browser unterstützt keine Push-Benachrichtigungen. Erinnerungen erscheinen im Posteingang.",
-    "deleteAccountHint": "Löscht dein Konto auf diesem Server. Private Seiten werden gelöscht, Seiten in Team-Bereichen bleiben für die anderen erhalten.",
+    "deleteAccountHint": "Löscht dein Konto auf diesem Server. Private Seiten werden gelöscht, Seiten im Bereich Geteilt bleiben für die anderen erhalten.",
     "deleteAccount": "Konto löschen",
     "deleteAccountTitle": "Konto endgültig löschen?",
     "deleteAccountWarning": "Du wirst abgemeldet und kannst dich nicht mehr anmelden. Deine privaten Seiten kommen in den Papierkorb und werden nach 30 Tagen endgültig gelöscht. Workspaces, deren einziger Owner du bist, gehen an ein anderes Mitglied; ohne weitere Mitglieder werden sie gelöscht.",
@@ -713,7 +714,7 @@
     "scopes": {
       "all": "Alle Bereiche",
       "private": "Privat",
-      "team": "Team"
+      "team": "Geteilt"
     },
     "edited": "Bearbeitet",
     "editedRange": {
@@ -1682,9 +1683,9 @@
     },
     "createIn": "Anlegen in",
     "private": "Privat",
-    "team": "Team",
+    "team": "Geteilt",
     "untitled": "Ohne Titel",
-    "ownTeam": "Eigene Vorlage (Team)",
+    "ownTeam": "Eigene Vorlage (Geteilt)",
     "ownPrivate": "Eigene Vorlage (privat)",
     "noCustom": "Noch keine eigenen Vorlagen. Im Seitenmenü „Als Vorlage“ wählen.",
     "asTemplate": "Als Vorlage",
@@ -1928,7 +1929,7 @@
     "choose": "Datei wählen oder hierher ziehen",
     "formats": "Markdown (.md), CSV (.csv) oder ZIP (Notion-Export, Markdown-Ordner)",
     "scope": "Ablegen unter",
-    "team": "Team",
+    "team": "Geteilt",
     "private": "Privat",
     "notionHint": "Notion: Einstellungen → Exportieren → Markdown & CSV, mit Unterseiten. Die ZIP-Datei hier hochladen.",
     "run": "Importieren",
@@ -2014,7 +2015,7 @@
     "revoke": "Widerrufen",
     "deleteUser": "Löschen",
     "deleteUserTitle": "Konto löschen?",
-    "deleteUserText": "{name} ({email}) wird abgemeldet und kann sich nicht mehr anmelden. Private Seiten werden gelöscht, Inhalte in Team-Bereichen bleiben. Das lässt sich nicht rückgängig machen.",
+    "deleteUserText": "{name} ({email}) wird abgemeldet und kann sich nicht mehr anmelden. Private Seiten werden gelöscht, Inhalte im Bereich Geteilt bleiben. Das lässt sich nicht rückgängig machen.",
     "userDeleted": "Konto gelöscht",
     "rejectTitle": "Registrierung ablehnen?",
     "makeAdminTitle": "Zum Admin machen?",
@@ -2043,7 +2044,7 @@
     "close": "Schließen",
     "addTo": "Hinzufügen zu",
     "private": "Privat",
-    "team": "Team",
+    "team": "Geteilt",
     "search": "Suchen",
     "blankPage": "Leere Seite",
     "blankDatabase": "Leere Datenbank",
@@ -2051,7 +2052,8 @@
     "templates": "Vorlagen",
     "untitled": "Ohne Titel",
     "enterHint": "Enter legt die Seite „{title}“ an",
-    "showAll": "Alle {count} anzeigen"
+    "showAll": "Alle {count} anzeigen",
+    "untitledParent": "Ohne Titel"
   },
   "colorPicker": {
     "area": "Sättigung und Helligkeit",

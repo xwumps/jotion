@@ -34,7 +34,7 @@ Ein Einladungslink eines Workspace (Einstellungen → Mitglieder) ist davon getr
 
 - **Admin-Recht** geben oder entziehen, jeweils mit Bestätigung.
 - **Sperren**: Die Person kann sich nicht mehr anmelden, laufende Sitzungen und ihre API-Tokens werden sofort beendet. Ihre Seiten bleiben erhalten. Entsperren macht das rückgängig (Tokens bleiben widerrufen).
-- **Löschen** (mit Bestätigung): Die Person wird abgemeldet und kann sich nicht mehr anmelden. Ihre privaten Seiten kommen in den Papierkorb und werden nach 30 Tagen endgültig gelöscht, Seiten in Team-Bereichen und Kommentare bleiben erhalten (als "Gelöschtes Konto"). Ist sie einziger Owner eines Workspace mit weiteren Mitgliedern, wird das älteste Mitglied Owner; Workspaces ohne weitere Mitglieder werden gelöscht. Die E-Mail-Adresse ist danach wieder frei.
+- **Löschen** (mit Bestätigung): Die Person wird abgemeldet und kann sich nicht mehr anmelden. Ihre privaten Seiten kommen in den Papierkorb und werden nach 30 Tagen endgültig gelöscht, Seiten im Bereich Geteilt und Kommentare bleiben erhalten (als "Gelöschtes Konto"). Ist sie einziger Owner eines Workspace mit weiteren Mitgliedern, wird das älteste Mitglied Owner; Workspaces ohne weitere Mitglieder werden gelöscht. Die E-Mail-Adresse ist danach wieder frei.
 - Das eigene Konto lässt sich hier nicht sperren, herabstufen oder löschen, und es bleibt immer mindestens ein aktiver Admin.
 
 Jede Person kann ihr eigenes Konto unter **Einstellungen → Mein Konto → Konto löschen** löschen. Dazu gibt sie ihren Namen und ihr Passwort ein. Der letzte Admin kann sich so nicht löschen.

@@ -97,6 +97,9 @@ export class AuthService {
         'Dein Konto ist noch nicht freigeschaltet. Ein Admin muss es zuerst bestätigen.',
       );
 
+    // Nur Fehlversuche zählen: viele Personen hinter einer IP (Haushalt, Schule) sollen sich
+    // anmelden können, ohne dass erfolgreiche Anmeldungen das Limit aufbrauchen
+    await this.rateLimit.release(`login:ip:${meta.ip ?? 'unknown'}`);
     await this.rateLimit.reset(`login:email:${input.email}`);
     return this.sessions.create(user.id, meta);
   }

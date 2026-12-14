@@ -5,7 +5,7 @@ Ein Überblick. Die Detailseiten erklären, wie alles benutzt wird.
 ## Arbeitsbereiche und Konten
 
 - Ersteinrichtung im Browser, Registrierung mit Freischaltung durch Admins und eigenem Workspace je Konto, mehrere Workspaces mit Umschalter, Workspaces löschen mit 30 Tagen Papierkorb, Einladungslinks mit Rolle, Ablauf und Nutzungszahl, Einladungslinks für den Server ohne Workspace-Beitritt, Konten löschen (durch Admins oder selbst).
-- Seiten privat (nur für dich) oder im Team, Favoriten, zuletzt besucht, Archiv und Papierkorb (Wiederherstellen, automatisch gelöscht nach 30 Tagen).
+- Seiten privat (nur für dich) oder im Bereich Geteilt (alle Mitglieder), Favoriten, zuletzt besucht, Archiv und Papierkorb (Wiederherstellen, automatisch gelöscht nach 30 Tagen).
 - Oberfläche auf Deutsch und Englisch, helles und dunkles Erscheinungsbild, mobile Ansicht mit ausklappbarer Seitenleiste und Touch-Bedienung (siehe unten), als Web-App auf den Startbildschirm legbar.
 
 ## Auf dem Handy und Tablet

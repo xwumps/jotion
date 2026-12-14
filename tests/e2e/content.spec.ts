@@ -66,8 +66,9 @@ async function newTeamPage(title: string) {
   const before = page.url();
   await page
     .getByTestId('section-TEAM')
-    .getByRole('button', { name: 'Seite in Team hinzufügen' })
+    .getByRole('button', { name: 'Seite in Geteilt hinzufügen' })
     .click({ force: true });
+  await page.getByTestId('new-page-blank').click();
   await expect(page).not.toHaveURL(before, { timeout: 15_000 });
   await expect(page.getByTestId('page-title')).toHaveValue('');
   await page.getByTestId('page-title').fill(title);

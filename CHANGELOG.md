@@ -8,6 +8,21 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Verbessert
+
+- Der Dialog „Neue Seite“ öffnet sich jetzt auch über das Plus an „Privat“ und „Geteilt“, über das
+  Plus an einer Seite (dann landet die neue Seite, Datenbank oder Vorlage darunter) und über die
+  Kachel „Neue Seite“ auf der Startseite.
+- Unter den Seiten jedes Bereichs der Seitenleiste steht jetzt immer „Neu hinzufügen“.
+- Der Bereich „Team“ heißt jetzt „Geteilt“.
+- Anmelde-Limit pro IP zählt nur noch Fehlversuche. Viele Personen hinter einer Adresse (Haushalt,
+  Schule) können sich anmelden, ohne gesperrt zu werden; Passwort-Raten bleibt begrenzt.
+
+### Behoben
+
+- Cover: Die Leiste mit „Ändern“, „Neu positionieren“ und „Herunterladen“ verschwand bei Seiten mit
+  Icon, sobald die Maus darauf zeigte, und „Position speichern“ ließ sich nicht anklicken.
+
 ## [1.3.6] - 2026-12-13
 
 ### Neu

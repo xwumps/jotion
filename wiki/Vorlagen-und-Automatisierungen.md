@@ -6,7 +6,7 @@ Seitenleiste → **Vorlagen** öffnet die Galerie. Mitgeliefert (auf Deutsch und
 
 Aufgaben, Stundenplan, Hausaufgaben-Tracker, Projekt-Roadmap, Notizen und Wiki.
 
-Eine Vorlage legt Seiten samt Datenbanken, Ansichten und Beispielen an, wahlweise privat oder im Team. Platzhalter `@heute` und `@ersteller` werden dabei durch das Datum und dich ersetzt.
+Eine Vorlage legt Seiten samt Datenbanken, Ansichten und Beispielen an, wahlweise privat oder unter Geteilt. Platzhalter `@heute` und `@ersteller` werden dabei durch das Datum und dich ersetzt.
 
 **Eigene Vorlage**: Seitenoptionen → "Als Vorlage". Sie erscheint danach in der Galerie.
 

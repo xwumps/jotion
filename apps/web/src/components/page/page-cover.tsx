@@ -93,7 +93,7 @@ export function PageCoverView({
       data-position={isFile ? (shownY ?? cover.positionY) : undefined}
     >
       {repositioning && (
-        <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-md bg-black/50 px-3 py-1.5 text-[13px] text-white">
+        <span className="pointer-events-none absolute left-1/2 z-20 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-md bg-black/50 px-3 py-1.5 text-[13px] text-white">
           {t('cover.dragHint')}
         </span>
       )}
@@ -103,7 +103,7 @@ export function PageCoverView({
           target="_blank"
           rel="noopener noreferrer nofollow"
           className={cn(
-            'absolute bottom-3 left-3 max-w-[60%] truncate rounded bg-black/40 px-1.5 py-0.5 text-[11px] text-white/90 transition-opacity hover:text-white',
+            'absolute bottom-3 left-3 z-20 max-w-[60%] truncate rounded bg-black/40 px-1.5 py-0.5 text-[11px] text-white/90 transition-opacity hover:text-white',
             hover ? 'opacity-100' : 'opacity-0 focus:opacity-100 touch:opacity-100',
           )}
           data-testid="cover-credit"
@@ -115,7 +115,8 @@ export function PageCoverView({
       {editable && (
         <div
           className={cn(
-            'absolute bottom-3 right-3 flex overflow-hidden rounded-md bg-bg-elevated/95 shadow-sm transition-opacity',
+            // z-20: Der Seitenkopf mit Icon ragt in das Cover hinein und läge sonst über der Leiste
+            'absolute bottom-3 right-3 z-20 flex overflow-hidden rounded-md bg-bg-elevated/95 shadow-sm transition-opacity',
             hover || repositioning
               ? 'opacity-100'
               : 'opacity-0 focus-within:opacity-100 touch:opacity-100',
