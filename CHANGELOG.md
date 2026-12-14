@@ -15,6 +15,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Kachel „Neue Seite“ auf der Startseite.
 - Unter den Seiten jedes Bereichs der Seitenleiste steht jetzt immer „Neu hinzufügen“.
 - Der Bereich „Team“ heißt jetzt „Geteilt“.
+- Anmelde-Limit pro IP zählt nur noch Fehlversuche. Viele Personen hinter einer Adresse (Haushalt,
+  Schule) können sich anmelden, ohne gesperrt zu werden; Passwort-Raten bleibt begrenzt.
 
 ### Behoben
 

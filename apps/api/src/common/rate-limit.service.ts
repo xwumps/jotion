@@ -19,6 +19,13 @@ export class RateLimitService {
     }
   }
 
+  /** Nimmt einen Treffer zurück (z. B. nach erfolgreicher Anmeldung). */
+  async release(key: string): Promise<void> {
+    const k = `jotion:rl:${key}`;
+    const count = await this.redis.client.decr(k);
+    if (count <= 0) await this.redis.client.del(k);
+  }
+
   async reset(key: string): Promise<void> {
     await this.redis.client.del(`jotion:rl:${key}`);
   }

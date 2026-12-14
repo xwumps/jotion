@@ -123,6 +123,29 @@ describe('Login und Sessions', () => {
     expect(blocked.status).toBe(429);
   });
 
+  it('zählt beim IP-Limit nur Fehlversuche', async () => {
+    await setupOwner(app);
+    // Viele erfolgreiche Anmeldungen hinter einer IP (Haushalt, Schule) sperren nicht
+    for (let i = 0; i < 35; i++) {
+      const ok = await new Client(app).post('/api/auth/login', {
+        email: 'owner@test.local',
+        password: PASSWORD,
+      });
+      expect(ok.status).toBe(200);
+    }
+    // Fehlversuche mit wechselnden E-Mails sperren die IP weiterhin
+    for (let i = 0; i < 30; i++)
+      await new Client(app).post('/api/auth/login', {
+        email: `raten-${i}@test.local`,
+        password: 'falsch-falsch',
+      });
+    const blocked = await new Client(app).post('/api/auth/login', {
+      email: 'owner@test.local',
+      password: PASSWORD,
+    });
+    expect(blocked.status).toBe(429);
+  });
+
   it('verlangt Anmeldung für geschützte Routen', async () => {
     const res = await new Client(app).get('/api/auth/me');
     expect(res.status).toBe(401);
