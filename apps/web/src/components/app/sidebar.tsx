@@ -13,6 +13,7 @@ import { openQuickSearch } from '@/lib/quick-search-store';
 import { useFavorites, useRealtime, useRecent, useSidebar } from '@/lib/hooks';
 import { applySection, useSectionOrder, useSectionPref, type SectionId } from '@/lib/section-prefs';
 import { toggleSidebar, useSidebarCollapsed } from '@/lib/sidebar-store';
+import { useLongPress } from '@/lib/touch';
 import { PageIcon } from '../page/page-icon';
 import { Tooltip } from '../ui/tooltip';
 import { InboxButton } from './inbox';
@@ -74,6 +75,47 @@ function Pill({
 }
 
 /** Einfacher Abschnitt mit Seitenlinks (Favoriten, Kürzlich verwendet), einklappbar */
+/**
+ * Eintrag in „Favoriten“ und „Kürzlich verwendet“. Wie im Seitenbaum öffnet langes Drücken
+ * (Touch) dasselbe Menü wie die drei Punkte.
+ */
+function LinkSectionItem({
+  ws,
+  item,
+  active,
+  untitled,
+}: {
+  ws: string;
+  item: { id: string; title: string; icon: PageIconValue | null };
+  active: boolean;
+  untitled: string;
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const longPress = useLongPress(() => setMenuOpen(true));
+  return (
+    <div
+      {...longPress}
+      className={cn(
+        'jt-side-item group relative pr-1 touch:select-none touch:[-webkit-touch-callout:none]',
+        active ? 'bg-active font-medium text-fg' : 'hover:bg-hover',
+      )}
+      data-testid="section-item"
+    >
+      <Link
+        href={pageHref(ws, item.id)}
+        className="flex min-w-0 flex-1 items-center gap-2 self-stretch outline-none"
+      >
+        <PageIcon icon={item.icon} />
+        <span className="truncate">{item.title || untitled}</span>
+      </Link>
+      {/* Dasselbe Drei-Punkte-Menü wie im Seitenbaum */}
+      <div className="flex items-center opacity-0 group-hover:opacity-100 has-[[data-state=open]]:opacity-100 touch:opacity-100">
+        <PageItemMenu ws={ws} node={item} open={menuOpen} onOpenChange={setMenuOpen} />
+      </div>
+    </div>
+  );
+}
+
 function LinkSection({
   id,
   ws,
@@ -100,31 +142,15 @@ function LinkSection({
         <SectionMenu id={id} title={title} sortable={sortable} className="ml-auto" />
       </SectionHeader>
       {!folded &&
-        visible.map((r) => {
-          const active = pathname === pageHref(ws, r.id);
-          return (
-            <div
-              key={r.id}
-              className={cn(
-                'jt-side-item group relative pr-1',
-                active ? 'bg-active font-medium text-fg' : 'hover:bg-hover',
-              )}
-              data-testid="section-item"
-            >
-              <Link
-                href={pageHref(ws, r.id)}
-                className="flex min-w-0 flex-1 items-center gap-2 self-stretch outline-none"
-              >
-                <PageIcon icon={r.icon} />
-                <span className="truncate">{r.title || tc('untitled')}</span>
-              </Link>
-              {/* Dasselbe Drei-Punkte-Menü wie im Seitenbaum */}
-              <div className="flex items-center opacity-0 group-hover:opacity-100 has-[[data-state=open]]:opacity-100 touch:opacity-100">
-                <PageItemMenu ws={ws} node={r} />
-              </div>
-            </div>
-          );
-        })}
+        visible.map((r) => (
+          <LinkSectionItem
+            key={r.id}
+            ws={ws}
+            item={r}
+            active={pathname === pageHref(ws, r.id)}
+            untitled={tc('untitled')}
+          />
+        ))}
       {!folded && (
         <SectionMore
           id={id}

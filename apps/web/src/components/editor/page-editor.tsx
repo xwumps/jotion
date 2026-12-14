@@ -33,6 +33,7 @@ import { BlockHandle } from './block-handle';
 import { openPageSession, type PageSession } from './collab-client';
 import type { CommandContext } from './commands';
 import { nodeViewOverrides } from './node-views';
+import { TouchIslandGuard } from './touch-island-guard';
 import { createTaskCheckers, refreshTaskCheckers, type TaskCheckerState } from './task-checkers';
 import { useMembers } from '../database/use-database';
 import { useTrackSaveState } from './save-status';
@@ -272,6 +273,7 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
           extra: [
             Collaboration.configure({ document: session.doc, field: 'default' }),
             createTaskCheckers(() => checkersRef.current),
+            TouchIslandGuard,
             // Phase 10: Live-Cursor und Auswahl anderer Personen
             CollaborationCaret.configure({
               provider: session.provider,
