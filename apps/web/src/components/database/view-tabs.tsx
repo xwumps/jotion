@@ -23,6 +23,7 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '../ui/m
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import type { useDatabaseActions } from './use-database';
 import { VIEW_ICONS } from './views/view-settings';
+import { autoFocusSearch } from '@/lib/touch';
 
 type Actions = ReturnType<typeof useDatabaseActions>;
 
@@ -365,7 +366,7 @@ function AllViews({
         <div className="flex h-8 items-center gap-1.5 px-2 text-[14px]">
           <Search className="size-4 text-fg-subtle" />
           <input
-            autoFocus
+            autoFocus={autoFocusSearch()}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t('views.search')}

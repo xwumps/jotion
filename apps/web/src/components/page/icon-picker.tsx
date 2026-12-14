@@ -24,6 +24,7 @@ import { OPTION_HEX } from '@/lib/option-colors';
 import { uploadImage } from '@/lib/upload';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { PageIcon } from './page-icon';
+import { autoFocusSearch } from '@/lib/touch';
 
 interface Props {
   workspaceId: string;
@@ -83,7 +84,8 @@ export function IconPicker({
 
   const switchTab = (id: Tab) => {
     setTab(id);
-    if (id !== 'upload') requestAnimationFrame(() => searchRef.current?.focus());
+    if (id !== 'upload' && autoFocusSearch())
+      requestAnimationFrame(() => searchRef.current?.focus());
   };
 
   return (
@@ -101,7 +103,7 @@ export function IconPicker({
         data-testid="icon-picker"
         onOpenAutoFocus={(e) => {
           e.preventDefault();
-          searchRef.current?.focus();
+          if (autoFocusSearch()) searchRef.current?.focus();
         }}
       >
         <div className="flex items-center gap-1 border-b border-border px-2 pt-2">

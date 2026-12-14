@@ -20,6 +20,7 @@ import { coverStyle } from '@/lib/covers';
 import { uploadImage } from '@/lib/upload';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Spinner } from '../ui/pending';
+import { autoFocusSearch } from '@/lib/touch';
 
 type Tab = 'gallery' | 'upload' | 'images';
 
@@ -239,7 +240,9 @@ function StockImages({
   const [query, setQuery] = useState(initial || t('cover.defaultQuery'));
   const [importing, setImporting] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  useEffect(() => searchRef.current?.focus(), []);
+  useEffect(() => {
+    if (autoFocusSearch()) searchRef.current?.focus();
+  }, []);
   useEffect(() => {
     const id = setTimeout(() => {
       const q = input.trim();

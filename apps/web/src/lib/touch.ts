@@ -67,3 +67,17 @@ export function useLongPress(onLongPress: () => void, { ms = LONG_PRESS_MS, tole
     },
   };
 }
+
+/** true auf Touch-Geräten (Handy, Tablet), für Entscheidungen außerhalb von Hooks. */
+export function isTouchDevice(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia?.(TOUCH_QUERY).matches === true;
+}
+
+/**
+ * Für den automatischen Fokus von Suchfeldern in Menüs und Popups: am Computer ja, auf
+ * Touch-Geräten nein, denn dort öffnet ein Fokus sofort die Bildschirmtastatur. Das Feld bekommt
+ * den Fokus dann erst beim Antippen.
+ */
+export function autoFocusSearch(): boolean {
+  return !isTouchDevice();
+}

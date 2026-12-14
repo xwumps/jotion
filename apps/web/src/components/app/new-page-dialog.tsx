@@ -33,6 +33,7 @@ import { closeNewPage, useNewPage } from '@/lib/new-page-store';
 import { OptionChip } from '../database/cells';
 import { PageIcon } from '../page/page-icon';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../ui/menu';
+import { autoFocusSearch } from '@/lib/touch';
 
 const SCOPE_KEY = 'jotion.newPageScope';
 /** So viele Datenquellen ohne Suche, der Rest hinter „Alle anzeigen“ */
@@ -168,7 +169,7 @@ export function NewPageDialog({ ws }: { ws: string }) {
           className="fixed inset-0 z-50 flex flex-col bg-bg-sidebar text-fg shadow-popover outline-none md:inset-x-[max(16px,calc(50vw-640px))] md:inset-y-4 md:rounded-2xl md:border md:border-border"
           onOpenAutoFocus={(e) => {
             e.preventDefault();
-            searchRef.current?.focus();
+            if (autoFocusSearch()) searchRef.current?.focus();
           }}
           data-testid="new-page-dialog"
           aria-busy={run.isPending || undefined}

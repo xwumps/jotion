@@ -17,6 +17,7 @@ import { useEffect, useState } from 'react';
 import { apiPost } from '@/lib/api-client';
 import { PageIcon } from '../page/page-icon';
 import { formatDate, formatNumber } from './property-meta';
+import { autoFocusSearch } from '@/lib/touch';
 
 /** Chip einer verknüpften Zeile. */
 export function RelationChip({
@@ -218,7 +219,7 @@ export function RelationEditor({
       <div className="flex items-center gap-1.5 border-b border-border px-2">
         <Search className="size-3.5 text-fg-subtle" />
         <input
-          autoFocus
+          autoFocus={autoFocusSearch()}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={t('relation.search')}

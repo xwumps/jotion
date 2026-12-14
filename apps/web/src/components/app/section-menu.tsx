@@ -40,6 +40,7 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from '../ui/menu';
+import { autoFocusSearch } from '@/lib/touch';
 
 const SORTS: SectionSort[] = ['manual', 'alpha', 'edited'];
 const check = (on: boolean) => (on ? <span className="ml-auto text-fg-subtle">✓</span> : null);
@@ -267,7 +268,7 @@ function SectionPanel<T extends PanelItem>({
         <label className="flex h-8 items-center gap-2 rounded-md bg-hover px-2">
           <Search className="size-4 shrink-0 text-fg-subtle" />
           <input
-            autoFocus
+            autoFocus={autoFocusSearch()}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t('search')}

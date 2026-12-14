@@ -5,6 +5,7 @@ import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import { autoFocusSearch } from '@/lib/touch';
 
 /** Tag als "YYYY-MM-DD" in lokaler Zeit */
 export function dayKey(d: Date): string {
@@ -212,7 +213,7 @@ export function DateField({
       </PopoverTrigger>
       <PopoverContent className="w-[260px] p-2">
         <input
-          autoFocus
+          autoFocus={autoFocusSearch()}
           value={shown}
           onChange={(e) => setText(e.target.value)}
           onBlur={() => {

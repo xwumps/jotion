@@ -10,6 +10,14 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Verbessert
 
+- Popups und Menüs: Ein Klick oder Tippen außerhalb schließt sie sofort, löst darunter aber nichts
+  aus. Man landet also nicht versehentlich in einem Textfeld oder auf einem Knopf.
+- Handy und Tablet: Suchfelder in Menüs (z. B. Emojis und Icons, Cover, Optionen, Filter,
+  Code-Sprache) bekommen den Fokus erst beim Antippen, damit nicht sofort die Tastatur aufgeht. Am
+  Computer kann man wie bisher direkt lostippen.
+
+### Verbessert
+
 - Der Dialog „Neue Seite“ öffnet sich jetzt auch über das Plus an „Privat“ und „Geteilt“, über das
   Plus an einer Seite (dann landet die neue Seite, Datenbank oder Vorlage darunter) und über die
   Kachel „Neue Seite“ auf der Startseite.

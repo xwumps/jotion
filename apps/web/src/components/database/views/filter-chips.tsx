@@ -22,6 +22,7 @@ import {
   SortEditor,
 } from '../filter-editor';
 import { PROPERTY_ICONS } from '../property-meta';
+import { autoFocusSearch } from '@/lib/touch';
 
 /**
  * Zweite Zeile unter den Ansichts-Reitern wie in Notion: ein Chip für die Sortierung,
@@ -201,7 +202,7 @@ function AddFilter({ props, onPick }: { props: PropertyDto[]; onPick: (p: Proper
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[240px] p-1">
         <input
-          autoFocus
+          autoFocus={autoFocusSearch()}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={t('chips.filterBy')}

@@ -39,6 +39,7 @@ import {
 } from '../ui/menu';
 import type { CellContext } from './cells';
 import { PROPERTY_ICONS } from './property-meta';
+import { autoFocusSearch } from '@/lib/touch';
 
 interface Action {
   id: string;
@@ -91,6 +92,7 @@ export function RowMenu({
   useEffect(() => {
     if (!open) return;
     setQuery('');
+    if (!autoFocusSearch()) return;
     const id = setTimeout(() => searchRef.current?.focus(), 0);
     return () => clearTimeout(id);
   }, [open]);
