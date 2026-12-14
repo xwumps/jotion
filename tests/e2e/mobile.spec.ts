@@ -349,3 +349,58 @@ test('Tablet: Antippen in einer Inline-Datenbank öffnet keine Tastatur und mark
   // Danach ist der Editor wieder bearbeitbar
   await expect(page.locator('.jt-editor').first()).toHaveAttribute('contenteditable', 'true');
 });
+
+test('Handy: Ansichts-Reiter in eigener Zeile, Name scrollt in der Tabelle mit', async ({
+  page,
+}) => {
+  await login(page);
+  const ws = new URL(page.url()).pathname.split('/')[2]!;
+  const post = async (path: string, data: unknown) => {
+    const res = await page.request.post(`/api${path}`, { data });
+    expect(res.ok()).toBe(true);
+    return (await res.json()) as { id: string };
+  };
+  const d = await post(`/workspaces/${ws}/databases`, {
+    title: `Schmal ${Date.now().toString(36).slice(-5)}`,
+    scope: 'TEAM',
+  });
+  for (const name of ['Fach', 'Art', 'Notiz'])
+    await post(`/databases/${d.id}/properties`, { name, type: 'text' });
+  await post(`/databases/${d.id}/properties`, { name: 'Datum', type: 'date' });
+  await post(`/databases/${d.id}/rows`, { title: 'Deutschland Topographie Test' });
+  for (const [type, name] of [
+    ['board', 'Board'],
+    ['calendar', 'Kalender'],
+    ['list', 'Liste'],
+  ] as const)
+    await post(`/databases/${d.id}/views`, { name, type });
+  await page.goto(`/w/${ws}/p/${d.id}`);
+
+  // Reiter und Knöpfe überlappen nicht: Die Reiter stehen über der Werkzeugleiste
+  const tab = page.getByTestId('view-tab').first();
+  await expect(tab).toBeVisible();
+  const tabBox = (await tab.boundingBox())!;
+  const filterBox = (await page.getByTestId('filter-button').boundingBox())!;
+  expect(tabBox.y + tabBox.height).toBeLessThanOrEqual(filterBox.y + 1);
+  expect(tabBox.width).toBeGreaterThan(60);
+
+  // Name und Auswahlkästchen kleben nicht fest, sondern wandern beim Wischen mit
+  const title = page.getByTestId('table-row').first().getByText('Deutschland Topographie Test');
+  const before = (await title.boundingBox())!.x;
+  await page
+    .getByTestId('table-row')
+    .first()
+    .evaluate((el) => {
+      let x: HTMLElement | null = el;
+      while (
+        x &&
+        !(x.scrollWidth > x.clientWidth + 5 && getComputedStyle(x).overflowX !== 'visible')
+      )
+        x = x.parentElement;
+      x!.scrollLeft = 150;
+    });
+  await expect.poll(async () => (await title.boundingBox())!.x).toBeLessThan(before - 100);
+  // Öffnen zeigt auf Touch nur das Symbol
+  await expect(page.getByTestId('open-row').first()).toHaveAccessibleName('Öffnen');
+  expect((await page.getByTestId('open-row').first().boundingBox())!.width).toBeLessThan(40);
+});

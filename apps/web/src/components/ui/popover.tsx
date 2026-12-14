@@ -22,6 +22,7 @@ export function PopoverContent({
   sideOffset = 6,
   collisionPadding = 8,
   onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: ComponentProps<typeof P.Content>) {
   return (
@@ -36,6 +37,12 @@ export function PopoverContent({
           // Touch: nicht das erste Feld fokussieren (sonst öffnet sich die Tastatur)
           e.preventDefault();
           (e.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
+        }}
+        onCloseAutoFocus={(e) => {
+          onCloseAutoFocus?.(e);
+          // 1.3.9: Touch: den Auslöser nach dem Schließen nicht fokussieren (sonst bleibt ein
+          // blauer Rahmen daran stehen)
+          if (!e.defaultPrevented && isTouchDevice()) e.preventDefault();
         }}
         className={cn(
           // Nie größer als der freie Platz im Fenster: lieber innen scrollen als abschneiden

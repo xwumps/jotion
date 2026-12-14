@@ -46,12 +46,14 @@ export function ViewTabs({
   editable,
   onSelect,
   actions,
+  className,
 }: {
   db: DatabaseDto;
   current: ViewDto;
   editable: boolean;
   onSelect: (id: string) => void;
   actions: Actions;
+  className?: string;
 }) {
   const t = useTranslations('database');
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -103,7 +105,7 @@ export function ViewTabs({
   const hidden = views.length - shown.length;
 
   return (
-    <div ref={boxRef} className="flex min-w-0 flex-1 items-center py-1.5">
+    <div ref={boxRef} className={cn('flex min-w-0 flex-1 items-center py-1.5', className)}>
       <div role="tablist" aria-label={t('views.label')} className="flex min-w-0 items-center gap-1">
         {shown.map((v) =>
           renaming === v.id ? (
