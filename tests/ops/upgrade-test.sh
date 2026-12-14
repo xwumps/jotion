@@ -13,6 +13,9 @@ BASE="http://localhost:${PORT}"
 OLD_DIR="$(mktemp -d)/old"
 JAR="$(mktemp)"
 export JOTION_HTTP_PORT="$PORT" JOTION_HTTPS_PORT="$((PORT + 1))"
+# In der CI sind die Images beider Stände schon gebaut (mit Build-Cache); lokal baut das Skript selbst
+BUILD="--build"
+[[ "${JOTION_UPGRADE_PREBUILT:-}" == 1 ]] && BUILD="--no-build"
 
 finish() {
   docker compose -p "$PROJECT" -f "$ROOT/compose.yml" down -v >/dev/null 2>&1 || true
@@ -32,7 +35,7 @@ if [[ -d "$ROOT/docker/data" ]]; then
   cp -a "$ROOT/docker/data/." "$OLD_DIR/docker/data/"
 fi
 # Eigene Image-Tags, damit die Vorversion die aktuellen Images nicht überschreibt
-(cd "$OLD_DIR" && JOTION_VERSION=upgrade-old docker compose -p "$PROJECT" up -d --build --wait --wait-timeout 300) ||
+(cd "$OLD_DIR" && JOTION_VERSION=upgrade-old docker compose -p "$PROJECT" up -d $BUILD --wait --wait-timeout 300) ||
   fail "Vorversion startet nicht"
 
 echo "Daten in der Vorversion anlegen …"
@@ -45,7 +48,7 @@ api -X POST "$BASE/api/databases/$DB/rows" -d '{"title":"Steuererklärung"}' >/d
 
 echo "Auf den aktuellen Stand aktualisieren …"
 (cd "$OLD_DIR" && JOTION_VERSION=upgrade-old docker compose -p "$PROJECT" stop web api worker caddy >/dev/null)
-docker compose -p "$PROJECT" up -d --build --wait --wait-timeout 300 || fail "Aktueller Stand startet nach dem Update nicht"
+docker compose -p "$PROJECT" up -d $BUILD --wait --wait-timeout 300 || fail "Aktueller Stand startet nach dem Update nicht"
 
 echo "Daten prüfen …"
 api -X POST "$BASE/api/auth/login" -d '{"email":"upgrade@example.com","password":"upgrade-passwort-1"}' >/dev/null

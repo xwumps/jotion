@@ -97,7 +97,9 @@ jobs:
   docker:
     name: Docker-Stack und E2E
     runs-on: ubuntu-latest
-    needs: checks
+    # Startet parallel zu Lint und Tests (nicht danach): gleiche Prüfungen, kürzere Wartezeit
+    needs: scope
+    if: needs.scope.outputs.release_only != 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -108,8 +110,26 @@ jobs:
       - run: bash scripts/init.sh
       # Phase 8: der E2E-Test startet Radicale im Docker-Netz des Stacks
       - run: sed -i "s/^JOTION_SSRF_ALLOWLIST=.*/JOTION_SSRF_ALLOWLIST=radicale/" .env
-      - name: Stack bauen und starten
-        run: docker compose up -d --build --wait --wait-timeout 300
+      # Images mit GitHub-Build-Cache bauen (je Dienst ein Cache-Bereich). Unverändertes, etwa die
+      # Abhängigkeiten, kommt aus dem Cache; geprüft wird trotzdem genau dieser Stand.
+      - uses: docker/setup-buildx-action@v3
+      - name: Images bauen
+        uses: docker/bake-action@v5
+        with:
+          files: compose.yml
+          targets: api,worker,backup,web
+          load: true
+          set: |
+            api.cache-from=type=gha,scope=compose-api
+            api.cache-to=type=gha,mode=max,scope=compose-api
+            worker.cache-from=type=gha,scope=compose-worker
+            worker.cache-to=type=gha,mode=max,scope=compose-worker
+            backup.cache-from=type=gha,scope=compose-backup
+            backup.cache-to=type=gha,mode=max,scope=compose-backup
+            web.cache-from=type=gha,scope=compose-web
+            web.cache-to=type=gha,mode=max,scope=compose-web
+      - name: Stack starten
+        run: docker compose up -d --no-build --wait --wait-timeout 300
       - name: Healthchecks prüfen
         run: |
           docker compose ps
@@ -154,7 +174,9 @@ jobs:
   upgrade:
     name: Upgrade von der Vorversion
     runs-on: ubuntu-latest
-    needs: checks
+    # Startet parallel zu Lint und Tests (nicht danach): gleiche Prüfungen, kürzere Wartezeit
+    needs: scope
+    if: needs.scope.outputs.release_only != 'true'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -163,13 +185,51 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: bash scripts/init.sh
+      - name: Vorversion auschecken
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/old" "$OLD_REF"
+          cp .env "$RUNNER_TEMP/old/.env"
+        env:
+          OLD_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}
+      - uses: docker/setup-buildx-action@v3
+      # Die Vorversion ist der Stand von main, dessen Images der CI-Lauf auf main schon im Cache hat
+      - name: Images der Vorversion bauen
+        uses: docker/bake-action@v5
+        env:
+          JOTION_VERSION: upgrade-old
+        with:
+          workdir: ${{ runner.temp }}/old
+          files: compose.yml
+          targets: api,worker,backup,web
+          load: true
+          set: |
+            api.cache-from=type=gha,scope=compose-api
+            worker.cache-from=type=gha,scope=compose-worker
+            backup.cache-from=type=gha,scope=compose-backup
+            web.cache-from=type=gha,scope=compose-web
+      - name: Images des aktuellen Stands bauen
+        uses: docker/bake-action@v5
+        with:
+          files: compose.yml
+          targets: api,worker,backup,web
+          load: true
+          set: |
+            api.cache-from=type=gha,scope=compose-api
+            worker.cache-from=type=gha,scope=compose-worker
+            backup.cache-from=type=gha,scope=compose-backup
+            web.cache-from=type=gha,scope=compose-web
       - name: Upgrade-Test
         run: bash tests/ops/upgrade-test.sh "${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}"
+        env:
+          # Images sind schon gebaut (Schritte oben)
+          JOTION_UPGRADE_PREBUILT: '1'
 
   homeassistant:
     name: Home-Assistant-App
     runs-on: ubuntu-latest
-    needs: checks
+    # Startet parallel zu Lint und Tests (nicht danach): gleiche Prüfungen, kürzere Wartezeit
+    needs: scope
+    if: needs.scope.outputs.release_only != 'true'
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -185,7 +245,9 @@ jobs:
           target: homeassistant
           load: true
           tags: jotion/homeassistant:local
-          cache-from: type=gha,scope=ci-homeassistant
+          cache-from: |
+            type=gha,scope=ci-homeassistant
+            type=gha,scope=compose-web
           cache-to: type=gha,mode=max,scope=ci-homeassistant
       - name: App-Konfiguration prüfen
         run: |
