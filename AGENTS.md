@@ -9,8 +9,6 @@ Ausführlicher: `docs/development.md` (Befehle), `docs/architecture/` (Architekt
 
 - **Sprache:** Code-Kommentare, Commits, PRs, CHANGELOG, Doku und Oberflächentexte auf Deutsch.
   Oberflächentexte immer zusätzlich auf Englisch (`apps/web/messages/en.json`).
-- **Keine Gedankenstriche** (langer Strich, Unicode U+2014) in Texten (Kommentare, Doku, CHANGELOG, PRs, Oberfläche). Stattdessen
-  Punkt, Komma, Doppelpunkt oder Klammern. Vor dem Commit prüfen: `git diff | grep -c $'\u2014'` muss `0` sein.
 - **Keine persönlichen Daten** ins Repository, in Commits oder PRs: keine echten Namen, E-Mail-Adressen,
   Domains, Tokens oder Inhalte aus Exporten von Nutzern. In Beispielen `jotion.example.com`,
   `alex@example.com`, „Alex“ verwenden. Keine Links auf KI-Sitzungen in Commits oder PRs.
