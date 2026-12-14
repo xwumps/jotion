@@ -374,3 +374,51 @@ test('Gast in Personen-Spalte: Name mit grauem G', async ({ browser }) => {
   await expect(cell.getByTestId('guest-badge')).toHaveText('G');
   await anon.close();
 });
+
+test('Geteilte To-dos zeigen klein, wer abgehakt hat, aber nicht bei eigenen Haken', async () => {
+  const page = await api(owner, 'POST', `/workspaces/${ws}/pages`, {
+    title: `Packliste ${RUN}`,
+    scope: 'TEAM',
+  });
+  await owner.goto(`/w/${ws}/p/${page.id}`);
+  await owner.getByTestId('editor').click();
+  await owner.keyboard.type('[ ] Zelt');
+  await owner.keyboard.press('Enter');
+  await owner.keyboard.type('Schlafsack');
+  await expect(owner.locator('li[data-checked]')).toHaveCount(2);
+
+  await member.goto(`/w/${ws}/p/${page.id}`);
+  await expect(member.getByTestId('editor')).toContainText('Schlafsack');
+  await member.locator('li[data-checked] input[type="checkbox"]').first().click();
+  const ownerFirst = owner.locator('li[data-checked]').first();
+  await expect(ownerFirst).toHaveAttribute('data-checked', 'true', { timeout: 15_000 });
+  await expect(ownerFirst).toHaveAttribute('data-checker', MEMBER.name);
+  // Eigener Haken: kein Name
+  await expect(member.locator('li[data-checked]').first()).not.toHaveAttribute('data-checker');
+
+  await owner.locator('li[data-checked] input[type="checkbox"]').nth(1).click();
+  await expect(member.locator('li[data-checked]').nth(1)).toHaveAttribute('data-checker', 'Alex', {
+    timeout: 15_000,
+  });
+  await expect(owner.locator('li[data-checked]').nth(1)).not.toHaveAttribute('data-checker');
+
+  // Haken zurücknehmen entfernt den Namen
+  await member.locator('li[data-checked] input[type="checkbox"]').first().click();
+  await expect(ownerFirst).toHaveAttribute('data-checked', 'false', { timeout: 15_000 });
+  await expect(ownerFirst).not.toHaveAttribute('data-checker');
+});
+
+test('Private To-dos zeigen keinen Namen', async () => {
+  const page = await api(owner, 'POST', `/workspaces/${ws}/pages`, {
+    title: `Privat ${RUN}`,
+    scope: 'PRIVATE',
+  });
+  await owner.goto(`/w/${ws}/p/${page.id}`);
+  await owner.getByTestId('editor').click();
+  await owner.keyboard.type('[ ] Pass');
+  await owner.locator('li[data-checked] input[type="checkbox"]').first().click();
+  await expect(owner.locator('li[data-checked]').first()).toHaveAttribute('data-checked', 'true');
+  const doc = (await api(owner, 'GET', `/pages/${page.id}/content`)).doc;
+  expect(doc.content[0].content[0].attrs.checkedBy).toBeTruthy();
+  await expect(owner.locator('li[data-checked]').first()).not.toHaveAttribute('data-checker');
+});

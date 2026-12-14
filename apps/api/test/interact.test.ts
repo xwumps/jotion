@@ -65,6 +65,13 @@ async function pageWithTodos(): Promise<string> {
   return page.id;
 }
 
+const checkedBy = async (pageId: string) => {
+  const doc = (await owner.get(`/api/pages/${pageId}/content`)).body.doc;
+  return doc.content[0].content.map(
+    (n: { attrs: { checkedBy?: string | null } }) => n.attrs.checkedBy ?? null,
+  );
+};
+
 const checkedStates = async (pageId: string) => {
   const doc = (await owner.get(`/api/pages/${pageId}/content`)).body.doc;
   return doc.content[0].content.map((n: { attrs: { checked: boolean } }) => n.attrs.checked);
@@ -82,10 +89,13 @@ describe('Stufe interagieren: To-dos', () => {
       204,
     );
     expect(await checkedStates(pageId)).toEqual([false, true]);
+    // 1.3.9: Wer abgehakt hat, steht am To-do
+    expect(await checkedBy(pageId)).toEqual([null, memberId]);
     expect((await member.put(`/api/pages/${pageId}/tasks/todo-2`, { checked: false })).status).toBe(
       204,
     );
     expect(await checkedStates(pageId)).toEqual([false, false]);
+    expect(await checkedBy(pageId)).toEqual([null, null]);
 
     // Unbekannter Block, ungültige Eingaben, Titel bleibt gesperrt
     expect((await member.put(`/api/pages/${pageId}/tasks/fehlt`, { checked: true })).status).toBe(
@@ -273,5 +283,42 @@ describe('Stufe interagieren: Button-Blöcke', () => {
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('succeeded');
     expect(await rowCount(dbId)).toBe(1);
+  });
+});
+
+describe('Geteilt zum Abhaken (sharedForInteraction)', () => {
+  it('nur wenn außer mir noch jemand mindestens interagieren darf', async () => {
+    const shared = async (c: Client, id: string) =>
+      (await c.get(`/api/pages/${id}`)).body.sharedForInteraction;
+    const priv = (
+      await owner.post(`/api/workspaces/${ws}/pages`, { title: 'Privat', scope: 'PRIVATE' })
+    ).body;
+    expect(await shared(owner, priv.id)).toBe(false);
+
+    const page = (await owner.post(`/api/workspaces/${ws}/pages`, { title: 'Team', scope: 'TEAM' }))
+      .body;
+    // Team-Seite: das Mitglied hat ohne Angabe volle Rechte
+    expect(await shared(owner, page.id)).toBe(true);
+    await owner.put(`/api/pages/${page.id}/permissions`, { userId: null, level: 'none' });
+    expect(await shared(owner, page.id)).toBe(false);
+    await share(page.id, 'view');
+    expect(await shared(owner, page.id)).toBe(false);
+    await share(page.id, 'interact');
+    expect(await shared(owner, page.id)).toBe(true);
+    // Aus Sicht des Mitglieds kann der Owner abhaken
+    expect(await shared(member, page.id)).toBe(true);
+    await share(page.id, 'none');
+
+    // Leselink mit Gast zählt nicht, Interagieren-Link mit Gast schon
+    const join = async (level: string) => {
+      const link = (await owner.post(`/api/pages/${page.id}/share-links`, { level })).body;
+      const guest = new Client(app);
+      await guest.post(`/api/share/${link.url.split('/share/')[1]}/join`, { name: 'Alex Gast' });
+      return link;
+    };
+    await join('view');
+    expect(await shared(owner, page.id)).toBe(false);
+    await join('interact');
+    expect(await shared(owner, page.id)).toBe(true);
   });
 });

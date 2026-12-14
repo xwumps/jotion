@@ -33,6 +33,8 @@ import { BlockHandle } from './block-handle';
 import { openPageSession, type PageSession } from './collab-client';
 import type { CommandContext } from './commands';
 import { nodeViewOverrides } from './node-views';
+import { createTaskCheckers, refreshTaskCheckers, type TaskCheckerState } from './task-checkers';
+import { useMembers } from '../database/use-database';
 import { useTrackSaveState } from './save-status';
 import { createSlashCommand, type SlashLabels } from './slash-menu';
 import { PasteHandler } from '@jotion/editor/paste';
@@ -241,10 +243,22 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
       return true;
     };
 
+    // 1.3.9: Wer geteilte To-dos abgehakt hat
+    const people = useMembers(page.workspaceId);
+    const checkersRef = useRef<TaskCheckerState>({ enabled: false, me: '', names: new Map() });
+    checkersRef.current = {
+      enabled: page.sharedForInteraction,
+      me: me.user.id,
+      names: new Map(
+        (people.data ?? []).map((m) => [m.userId, { name: m.name, guest: !!m.guest }]),
+      ),
+    };
+
     const extensions = useMemo(
       () =>
         jotionExtensions({
           collaborative: true,
+          userId: me.user.id,
           onReadOnlyTaskToggle: (id, checked) => taskToggleRef.current(id, checked),
           overrides: nodeViewOverrides,
           placeholder: (type, level) =>
@@ -257,6 +271,7 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
                   : '',
           extra: [
             Collaboration.configure({ document: session.doc, field: 'default' }),
+            createTaskCheckers(() => checkersRef.current),
             // Phase 10: Live-Cursor und Auswahl anderer Personen
             CollaborationCaret.configure({
               provider: session.provider,
@@ -309,6 +324,10 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
     useEffect(() => {
       if (editor && editor.isEditable !== canWrite) editor.setEditable(canWrite);
     }, [editor, canWrite]);
+
+    useEffect(() => {
+      if (editor && !editor.isDestroyed) refreshTaskCheckers(editor.view);
+    }, [editor, people.data, page.sharedForInteraction]);
 
     useImperativeHandle(
       ref,

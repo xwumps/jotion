@@ -393,6 +393,8 @@ export interface PageDto extends PageTreeNodeDto {
   canEdit: boolean;
   /** Phase 10: Zugriffsstufe des aktuellen Nutzers */
   level: 'full' | 'edit' | 'interact' | 'comment' | 'view' | 'none';
+  /** 1.3.9: Außer mir darf noch jemand mindestens interagieren (To-dos zeigen dann, wer abgehakt hat) */
+  sharedForInteraction: boolean;
   /** Phase 4: Seite, Datenbank oder Datenbankzeile (databaseId bei Zeilen) */
   kind: 'PAGE' | 'DATABASE' | 'DATABASE_ROW' | 'ROW_TEMPLATE' | 'SYNCED_BLOCK';
   /** Phase 9: eigene Vorlage (Galerie) */

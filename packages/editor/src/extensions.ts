@@ -1,7 +1,7 @@
 import type { AnyExtension } from '@tiptap/core';
 import { Extension, InputRule, wrappingInputRule } from '@tiptap/core';
 import type { Node as PmNode } from '@tiptap/pm/model';
-import { TextSelection } from '@tiptap/pm/state';
+import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
 import Blockquote from '@tiptap/extension-blockquote';
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
 import { Details, DetailsContent, DetailsSummary } from '@tiptap/extension-details';
@@ -320,7 +320,60 @@ export interface ExtensionOptions {
    * Block-ID; true lässt den Haken stehen, bis die Änderung vom Server zurückkommt.
    */
   onReadOnlyTaskToggle?: (blockId: string, checked: boolean) => boolean;
+  /** 1.3.9: Nutzer dieses Editors; beim Abhaken wird er als checkedBy am To-do vermerkt */
+  userId?: string;
 }
+
+/**
+ * 1.3.9: To-do mit Attribut checkedBy (wer abgehakt hat). Lokales Abhaken trägt den Nutzer ein,
+ * Zurücknehmen löscht ihn. Änderungen anderer (Yjs) bleiben unberührt.
+ */
+const JotionTaskItem = TaskItem.extend<(typeof TaskItem)['options'] & { userId: string | null }>({
+  addOptions() {
+    return { ...this.parent!(), userId: null };
+  },
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      checkedBy: {
+        default: null,
+        keepOnSplit: false,
+        parseHTML: (el: HTMLElement) => el.getAttribute('data-checked-by'),
+        renderHTML: (attrs: Record<string, unknown>) =>
+          attrs.checkedBy ? { 'data-checked-by': String(attrs.checkedBy) } : {},
+      },
+    };
+  },
+  addProseMirrorPlugins() {
+    const userId = this.options.userId;
+    const type = this.name;
+    if (!userId) return this.parent?.() ?? [];
+    return [
+      ...(this.parent?.() ?? []),
+      new Plugin({
+        key: new PluginKey('taskCheckedBy'),
+        appendTransaction: (trs, oldState, newState) => {
+          if (!trs.some((tr) => tr.docChanged && !tr.getMeta('y-sync$'))) return null;
+          const before = new Map<string, boolean>();
+          oldState.doc.descendants((n) => {
+            if (n.type.name === type && typeof n.attrs.id === 'string')
+              before.set(n.attrs.id, Boolean(n.attrs.checked));
+          });
+          const tr = newState.tr;
+          newState.doc.descendants((n, pos) => {
+            if (n.type.name !== type || typeof n.attrs.id !== 'string') return;
+            const was = before.get(n.attrs.id);
+            if (was === undefined || was === Boolean(n.attrs.checked)) return;
+            const checkedBy = n.attrs.checked ? userId : null;
+            if (n.attrs.checkedBy !== checkedBy)
+              tr.setNodeMarkup(pos, undefined, { ...n.attrs, checkedBy });
+          });
+          return tr.docChanged ? tr : null;
+        },
+      }),
+    ];
+  },
+});
 
 /** Alle Inhalts-Erweiterungen von Jotion. Gleiches Schema in Browser und Tests. */
 export function jotionExtensions(options: ExtensionOptions = {}): AnyExtension[] {
@@ -347,8 +400,9 @@ export function jotionExtensions(options: ExtensionOptions = {}): AnyExtension[]
       tabSize: 2,
     }),
     TaskList,
-    TaskItem.configure({
+    JotionTaskItem.configure({
       nested: true,
+      userId: options.userId ?? null,
       ...(options.onReadOnlyTaskToggle
         ? {
             onReadOnlyChecked: (node, checked) =>

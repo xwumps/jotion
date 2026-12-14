@@ -207,8 +207,12 @@ export class CollabService implements OnApplicationBootstrap, OnModuleDestroy {
         const el = walker.next().value as Y.XmlElement | undefined;
         if (!el) return;
         found = true;
-        if (Boolean(el.getAttribute('checked')) !== checked)
+        if (Boolean(el.getAttribute('checked')) !== checked) {
           el.setAttribute('checked', checked as unknown as string);
+          // 1.3.9: Wer abgehakt hat (für geteilte Listen)
+          if (checked) el.setAttribute('checkedBy', userId);
+          else el.removeAttribute('checkedBy');
+        }
       });
     } finally {
       await conn.disconnect();
