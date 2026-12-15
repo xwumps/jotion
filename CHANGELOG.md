@@ -14,6 +14,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Antippen ab, und das Sperren gegen die Tastatur aus 1.3.9 ließ den Tipp auf dem iPhone ins Leere
   laufen. Auf Touch zeigt der Griff jetzt nur noch die sechs Punkte neben dem Block (Einfügen gibt
   es in der Werkzeugleiste), und Antippen des Kästchens hakt direkt ab, ohne die Tastatur zu öffnen.
+- iPad und Handy: Wer die Bildschirmtastatur über ihre eigene Taste schloss, musste danach zweimal in
+  den Text tippen. Das erste Antippen zeigte nur die Werkzeugleiste unten, erst das zweite öffnete
+  die Tastatur. Jetzt verlässt der Editor beim Schließen der Tastatur den Text, und ein Tippen
+  reicht wieder.
 
 ## [1.3.9] - 2026-12-14
 
