@@ -57,7 +57,8 @@ export function MenuItem({
     >
       {Icon && <Icon className="size-4 shrink-0 opacity-80" />}
       <span className="flex-1 truncate">{children}</span>
-      {shortcut && <span className="text-[12px] text-fg-subtle">{shortcut}</span>}
+      {/* Tastenkürzel helfen auf Touch nicht */}
+      {shortcut && <span className="text-[12px] text-fg-subtle touch:hidden">{shortcut}</span>}
     </M.Item>
   );
 }

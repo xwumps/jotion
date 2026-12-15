@@ -35,6 +35,11 @@ export function usePressedFeedback(): void {
       if (e.pointerType === 'mouse') return;
       const el = (e.target as Element | null)?.closest?.(INTERACTIVE);
       if (!el || el.matches(':disabled, [aria-disabled="true"], [data-disabled]')) return;
+      // 1.3.11: Nicht im Editor-Text (z. B. Kästchen eines To-dos, Links). Der Editor sieht die
+      // geänderte Klasse als Änderung am Dokument und zeichnet den Block neu, mitten im Tipp.
+      // iOS verliert dann das Ziel und der Tipp geht ins Leere. Eigene Bausteine im Editor
+      // (Datenbanken, Knöpfe) sind davon nicht betroffen und behalten die Rückmeldung.
+      if (el.closest('.ProseMirror') && !isOwnNodeView(el)) return;
       if (current && current.el !== el) current.el.classList.remove('jt-tapped');
       window.clearTimeout(timer);
       el.classList.add('jt-tapped');
@@ -61,4 +66,12 @@ export function usePressedFeedback(): void {
       window.clearTimeout(timer);
     };
   }, []);
+}
+
+/** Liegt das Element in einem React-Baustein des Editors, aber nicht in dessen Text? */
+function isOwnNodeView(el: Element): boolean {
+  const wrapper = el.closest('[data-node-view-wrapper]');
+  if (!wrapper) return false;
+  const content = el.closest('[data-node-view-content]');
+  return !content || !wrapper.contains(content);
 }

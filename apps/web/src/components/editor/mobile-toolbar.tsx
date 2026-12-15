@@ -77,12 +77,30 @@ export function MobileToolbar({
     };
   }, [editor]);
 
-  if (!touch || !focused || typeof document === 'undefined') return null;
+  // 1.3.11: Beim Schreiben am unteren Rand scrollt der Editor die Zeile über Leiste und Tastatur,
+  // sonst verschwand die Schreibmarke hinter der Leiste
+  const shown = touch && focused;
+  useEffect(() => {
+    if (editor.isDestroyed) return;
+    const below = shown ? bottom + 44 : 0;
+    editor.view.setProps({
+      scrollThreshold: { top: 0, left: 0, right: 0, bottom: below },
+      scrollMargin: { top: 5, left: 5, right: 5, bottom: below + 16 },
+    });
+  }, [editor, shown, bottom]);
+
+  if (!shown || typeof document === 'undefined') return null;
 
   const run = (fn: () => void) => (e: React.PointerEvent | React.MouseEvent) => {
     // Fokus im Editor lassen, sonst schließt die Tastatur
     e.preventDefault();
     fn();
+  };
+  // 1.3.11: Die Menüs für / und @ öffnen nur am Zeilenanfang oder nach einem Leerzeichen
+  const trigger = (char: string) => {
+    const { $from } = editor.state.selection;
+    const before = $from.parent.textBetween(0, $from.parentOffset, undefined, '\ufffc');
+    return before === '' || /\s$/.test(before) ? char : ` ${char}`;
   };
   const comment = () => {
     const { from, to, $from } = editor.state.selection;
@@ -92,9 +110,9 @@ export function MobileToolbar({
   };
 
   const items: [string, ComponentType<{ className?: string }>, () => void, boolean?][] = [
-    ['insert', Plus, () => editor.chain().focus().insertContent('/').run()],
+    ['insert', Plus, () => editor.chain().focus().insertContent(trigger('/')).run()],
     ['image', ImageIcon, () => editor.chain().focus().insertMedia('image').run()],
-    ['mention', AtSign, () => editor.chain().focus().insertContent('@').run()],
+    ['mention', AtSign, () => editor.chain().focus().insertContent(trigger('@')).run()],
     ['bold', Bold, () => editor.chain().focus().toggleBold().run(), editor.isActive('bold')],
     [
       'italic',

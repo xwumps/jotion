@@ -8,6 +8,22 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- iPad und Handy: To-do-Kästchen ließen sich oft nicht abhaken. Die gedrückt-Rückmeldung beim
+  Antippen ließ den Editor das To-do mitten im Tipp neu zeichnen, und iOS verlor dabei das Ziel.
+  Außerdem ist die Tippfläche um das kleine Kästchen jetzt etwas größer.
+- iPad und Handy: Wurde die Tastatur über ihre eigene Taste geschlossen, während der Editor den
+  Fokus behielt, reicht jetzt wieder ein Tippen in den Text, um sie zu öffnen.
+- Handy und Tablet: Der Pfeil eines Toggles klappt um, ohne die Tastatur zu öffnen, und hat eine
+  größere Tippfläche.
+- Handy: "+" und "@" in der Werkzeugleiste öffnen ihr Menü auch direkt nach einem Wort.
+- Handy: Beim Schreiben am unteren Rand rutscht die Zeile über die Werkzeugleiste, statt dahinter
+  zu verschwinden.
+- Handy: Die Untermenüs "Umwandeln in" und "Farbe" am Block-Griff bleiben im Bildschirm. Menüs
+  zeigen auf Touch keine Tastenkürzel mehr, der Block-Griff ist größer und die Kopfzeile der Seite
+  weniger durchscheinend.
+
 ## [1.3.10] - 2026-12-15
 
 ### Behoben

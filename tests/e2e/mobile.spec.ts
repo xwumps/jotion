@@ -485,3 +485,113 @@ test('Tablet: Tastatur über ihre eigene Taste schließen, danach öffnet ein Ti
   await page.keyboard.type(' Welt');
   await expect(editor).toContainText('Hallo Welt');
 });
+
+test('Tablet: Antippen eines To-dos zeichnet es nicht neu, Tastatur öffnet mit einem Tipp', async ({
+  page,
+}) => {
+  await login(page);
+  const ws = new URL(page.url()).pathname.split('/')[2]!;
+  const created = await page.request.post(`/api/workspaces/${ws}/pages`, {
+    data: { title: `Neuzeichnen ${Date.now().toString(36).slice(-5)}`, scope: 'PRIVATE' },
+  });
+  const { id } = (await created.json()) as { id: string };
+  await page.goto(`/w/${ws}/p/${id}`);
+  const editor = page.locator('.jt-editor[contenteditable="true"]');
+  await editor.tap();
+  await page.keyboard.type('[] Tomaten');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Erbsen');
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+
+  // iOS verliert den Tipp, wenn das getippte Element währenddessen ersetzt wird
+  const item = editor.locator('li[data-checked]').nth(1);
+  await item.evaluate((li) => {
+    (window as unknown as { tapped: Element }).tapped = li.querySelector('label')!;
+  });
+  await page.evaluate(() => {
+    const w = window as unknown as { tapped: Element; replaced: boolean };
+    w.replaced = false;
+    document.addEventListener('pointerup', () => (w.replaced ||= !w.tapped.isConnected), true);
+  });
+  await item.locator('label').tap();
+  await expect(item).toHaveAttribute('data-checked', 'true');
+  expect(await page.evaluate(() => (window as unknown as { replaced: boolean }).replaced)).toBe(
+    false,
+  );
+
+  // Etwas neben dem Kästchen getippt trifft es trotzdem
+  const box = (await item.locator('input').boundingBox())!;
+  await page.touchscreen.tap(box.x + box.width + 4, box.y + box.height / 2);
+  await expect(item).toHaveAttribute('data-checked', 'false');
+
+  // Fokus geblieben, obwohl die Tastatur zu ist (wie auf dem iPad): der Tipp holt ihn neu
+  const keyboard = (px: number) =>
+    page.evaluate((h) => {
+      const vv = window.visualViewport!;
+      Object.defineProperty(vv, 'height', {
+        configurable: true,
+        get: () => window.innerHeight - h,
+      });
+      vv.dispatchEvent(new Event('resize'));
+    }, px);
+  await editor.locator('p').first().tap();
+  await keyboard(300);
+  await keyboard(0);
+  await page.evaluate(() => {
+    const ed = document.querySelector<HTMLElement>('.jt-editor')!;
+    ed.focus();
+    const w = window as unknown as { focusCount: number };
+    w.focusCount = 0;
+    ed.addEventListener('focus', () => w.focusCount++);
+  });
+  await editor.locator('p').first().tap();
+  await expect(editor).toBeFocused();
+  expect(await page.evaluate(() => (window as unknown as { focusCount: number }).focusCount)).toBe(
+    1,
+  );
+});
+
+test('Handy: Toggle-Pfeil ohne Tastatur, + und @ der Werkzeugleiste auch nach einem Wort', async ({
+  page,
+}) => {
+  await login(page);
+  const ws = new URL(page.url()).pathname.split('/')[2]!;
+  const created = await page.request.post(`/api/workspaces/${ws}/pages`, {
+    data: { title: `Toggle ${Date.now().toString(36).slice(-5)}`, scope: 'PRIVATE' },
+  });
+  const { id } = (await created.json()) as { id: string };
+  await page.goto(`/w/${ws}/p/${id}`);
+  const editor = page.locator('.jt-editor[contenteditable="true"]');
+  await editor.tap();
+  await page.keyboard.type('Hallo');
+  // + fügt nach einem Wort ein Leerzeichen ein, damit das Menü aufgeht
+  await page.getByTestId('mobile-toolbar-insert').tap();
+  await expect(page.getByTestId('slash-menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('slash-menu')).toHaveCount(0);
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await expect(editor).toHaveText('Hallo');
+  await page.getByTestId('mobile-toolbar-mention').tap();
+  await expect(page.getByTestId('mention-menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+
+  // Toggle mit Inhalt, dann ohne Fokus den Pfeil antippen
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('> Mehr');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Inhalt');
+  const toggle = editor.locator('.jt-toggle').first();
+  await expect(toggle).toHaveClass(/is-open/);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await toggle.locator(':scope > button').tap();
+  await expect(toggle).not.toHaveClass(/is-open/);
+  expect(await page.evaluate(() => document.activeElement?.closest('.jt-editor') != null)).toBe(
+    false,
+  );
+  await toggle.locator(':scope > button').tap();
+  await expect(toggle).toHaveClass(/is-open/);
+  await expect(editor).toContainText('Inhalt');
+});

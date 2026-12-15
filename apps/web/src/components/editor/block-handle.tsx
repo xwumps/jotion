@@ -114,7 +114,7 @@ export function BlockHandle({
             type="button"
             aria-label={t('blockMenu')}
             title={t('dragHint')}
-            className="flex h-6 w-[18px] cursor-grab items-center justify-center rounded-[4px] text-fg-subtle hover:bg-hover active:cursor-grabbing"
+            className="flex h-6 w-[18px] touch:h-8 cursor-grab items-center justify-center rounded-[4px] text-fg-subtle hover:bg-hover active:cursor-grabbing"
             data-testid="block-menu-trigger"
           >
             <GripVertical className="size-4" />
@@ -135,7 +135,8 @@ export function BlockHandle({
             <M.Portal>
               <M.SubContent
                 sideOffset={4}
-                className="z-50 max-h-[360px] w-[220px] overflow-y-auto rounded-lg bg-bg-elevated p-1 text-fg shadow-popover"
+                collisionPadding={8}
+                className="z-50 max-h-[min(360px,var(--radix-dropdown-menu-content-available-height))] w-[220px] max-w-[calc(100vw-16px)] overflow-y-auto rounded-lg bg-bg-elevated p-1 text-fg shadow-popover"
               >
                 {BLOCK_COMMANDS.filter((c) => c.turnInto).map((c) => (
                   <MenuItem
@@ -160,7 +161,8 @@ export function BlockHandle({
             <M.Portal>
               <M.SubContent
                 sideOffset={4}
-                className="z-50 max-h-[360px] overflow-y-auto rounded-lg bg-bg-elevated text-fg shadow-popover"
+                collisionPadding={8}
+                className="z-50 max-h-[min(360px,var(--radix-dropdown-menu-content-available-height))] max-w-[calc(100vw-16px)] overflow-y-auto rounded-lg bg-bg-elevated text-fg shadow-popover"
               >
                 <ColorGrid
                   onText={(c) => {

@@ -203,7 +203,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
   };
 
   return (
-    <header className="sticky top-0 z-10 flex h-12 items-center gap-2 bg-bg/80 px-3 backdrop-blur-xl backdrop-saturate-150 print:hidden">
+    <header className="sticky top-0 z-10 flex h-12 items-center gap-2 bg-bg/80 px-3 touch:bg-bg/95 backdrop-blur-xl backdrop-saturate-150 print:hidden">
       <NavButtons />
       <nav aria-label={t('breadcrumbs')} className="flex min-w-0 flex-1 items-center text-[14px]">
         {crumbs.map((c, i) => (
