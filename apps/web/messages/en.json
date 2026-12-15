@@ -1680,10 +1680,16 @@
     "categories": {
       "all": "All",
       "productivity": "Productivity",
+      "management": "Management",
+      "work": "Work",
       "school": "School",
+      "organization": "Organisation",
+      "personal": "Personal",
       "knowledge": "Knowledge",
       "custom": "Custom"
     },
+    "search": "Search templates …",
+    "noResults": "No template found.",
     "createIn": "Create in",
     "private": "Private",
     "team": "Shared",

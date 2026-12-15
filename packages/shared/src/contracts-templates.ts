@@ -6,7 +6,16 @@ import type { TablePreviewDto } from './contracts-database';
 
 const id = z.uuid();
 
-export const TEMPLATE_CATEGORIES = ['productivity', 'school', 'knowledge', 'custom'] as const;
+export const TEMPLATE_CATEGORIES = [
+  'productivity',
+  'management',
+  'work',
+  'school',
+  'organization',
+  'personal',
+  'knowledge',
+  'custom',
+] as const;
 export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number];
 
 export interface TemplateDto {

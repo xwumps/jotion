@@ -65,6 +65,12 @@ test('Neue Seite: Datenquelle, Vorlage, leere Seite per Enter und Bereich', asyn
   await page.getByTestId('new-page-scope').click();
   await page.getByRole('menuitem', { name: 'Geteilt' }).click();
   await expect(page.getByTestId('new-page-scope')).toContainText('Geteilt');
+  // Viele Vorlagen: zuerst sechs, der Rest über "Alle anzeigen"
+  await expect(dialog.getByTestId('new-page-template')).toHaveCount(6);
+  await dialog.getByTestId('new-page-all-templates').click();
+  await expect(
+    dialog.locator('[data-testid="new-page-template"][data-title="OKRs"]'),
+  ).toBeVisible();
   await dialog.locator('[data-testid="new-page-template"][data-title="Aufgaben"]').click();
   await expect(dialog).toBeHidden();
   await expect(page.getByTestId('page-title')).toHaveValue('Aufgaben');

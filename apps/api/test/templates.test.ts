@@ -1,6 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { PrismaClient } from '@jotion/db';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { BLUEPRINTS } from '../src/templates/builtin';
 import { TemplatesService } from '../src/templates/templates.service';
 import { addMember, type Client, createTestApp, resetState, setupOwner } from './helpers';
 
@@ -59,11 +60,16 @@ const dbIn = async (pageId: string) =>
   });
 
 describe('Galerie und mitgelieferte Vorlagen', () => {
-  it('listet sechs mitgelieferte Vorlagen und legt "Aufgaben" vollständig an', async () => {
+  it('listet die mitgelieferten Vorlagen und legt "Aufgaben" vollständig an', async () => {
     const gallery = ok<{ id: string; builtin: boolean; title: string }[]>(
       await owner.get(`/api/workspaces/${ws}/templates`),
     );
-    expect(gallery.filter((t) => t.builtin).map((t) => t.title)).toEqual([
+    expect(
+      gallery
+        .filter((t) => t.builtin)
+        .map((t) => t.title)
+        .slice(0, 6),
+    ).toEqual([
       'Aufgaben',
       'Stundenplan',
       'Hausaufgaben-Tracker',
@@ -127,6 +133,129 @@ describe('Galerie und mitgelieferte Vorlagen', () => {
     const [m] = await dbIn(roadmap.id);
     const db = await getDb(m!.id);
     expect(db.views[0]).toMatchObject({ type: 'timeline' });
+  });
+});
+
+describe('Alle mitgelieferten Vorlagen', () => {
+  /** Legt jede Vorlage an und prüft Spalten, Formeln, Ansichten und Beispielzeilen */
+  async function useAll(lang: 'de' | 'en') {
+    for (const b of BLUEPRINTS) {
+      const { id } = ok(
+        await owner.post(`/api/workspaces/${ws}/templates/use`, { templateId: `builtin:${b.key}` }),
+        201,
+      );
+      const page = ok(await owner.get(`/api/pages/${id}`));
+      expect(page.title, b.key).toBe(b.title[lang]);
+      const dbs = await dbIn(id);
+      expect(dbs, b.key).toHaveLength(b.databases.length);
+      const content = await docText(id);
+      for (const [i, bp] of b.databases.entries()) {
+        const db = await getDb(dbs[i]!.id);
+        expect(content, b.key).toContain(db.id);
+        expect(db.title, b.key).toBe(bp.title[lang]);
+        for (const prop of bp.properties)
+          expect(
+            db.properties.map((x) => x.name),
+            `${b.key}: ${prop.ref}`,
+          ).toContain(prop.name[lang]);
+        for (const f of db.properties.filter((x) => x.type === 'formula' || x.type === 'rollup'))
+          expect(f.config.error ?? null, `${b.key}: ${f.name}`).toBeNull();
+        expect(db.views.map((v) => v.name)).toEqual(bp.views.map((v) => v.name[lang]));
+        expect(await rows(db.id), b.key).toHaveLength(bp.rows.length);
+      }
+      expect(content).not.toContain('@heute');
+      expect(content).not.toContain('@today');
+    }
+  }
+
+  it('Baupläne sind vollständig: eindeutige Schlüssel, gültige Verweise, beide Sprachen', () => {
+    expect(BLUEPRINTS.length).toBeGreaterThanOrEqual(40);
+    expect(new Set(BLUEPRINTS.map((b) => b.key)).size).toBe(BLUEPRINTS.length);
+    for (const b of BLUEPRINTS) {
+      for (const s of [b.title, b.description]) expect(s.de && s.en, b.key).toBeTruthy();
+      const html = JSON.stringify(b.content('de')) + JSON.stringify(b.content('en'));
+      for (const db of b.databases) {
+        expect(html, `${b.key}: Block für ${db.ref}`).toContain(`db:${db.ref}`);
+        const refs = new Set(db.properties.map((p) => p.ref));
+        // Gegenspalten aus Relationen anderer Datenbanken
+        for (const other of b.databases)
+          for (const p of other.properties)
+            if (p.relation?.db === db.ref && p.relation.reverse) refs.add(p.relation.reverse.ref);
+        for (const v of db.views)
+          for (const r of [v.groupBy, v.date, ...(v.sorts ?? []).map((s) => s.ref)])
+            if (r) expect(refs.has(r), `${b.key}/${db.ref}: Ansicht ${r}`).toBe(true);
+        for (const p of db.properties) {
+          if (p.type === 'formula') expect(p.formula, `${b.key}: ${p.ref}`).toBeTruthy();
+          if (p.rollup) expect(refs.has(p.rollup.relation), `${b.key}: ${p.ref}`).toBe(true);
+        }
+        for (const r of db.rows)
+          for (const [ref, v] of Object.entries(r.values ?? {})) {
+            expect(refs.has(ref), `${b.key}/${db.ref}: Wert ${ref}`).toBe(true);
+            const prop = db.properties.find((p) => p.ref === ref);
+            const name =
+              typeof v === 'string' ? v : v && typeof v === 'object' && 'de' in v ? v.de : null;
+            if (prop?.options && name)
+              expect(
+                prop.options.some((o) => o.name.de === name),
+                `${b.key}/${db.ref}: Option ${name}`,
+              ).toBe(true);
+          }
+      }
+    }
+  });
+
+  it('legt alle Vorlagen auf Deutsch an', async () => {
+    await useAll('de');
+  }, 240_000);
+
+  it('legt alle Vorlagen auf Englisch an', async () => {
+    await prisma.user.updateMany({ data: { locale: 'en' } });
+    await useAll('en');
+  }, 240_000);
+
+  it('Formeln, Relationen und Rollups rechnen in den Beispielen', async () => {
+    const { id } = ok(
+      await owner.post(`/api/workspaces/${ws}/templates/use`, { templateId: 'builtin:okrs' }),
+      201,
+    );
+    const [objectives, krs] = await dbIn(id);
+    const krDb = await getDb(krs!.id);
+    const progress = krDb.properties.find((p) => p.name === 'Fortschritt')!;
+    const nps = (await rows(krDb.id)).find((r) => r.title === 'NPS von 30 auf 45')!;
+    expect(nps.values[progress.id]).toBe(53);
+    const objDb = await getDb(objectives!.id);
+    const avg = objDb.properties.find((p) => p.name === 'Fortschritt')!;
+    const linked = objDb.properties.find((p) => p.name === 'Schlüsselergebnisse')!;
+    const first = (await rows(objDb.id)).find((r) => r.title === 'Kundenzufriedenheit steigern')!;
+    expect(first.values[linked.id]).toHaveLength(2);
+    expect(first.values[avg.id]).toBeGreaterThan(0);
+
+    /** Wert einer Spalte in einer Beispielzeile der n-ten Datenbank einer Vorlage */
+    const value = async (key: string, n: number, title: string, column: string) => {
+      const { id: page } = ok(
+        await owner.post(`/api/workspaces/${ws}/templates/use`, { templateId: `builtin:${key}` }),
+        201,
+      );
+      const db = await getDb((await dbIn(page))[n]!.id);
+      const col = db.properties.find((p) => p.name === column)!;
+      const r = (await rows(db.id)).find((x) => x.title === title)!;
+      return r.values[col.id];
+    };
+    // Notendurchschnitt Mathe: (2 * 2 + 3 * 1) / 3
+    expect(await value('grades', 0, 'Mathe', 'Durchschnitt')).toBe(2.33);
+    expect(await value('invoices', 0, 'Muster AG', 'Zahlungsstand')).toBe('⏰ Überfällig');
+    expect(await value('invoices', 0, 'Probe KG', 'Zahlungsstand')).toBe('Offen');
+    expect(await value('invoices', 0, 'Beispiel GmbH', 'Brutto')).toBe(1428);
+    expect(await value('university', 0, 'Statistik', 'Erreichte ECTS')).toBe(5);
+    expect(await value('household-budget', 0, 'Miete', 'Saldo')).toBe(-950);
+    expect(await value('exam-prep', 0, 'Lineare Funktionen', 'Noch Tage')).toBe('9 Tage');
+    expect(await value('risks', 0, 'Schlüsselperson fällt aus', 'Stufe')).toBe('🔴 Hoch');
+    expect(await value('kpis', 0, 'Neukunden', 'Ampel')).toBe('🟢');
+    expect(await value('stakeholders', 0, 'Geschäftsführung', 'Strategie')).toBe('Eng einbinden');
+    expect(await value('habits', 0, 'Montag', 'Quote')).toBe(75);
+    expect(await value('crm', 1, 'Jahreslizenz', 'Gewichtet')).toBe(8400);
+    expect(await value('crm', 0, 'Alex Beispiel', 'Pipeline-Wert')).toBe(15000);
+    expect(await value('project-hub', 0, 'Neue Website', 'Fortschritt')).toBeCloseTo(33.33, 0);
   });
 });
 
