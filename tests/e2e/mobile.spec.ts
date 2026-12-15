@@ -440,6 +440,20 @@ test('Handy: To-do-Kästchen antippen hakt ab, ohne Tastatur', async ({ page }) 
   await items.nth(1).locator('label').tap();
   await expect(items.nth(1)).toHaveAttribute('data-checked', 'false');
   expect(await editorFocused()).toBe(false);
+
+  // 1.3.12: Die Berührung selbst schaltet um; Safari schickt danach keine Mausereignisse, die
+  // den Editor fokussieren (Tastatur mit der alten Schreibmarke)
+  await page.evaluate(() => {
+    const w = window as unknown as { mouse: number };
+    w.mouse = 0;
+    for (const t of ['mousedown', 'click']) document.addEventListener(t, () => w.mouse++, true);
+  });
+  await items.nth(1).locator('label').tap();
+  await expect(items.nth(1)).toHaveAttribute('data-checked', 'true');
+  expect(await page.evaluate(() => (window as unknown as { mouse: number }).mouse)).toBe(0);
+  expect(await editorFocused()).toBe(false);
+  await items.nth(1).locator('label').tap();
+  await expect(items.nth(1)).toHaveAttribute('data-checked', 'false');
   await expect(editor).toContainText('Tomaten');
   await expect(editor).toContainText('Erbsen');
 });
