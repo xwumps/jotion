@@ -218,6 +218,17 @@
   justify-content: center;
   color: var(--fg);
 }
+/* 1.3.11: Größere Tippfläche für den Pfeil auf Touch, ohne das Layout zu ändern */
+@media (hover: none) {
+  .jt-editor .jt-toggle > button {
+    position: relative;
+  }
+  .jt-editor .jt-toggle > button::after {
+    content: '';
+    position: absolute;
+    inset: -6px -4px -6px -2px;
+  }
+}
 .jt-editor .jt-toggle > button:hover {
   background: var(--hover);
 }

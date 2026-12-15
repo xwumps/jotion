@@ -41,9 +41,21 @@ export const TouchIslandGuard = Extension.create({
             const box = (e.target as HTMLElement | null)?.closest?.('li[data-checked] > label');
             // Ohne das folgende mousedown bekommt der Editor keinen Fokus (keine Tastatur)
             if (touch && box && view.editable) e.preventDefault();
+            // Toggle-Pfeil ohne Fokus im Editor: ebenso keine Tastatur (siehe onClick)
+            const arrow = (e.target as HTMLElement | null)?.closest?.(TOGGLE_ARROW);
+            if (touch && arrow && view.editable && !view.hasFocus()) e.preventDefault();
           };
           const onClick = (e: MouseEvent) => {
             if (!touch || !view.editable) return;
+            // 1.3.11: Tiptap fokussiert beim Auf- und Zuklappen den Editor, das öffnete auf Touch
+            // die Tastatur. War sie zu, klappt der Toggle jetzt ohne Fokus um.
+            const arrow = (e.target as HTMLElement | null)?.closest?.(TOGGLE_ARROW);
+            if (arrow && view.dom.contains(arrow) && !view.hasFocus()) {
+              e.preventDefault();
+              e.stopPropagation();
+              toggleDetails(view, arrow.parentElement as HTMLElement);
+              return;
+            }
             const box = (e.target as HTMLElement | null)?.closest?.('li[data-checked] > label');
             if (!box || !view.dom.contains(box)) return;
             e.preventDefault();
@@ -82,12 +94,11 @@ export const TouchIslandGuard = Extension.create({
             timer = setTimeout(unlock, RELEASE_MS);
           };
           /**
-           * 1.3.11: Kurzes Antippen von Text öffnet die Tastatur selbst, noch im Tipp (iOS öffnet
-           * sie nur bei einem Fokus, der direkt aus der Berührung kommt). Hat der Editor den Fokus
-           * noch, obwohl die Bildschirmtastatur zu ist (über ihre eigene Taste geschlossen), gibt
-           * er ihn kurz ab und holt ihn zurück. Sonst zeigte das erste Antippen nur die Leiste
-           * unten und erst das zweite die Tastatur. Die Schreibmarke setzt danach wie gewohnt
-           * der Tipp selbst.
+           * 1.3.11: Hat der Editor den Fokus noch, obwohl die Bildschirmtastatur zu ist (über ihre
+           * eigene Taste geschlossen), öffnet iOS sie beim Antippen nicht wieder: Das erste
+           * Antippen zeigte nur die Leiste unten, erst das zweite die Tastatur. Der Editor gibt
+           * den Fokus deshalb am Ende des Tipps ab; der Tipp selbst fokussiert ihn neu, das
+           * öffnet die Tastatur und setzt die Schreibmarke.
            */
           const onTapEnd = (e: TouchEvent) => {
             const start = tap;
@@ -102,11 +113,10 @@ export const TouchIslandGuard = Extension.create({
             const island = target.closest('[contenteditable="false"]');
             if (island && island !== view.dom && view.dom.contains(island)) return;
             if (target.closest('a, button, input, textarea, select, [role="button"]')) return;
-            if (document.activeElement === view.dom) {
-              if (!softKeyboard.seen || softKeyboard.open) return;
-              view.dom.blur();
-            }
-            view.dom.focus({ preventScroll: true });
+            if (document.activeElement !== view.dom) return;
+            if (!softKeyboard.seen || softKeyboard.open) return;
+            // Der folgende Tipp (mousedown) fokussiert neu und setzt die Schreibmarke
+            view.dom.blur();
           };
           view.dom.addEventListener('touchstart', onStart, { capture: true, passive: true });
           view.dom.addEventListener('touchend', onTapEnd, { passive: true });
@@ -131,6 +141,24 @@ export const TouchIslandGuard = Extension.create({
     ];
   },
 });
+
+/** Pfeil eines Toggles (Tiptap-Details) */
+const TOGGLE_ARROW = '[data-type="details"] > button';
+
+/** Toggle auf- oder zuklappen, ohne den Editor zu fokussieren */
+function toggleDetails(view: EditorView, dom: HTMLElement) {
+  let pos: number;
+  try {
+    pos = view.posAtDOM(dom, 0) - 1;
+  } catch {
+    return;
+  }
+  const node = view.state.doc.nodeAt(pos);
+  if (node?.type.name !== 'details') return;
+  view.dispatch(
+    view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, open: !node.attrs.open }),
+  );
+}
 
 /** Haken des To-dos umschalten, zu dem das Listenelement gehört */
 function toggleTask(view: EditorView, li: HTMLElement) {

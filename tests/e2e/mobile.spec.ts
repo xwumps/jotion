@@ -486,7 +486,7 @@ test('Tablet: Tastatur über ihre eigene Taste schließen, danach öffnet ein Ti
   await expect(editor).toContainText('Hallo Welt');
 });
 
-test('Tablet: Antippen eines To-dos zeichnet es nicht neu, Tastatur kommt im Tipp', async ({
+test('Tablet: Antippen eines To-dos zeichnet es nicht neu, Tastatur öffnet mit einem Tipp', async ({
   page,
 }) => {
   await login(page);
@@ -549,4 +549,49 @@ test('Tablet: Antippen eines To-dos zeichnet es nicht neu, Tastatur kommt im Tip
   expect(await page.evaluate(() => (window as unknown as { focusCount: number }).focusCount)).toBe(
     1,
   );
+});
+
+test('Handy: Toggle-Pfeil ohne Tastatur, + und @ der Werkzeugleiste auch nach einem Wort', async ({
+  page,
+}) => {
+  await login(page);
+  const ws = new URL(page.url()).pathname.split('/')[2]!;
+  const created = await page.request.post(`/api/workspaces/${ws}/pages`, {
+    data: { title: `Toggle ${Date.now().toString(36).slice(-5)}`, scope: 'PRIVATE' },
+  });
+  const { id } = (await created.json()) as { id: string };
+  await page.goto(`/w/${ws}/p/${id}`);
+  const editor = page.locator('.jt-editor[contenteditable="true"]');
+  await editor.tap();
+  await page.keyboard.type('Hallo');
+  // + fügt nach einem Wort ein Leerzeichen ein, damit das Menü aufgeht
+  await page.getByTestId('mobile-toolbar-insert').tap();
+  await expect(page.getByTestId('slash-menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('slash-menu')).toHaveCount(0);
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await expect(editor).toHaveText('Hallo');
+  await page.getByTestId('mobile-toolbar-mention').tap();
+  await expect(page.getByTestId('mention-menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+
+  // Toggle mit Inhalt, dann ohne Fokus den Pfeil antippen
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('> Mehr');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Inhalt');
+  const toggle = editor.locator('.jt-toggle').first();
+  await expect(toggle).toHaveClass(/is-open/);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await toggle.locator(':scope > button').tap();
+  await expect(toggle).not.toHaveClass(/is-open/);
+  expect(await page.evaluate(() => document.activeElement?.closest('.jt-editor') != null)).toBe(
+    false,
+  );
+  await toggle.locator(':scope > button').tap();
+  await expect(toggle).toHaveClass(/is-open/);
+  await expect(editor).toContainText('Inhalt');
 });
