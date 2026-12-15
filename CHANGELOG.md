@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.10] - 2026-12-15
+
 ### Behoben
 
 - Handy: To-dos ließen sich nicht abhaken. Der Block-Griff links lag über dem Kästchen und fing das
