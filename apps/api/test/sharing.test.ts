@@ -294,8 +294,11 @@ describe('Leak-Tests', () => {
     await share(owner, db.id, null, 'none');
     const dbs = (await member.get(`/api/workspaces/${ws}/databases?q=Personal`)).body;
     expect(dbs).toEqual([]);
-    const tpls = (await member.get(`/api/workspaces/${ws}/templates`)).body;
-    expect(JSON.stringify(tpls)).not.toContain('Personal');
+    // Nur eigene Vorlagen prüfen: mitgelieferte enthalten das Wort "Personal" als Option
+    const tpls = (await member.get(`/api/workspaces/${ws}/templates`)).body as {
+      builtin: boolean;
+    }[];
+    expect(JSON.stringify(tpls.filter((x) => !x.builtin))).not.toContain('Personal');
   });
 });
 
