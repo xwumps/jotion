@@ -160,7 +160,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
   );
   const moveTo = async () => {
     setSheetOpen(false);
-    const target = await pickPage();
+    const target = await pickPage('move');
     if (!target || target === page.id) return;
     move.mutate({ id: page.id, parentId: target }, { onSuccess: () => toast.success(t('moved')) });
   };

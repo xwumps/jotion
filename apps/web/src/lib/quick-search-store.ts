@@ -5,7 +5,15 @@ import { useSyncExternalStore } from 'react';
 type State =
   | { open: false }
   | { open: true; mode: 'open' }
-  | { open: true; mode: 'pick'; resolve: (id: string | null) => void };
+  | {
+      open: true;
+      mode: 'pick';
+      /** Wofür gewählt wird (nur für den Hinweistext im Suchfeld) */
+      purpose: PickPurpose;
+      resolve: (id: string | null) => void;
+    };
+
+export type PickPurpose = 'link' | 'move';
 
 let state: State = { open: false };
 const listeners = new Set<() => void>();
@@ -17,10 +25,10 @@ export function openQuickSearch(): void {
 }
 
 /** Öffnet die Suche als Seitenauswahl und liefert die gewählte Seite (oder null bei Abbruch). */
-export function pickPage(): Promise<string | null> {
+export function pickPage(purpose: PickPurpose = 'link'): Promise<string | null> {
   return new Promise((resolve) => {
     if (state.open && state.mode === 'pick') state.resolve(null);
-    state = { open: true, mode: 'pick', resolve };
+    state = { open: true, mode: 'pick', purpose, resolve };
     emit();
   });
 }

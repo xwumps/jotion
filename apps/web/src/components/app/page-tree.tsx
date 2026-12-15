@@ -185,7 +185,7 @@ export function SectionHeader({
   children?: ReactNode;
 }) {
   return (
-    <div className="group flex h-[28px] items-center px-2">
+    <div className="group flex h-[28px] items-center px-2 touch:h-9">
       <button
         type="button"
         onClick={onFold}
@@ -433,7 +433,7 @@ function TreeItem({ node, depth }: { node: PageTreeNodeDto; depth: number }) {
           onClick={() => toggle(node.id)}
           onPointerDown={(e) => e.stopPropagation()}
           aria-label={open ? t('collapse') : t('expand')}
-          className="relative flex size-[22px] shrink-0 items-center justify-center rounded-[5px] hover:bg-active"
+          className="jt-hit relative flex size-[22px] shrink-0 items-center justify-center rounded-[5px] hover:bg-active"
         >
           <span className="group-hover:invisible touch:visible">
             <PageIcon icon={node.icon} />
@@ -505,7 +505,7 @@ function TreeItem({ node, depth }: { node: PageTreeNodeDto; depth: number }) {
 }
 
 /** Eingabefeld zum Umbenennen direkt in der Seitenleiste (Enter speichert, Escape bricht ab). */
-function RenameInput({
+export function RenameInput({
   initial,
   onDone,
 }: {

@@ -79,7 +79,8 @@ export function NumberValue({ value, config }: { value: number; config?: NumberC
   const locale = useLocale();
   const text = formatNumber(value, config, locale);
   const display = config?.display ?? 'number';
-  if (display === 'number') return <span className="ml-auto truncate tabular-nums">{text}</span>;
+  if (display === 'number')
+    return <span className="jt-num ml-auto truncate tabular-nums">{text}</span>;
   const ratio = Math.min(Math.max(value / (config?.divideBy || 100), 0), 1);
   const color = `var(--c-${config?.displayColor ?? 'green'})`;
   const label = config?.showNumber !== false && (
@@ -400,7 +401,7 @@ export function ValueEditor({
           aria-label={prop.name}
           disabled={readonly}
           onClick={() => save(!(row.values[prop.id] === true))}
-          className="rounded-sm"
+          className="jt-hit rounded-sm"
           data-testid="cell-checkbox"
         >
           {display}

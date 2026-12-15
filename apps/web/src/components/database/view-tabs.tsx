@@ -210,7 +210,7 @@ function Tab({
             <button
               type="button"
               aria-label={t('views.menu')}
-              className="-ml-1 mr-1 shrink-0 rounded-full p-0.5 text-fg-subtle hover:bg-active"
+              className="jt-hit -ml-1 mr-1 shrink-0 rounded-full p-0.5 text-fg-subtle hover:bg-active"
               data-testid="view-menu"
             >
               <MoreHorizontal className="size-3.5" />

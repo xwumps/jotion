@@ -142,7 +142,7 @@ function LinkRow({ link, done }: { link: ShareLinkDto; done: () => void }) {
           onClick={() => {
             if (window.confirm(t('deleteLinkConfirm'))) remove.mutate();
           }}
-          className="rounded p-1 text-fg-muted hover:bg-hover hover:text-[var(--c-red)]"
+          className="jt-hit rounded p-1 text-fg-muted hover:bg-hover hover:text-[var(--c-red)]"
           aria-label={t('deleteLink')}
           title={t('deleteLink')}
           data-testid="share-link-delete"

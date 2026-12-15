@@ -404,3 +404,16 @@ html {
 [data-hide-icons] [data-row-icon] {
   display: none;
 }
+
+/* 1.3.11: Kleine Knöpfe bekommen auf Touch eine unsichtbar größere Tippfläche (etwa 40 px),
+   ohne dass sich das Layout ändert. Absolut positionierte Knöpfe behalten ihre Lage. */
+@media (hover: none) {
+  .jt-hit:not(.absolute):not(.fixed):not(.sticky) {
+    position: relative;
+  }
+  .jt-hit::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+  }
+}

@@ -595,3 +595,66 @@ test('Handy: Toggle-Pfeil ohne Tastatur, + und @ der Werkzeugleiste auch nach ei
   await expect(toggle).toHaveClass(/is-open/);
   await expect(editor).toContainText('Inhalt');
 });
+
+test('Handy: Suche in der Datenbank, Zeilen-Griff, Kommentare, Verschieben und Umbenennen', async ({
+  page,
+}) => {
+  await login(page);
+  const ws = new URL(page.url()).pathname.split('/')[2]!;
+  const post = async (path: string, data: unknown) => {
+    const res = await page.request.post(`/api${path}`, { data });
+    expect(res.ok()).toBe(true);
+    return (await res.json()) as { id: string };
+  };
+  const vw = page.viewportSize()!.width;
+  const d = await post(`/workspaces/${ws}/databases`, { title: 'Schmal', scope: 'TEAM' });
+  await post(`/databases/${d.id}/rows`, {});
+  await page.goto(`/w/${ws}/p/${d.id}`);
+
+  // Das offene Suchfeld schiebt "Neu" nicht aus dem Bild, die Seite scrollt nicht seitlich
+  await page.getByTestId('search-button').tap();
+  await expect(page.getByTestId('database-search')).toBeVisible();
+  const newRow = page.getByTestId('new-row-menu').first();
+  const nb = (await newRow.boundingBox())!;
+  expect(nb.x + nb.width).toBeLessThanOrEqual(vw);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vw);
+  // Zeilen-Griff ist ohne Drüberfahren sichtbar
+  const handle = page.getByTestId('row-handle').first();
+  expect(Number(await handle.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0);
+
+  // Kommentare nehmen auf dem Handy den ganzen Bildschirm ein
+  const title = `Schieben ${Date.now().toString(36).slice(-5)}`;
+  const p = await post(`/workspaces/${ws}/pages`, { title, scope: 'PRIVATE' });
+  await page.goto(`/w/${ws}/p/${p.id}`);
+  await page.getByTestId('comments-toggle').tap();
+  const panel = page.getByTestId('comments-panel');
+  await expect(panel).toBeVisible();
+  expect((await panel.boundingBox())!.width).toBeGreaterThanOrEqual(vw - 1);
+  await panel.getByRole('button', { name: 'Schließen' }).tap();
+  await expect(panel).toHaveCount(0);
+
+  // Verschieben: Auswahl ohne Tastatur und mit passendem Hinweis
+  await page.getByTestId('page-menu-sheet-trigger').tap();
+  await page.getByTestId('sheet-move-to').tap();
+  const input = page.getByTestId('quick-search-input');
+  await expect(input).toBeVisible();
+  await expect(input).toHaveAttribute('placeholder', 'Zielseite suchen …');
+  await expect(input).not.toBeFocused();
+  await page.keyboard.press('Escape');
+
+  // Umbenennen auch unter „Kürzlich verwendet“
+  await page.goto(`/w/${ws}`);
+  await page.getByTestId('mobile-menu').tap();
+  const item = page
+    .getByTestId('section-recent')
+    .getByTestId('section-item')
+    .filter({ hasText: title });
+  await item.getByRole('button', { name: 'Weitere Aktionen' }).tap();
+  await page.getByTestId('page-item-rename').tap();
+  // Das Eingabefeld ersetzt den Titel (der Eintrag hat dann keinen Text mehr)
+  const rename = page.getByTestId('section-recent').getByTestId('tree-rename');
+  await expect(rename).toBeVisible();
+  await rename.fill(`${title} neu`);
+  await rename.press('Enter');
+  await expect(page.getByTestId('section-recent')).toContainText(`${title} neu`);
+});

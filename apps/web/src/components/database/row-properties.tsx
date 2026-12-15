@@ -191,7 +191,7 @@ function RowPropertiesInner({
                 {label}
               </div>
             )}
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 [&_.jt-num]:ml-0">
               <ValueEditor prop={p} row={row.data} ctx={ctx} variant="panel" />
             </div>
           </div>

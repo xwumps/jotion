@@ -10,7 +10,7 @@ import { useEffect, useState, type ComponentType } from 'react';
 import { pageHref } from '@/lib/format';
 import { setMobileNav, useMobileNav } from '@/lib/mobile-nav-store';
 import { openQuickSearch } from '@/lib/quick-search-store';
-import { useFavorites, useRealtime, useRecent, useSidebar } from '@/lib/hooks';
+import { useFavorites, usePageActions, useRealtime, useRecent, useSidebar } from '@/lib/hooks';
 import { applySection, useSectionOrder, useSectionPref, type SectionId } from '@/lib/section-prefs';
 import { toggleSidebar, useSidebarCollapsed } from '@/lib/sidebar-store';
 import { useLongPress } from '@/lib/touch';
@@ -18,7 +18,7 @@ import { PageIcon } from '../page/page-icon';
 import { Tooltip } from '../ui/tooltip';
 import { InboxButton } from './inbox';
 import { PageItemMenu } from './page-item-menu';
-import { PageTreeDnd, SectionHeader, SharedSection, TreeSection } from './page-tree';
+import { PageTreeDnd, RenameInput, SectionHeader, SharedSection, TreeSection } from './page-tree';
 import { QuickSearch } from './quick-search';
 import { ShortcutsDialog } from './shortcuts-dialog';
 import { useGlobalShortcuts } from '@/lib/shortcuts';
@@ -91,6 +91,8 @@ function LinkSectionItem({
   untitled: string;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const { update } = usePageActions(ws);
   const longPress = useLongPress(() => setMenuOpen(true));
   return (
     <div
@@ -101,16 +103,36 @@ function LinkSectionItem({
       )}
       data-testid="section-item"
     >
-      <Link
-        href={pageHref(ws, item.id)}
-        className="flex min-w-0 flex-1 items-center gap-2 self-stretch outline-none"
-      >
-        <PageIcon icon={item.icon} />
-        <span className="truncate">{item.title || untitled}</span>
-      </Link>
-      {/* Dasselbe Drei-Punkte-Menü wie im Seitenbaum */}
+      {renaming ? (
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <PageIcon icon={item.icon} />
+          <RenameInput
+            initial={item.title}
+            onDone={(title) => {
+              setRenaming(false);
+              if (title !== null && title.trim() !== item.title)
+                update.mutate({ id: item.id, title: title.trim() });
+            }}
+          />
+        </div>
+      ) : (
+        <Link
+          href={pageHref(ws, item.id)}
+          className="flex min-w-0 flex-1 items-center gap-2 self-stretch outline-none"
+        >
+          <PageIcon icon={item.icon} />
+          <span className="truncate">{item.title || untitled}</span>
+        </Link>
+      )}
+      {/* Dasselbe Drei-Punkte-Menü wie im Seitenbaum, 1.3.11 auch mit Umbenennen */}
       <div className="flex items-center opacity-0 group-hover:opacity-100 has-[[data-state=open]]:opacity-100 touch:opacity-100">
-        <PageItemMenu ws={ws} node={item} open={menuOpen} onOpenChange={setMenuOpen} />
+        <PageItemMenu
+          ws={ws}
+          node={item}
+          open={menuOpen}
+          onOpenChange={setMenuOpen}
+          onRename={() => setTimeout(() => setRenaming(true), 0)}
+        />
       </div>
     </div>
   );

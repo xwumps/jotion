@@ -37,7 +37,7 @@ export function usePageCommands(ws: string) {
   };
 
   const moveTo = async (id: string) => {
-    const target = await pickPage();
+    const target = await pickPage('move');
     if (!target || target === id) return;
     move.mutate({ id, parentId: target }, { onSuccess: () => toast.success(tp('moved')) });
   };
