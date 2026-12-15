@@ -1,5 +1,6 @@
 import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
+import type { EditorView } from '@tiptap/pm/view';
 import { TEXT_ENTRY } from '@/lib/touch';
 
 /** So lange bleibt der Editor nach dem Loslassen gesperrt, bis iOS den Tipp verarbeitet hat */
@@ -12,6 +13,10 @@ const RELEASE_MS = 400;
  * mit dem Ereignis macht. Deshalb ist der Editor für die Dauer der Berührung nicht bearbeitbar
  * (contenteditable=false); danach wird er wieder freigegeben. Textfelder in der Insel (z. B.
  * Zellen beim Bearbeiten) bleiben ausgenommen, Maus und Stift sind nicht betroffen.
+ *
+ * To-do-Kästchen sind ausgenommen: Auf dem iPhone kam der Tipp bei gesperrtem Editor nicht mehr
+ * beim Kästchen an. Ein Antippen setzt den Haken stattdessen direkt (der Klick wird abgefangen),
+ * so fokussiert der Editor nicht und es öffnet sich keine Tastatur.
  */
 export const TouchIslandGuard = Extension.create({
   name: 'touchIslandGuard',
@@ -28,9 +33,29 @@ export const TouchIslandGuard = Extension.create({
             locked = false;
             if (view.editable) view.dom.setAttribute('contenteditable', 'true');
           };
+          /** Letzte Berührung im Editor war ein Finger (dann hakt der folgende Klick selbst ab) */
+          let touch = false;
+          const onPointerDown = (e: PointerEvent) => {
+            touch = e.pointerType === 'touch';
+            const box = (e.target as HTMLElement | null)?.closest?.('li[data-checked] > label');
+            // Ohne das folgende mousedown bekommt der Editor keinen Fokus (keine Tastatur)
+            if (touch && box && view.editable) e.preventDefault();
+          };
+          const onClick = (e: MouseEvent) => {
+            if (!touch || !view.editable) return;
+            const box = (e.target as HTMLElement | null)?.closest?.('li[data-checked] > label');
+            if (!box || !view.dom.contains(box)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            // Erst nach dem Klick: Der abgebrochene Klick setzt das Kästchen sonst wieder zurück
+            const li = box.parentElement as HTMLElement;
+            setTimeout(() => toggleTask(view, li), 0);
+          };
           const onStart = (e: TouchEvent) => {
             if (!view.editable) return;
             const target = e.target as HTMLElement | null;
+            // To-do-Kästchen: kein Sperren (siehe oben)
+            if (target?.closest?.('li[data-checked] > label')) return;
             const island = target?.closest?.('[contenteditable="false"]');
             if (!island || island === view.dom || !view.dom.contains(island)) return;
             const entry = target!.closest(TEXT_ENTRY);
@@ -48,11 +73,15 @@ export const TouchIslandGuard = Extension.create({
             timer = setTimeout(unlock, RELEASE_MS);
           };
           view.dom.addEventListener('touchstart', onStart, { capture: true, passive: true });
+          view.dom.addEventListener('pointerdown', onPointerDown, true);
+          view.dom.addEventListener('click', onClick, true);
           window.addEventListener('touchend', onEnd, true);
           window.addEventListener('touchcancel', onEnd, true);
           return {
             destroy() {
               view.dom.removeEventListener('touchstart', onStart, true);
+              view.dom.removeEventListener('pointerdown', onPointerDown, true);
+              view.dom.removeEventListener('click', onClick, true);
               window.removeEventListener('touchend', onEnd, true);
               window.removeEventListener('touchcancel', onEnd, true);
               if (timer) clearTimeout(timer);
@@ -64,3 +93,25 @@ export const TouchIslandGuard = Extension.create({
     ];
   },
 });
+
+/** Haken des To-dos umschalten, zu dem das Listenelement gehört */
+function toggleTask(view: EditorView, li: HTMLElement) {
+  const content = li.querySelector(':scope > div') ?? li;
+  let $pos;
+  try {
+    $pos = view.state.doc.resolve(view.posAtDOM(content, 0));
+  } catch {
+    return;
+  }
+  for (let d = $pos.depth; d > 0; d--) {
+    const node = $pos.node(d);
+    if (node.type.name !== 'taskItem') continue;
+    view.dispatch(
+      view.state.tr.setNodeMarkup($pos.before(d), undefined, {
+        ...node.attrs,
+        checked: !node.attrs.checked,
+      }),
+    );
+    return;
+  }
+}

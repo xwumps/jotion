@@ -404,3 +404,42 @@ test('Handy: Ansichts-Reiter in eigener Zeile, Name scrollt in der Tabelle mit',
   await expect(page.getByTestId('open-row').first()).toHaveAccessibleName('Öffnen');
   expect((await page.getByTestId('open-row').first().boundingBox())!.width).toBeLessThan(40);
 });
+
+test('Handy: To-do-Kästchen antippen hakt ab, ohne Tastatur', async ({ page }) => {
+  await login(page);
+  const ws = new URL(page.url()).pathname.split('/')[2]!;
+  const created = await page.request.post(`/api/workspaces/${ws}/pages`, {
+    data: { title: `Einkauf ${Date.now().toString(36).slice(-5)}`, scope: 'PRIVATE' },
+  });
+  const { id } = (await created.json()) as { id: string };
+  await page.goto(`/w/${ws}/p/${id}`);
+  const editor = page.locator('.jt-editor[contenteditable="true"]');
+  await editor.tap();
+  await page.keyboard.type('[] Tomaten');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Erbsen');
+  const items = editor.locator('li[data-checked]');
+  await expect(items).toHaveCount(2);
+  // Die Tastatur ginge nur mit Fokus in bearbeitbarem Text auf
+  const editorFocused = () =>
+    page.evaluate(() => {
+      const a = document.activeElement as HTMLElement | null;
+      return a?.isContentEditable === true ? a.outerHTML.slice(0, 80) : false;
+    });
+
+  // Mit offener Tastatur (Fokus im Editor): Antippen hakt ab und teilt nichts
+  await items.nth(0).locator('label').tap();
+  await expect(items.nth(0)).toHaveAttribute('data-checked', 'true');
+  await expect(items).toHaveCount(2);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+
+  // Ohne Fokus: Antippen hakt ab und wieder aus, die Tastatur bleibt zu
+  await items.nth(1).locator('label').tap();
+  await expect(items.nth(1)).toHaveAttribute('data-checked', 'true');
+  await expect(items.nth(1).locator('input')).toBeChecked();
+  await items.nth(1).locator('label').tap();
+  await expect(items.nth(1)).toHaveAttribute('data-checked', 'false');
+  expect(await editorFocused()).toBe(false);
+  await expect(editor).toContainText('Tomaten');
+  await expect(editor).toContainText('Erbsen');
+});

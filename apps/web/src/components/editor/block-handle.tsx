@@ -95,7 +95,9 @@ export function BlockHandle({
         aria-label={t('addBelow')}
         title={t('addBelow')}
         onClick={() => target && addBelow(target.node, target.pos)}
-        className="flex size-6 items-center justify-center rounded-[4px] text-fg-subtle hover:bg-hover"
+        // 1.3.9: Auf Touch nur der Griff (Einfügen gibt es in der Werkzeugleiste), sonst
+        // verdeckt der Griff auf schmalen Bildschirmen den Anfang des Blocks, z. B. das To-do-Kästchen
+        className="flex size-6 items-center justify-center rounded-[4px] text-fg-subtle hover:bg-hover touch:hidden"
       >
         <Plus className="size-4" />
       </button>
@@ -254,7 +256,8 @@ function TouchBlockHandle({
         if (!(dom instanceof HTMLElement)) return;
         const rect = dom.getBoundingClientRect();
         onNode.current({ node, pos });
-        setBox({ top: rect.top + window.scrollY, left: Math.max(4, rect.left - 52) });
+        // Nur der Griff (18 px) links neben dem Block, ohne ihn zu überdecken
+        setBox({ top: rect.top + window.scrollY, left: Math.max(0, rect.left - 20) });
       });
     };
     update();

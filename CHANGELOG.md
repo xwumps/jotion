@@ -8,6 +8,13 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- Handy: To-dos ließen sich nicht abhaken. Der Block-Griff links lag über dem Kästchen und fing das
+  Antippen ab, und das Sperren gegen die Tastatur aus 1.3.9 ließ den Tipp auf dem iPhone ins Leere
+  laufen. Auf Touch zeigt der Griff jetzt nur noch die sechs Punkte neben dem Block (Einfügen gibt
+  es in der Werkzeugleiste), und Antippen des Kästchens hakt direkt ab, ohne die Tastatur zu öffnen.
+
 ## [1.3.9] - 2026-12-14
 
 ### Neu
