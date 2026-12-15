@@ -1,6 +1,7 @@
 import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
+import { softKeyboard, watchSoftKeyboard } from '@/lib/soft-keyboard';
 import { TEXT_ENTRY } from '@/lib/touch';
 
 /** So lange bleibt der Editor nach dem Loslassen gesperrt, bis iOS den Tipp verarbeitet hat */
@@ -51,7 +52,15 @@ export const TouchIslandGuard = Extension.create({
             const li = box.parentElement as HTMLElement;
             setTimeout(() => toggleTask(view, li), 0);
           };
+          watchSoftKeyboard();
+          /** Beginn der letzten Berührung mit einem Finger (für die Tastatur, siehe onTapEnd) */
+          let tap: { x: number; y: number; at: number } | null = null;
           const onStart = (e: TouchEvent) => {
+            const first = e.touches[0];
+            tap =
+              e.touches.length === 1 && first
+                ? { x: first.clientX, y: first.clientY, at: Date.now() }
+                : null;
             if (!view.editable) return;
             const target = e.target as HTMLElement | null;
             // To-do-Kästchen: kein Sperren (siehe oben)
@@ -72,7 +81,35 @@ export const TouchIslandGuard = Extension.create({
             if (timer) clearTimeout(timer);
             timer = setTimeout(unlock, RELEASE_MS);
           };
+          /**
+           * 1.3.11: Kurzes Antippen von Text öffnet die Tastatur selbst, noch im Tipp (iOS öffnet
+           * sie nur bei einem Fokus, der direkt aus der Berührung kommt). Hat der Editor den Fokus
+           * noch, obwohl die Bildschirmtastatur zu ist (über ihre eigene Taste geschlossen), gibt
+           * er ihn kurz ab und holt ihn zurück. Sonst zeigte das erste Antippen nur die Leiste
+           * unten und erst das zweite die Tastatur. Die Schreibmarke setzt danach wie gewohnt
+           * der Tipp selbst.
+           */
+          const onTapEnd = (e: TouchEvent) => {
+            const start = tap;
+            tap = null;
+            if (!start || !view.editable || locked) return;
+            const end = e.changedTouches[0];
+            if (!end || Date.now() - start.at > 500) return;
+            if (Math.hypot(end.clientX - start.x, end.clientY - start.y) > 10) return;
+            const target = e.target as HTMLElement | null;
+            if (!target || !view.dom.contains(target)) return;
+            // Nur im Text: nicht auf Inseln, Kästchen, Links oder Knöpfen
+            const island = target.closest('[contenteditable="false"]');
+            if (island && island !== view.dom && view.dom.contains(island)) return;
+            if (target.closest('a, button, input, textarea, select, [role="button"]')) return;
+            if (document.activeElement === view.dom) {
+              if (!softKeyboard.seen || softKeyboard.open) return;
+              view.dom.blur();
+            }
+            view.dom.focus({ preventScroll: true });
+          };
           view.dom.addEventListener('touchstart', onStart, { capture: true, passive: true });
+          view.dom.addEventListener('touchend', onTapEnd, { passive: true });
           view.dom.addEventListener('pointerdown', onPointerDown, true);
           view.dom.addEventListener('click', onClick, true);
           window.addEventListener('touchend', onEnd, true);
@@ -80,6 +117,7 @@ export const TouchIslandGuard = Extension.create({
           return {
             destroy() {
               view.dom.removeEventListener('touchstart', onStart, true);
+              view.dom.removeEventListener('touchend', onTapEnd);
               view.dom.removeEventListener('pointerdown', onPointerDown, true);
               view.dom.removeEventListener('click', onClick, true);
               window.removeEventListener('touchend', onEnd, true);

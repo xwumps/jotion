@@ -8,6 +8,14 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- iPad und Handy: To-do-Kästchen ließen sich oft nicht abhaken. Die gedrückt-Rückmeldung beim
+  Antippen ließ den Editor das To-do mitten im Tipp neu zeichnen, und iOS verlor dabei das Ziel.
+  Außerdem ist die Tippfläche um das kleine Kästchen jetzt etwas größer.
+- iPad und Handy: Antippen von Text öffnet die Tastatur jetzt direkt im Tipp. Auch wenn sie vorher
+  über ihre eigene Taste geschlossen wurde, reicht ein Tippen.
+
 ## [1.3.10] - 2026-12-15
 
 ### Behoben

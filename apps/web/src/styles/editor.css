@@ -84,6 +84,19 @@
   margin-top: 0.32em;
   user-select: none;
 }
+/* 1.3.11: Auf Touch ist das 16-px-Kästchen kaum zu treffen; daneben landet der Finger im Text
+   und die Tastatur geht auf. Die Tippfläche reicht deshalb unsichtbar etwas um das Kästchen
+   herum (links nicht bis zum Block-Griff). */
+@media (hover: none) {
+  .jt-editor ul[data-type='taskList'] li > label {
+    position: relative;
+  }
+  .jt-editor ul[data-type='taskList'] li > label::after {
+    content: '';
+    position: absolute;
+    inset: -6px -6px -6px -2px;
+  }
+}
 .jt-editor ul[data-type='taskList'] li > label input {
   width: 16px;
   height: 16px;
