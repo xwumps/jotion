@@ -103,6 +103,25 @@ test('Vorlagen-Galerie legt "Aufgaben" mit Board und Beispielen an', async () =>
   await expect(db.getByTestId('view-tab').first()).toContainText('Board');
 });
 
+test('Vorlagen-Galerie: Kategorien, Suche und Notenübersicht mit berechnetem Durchschnitt', async () => {
+  await page.getByTestId('nav-templates').click();
+  const gallery = page.getByTestId('template-gallery');
+  await expect(gallery).toBeVisible();
+  await page.getByTestId('template-category-management').click();
+  await expect(gallery.locator('[data-testid="template-card"][data-title="OKRs"]')).toBeVisible();
+  await expect(gallery.locator('[data-title="Notenübersicht"]')).toHaveCount(0);
+  // Die Suche gilt über alle Kategorien
+  await page.getByTestId('template-search').fill('noten');
+  await expect(gallery.getByTestId('template-card')).toHaveCount(1);
+  await gallery.locator('[data-testid="template-card"][data-title="Notenübersicht"]').click();
+  await page.waitForURL(/\/p\/[0-9a-f-]+$/);
+  await expect(page.getByTestId('page-title')).toHaveValue('Notenübersicht');
+  const subjects = page.getByTestId('database-view').first();
+  await expect(subjects.getByText('Durchschnitt')).toBeVisible();
+  await expect(subjects.getByText('2.33').or(subjects.getByText('2,33'))).toBeVisible();
+  await expect(page.getByTestId('database-view')).toHaveCount(2);
+});
+
 test('Automations-Builder: Status = Erledigt → Datum setzen greift über die Queue in unter 2 s', async () => {
   test.setTimeout(90_000);
   const s = await setupDb(`Aufgaben ${RUN}`);

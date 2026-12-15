@@ -1,6 +1,6 @@
 'use client';
 
-import type { TemplateDto } from '@jotion/shared';
+import { TEMPLATE_CATEGORIES, type TemplateDto } from '@jotion/shared';
 import { cn } from '@jotion/ui';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -15,7 +15,7 @@ import { PageIcon } from '../page/page-icon';
 import { Dialog, DialogContent } from '../ui/dialog';
 import { Select } from '@/components/ui/select';
 
-const CATEGORIES = ['all', 'productivity', 'school', 'knowledge', 'custom'] as const;
+const CATEGORIES = ['all', ...TEMPLATE_CATEGORIES] as const;
 
 /** Phase 9: Vorlagen-Galerie (mitgelieferte und eigene Vorlagen). */
 export function TemplateGallery({
@@ -32,6 +32,7 @@ export function TemplateGallery({
   const qc = useQueryClient();
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('all');
   const [scope, setScope] = useState<'PRIVATE' | 'TEAM'>('PRIVATE');
+  const [query, setQuery] = useState('');
   const list = useQuery({
     queryKey: ['templates', ws],
     queryFn: () => apiGet<TemplateDto[]>(`/workspaces/${ws}/templates`),
@@ -47,7 +48,13 @@ export function TemplateGallery({
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
-  const items = (list.data ?? []).filter((x) => category === 'all' || x.category === category);
+  const q = query.trim().toLowerCase();
+  // Bei einer Suche zählen alle Kategorien
+  const items = (list.data ?? []).filter((x) =>
+    q
+      ? `${x.title} ${x.description}`.toLowerCase().includes(q)
+      : category === 'all' || x.category === category,
+  );
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -55,15 +62,27 @@ export function TemplateGallery({
         description={t('galleryDescription')}
         className="max-w-[760px]"
       >
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('search')}
+          className="mb-2 h-8 w-full rounded-md border border-border bg-bg px-2.5 text-[14px] outline-none focus:border-accent"
+          data-testid="template-search"
+        />
         <div className="flex flex-wrap items-center gap-1.5">
           {CATEGORIES.map((c) => (
             <button
               key={c}
               type="button"
-              onClick={() => setCategory(c)}
+              onClick={() => {
+                setCategory(c);
+                setQuery('');
+              }}
+              data-testid={`template-category-${c}`}
               className={cn(
                 'h-7 rounded-md px-2.5 text-[13px]',
-                category === c ? 'bg-active font-medium' : 'text-fg-muted hover:bg-hover',
+                category === c && !q ? 'bg-active font-medium' : 'text-fg-muted hover:bg-hover',
               )}
             >
               {t(`categories.${c}`)}
@@ -112,7 +131,7 @@ export function TemplateGallery({
             </button>
           ))}
           {list.data && items.length === 0 && (
-            <p className="text-[13px] text-fg-muted">{t('noCustom')}</p>
+            <p className="text-[13px] text-fg-muted">{q ? t('noResults') : t('noCustom')}</p>
           )}
         </div>
       </DialogContent>

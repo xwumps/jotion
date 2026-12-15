@@ -8,13 +8,27 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
-## [1.3.11] - 2026-12-15
+### Neu
+
+- 53 neue Vorlagen in der Galerie, sortiert nach den neuen Bereichen Management, Arbeit, Schule,
+  Organisation und Privat. Darunter OKRs mit automatisch berechnetem Fortschritt, Projekte mit
+  verknüpften Aufgaben, Risiko-Register, Kennzahlen mit Ampel, Besprechungsprotokolle,
+  Entscheidungslog, Recruiting, CRM mit gewichteter Pipeline, Rechnungen mit Überfällig-Erkennung,
+  Zeiterfassung, Fehler-Tracker, Notenübersicht mit gewichtetem Durchschnitt je Fach, Lernplan,
+  Vokabeltrainer, Klassenfahrt, Unterrichtsplanung, Studienplaner, Haushaltsplan, Umzug,
+  Veranstaltungen, Vereinsverwaltung, Inventar, Verträge, Dienstplan, Haushaltsbuch,
+  Gewohnheiten und viele mehr. Die Vorlagen bringen Relationen, Rollups und Formeln mit, die
+  sofort rechnen.
+- Vorlagen-Galerie: Suchfeld über alle Vorlagen. Im Dialog "Neue Seite" erscheinen zuerst sechs
+  Vorlagen, der Rest über "Alle anzeigen".
 
 ### Behoben
 
 - Handy und Tablet: Abhaken eines To-dos öffnete die Tastatur mit der Schreibmarke an der zuletzt
   bearbeiteten Stelle. Kästchen und Toggle-Pfeil reagieren jetzt direkt auf die Berührung, der
   Editor bekommt dabei keinen Fokus.
+
+## [1.3.11] - 2026-12-15
 
 ### Behoben
 

@@ -38,6 +38,8 @@ import { autoFocusSearch } from '@/lib/touch';
 const SCOPE_KEY = 'jotion.newPageScope';
 /** So viele Datenquellen ohne Suche, der Rest hinter „Alle anzeigen“ */
 const SOURCES_SHOWN = 4;
+/** Vorlagen ohne Suche: die ersten, der Rest über "Alle anzeigen" */
+const TEMPLATES_SHOWN = 6;
 
 type Choice =
   | { kind: 'page' }
@@ -48,7 +50,11 @@ type Choice =
 /** Farbtöne der Vorlagen-Karten je Kategorie (wie die Vorlagen-Kacheln in Notion) */
 const TEMPLATE_TINT: Record<TemplateDto['category'], OptionColor> = {
   productivity: 'green',
+  management: 'orange',
+  work: 'yellow',
   school: 'blue',
+  organization: 'brown',
+  personal: 'pink',
   knowledge: 'purple',
   custom: 'gray',
 };
@@ -75,6 +81,7 @@ export function NewPageDialog({ ws }: { ws: string }) {
   const [scope, setScope] = useState<PageScope>('PRIVATE');
   const [query, setQuery] = useState('');
   const [allSources, setAllSources] = useState(false);
+  const [allTemplates, setAllTemplates] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -82,6 +89,7 @@ export function NewPageDialog({ ws }: { ws: string }) {
     setScope(presetScope ?? readScope());
     setQuery('');
     setAllSources(false);
+    setAllTemplates(false);
   }, [open, presetScope]);
 
   const sources = useQuery({
@@ -285,7 +293,10 @@ export function NewPageDialog({ ws }: { ws: string }) {
                 <>
                   {shownSources.length > 0 && <hr className="border-border" />}
                   <Group icon={LayoutTemplate} title={t('templates')}>
-                    {shownTemplates.map((tpl) => (
+                    {(allTemplates || q
+                      ? shownTemplates
+                      : shownTemplates.slice(0, TEMPLATES_SHOWN)
+                    ).map((tpl) => (
                       <PreviewCard
                         key={tpl.id}
                         title={tpl.title || t('untitled')}
@@ -297,6 +308,16 @@ export function NewPageDialog({ ws }: { ws: string }) {
                         testId="new-page-template"
                       />
                     ))}
+                    {!allTemplates && !q && shownTemplates.length > TEMPLATES_SHOWN && (
+                      <button
+                        type="button"
+                        onClick={() => setAllTemplates(true)}
+                        className="h-8 justify-self-start rounded-md px-2 text-[14px] text-fg-muted hover:bg-hover sm:col-span-2"
+                        data-testid="new-page-all-templates"
+                      >
+                        {t('showAll', { count: shownTemplates.length })}
+                      </button>
+                    )}
                   </Group>
                 </>
               )}

@@ -38,6 +38,7 @@ import {
   blueprintPreview,
   type Blueprint,
   type Lang,
+  type PropBlueprint,
   type RowValue,
 } from './builtin';
 import { PageCopier } from './page-copier';
@@ -218,7 +219,20 @@ export class TemplatesService {
     const today = dayInZone(Date.now(), this.compute.timeZone);
     const day = (n: number) =>
       new Date(Date.parse(`${today}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+    /** Spalten-IDs und Options-IDs je Datenbank-Ref */
+    const propIds = new Map<string, Map<string, string>>();
+    const options = new Map<string, Map<string, Map<string, string>>>();
+    const create = async (dbRef: string, p: PropBlueprint, config?: Record<string, unknown>) => {
+      const created = await this.databases.createProperty(user, dbIds.get(dbRef)!, {
+        name: p.name[l],
+        type: p.type,
+        ...(config ? { config } : {}),
+      });
+      propIds.get(dbRef)!.set(p.ref, created.id);
+      return created;
+    };
 
+    // 1. Datenbanken mit einfachen Spalten
     for (const d of b.databases) {
       const db = await this.databases.create(user, workspaceId, {
         parentId: root.id,
@@ -227,15 +241,16 @@ export class TemplatesService {
         insertBlock: false,
       });
       dbIds.set(d.ref, db.id);
+      propIds.set(d.ref, new Map());
+      options.set(d.ref, new Map());
       const titleProp = db.properties.find((p) => p.type === 'title')!;
       if (d.titleName)
         await this.databases.updateProperty(user, db.id, titleProp.id, { name: d.titleName[l] });
       // Standard-Spalte "Tags" wird nicht gebraucht
       for (const extra of db.properties.filter((p) => p.type !== 'title'))
         await this.databases.deleteProperty(user, db.id, extra.id);
-      const propIds = new Map<string, string>();
-      const options = new Map<string, Map<string, string>>();
       for (const p of d.properties) {
+        if (p.relation || p.rollup || p.formula) continue;
         let config: Record<string, unknown> | undefined = p.config;
         if (p.options) {
           const ids = new Map<string, string>();
@@ -245,56 +260,141 @@ export class TemplatesService {
             ids.set(o.name.en, id);
             return { id, name: o.name[l], color: o.color, ...(o.group ? { group: o.group } : {}) };
           });
-          options.set(p.ref, ids);
+          options.get(d.ref)!.set(p.ref, ids);
           config = { ...(config ?? {}), options: opts };
         }
-        const created = await this.databases.createProperty(user, db.id, {
-          name: p.name[l],
-          type: p.type,
-          ...(config ? { config } : {}),
-        });
-        propIds.set(p.ref, created.id);
+        await create(d.ref, p, config);
       }
-      // Ansichten: die angelegte Tabelle wird zur ersten Ansicht des Bauplans
-      const first = (await this.databases.get(user, db.id)).views[0]!;
+    }
+    // 2. Relationen (mit Gegenspalte), dann Rollups, dann Formeln
+    for (const d of b.databases)
+      for (const p of d.properties.filter((x) => x.relation)) {
+        const r = p.relation!;
+        const created = await create(d.ref, p, {
+          ...(p.config ?? {}),
+          targetDatabaseId: dbIds.get(r.db),
+          twoWay: !!r.reverse,
+          ...(r.reverse ? { reverseName: r.reverse.name[l] } : {}),
+        });
+        if (r.reverse) {
+          const stored = await this.prisma.client.dbProperty.findUnique({
+            where: { id: created.id },
+          });
+          const reverseId = (stored?.config as { reversePropertyId?: string } | null)
+            ?.reversePropertyId;
+          if (reverseId) propIds.get(r.db)!.set(r.reverse.ref, reverseId);
+        }
+      }
+    const relationTarget = (dbRef: string, relRef: string) => {
+      const own = b.databases.find((x) => x.ref === dbRef)!;
+      const direct = own.properties.find((x) => x.ref === relRef)?.relation?.db;
+      if (direct) return direct;
+      // Gegenspalte: die Relation steht in der anderen Datenbank und zeigt hierher
+      return b.databases.find((x) =>
+        x.properties.some((y) => y.relation?.db === dbRef && y.relation.reverse?.ref === relRef),
+      )!.ref;
+    };
+    // Rollups und Formeln in der Reihenfolge ihrer Abhängigkeiten (Rollup auf eine Formel,
+    // Formel auf ein Rollup); Formeln verweisen über den Spaltennamen
+    let pending = b.databases.flatMap((d) =>
+      d.properties.filter((x) => x.rollup || x.formula).map((p) => ({ d, p })),
+    );
+    while (pending.length) {
+      const ready = pending.filter(({ d, p }) => {
+        if (p.rollup) {
+          const target = relationTarget(d.ref, p.rollup.relation);
+          return (
+            propIds.get(d.ref)!.has(p.rollup.relation) && propIds.get(target)!.has(p.rollup.target)
+          );
+        }
+        return !pending.some(
+          (x) => x.d === d && x.p !== p && p.formula![l].includes(`prop("${x.p.name[l]}")`),
+        );
+      });
+      if (!ready.length) throw new Error(`Vorlage ${b.key}: zyklische Spalten`);
+      for (const { d, p } of ready)
+        await create(
+          d.ref,
+          p,
+          p.rollup
+            ? {
+                relationPropertyId: propIds.get(d.ref)!.get(p.rollup.relation),
+                targetPropertyId: propIds
+                  .get(relationTarget(d.ref, p.rollup.relation))!
+                  .get(p.rollup.target),
+                aggregation: p.rollup.aggregation,
+              }
+            : { expression: p.formula![l] },
+        );
+      pending = pending.filter((x) => !ready.includes(x));
+    }
+
+    // 3. Ansichten: die angelegte Tabelle wird zur ersten Ansicht des Bauplans
+    for (const d of b.databases) {
+      const dbId = dbIds.get(d.ref)!;
+      const ids = propIds.get(d.ref)!;
+      const first = (await this.databases.get(user, dbId)).views[0]!;
       for (const [i, v] of d.views.entries()) {
         const config: Record<string, unknown> = {};
-        if (v.groupBy) config.groupBy = { propertyId: propIds.get(v.groupBy) };
+        if (v.groupBy) config.groupBy = { propertyId: ids.get(v.groupBy) };
         if (v.sorts)
           config.sorts = v.sorts.map((s) => ({
-            propertyId: propIds.get(s.ref),
+            propertyId: ids.get(s.ref),
             direction: s.direction,
           }));
-        if (v.type === 'calendar' && v.date)
-          config.calendar = { datePropertyId: propIds.get(v.date) };
-        if (v.type === 'timeline' && v.date)
-          config.timeline = { startPropertyId: propIds.get(v.date) };
+        if (v.type === 'calendar' && v.date) config.calendar = { datePropertyId: ids.get(v.date) };
+        if (v.type === 'timeline' && v.date) config.timeline = { startPropertyId: ids.get(v.date) };
         if (i === 0)
-          await this.databases.updateView(user, db.id, first.id, {
+          await this.databases.updateView(user, dbId, first.id, {
             name: v.name[l],
             type: v.type,
             config,
           });
         else {
-          const view = await this.databases.createView(user, db.id, {
+          const view = await this.databases.createView(user, dbId, {
             name: v.name[l],
             type: v.type,
           });
           if (Object.keys(config).length)
-            await this.databases.updateView(user, db.id, view.id, { config });
+            await this.databases.updateView(user, dbId, view.id, { config });
         }
       }
-      const props = await this.access.properties(db.id);
+    }
+
+    // 4. Beispielzeilen, danach die Verknüpfungen (Zielzeilen müssen existieren)
+    const rowIds = new Map<string, string>();
+    const links: { dbRef: string; rowId: string; values: Record<string, string[]> }[] = [];
+    for (const d of b.databases) {
+      const dbId = dbIds.get(d.ref)!;
+      const props = await this.access.properties(dbId);
       for (const r of d.rows) {
         const values: Record<string, unknown> = {};
+        const linked: Record<string, string[]> = {};
         for (const [ref, raw] of Object.entries(r.values ?? {})) {
-          const pid = propIds.get(ref);
+          const pid = propIds.get(d.ref)!.get(ref);
           const prop = props.find((p) => p.id === pid);
           if (!prop) continue;
-          values[prop.id] = this.rowValue(prop.type, raw, options.get(ref), day, l);
+          if (raw && typeof raw === 'object' && 'rows' in raw) {
+            linked[prop.id] = raw.rows.map((x) => `${relationTarget(d.ref, ref)}:${x}`);
+            continue;
+          }
+          values[prop.id] = this.rowValue(prop.type, raw, options.get(d.ref)!.get(ref), day, l);
         }
-        await this.rows.create(user, db.id, { title: r.title[l], values, templateId: 'none' });
+        const created = await this.rows.create(user, dbId, {
+          title: r.title[l],
+          values,
+          templateId: 'none',
+        });
+        if (r.ref) rowIds.set(`${d.ref}:${r.ref}`, created.id);
+        if (Object.keys(linked).length)
+          links.push({ dbRef: d.ref, rowId: created.id, values: linked });
       }
+    }
+    for (const link of links) {
+      const values: Record<string, string[]> = {};
+      for (const [pid, refs] of Object.entries(link.values))
+        values[pid] = refs.map((x) => rowIds.get(x)).filter((x): x is string => !!x);
+      await this.rows.update(user, dbIds.get(link.dbRef)!, link.rowId, { values });
     }
 
     // Unterseiten
@@ -331,6 +431,7 @@ export class TemplatesService {
         timeZone: null,
       };
     }
+    if (typeof raw === 'object' && 'rows' in raw) return null;
     const name = typeof raw === 'object' ? raw.de : raw;
     if (type === 'select' || type === 'status') return options?.get(String(name)) ?? null;
     if (type === 'multi_select') {

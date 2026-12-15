@@ -1,133 +1,39 @@
-import type { PmNode } from '@jotion/editor/projection';
-import type {
-  CreatablePropertyType,
-  OptionColor,
-  StatusGroup,
-  TablePreviewDto,
-} from '@jotion/shared';
+import type { TablePreviewDto } from '@jotion/shared';
+import {
+  DAYS,
+  PRIORITY,
+  STATUS,
+  SUBJECTS,
+  bullets,
+  callout,
+  dbBlock,
+  h,
+  hr,
+  meta,
+  p,
+  t,
+  todos,
+  type Blueprint,
+  type Lang,
+  type PropBlueprint,
+  type RowValue,
+} from './builtin-kit';
+import { MANAGEMENT } from './builtin-management';
+import { ORGANIZATION } from './builtin-organization';
+import { PERSONAL } from './builtin-personal';
+import { SCHOOL } from './builtin-school';
+import { WORK } from './builtin-work';
 
 /**
  * Phase 9: Mitgelieferte Vorlagen als Baupläne. Inhalt im ProseMirror-JSON-Format, Datenbanken
- * mit Properties, Ansichten und Beispielzeilen. Texte je Sprache (de, en).
+ * mit Properties, Ansichten und Beispielzeilen. Texte je Sprache (de, en). Typen und Helfer
+ * stehen in builtin-kit.ts, die Vorlagen je Bereich in builtin-<bereich>.ts.
  */
 
-export type Lang = 'de' | 'en';
-type T = { de: string; en: string };
+export type { Blueprint, DbBlueprint, Lang, PropBlueprint, RowValue } from './builtin-kit';
+export { dbBlock } from './builtin-kit';
 
-export interface PropBlueprint {
-  ref: string;
-  name: T;
-  type: CreatablePropertyType;
-  options?: { name: T; color: OptionColor; group?: StatusGroup }[];
-  config?: Record<string, unknown>;
-}
-export interface ViewBlueprint {
-  name: T;
-  type: 'table' | 'board' | 'list' | 'gallery' | 'feed' | 'calendar' | 'timeline';
-  groupBy?: string;
-  date?: string;
-  sorts?: { ref: string; direction: 'asc' | 'desc' }[];
-}
-/** Werte: Optionsname (T oder Text), Datum als { days } relativ zu heute, Wahrheitswert, Zahl, Text */
-export type RowValue = T | string | number | boolean | { days: number; endDays?: number } | null;
-export interface RowBlueprint {
-  title: T;
-  values?: Record<string, RowValue>;
-}
-export interface DbBlueprint {
-  ref: string;
-  title: T;
-  icon?: string;
-  /** Name der Titel-Spalte */
-  titleName?: T;
-  properties: PropBlueprint[];
-  views: ViewBlueprint[];
-  rows: RowBlueprint[];
-}
-export interface PageBlueprint {
-  title: T;
-  icon: string;
-  content: (lang: Lang) => PmNode[];
-}
-export interface Blueprint {
-  key: string;
-  icon: string;
-  title: T;
-  description: T;
-  category: 'productivity' | 'school' | 'knowledge';
-  databases: DbBlueprint[];
-  /** Unterseiten (erscheinen als Unterseiten-Blöcke am Ende) */
-  pages?: PageBlueprint[];
-  content: (lang: Lang) => PmNode[];
-}
-
-const t = (de: string, en: string): T => ({ de, en });
-const text = (s: string, marks?: string[]): PmNode => ({
-  type: 'text',
-  text: s,
-  ...(marks?.length ? { marks: marks.map((m) => ({ type: m })) } : {}),
-});
-const h = (level: 1 | 2 | 3, s: string): PmNode => ({
-  type: 'heading',
-  attrs: { level },
-  content: [text(s)],
-});
-const p = (...parts: (string | PmNode)[]): PmNode => ({
-  type: 'paragraph',
-  content: parts.filter((x) => x !== '').map((x) => (typeof x === 'string' ? text(x) : x)),
-});
-const callout = (icon: string, s: string): PmNode => ({
-  type: 'callout',
-  attrs: { icon },
-  content: [p(s)],
-});
-const todos = (items: string[]): PmNode => ({
-  type: 'taskList',
-  content: items.map((s) => ({ type: 'taskItem', attrs: { checked: false }, content: [p(s)] })),
-});
-const bullets = (items: string[]): PmNode => ({
-  type: 'bulletList',
-  content: items.map((s) => ({ type: 'listItem', content: [p(s)] })),
-});
-const hr = (): PmNode => ({ type: 'horizontalRule' });
-/** Platzhalter für eine Datenbank des Bauplans (wird beim Anlegen durch die ID ersetzt) */
-export const dbBlock = (ref: string): PmNode => ({
-  type: 'database',
-  attrs: { databaseId: `db:${ref}` },
-});
-const meta = (lang: Lang) =>
-  p(
-    text(lang === 'de' ? 'Angelegt am @heute von @ersteller' : 'Created on @today by @creator', [
-      'italic',
-    ]),
-  );
-
-const STATUS = [
-  { name: t('Offen', 'To do'), color: 'gray' as const, group: 'todo' as const },
-  { name: t('In Arbeit', 'In progress'), color: 'blue' as const, group: 'in_progress' as const },
-  { name: t('Erledigt', 'Done'), color: 'green' as const, group: 'complete' as const },
-];
-const PRIORITY = [
-  { name: t('Hoch', 'High'), color: 'red' as const },
-  { name: t('Mittel', 'Medium'), color: 'yellow' as const },
-  { name: t('Niedrig', 'Low'), color: 'gray' as const },
-];
-const SUBJECTS = [
-  { name: t('Mathe', 'Maths'), color: 'blue' as const },
-  { name: t('Deutsch', 'German'), color: 'red' as const },
-  { name: t('Englisch', 'English'), color: 'purple' as const },
-  { name: t('Bio', 'Biology'), color: 'green' as const },
-  { name: t('Sport', 'PE'), color: 'orange' as const },
-];
-const DAYS = [
-  t('Montag', 'Monday'),
-  t('Dienstag', 'Tuesday'),
-  t('Mittwoch', 'Wednesday'),
-  t('Donnerstag', 'Thursday'),
-  t('Freitag', 'Friday'),
-];
-
-export const BLUEPRINTS: Blueprint[] = [
+const CORE: Blueprint[] = [
   {
     key: 'tasks',
     icon: '✅',
@@ -510,6 +416,15 @@ export const BLUEPRINTS: Blueprint[] = [
   },
 ];
 
+export const BLUEPRINTS: Blueprint[] = [
+  ...CORE,
+  ...MANAGEMENT,
+  ...WORK,
+  ...SCHOOL,
+  ...ORGANIZATION,
+  ...PERSONAL,
+];
+
 export function blueprint(key: string): Blueprint | undefined {
   return BLUEPRINTS.find((b) => b.key === key);
 }
@@ -518,10 +433,13 @@ export function blueprint(key: string): Blueprint | undefined {
 export function blueprintPreview(b: Blueprint, l: Lang): TablePreviewDto | null {
   const db = b.databases[0];
   if (!db) return null;
-  const props = db.properties.slice(0, 2);
+  // Spalten mit Optionen zeigen Farb-Chips; sonst die ersten beiden Spalten
+  const withOptions = db.properties.filter((x) => x.options);
+  const props = (withOptions.length ? withOptions : db.properties).slice(0, 2);
   const chip = (prop: PropBlueprint, v: RowValue | undefined) => {
-    if (!prop.options || !v || typeof v !== 'object' || !('de' in v)) return null;
-    const o = prop.options.find((x) => x.name.de === v.de);
+    const name = typeof v === 'string' ? v : v && typeof v === 'object' && 'de' in v ? v.de : null;
+    if (!prop.options || !name) return null;
+    const o = prop.options.find((x) => x.name.de === name);
     return o ? { name: o.name[l], color: o.color } : null;
   };
   return {

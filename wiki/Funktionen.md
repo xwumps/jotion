@@ -41,7 +41,7 @@ Auf iPhone und iPad hat die Home-Bildschirm-App eigene Cookies. Du meldest dich 
 
 ## [Vorlagen und Automatisierungen](Vorlagen-und-Automatisierungen)
 
-- Vorlagen-Galerie mit fertigen Vorlagen (Aufgaben, Stundenplan, Hausaufgaben, Projekt-Roadmap, Notizen, Wiki) und eigenen Vorlagen.
+- Vorlagen-Galerie mit 59 fertigen Vorlagen in den Bereichen Produktivität, Management, Arbeit, Schule, Organisation, Privat und Wissen (mit Suche) und eigenen Vorlagen.
 - Zeilen-Vorlagen, auch wiederkehrend (täglich, wöchentlich, monatlich).
 - Automatisierungen mit Auslösern, Bedingungen und Aktionen, Buttons in Seiten und Tabellen, signierte Webhooks.
 

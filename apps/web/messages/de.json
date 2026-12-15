@@ -1680,10 +1680,16 @@
     "categories": {
       "all": "Alle",
       "productivity": "Produktivität",
+      "management": "Management",
+      "work": "Arbeit",
       "school": "Schule",
+      "organization": "Organisation",
+      "personal": "Privat",
       "knowledge": "Wissen",
       "custom": "Eigene"
     },
+    "search": "Vorlagen durchsuchen …",
+    "noResults": "Keine Vorlage gefunden.",
     "createIn": "Anlegen in",
     "private": "Privat",
     "team": "Geteilt",
