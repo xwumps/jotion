@@ -8,6 +8,14 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- Handy und Tablet: Die Tastatur schloss sich beim Schreiben nach jedem Buchstaben, nach jedem
+  Löschen und beim Enter in einer Überschrift. Scrollte die Seite die Zeile über die Tastatur,
+  hielt Jotion das für eine geschlossene Tastatur und nahm dem Editor den Fokus. Jetzt zählt nur
+  noch die echte Höhe der Tastatur; Enter in einer Überschrift springt wie gewohnt in eine neue
+  Zeile darunter.
+
 ## [1.3.12] - 2026-12-15
 
 ### Neu

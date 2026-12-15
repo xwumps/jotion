@@ -16,6 +16,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ComponentType } from 'react';
 import { createPortal } from 'react-dom';
 import { useIsTouch } from '@/lib/touch';
+import { measureSoftKeyboard, visibleBottomInset } from '@/lib/soft-keyboard';
 
 /**
  * Handy: Leiste über der Bildschirmtastatur (wie in Notion), nur solange der Editor den Fokus hat.
@@ -55,10 +56,11 @@ export function MobileToolbar({
     if (!vv) return;
     let open = false;
     const update = () => {
-      const keyboard = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
-      setBottom(keyboard);
+      setBottom(visibleBottomInset());
       // Beim Zoomen schrumpft der sichtbare Bereich auch, das ist keine Tastatur
       if (vv.scale > 1.01) return;
+      // Höhe der Tastatur ohne Verschiebung des sichtbaren Bereichs (siehe measureSoftKeyboard)
+      const keyboard = measureSoftKeyboard();
       if (keyboard > 120) open = true;
       else if (open && keyboard < 40) {
         open = false;

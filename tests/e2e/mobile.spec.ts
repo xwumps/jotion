@@ -500,6 +500,58 @@ test('Tablet: Tastatur über ihre eigene Taste schließen, danach öffnet ein Ti
   await expect(editor).toContainText('Hallo Welt');
 });
 
+test('Handy: Tastatur bleibt beim Schreiben offen, auch wenn iOS den sichtbaren Bereich verschiebt', async ({
+  page,
+}) => {
+  await login(page);
+  const ws = new URL(page.url()).pathname.split('/')[2]!;
+  const created = await page.request.post(`/api/workspaces/${ws}/pages`, {
+    data: { title: `Schreiben ${Date.now().toString(36).slice(-5)}`, scope: 'PRIVATE' },
+  });
+  const { id } = (await created.json()) as { id: string };
+  await page.goto(`/w/${ws}/p/${id}`);
+  const editor = page.locator('.jt-editor[contenteditable="true"]');
+  const toolbar = page.getByTestId('mobile-toolbar');
+  // Tastatur offen (300 px) und sichtbarer Bereich um "pan" px nach unten geschoben, wie iOS
+  // es beim Scrollen der Schreibmarke über die Tastatur macht
+  const viewport = (keyboardPx: number, pan: number) =>
+    page.evaluate(
+      ([h, top]) => {
+        const vv = window.visualViewport!;
+        Object.defineProperty(vv, 'height', {
+          configurable: true,
+          get: () => window.innerHeight - h!,
+        });
+        Object.defineProperty(vv, 'offsetTop', { configurable: true, get: () => top! });
+        vv.dispatchEvent(new Event('resize'));
+        vv.dispatchEvent(new Event('scroll'));
+      },
+      [keyboardPx, pan],
+    );
+
+  await editor.tap();
+  await page.keyboard.type('# Überschrift');
+  await viewport(300, 0);
+  await expect(toolbar).toBeVisible();
+  // Verschieben ist kein Schließen: Fokus und Leiste bleiben
+  await viewport(300, 300);
+  await expect(editor).toBeFocused();
+  await expect(toolbar).toBeVisible();
+  expect(await toolbar.evaluate((el) => el.style.bottom)).toBe('0px');
+  // Enter in der Überschrift: neue Zeile darunter, weiter schreiben
+  await page.keyboard.press('Enter');
+  await viewport(300, 340);
+  await page.keyboard.type('Text darunter');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await expect(editor).toBeFocused();
+  await expect(editor.locator('h1')).toHaveText('Überschrift');
+  await expect(editor.locator('p').filter({ hasText: 'Text darunt' })).toHaveCount(1);
+  // Wirklich geschlossen (sichtbarer Bereich wieder voll hoch): Fokus geht weg wie bisher
+  await viewport(0, 0);
+  await expect(editor).not.toBeFocused();
+});
+
 test('Tablet: Antippen eines To-dos zeichnet es nicht neu, Tastatur öffnet mit einem Tipp', async ({
   page,
 }) => {
