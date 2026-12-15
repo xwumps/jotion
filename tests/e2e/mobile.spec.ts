@@ -443,3 +443,45 @@ test('Handy: To-do-Kästchen antippen hakt ab, ohne Tastatur', async ({ page }) 
   await expect(editor).toContainText('Tomaten');
   await expect(editor).toContainText('Erbsen');
 });
+
+test('Tablet: Tastatur über ihre eigene Taste schließen, danach öffnet ein Tippen sie wieder', async ({
+  page,
+}) => {
+  await login(page);
+  const ws = new URL(page.url()).pathname.split('/')[2]!;
+  const created = await page.request.post(`/api/workspaces/${ws}/pages`, {
+    data: { title: `Tastatur ${Date.now().toString(36).slice(-5)}`, scope: 'PRIVATE' },
+  });
+  const { id } = (await created.json()) as { id: string };
+  await page.goto(`/w/${ws}/p/${id}`);
+  const editor = page.locator('.jt-editor[contenteditable="true"]');
+  const toolbar = page.getByTestId('mobile-toolbar');
+  // Bildschirmtastatur nachspielen: der sichtbare Bereich wird kleiner bzw. wieder groß
+  const keyboard = (px: number) =>
+    page.evaluate((h) => {
+      const vv = window.visualViewport!;
+      Object.defineProperty(vv, 'height', {
+        configurable: true,
+        get: () => window.innerHeight - h,
+      });
+      vv.dispatchEvent(new Event('resize'));
+    }, px);
+
+  await editor.tap();
+  await page.keyboard.type('Hallo');
+  await keyboard(300);
+  await expect(toolbar).toBeVisible();
+  expect(await toolbar.evaluate((el) => el.style.bottom)).toBe('300px');
+
+  // Tastatur zu, ohne dass der Browser den Fokus wegnimmt: der Editor gibt ihn selbst ab
+  await keyboard(0);
+  await expect(toolbar).toHaveCount(0);
+  await expect(editor).not.toBeFocused();
+
+  // Ein Tippen reicht, um wieder zu schreiben
+  await editor.tap();
+  await expect(editor).toBeFocused();
+  await expect(toolbar).toBeVisible();
+  await page.keyboard.type(' Welt');
+  await expect(editor).toContainText('Hallo Welt');
+});

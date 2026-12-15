@@ -53,7 +53,21 @@ export function MobileToolbar({
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return;
-    const update = () => setBottom(Math.max(0, window.innerHeight - (vv.height + vv.offsetTop)));
+    let open = false;
+    const update = () => {
+      const keyboard = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
+      setBottom(keyboard);
+      // Beim Zoomen schrumpft der sichtbare Bereich auch, das ist keine Tastatur
+      if (vv.scale > 1.01) return;
+      if (keyboard > 120) open = true;
+      else if (open && keyboard < 40) {
+        open = false;
+        // 1.3.10: Schließt man die Bildschirmtastatur über ihre eigene Taste (iPad unten rechts,
+        // Zurück auf Android), bleibt der Fokus im Editor. Dann öffnete das nächste Antippen nur
+        // diese Leiste und erst das zweite die Tastatur. Ohne Fokus öffnet ein Tippen sie sofort.
+        if (editor.isFocused && window.matchMedia('(hover: none)').matches) editor.commands.blur();
+      }
+    };
     update();
     vv.addEventListener('resize', update);
     vv.addEventListener('scroll', update);
@@ -61,7 +75,7 @@ export function MobileToolbar({
       vv.removeEventListener('resize', update);
       vv.removeEventListener('scroll', update);
     };
-  }, []);
+  }, [editor]);
 
   if (!touch || !focused || typeof document === 'undefined') return null;
 
