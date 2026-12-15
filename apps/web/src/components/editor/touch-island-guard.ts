@@ -45,8 +45,55 @@ export const TouchIslandGuard = Extension.create({
             const arrow = (e.target as HTMLElement | null)?.closest?.(TOGGLE_ARROW);
             if (touch && arrow && view.editable && !view.hasFocus()) e.preventDefault();
           };
+          /**
+           * 1.3.12: Auf dem iPhone kamen trotz allem noch die nachgereichten Mausereignisse an,
+           * der Editor bekam den Fokus und die Tastatur ging mit der alten Schreibmarke auf.
+           * Kästchen und Toggle-Pfeil reagieren deshalb schon auf die Berührung selbst: Ist sie
+           * abgebrochen (preventDefault auf touchstart), schickt der Browser weder Maus- noch
+           * Klickereignisse, und nichts fokussiert den Editor. Umgeschaltet wird beim Loslassen.
+           */
+          let control: { el: HTMLElement; x: number; y: number } | null = null;
+          /** Zeitpunkt, zu dem eine Berührung zuletzt selbst umgeschaltet hat (Klick dann ignorieren) */
+          let handledAt = 0;
+          const tapControl = (target: EventTarget | null): HTMLElement | null => {
+            const el = target as HTMLElement | null;
+            const box = el?.closest?.<HTMLElement>('li[data-checked] > label');
+            if (box && view.dom.contains(box)) return box;
+            const arrow = el?.closest?.<HTMLElement>(TOGGLE_ARROW);
+            if (arrow && view.dom.contains(arrow) && !view.hasFocus()) return arrow;
+            return null;
+          };
+          const onControlStart = (e: TouchEvent) => {
+            control = null;
+            const first = e.touches[0];
+            if (!view.editable || e.touches.length !== 1 || !first) return;
+            const el = tapControl(e.target);
+            if (!el) return;
+            e.preventDefault();
+            control = { el, x: first.clientX, y: first.clientY };
+          };
+          const onControlEnd = (e: TouchEvent) => {
+            const c = control;
+            control = null;
+            const end = e.changedTouches[0];
+            if (!c || !end || !view.editable) return;
+            if (Math.hypot(end.clientX - c.x, end.clientY - c.y) > 10) return;
+            e.preventDefault();
+            handledAt = Date.now();
+            if (c.el.matches(TOGGLE_ARROW)) toggleDetails(view, c.el.parentElement as HTMLElement);
+            else toggleTask(view, c.el.parentElement as HTMLElement);
+          };
+          // Falls doch ein mousedown kommt: kein Fokus aus dem Kästchen oder Pfeil
+          const onMouseDown = (e: MouseEvent) => {
+            if (touch && view.editable && tapControl(e.target)) e.preventDefault();
+          };
           const onClick = (e: MouseEvent) => {
             if (!touch || !view.editable) return;
+            if (Date.now() - handledAt < 800 && tapControl(e.target)) {
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
             // 1.3.11: Tiptap fokussiert beim Auf- und Zuklappen den Editor, das öffnete auf Touch
             // die Tastatur. War sie zu, klappt der Toggle jetzt ohne Fokus um.
             const arrow = (e.target as HTMLElement | null)?.closest?.(TOGGLE_ARROW);
@@ -118,6 +165,12 @@ export const TouchIslandGuard = Extension.create({
             // Der folgende Tipp (mousedown) fokussiert neu und setzt die Schreibmarke
             view.dom.blur();
           };
+          view.dom.addEventListener('touchstart', onControlStart, {
+            capture: true,
+            passive: false,
+          });
+          view.dom.addEventListener('touchend', onControlEnd, { capture: true, passive: false });
+          view.dom.addEventListener('mousedown', onMouseDown, true);
           view.dom.addEventListener('touchstart', onStart, { capture: true, passive: true });
           view.dom.addEventListener('touchend', onTapEnd, { passive: true });
           view.dom.addEventListener('pointerdown', onPointerDown, true);
@@ -126,6 +179,9 @@ export const TouchIslandGuard = Extension.create({
           window.addEventListener('touchcancel', onEnd, true);
           return {
             destroy() {
+              view.dom.removeEventListener('touchstart', onControlStart, true);
+              view.dom.removeEventListener('touchend', onControlEnd, true);
+              view.dom.removeEventListener('mousedown', onMouseDown, true);
               view.dom.removeEventListener('touchstart', onStart, true);
               view.dom.removeEventListener('touchend', onTapEnd);
               view.dom.removeEventListener('pointerdown', onPointerDown, true);

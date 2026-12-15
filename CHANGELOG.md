@@ -12,6 +12,12 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Behoben
 
+- Handy und Tablet: Abhaken eines To-dos öffnete die Tastatur mit der Schreibmarke an der zuletzt
+  bearbeiteten Stelle. Kästchen und Toggle-Pfeil reagieren jetzt direkt auf die Berührung, der
+  Editor bekommt dabei keinen Fokus.
+
+### Behoben
+
 - iPad und Handy: To-do-Kästchen ließen sich oft nicht abhaken. Die gedrückt-Rückmeldung beim
   Antippen ließ den Editor das To-do mitten im Tipp neu zeichnen, und iOS verlor dabei das Ziel.
   Außerdem ist die Tippfläche um das kleine Kästchen jetzt etwas größer.
