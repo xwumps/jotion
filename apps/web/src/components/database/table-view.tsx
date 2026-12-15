@@ -586,7 +586,8 @@ export function TableView({
                           onDragEnd={() => setDragRow(null)}
                           onClick={openMenu}
                           className={cn(
-                            'flex h-6 w-[18px] items-center justify-center rounded text-fg-subtle opacity-0 hover:bg-hover group-hover/row:opacity-100 focus-visible:opacity-100',
+                            // 1.3.11: Auf Touch sichtbar (kein Drüberfahren), sonst findet niemand das Zeilenmenü
+                            'jt-hit flex h-6 w-[18px] items-center justify-center rounded text-fg-subtle opacity-0 hover:bg-hover group-hover/row:opacity-100 focus-visible:opacity-100 touch:opacity-70',
                             ctx.editable && manualOrder ? 'cursor-grab' : 'cursor-pointer',
                           )}
                           aria-label={t('table.rowHandle')}
@@ -685,7 +686,7 @@ export function TableView({
                                   e.stopPropagation();
                                   onOpenRow(row.id);
                                 }}
-                                className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-md border border-border bg-bg-elevated px-1.5 py-0.5 text-[12px] text-fg-muted opacity-0 shadow-sm hover:bg-hover group-hover/row:opacity-100 touch:opacity-100"
+                                className="jt-hit absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-md border border-border bg-bg-elevated px-1.5 py-0.5 text-[12px] text-fg-muted opacity-0 shadow-sm hover:bg-hover group-hover/row:opacity-100 touch:px-2 touch:py-1.5 touch:opacity-100"
                                 aria-label={t('table.open')}
                                 data-testid="open-row"
                               >

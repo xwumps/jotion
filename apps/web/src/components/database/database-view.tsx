@@ -262,13 +262,13 @@ function DatabaseBody({
                 actions={actions}
                 className="@max-[34rem]:basis-full"
               />
-              <div className="ml-auto flex shrink-0 items-center gap-0.5 text-fg-muted @max-[34rem]:pb-1.5">
+              <div className="ml-auto flex shrink-0 items-center justify-end gap-0.5 text-fg-muted @max-[34rem]:w-full @max-[34rem]:min-w-0 @max-[34rem]:pb-1.5">
                 <Popover open={filterOpen} onOpenChange={onFilterOpen}>
                   <PopoverTrigger asChild>
                     <button
                       type="button"
                       className={cn(
-                        'flex h-7 min-w-7 items-center justify-center gap-1 rounded-full px-1.5 text-[14px] hover:bg-hover',
+                        'jt-hit flex h-7 min-w-7 items-center justify-center gap-1 rounded-full px-1.5 text-[14px] hover:bg-hover',
                         filterCount > 0 && 'text-accent',
                       )}
                       aria-label={t('toolbar.filter')}
@@ -294,7 +294,7 @@ function DatabaseBody({
                     <button
                       type="button"
                       className={cn(
-                        'flex h-7 min-w-7 items-center justify-center gap-1 rounded-full px-1.5 text-[14px] hover:bg-hover',
+                        'jt-hit flex h-7 min-w-7 items-center justify-center gap-1 rounded-full px-1.5 text-[14px] hover:bg-hover',
                         cfg.sorts.length > 0 && 'text-accent',
                       )}
                       aria-label={t('toolbar.sort')}
@@ -316,8 +316,10 @@ function DatabaseBody({
                   </PopoverContent>
                 </Popover>
                 {searchOpen || search ? (
-                  <div className="flex h-7 items-center gap-1 rounded-full border border-border px-2.5">
-                    <Search className="size-3.5" />
+                  // 1.3.11: Auf schmalen Bildschirmen füllt das Suchfeld die Zeile, statt die
+                  // übrigen Knöpfe aus dem Bild zu schieben
+                  <div className="flex h-7 min-w-0 items-center gap-1 rounded-full border border-border px-2.5 @max-[34rem]:flex-1">
+                    <Search className="size-3.5 shrink-0" />
                     <input
                       autoFocus
                       value={search}
@@ -326,7 +328,7 @@ function DatabaseBody({
                       onKeyDown={(e) => e.key === 'Escape' && (setSearch(''), setSearchOpen(false))}
                       placeholder={t('toolbar.searchPlaceholder')}
                       aria-label={t('toolbar.search')}
-                      className="w-[140px] bg-transparent text-[14px] text-fg outline-none"
+                      className="w-[140px] min-w-0 bg-transparent text-[14px] text-fg outline-none @max-[34rem]:w-full"
                       data-testid="database-search"
                     />
                     {search && (
@@ -345,7 +347,7 @@ function DatabaseBody({
                     onClick={() => setSearchOpen(true)}
                     aria-label={t('toolbar.search')}
                     title={t('toolbar.search')}
-                    className="flex size-7 items-center justify-center rounded-full hover:bg-hover"
+                    className="jt-hit flex size-7 items-center justify-center rounded-full hover:bg-hover"
                     data-testid="search-button"
                   >
                     <Search className="size-4" />
@@ -382,7 +384,7 @@ function DatabaseBody({
                         type="button"
                         aria-label={t('toolbar.properties')}
                         title={t('toolbar.properties')}
-                        className="flex size-7 items-center justify-center rounded-full hover:bg-hover"
+                        className="jt-hit flex size-7 items-center justify-center rounded-full hover:bg-hover"
                         data-testid="properties-button"
                       >
                         <MoreHorizontal className="size-4" />

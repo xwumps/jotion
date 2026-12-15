@@ -556,6 +556,7 @@
     "pickTitle": "Choose a page",
     "placeholder": "Search pages and content …",
     "pickPlaceholder": "Search a page to link …",
+    "moveToPlaceholder": "Search a destination page …",
     "results": "Results",
     "recent": "Recently edited",
     "empty": "No matching pages"

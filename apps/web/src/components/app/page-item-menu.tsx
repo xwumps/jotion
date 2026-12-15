@@ -108,7 +108,12 @@ export function PageItemMenu({
           </p>
           <SheetGroup>
             {actions.map((a) => (
-              <SheetItem key={a.label} icon={a.icon} onClick={run(a.run)}>
+              <SheetItem
+                key={a.label}
+                icon={a.icon}
+                onClick={run(a.run)}
+                testId={a.id ? `page-item-${a.id}` : undefined}
+              >
                 {a.label}
               </SheetItem>
             ))}

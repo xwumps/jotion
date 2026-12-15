@@ -11,6 +11,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { apiGet } from '@/lib/api-client';
 import { pageHref, relativeTime } from '@/lib/format';
 import { closeQuickSearch, openQuickSearch, useQuickSearch } from '@/lib/quick-search-store';
+import { autoFocusSearch } from '@/lib/touch';
 import { PageIcon } from '../page/page-icon';
 import { useMe } from './providers';
 import { Select as UiSelect } from '@/components/ui/select';
@@ -98,6 +99,9 @@ export function QuickSearch({ ws }: { ws: string }) {
         <D.Content
           className="fixed left-1/2 top-[14vh] z-50 w-[calc(100vw-32px)] max-w-[620px] -translate-x-1/2 overflow-hidden rounded-xl bg-bg-elevated text-fg shadow-popover outline-none"
           aria-describedby={undefined}
+          onOpenAutoFocus={(e) => {
+            if (picking && !autoFocusSearch()) e.preventDefault();
+          }}
         >
           <D.Title className="sr-only">
             {state.open && state.mode === 'pick' ? t('pickTitle') : t('title')}
@@ -105,7 +109,8 @@ export function QuickSearch({ ws }: { ws: string }) {
           <div className="flex items-center gap-2 border-b border-border px-4">
             <Search className="size-4 text-fg-subtle" />
             <input
-              autoFocus
+              // 1.3.11: Beim Auswählen (z. B. Verschieben) auf Touch keine Tastatur über der Liste
+              autoFocus={!picking || autoFocusSearch()}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -121,7 +126,9 @@ export function QuickSearch({ ws }: { ws: string }) {
                 }
               }}
               placeholder={
-                state.open && state.mode === 'pick' ? t('pickPlaceholder') : t('placeholder')
+                state.open && state.mode === 'pick'
+                  ? t(state.purpose === 'move' ? 'moveToPlaceholder' : 'pickPlaceholder')
+                  : t('placeholder')
               }
               className="h-12 flex-1 bg-transparent text-[16px] outline-none placeholder:text-fg-subtle"
               data-testid="quick-search-input"

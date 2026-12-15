@@ -14,7 +14,13 @@ function load() {
   if (loaded || typeof window === 'undefined') return;
   loaded = true;
   try {
-    collapsed = window.localStorage.getItem(KEY) === '1';
+    const stored = window.localStorage.getItem(KEY);
+    // 1.3.11: Tablet hochkant startet ohne Leiste, sonst bliebe für Tabellen kaum Platz.
+    // Wer sie einblendet, behält sie (gespeichert).
+    collapsed =
+      stored === null
+        ? window.matchMedia('(hover: none) and (min-width: 768px) and (max-width: 1023px)').matches
+        : stored === '1';
   } catch {
     /* ohne Speicher bleibt die Leiste offen */
   }

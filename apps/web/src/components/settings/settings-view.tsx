@@ -75,7 +75,7 @@ export function SettingsView({ ws, tab }: { ws: string; tab: SettingsTab }) {
               type="button"
               onClick={() => router.push(`/w/${ws}/settings/${id}`)}
               className={cn(
-                'flex h-[30px] shrink-0 items-center whitespace-nowrap rounded-md px-2 text-[14px] sm:w-full',
+                'flex h-[30px] shrink-0 items-center whitespace-nowrap rounded-md px-2 text-[14px] touch:h-9 sm:w-full',
                 tab === id ? 'bg-active font-medium text-fg' : 'text-fg-muted hover:bg-hover',
               )}
               aria-current={tab === id ? 'page' : undefined}

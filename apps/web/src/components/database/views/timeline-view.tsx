@@ -381,7 +381,7 @@ export function TimelineView({
               className="flex items-end border-b border-border px-2 pb-1 text-[12px] text-fg-subtle"
               style={{ height: HEAD_H }}
             >
-              {td('title')}
+              {db.properties.find((p) => p.type === 'title')?.name || td('title')}
             </div>
             {sections.map((s) => (
               <div key={s.key}>

@@ -23,6 +23,19 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Handy: Die Untermenüs "Umwandeln in" und "Farbe" am Block-Griff bleiben im Bildschirm. Menüs
   zeigen auf Touch keine Tastenkürzel mehr, der Block-Griff ist größer und die Kopfzeile der Seite
   weniger durchscheinend.
+- Handy: Kommentare öffnen als ganzer Bildschirm, statt den Text auf wenige Pixel zu quetschen.
+- Handy: Das Suchfeld einer Datenbank füllt die Zeile, statt "Neu" aus dem Bild zu schieben.
+- Handy und Tablet: Der Zeilen-Griff in Tabellen (Zeilenmenü) ist ohne Drüberfahren sichtbar.
+- Handy und Tablet: "Verschieben nach" öffnet die Auswahl ohne Tastatur und mit passendem Hinweis
+  ("Zielseite suchen").
+- Seiten unter "Kürzlich verwendet" und "Favoriten" lassen sich über "⋯" umbenennen.
+- Tablet hochkant startet ohne Seitenleiste, damit Tabellen Platz haben (einblenden bleibt
+  gespeichert).
+- Handy und Tablet: Kleine Knöpfe (Seitenkopf, Menü, Aufklappen, Datenbank-Werkzeuge, Häkchen,
+  Öffnen in Tabellen, Abschnittstitel, Einstellungs-Reiter) haben größere Tippflächen.
+- Zeitleiste: Die Spalte links heißt wie die Namens-Eigenschaft statt "Titel der Datenbank". In
+  der Zeilenseite stehen Zahlen links wie die anderen Werte. Die Auswahl im Seitenmenü-Blatt wird
+  oben nicht mehr abgeschnitten.
 
 ## [1.3.10] - 2026-12-15
 

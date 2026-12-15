@@ -144,9 +144,10 @@ export function CommentsPanel({ page }: { page: PageDto }) {
   }, [comments.data, panelOpen]);
 
   if (!ui?.open) return null;
+  // 1.3.11: Auf dem Handy als ganzer Bildschirm, neben dem Text blieben sonst nur ein paar Pixel
   return (
     <aside
-      className="sticky top-11 flex h-[calc(100dvh-44px)] w-[340px] shrink-0 flex-col border-l border-border bg-bg print:hidden"
+      className="sticky top-11 flex h-[calc(100dvh-44px)] w-[340px] shrink-0 flex-col border-l border-border bg-bg max-sm:fixed max-sm:inset-0 max-sm:z-40 max-sm:h-dvh max-sm:w-full max-sm:border-l-0 print:hidden"
       aria-label={t('title')}
       data-testid="comments-panel"
     >

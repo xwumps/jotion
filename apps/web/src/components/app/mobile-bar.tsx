@@ -16,7 +16,7 @@ export function MobileBar({ ws }: { ws: string }) {
         type="button"
         onClick={() => setMobileNav(true)}
         aria-label={t('openMenu')}
-        className="rounded-md p-1.5 text-fg-muted hover:bg-hover"
+        className="jt-hit rounded-md p-1.5 text-fg-muted hover:bg-hover touch:p-2"
         data-testid="mobile-menu"
       >
         <Menu className="size-5" />

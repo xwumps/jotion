@@ -86,7 +86,7 @@ export function Sheet({
         >
           <span className="h-1 w-9 rounded-full bg-fg-subtle/40" />
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-1">{children}</div>
       </div>
     </div>,
     document.body,
