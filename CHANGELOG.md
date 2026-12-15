@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.11] - 2026-12-15
+
 ### Behoben
 
 - iPad und Handy: To-do-Kästchen ließen sich oft nicht abhaken. Die gedrückt-Rückmeldung beim
