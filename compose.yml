@@ -90,6 +90,8 @@ services:
       - files_data:/data/files
       # Phase 12: Liste der Sicherungen und Anforderung aus dem Admin-Bereich
       - backups:/data/backups
+      # 1.3.13: Update aus dem Admin-Bereich anfordern, Fortschritt lesen
+      - update_state:/data/update
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -139,6 +141,21 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
 
+  # 1.3.13: Updates aus dem Admin-Bereich. Startet bei Anforderung scripts/update.sh (mit
+  # Sicherung vorher). Braucht dafür den Docker-Socket und den Projektordner. Nur mit fertigen
+  # Images (JOTION_IMAGE_PREFIX); abschalten mit JOTION_WEB_UPDATE=false.
+  updater:
+    image: ${JOTION_IMAGE_PREFIX:-jotion}/updater:${JOTION_VERSION:-local}
+    build: { context: ., dockerfile: docker/Dockerfile, target: updater, secrets: [extra_ca] }
+    restart: unless-stopped
+    init: true
+    environment:
+      JOTION_WEB_UPDATE: ${JOTION_WEB_UPDATE:-true}
+    volumes:
+      - ${JOTION_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+      - .:/jotion:ro
+      - update_state:/data/update
+
   web:
     init: true
     image: ${JOTION_IMAGE_PREFIX:-jotion}/web:${JOTION_VERSION:-local}
@@ -182,4 +199,5 @@ volumes:
   redis_data:
   files_data:
   backups:
+  update_state:
   caddy_data:

@@ -33,6 +33,8 @@ export const serverEnvSchema = z.object({
   JOTION_FILES_DIR: z.string().min(1).default('/data/files'),
   /** Phase 12: Sicherungen (gemeinsames Volume mit dem Backup-Dienst) */
   JOTION_BACKUP_DIR: z.string().min(1).default('/data/backups'),
+  /** 1.3.13: Updates aus dem Admin-Bereich (gemeinsames Volume mit dem Update-Dienst) */
+  JOTION_UPDATE_DIR: z.string().min(1).default('/data/update'),
   /** Phase 12: Bearer-Token für /api/metrics (Prometheus); leer = Endpunkt aus */
   JOTION_METRICS_TOKEN: z.string().default(''),
   /** Phase 12.2: Admin-Bereich fragt neue Releases bei GitHub ab (false = nie) */

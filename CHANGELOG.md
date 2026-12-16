@@ -8,6 +8,19 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Update per Knopf: Im Admin-Bereich (Einstellungen → Server) gibt es bei einer neuen Version
+  "Jetzt aktualisieren". Jotion sichert zuerst, lädt die neue Version und startet neu; der
+  Admin-Bereich zeigt Fortschritt und Protokoll und lädt danach von selbst neu. Das geht bei
+  Installationen mit fertigen Images. Dafür gibt es den neuen Dienst `updater`, der Zugriff auf
+  Docker bekommt; `JOTION_WEB_UPDATE=false` schaltet den Knopf ab.
+
+### Verbessert
+
+- Update mit `scripts/update.sh`: Die neue Version wird erst in die `.env` eingetragen, wenn ihre
+  Images geladen sind. Scheitert der Download, bleibt die bisherige Version eingetragen.
+
 ### Behoben
 
 - Handy und Tablet: Die Tastatur schloss sich beim Schreiben nach jedem Buchstaben, nach jedem
@@ -15,6 +28,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   hielt Jotion das für eine geschlossene Tastatur und nahm dem Editor den Fokus. Jetzt zählt nur
   noch die echte Höhe der Tastatur; Enter in einer Überschrift springt wie gewohnt in eine neue
   Zeile darunter.
+
+### Update-Hinweise
+
+- Das Update auf diese Version geht noch einmal mit `scripts/update.sh`, alle weiteren dann per
+  Knopf im Admin-Bereich.
 
 ## [1.3.12] - 2026-12-15
 

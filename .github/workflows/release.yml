@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [api, web, worker, backup, homeassistant]
+        target: [api, web, worker, backup, updater, homeassistant]
         arch: [amd64, arm64]
         include:
           - arch: amd64
@@ -112,7 +112,7 @@ jobs:
     timeout-minutes: 10
     strategy:
       matrix:
-        target: [api, web, worker, backup, homeassistant]
+        target: [api, web, worker, backup, updater, homeassistant]
     steps:
       - uses: actions/download-artifact@v4
         with:

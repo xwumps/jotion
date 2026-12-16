@@ -56,7 +56,7 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack 
 FROM runtime AS api
 COPY --from=build --chown=node:node /out/api ./
 # Volume-Ziel vorab anlegen, damit es dem Laufzeitnutzer gehört
-RUN mkdir -p /data/files && chown -R node:node /data
+RUN mkdir -p /data/files /data/update && chown -R node:node /data
 ENV JOTION_FILES_DIR=/data/files
 USER node
 EXPOSE 4000
@@ -99,6 +99,26 @@ RUN --mount=type=secret,id=extra_ca,required=false \
     && rm -f /usr/local/bin/gosu
 COPY docker/backup/*.sh /scripts/
 COPY packages/db/prisma/migrations /migrations
+RUN chmod 755 /scripts/*.sh
+ENTRYPOINT ["/scripts/run.sh"]
+
+# ---------- updater (1.3.13): Updates aus dem Admin-Bereich ----------
+# Docker-CLI mit Compose, dazu bash, curl, git, GNU tar und find für scripts/update.sh und
+# job.sh. Läuft nur in der Compose-Installation (die Home-Assistant-App aktualisiert Home
+# Assistant selbst).
+FROM alpine:3 AS updater
+# Optional nur für lokale Builds: anderer Alpine-Spiegel (wie bei homeassistant)
+ARG ALPINE_MIRROR=""
+RUN --mount=type=secret,id=extra_ca,required=false \
+    cp /etc/ssl/certs/ca-certificates.crt /tmp/ca.bak \
+    && { [ ! -s /run/secrets/extra_ca ] || cat /run/secrets/extra_ca >> /etc/ssl/certs/ca-certificates.crt; } \
+    && { [ -z "$ALPINE_MIRROR" ] || sed -i -E "s#^https?://[^/]+(/alpine)?/#${ALPINE_MIRROR}/#" /etc/apk/repositories; } \
+    && apk add --no-cache bash curl git tar findutils docker-cli docker-cli-compose \
+    && cp /tmp/ca.bak /etc/ssl/certs/ca-certificates.crt && rm /tmp/ca.bak \
+    # Projektordner gehört meist einem anderen Nutzer als root (git checkout im Container)
+    && git config --system --add safe.directory '*' \
+    && mkdir -p /data/update && chown 1000:1000 /data/update
+COPY docker/updater/*.sh /scripts/
 RUN chmod 755 /scripts/*.sh
 ENTRYPOINT ["/scripts/run.sh"]
 

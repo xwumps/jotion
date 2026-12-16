@@ -6,7 +6,7 @@ Instanz-Admin ist etwas anderes als Owner eines Workspace: Owner verwalten ihren
 
 ## Zustand
 
-- Version und ob eine neue verfügbar ist ([Updates](Updates))
+- Version und ob eine neue verfügbar ist, mit "Jetzt aktualisieren" (Sicherung vorher, Fortschritt und Protokoll im Admin-Bereich; siehe [Updates](Updates))
 - Prüfungen: Datenbank, Redis, Hintergrund-Dienst
 - Anzahl Konten, Workspaces, Seiten, Datenbanken, Dateien
 - Speicher: Dateien und Datenbank

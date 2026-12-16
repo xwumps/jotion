@@ -76,13 +76,18 @@ if [[ -n "$PREFIX" ]]; then
     rm -rf "$NEW"
     chmod +x scripts/*.sh
   fi
+  echo "Images laden …"
+  SERVICES=(api worker web backup)
+  # 1.3.13: Update-Dienst (fehlt in älteren Versionen der compose.yml)
+  "${DC[@]}" config --services 2>/dev/null | grep -qx updater && SERVICES+=(updater)
+  # Erst laden, dann die Version in .env eintragen: scheitert der Download, bleibt die
+  # bisherige Version eingetragen und Jotion läuft unverändert weiter
+  JOTION_VERSION="$TARGET" "${DC[@]}" pull --quiet "${SERVICES[@]}"
   if grep -q '^JOTION_VERSION=' .env; then
     sed -i.bak "s/^JOTION_VERSION=.*/JOTION_VERSION=$TARGET/" .env && rm -f .env.bak
   else
     printf '\nJOTION_VERSION=%s\n' "$TARGET" >> .env
   fi
-  echo "Images laden …"
-  "${DC[@]}" pull --quiet api worker web backup
   "${DC[@]}" up -d --no-build --wait
 else
   if [[ -d .git && "${JOTION_UPDATE_PULL:-true}" == "true" ]]; then
