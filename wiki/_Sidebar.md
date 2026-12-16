@@ -3,6 +3,7 @@
 **Betrieb**
 
 - [Installation](Installation)
+- [Proxmox](Proxmox)
 - [Home Assistant](Home-Assistant)
 - [Konfiguration](Konfiguration)
 - [Sicherungen](Sicherungen)

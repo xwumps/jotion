@@ -11,6 +11,8 @@
 
 > **Home Assistant OS?** Dafür gibt es eine eigene App, siehe [Home Assistant](Home-Assistant).
 
+> **Proxmox?** Docker kommt dort in eine VM oder einen LXC-Container, siehe [Proxmox](Proxmox).
+
 ## 1. Installieren mit einem Befehl (empfohlen)
 
 ```bash
@@ -65,18 +67,19 @@ Im Browser http://localhost:8080 (oder die Adresse des Servers) öffnen. Die ers
 
 ## Dienste
 
-| Dienst     | Aufgabe                                                      |
-| ---------- | ------------------------------------------------------------ |
-| `caddy`    | Reverse Proxy, optional automatisches HTTPS                  |
-| `web`      | Oberfläche (Next.js)                                         |
-| `api`      | REST-API und Echtzeit-Bearbeitung                            |
-| `worker`   | Hintergrundjobs (Synchronisation, Berechnungen, Wartung)     |
-| `migrate`  | Einmaliger Job: Datenbank-Migrationen vor jedem Start        |
-| `postgres` | Datenbank                                                    |
-| `redis`    | Job-Queue und Cache                                          |
-| `backup`   | Tägliche, verschlüsselte Sicherung von Datenbank und Dateien |
+| Dienst     | Aufgabe                                                                                 |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `caddy`    | Reverse Proxy, optional automatisches HTTPS                                             |
+| `web`      | Oberfläche (Next.js)                                                                    |
+| `api`      | REST-API und Echtzeit-Bearbeitung                                                       |
+| `worker`   | Hintergrundjobs (Synchronisation, Berechnungen, Wartung)                                |
+| `migrate`  | Einmaliger Job: Datenbank-Migrationen vor jedem Start                                   |
+| `postgres` | Datenbank                                                                               |
+| `redis`    | Job-Queue und Cache                                                                     |
+| `backup`   | Tägliche, verschlüsselte Sicherung von Datenbank und Dateien                            |
+| `updater`  | Update per Knopf im Admin-Bereich (braucht den Docker-Socket, siehe [Updates](Updates)) |
 
-Daten liegen in Docker-Volumes: `pg_data` (Datenbank), `files_data` (hochgeladene Dateien), `backups` (Sicherungen), `redis_data`, `caddy_data` (Zertifikate).
+Daten liegen in Docker-Volumes: `pg_data` (Datenbank), `files_data` (hochgeladene Dateien), `backups` (Sicherungen), `redis_data`, `caddy_data` (Zertifikate), `update_state` (Zustand und Protokoll des letzten Updates).
 
 ## Zugriff im LAN oder per VPN
 
@@ -106,6 +109,24 @@ JOTION_BUILD_CA=./docker/data/extra-ca.pem
 ```
 
 Die Datei wird nur während des Builds genutzt und landet nicht in den Images.
+
+## Rootless Docker
+
+Läuft Docker im Rootless-Modus (Docker-Dienst unter einem normalen Nutzer statt als root), liegt der Docker-Socket nicht unter `/var/run/docker.sock`, sondern meist unter `/run/user/<Nutzer-ID>/docker.sock`. Jotion selbst läuft damit ganz normal; nur der Dienst `updater` für das Update per Knopf muss den Socket finden. Den Pfad anzeigen:
+
+```bash
+echo "$XDG_RUNTIME_DIR/docker.sock"
+```
+
+und in der `.env` eintragen (Beispiel für Nutzer-ID 1000):
+
+```
+JOTION_DOCKER_SOCKET=/run/user/1000/docker.sock
+```
+
+Danach `docker compose up -d`. Im Admin-Bereich erscheint der Knopf "Jetzt aktualisieren" dann wie gewohnt. Ports unter 1024 (80, 443 für HTTPS mit eigener Domain) sind im Rootless-Modus ohne zusätzliche Einstellung nicht verfügbar; der Standardport 8080 funktioniert.
+
+Wer das Update per Knopf nicht braucht, setzt stattdessen `JOTION_WEB_UPDATE=false`.
 
 ## Deinstallieren
 

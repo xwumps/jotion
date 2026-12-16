@@ -62,6 +62,33 @@ Die Rückleitungs-URL bei der OAuth-App muss exakt `<JOTION_PUBLIC_URL>/api/inte
 
 Für den Bot ist vermutlich ein Webhook gesetzt. Jotion fragt Nachrichten selbst ab und braucht keinen. Webhook entfernen: `https://api.telegram.org/bot<TOKEN>/deleteWebhook` im Browser aufrufen.
 
+## Kein Knopf "Jetzt aktualisieren" im Admin-Bereich
+
+Der Knopf erscheint nur, wenn eine neue Version bekannt ist und der Update-Dienst bereit ist. Statt des Knopfs steht dann ein Hinweis, woran es liegt:
+
+- **"Aktualisieren auf dem Server mit scripts/update.sh …"**: Der Dienst `updater` läuft nicht oder antwortet nicht. Er gehört ab Version 1.3.13 dazu; das Update auf 1.3.13 selbst geht deshalb noch einmal über `bash scripts/update.sh`. Danach prüfen: `docker compose ps updater` und `docker compose logs --tail 50 updater`.
+- **"Diese Installation baut die Images selbst"**: In der `.env` ist `JOTION_IMAGE_PREFIX` leer. Das Update per Knopf geht nur mit fertigen Images, siehe [Updates](Updates#von-eigenem-build-auf-fertige-images-wechseln).
+- **"Updates aus dem Admin-Bereich sind abgeschaltet"**: In der `.env` steht `JOTION_WEB_UPDATE=false`.
+- **Gar kein Hinweis auf eine neue Version**: `JOTION_UPDATE_CHECK=false` ist gesetzt oder GitHub war nicht erreichbar. Jotion fragt höchstens einmal am Tag nach, nach einem Fehlschlag spätestens nach 6 Stunden erneut.
+
+Meldet `docker compose logs updater` Fehler beim Zugriff auf Docker, findet der Dienst den Docker-Socket nicht. Das passiert vor allem mit Rootless Docker, siehe [Installation](Installation#rootless-docker).
+
+## Update aus dem Admin-Bereich fehlgeschlagen
+
+Der Admin-Bereich zeigt die Fehlermeldung und unter "Protokoll anzeigen" die letzten Zeilen des Updates. Das ganze Protokoll auf dem Server:
+
+```bash
+docker compose exec updater cat /data/update/update.log
+```
+
+Häufige Ursachen:
+
+- **Images oder Release-Paket nicht erreichbar** (Netzwerk, GitHub gestört): Jotion läuft auf der bisherigen Version weiter, die neue Version wird erst eingetragen, wenn alle Images geladen sind. Später erneut versuchen.
+- **Speicher voll**: `df -h` prüfen, alte Images mit `docker image prune` aufräumen.
+- **"Das Update wurde unterbrochen"**: Der Server oder Docker wurde während des Updates neu gestartet. Mit `docker compose ps` prüfen, ob alles läuft, und das Update erneut starten oder `bash scripts/update.sh` ausführen.
+
+Läuft Jotion nach einem fehlgeschlagenen Update nicht mehr richtig: `bash scripts/update.sh` in der Shell ausführen (zeigt alle Meldungen direkt), notfalls zurück auf die alte Version und die Sicherung vor dem Update einspielen, siehe [Updates](Updates#zurück-auf-die-alte-version).
+
 ## Passwort vergessen
 
 Ein Owner des Workspace erzeugt unter Einstellungen → Mitglieder einen Link zum Zurücksetzen. Einen Versand per E-Mail gibt es noch nicht.

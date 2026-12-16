@@ -16,6 +16,7 @@ Jotion läuft danach unter http://localhost:8080. Die erste Person, die sich dor
 
 - [Home Assistant](Home-Assistant): Jotion als App auf Home Assistant OS, mit eigener Subdomain
 - [Installation](Installation): Voraussetzungen, fertige Images oder eigener Build, eigene Domain mit HTTPS
+- [Proxmox](Proxmox): Jotion in einer VM oder einem LXC-Container auf Proxmox VE
 - [Konfiguration](Konfiguration): alle Einstellungen der `.env`
 - [Sicherungen](Sicherungen): automatische, verschlüsselte Sicherungen und Wiederherstellen
 - [Updates](Updates): neue Versionen einspielen und zurückgehen
