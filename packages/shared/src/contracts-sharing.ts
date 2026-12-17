@@ -217,7 +217,43 @@ export interface AdminStatusDto {
     requested: boolean;
     list: AdminBackupDto[];
   };
+  /** 1.3.13: Update aus dem Admin-Bereich über den Update-Dienst (nur Docker Compose) */
+  updater: AdminUpdaterDto;
 }
+
+/** 1.3.13: Zustand des Update-Dienstes und des letzten Updates aus dem Admin-Bereich */
+export interface AdminUpdaterDto {
+  /** Update-Dienst läuft und kann aktualisieren */
+  available: boolean;
+  /**
+   * Grund, wenn nicht verfügbar: missing (Dienst fehlt oder antwortet nicht), disabled
+   * (JOTION_WEB_UPDATE=false), source (eigener Build statt fertiger Images), docker (kein
+   * Zugriff auf Docker oder den Projektordner), homeassistant (Home Assistant aktualisiert)
+   */
+  reason: 'missing' | 'disabled' | 'source' | 'docker' | 'homeassistant' | null;
+  /** Anforderung liegt vor, der Dienst hat sie noch nicht übernommen */
+  requested: boolean;
+  /** Letztes Update aus dem Admin-Bereich (null = noch keins) */
+  job: {
+    state: 'running' | 'ok' | 'failed';
+    target: string;
+    startedAt: string;
+    finishedAt: string | null;
+    error: string | null;
+  } | null;
+  /** Letzte Zeilen des Protokolls */
+  log: string[];
+}
+
+/** 1.3.13: Update starten; ohne Version die neueste laut Update-Prüfung */
+export const startAdminUpdateSchema = z
+  .object({
+    version: z
+      .string()
+      .regex(/^\d{1,4}\.\d{1,4}\.\d{1,4}$/)
+      .optional(),
+  })
+  .strict();
 
 export interface AdminUserDto {
   id: string;

@@ -30,6 +30,13 @@ export class AdminController {
     return this.admin.requestBackup(u);
   }
 
+  /** 1.3.13: Update aus dem Admin-Bereich (Update-Dienst führt scripts/update.sh aus) */
+  @Post('admin/update')
+  @HttpCode(202)
+  update(@CurrentUser() u: AuthUser, @Body() body: unknown) {
+    return this.admin.startUpdate(u, body);
+  }
+
   @Get('admin/users')
   users(@CurrentUser() u: AuthUser) {
     return this.admin.users(u);

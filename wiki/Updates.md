@@ -1,6 +1,6 @@
 # Updates
 
-Jotion aktualisiert sich nie von selbst. Ein Update kann Änderungen an der Datenbank enthalten, deshalb startet es immer ein Admin, wenn er Zeit hat nachzusehen.
+Jotion aktualisiert sich nie von selbst. Ein Update kann Änderungen an der Datenbank enthalten, deshalb startet es immer ein Admin, wenn er Zeit hat nachzusehen. Das geht per Knopf im Admin-Bereich oder mit `scripts/update.sh` auf dem Server.
 
 ## Erfahren, dass es ein Update gibt
 
@@ -8,7 +8,25 @@ Jotion aktualisiert sich nie von selbst. Ein Update kann Änderungen an der Date
 - Auf GitHub: [Releases](https://github.com/xwumps/jotion/releases) (oben rechts "Watch" → "Custom" → "Releases" für E-Mails).
 - Was sich geändert hat und ob etwas zu beachten ist, steht im [CHANGELOG](https://github.com/xwumps/jotion/blob/main/CHANGELOG.md) unter "Update-Hinweise".
 
-## Update einspielen
+## Update aus dem Admin-Bereich
+
+Ab Version 1.3.13 geht ein Update ohne Shell:
+
+1. Einstellungen → Server öffnen. Bei einer neuen Version steht dort "Jotion x.y.z ist verfügbar".
+2. "Jetzt aktualisieren" wählen und bestätigen.
+3. Jotion sichert zuerst, lädt dann die neue Version und startet neu. Das dauert meist ein paar Minuten, in denen niemand Jotion nutzen kann. Der Admin-Bereich zeigt den Fortschritt und lädt neu, sobald die neue Version läuft.
+
+Schlägt das Update fehl, zeigt der Admin-Bereich die Meldung und das Protokoll. Jotion läuft dann in der Regel auf der bisherigen Version weiter (die neue Version wird erst eingetragen, wenn ihre Images geladen sind). Die Sicherung vor dem Update liegt bei den Sicherungen (Anlass "vor Update").
+
+Voraussetzungen:
+
+- Installation mit Docker Compose und fertigen Images (per `install.sh` oder mit `JOTION_IMAGE_PREFIX`). Wer die Images selbst baut, aktualisiert weiter mit `scripts/update.sh`.
+- Der Dienst `updater` läuft (er gehört ab 1.3.13 zur `compose.yml`). Das erste Update auf 1.3.13 geht deshalb noch einmal über `scripts/update.sh`, danach per Knopf.
+- In der Home-Assistant-App aktualisiert Home Assistant selbst (Einstellungen → Apps → Jotion).
+
+So funktioniert es: Die API legt die gewünschte Versionsnummer in einem gemeinsamen Volume ab. Der Dienst `updater` nimmt nur Versionsnummern der Form `1.2.3` an und startet dafür `scripts/update.sh` in einem eigenen, kurzlebigen Container (weil das Update auch den Dienst selbst neu startet). Er braucht dafür Zugriff auf den Docker-Socket und den Projektordner. Wer das nicht möchte, setzt in der `.env` `JOTION_WEB_UPDATE=false`; dann bleibt nur der Weg über die Shell.
+
+## Update mit dem Skript
 
 Im Projektordner:
 

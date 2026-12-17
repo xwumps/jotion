@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { apiDelete, apiGet, apiPatch, apiPost, errorMessage } from '@/lib/api-client';
 import { useMe } from '../app/providers';
 import { AdminFeedback } from './admin-feedback';
+import { AdminUpdate } from './admin-update';
 import { ConfirmDialog } from './account-delete';
 import { ServerInvites } from './server-invites';
 import { Select } from '@/components/ui/select';
@@ -33,10 +34,19 @@ export function AdminSettings() {
   const f = useFormatter();
   const qc = useQueryClient();
   const me = useMe();
+  /** 1.3.13: Version, auf die gerade aktualisiert wird (Fortschritt, Neuladen danach) */
+  const [updatingTo, setUpdatingTo] = useState<string | null>(null);
   const status = useQuery({
     queryKey: [...KEY, 'status'],
     queryFn: () => apiGet<AdminStatusDto>('/admin/status'),
-    refetchInterval: (q) => (q.state.data?.backups.requested ? 5000 : 30_000),
+    refetchInterval: (q) => {
+      const d = q.state.data;
+      if (updatingTo || d?.updater.requested || d?.updater.job?.state === 'running') return 3000;
+      return d?.backups.requested ? 5000 : 30_000;
+    },
+    // Während des Updates startet die API neu: weiter abfragen, ohne lange Pausen
+    retry: (n) => (updatingTo ? true : n < 3),
+    retryDelay: (n) => (updatingTo ? 3000 : Math.min(1000 * 2 ** n, 30_000)),
   });
   const users = useQuery({
     queryKey: [...KEY, 'users'],
@@ -91,24 +101,12 @@ export function AdminSettings() {
           <div className="mt-3 grid grid-cols-1 gap-3 text-[13px] sm:grid-cols-2">
             <div className="rounded-md border border-border p-3">
               <div className="text-fg-muted">{t('version', { version: s.version })}</div>
-              {s.update?.available && (
-                <div
-                  className="mt-2 rounded-md bg-accent/10 px-2 py-1.5 text-[13px]"
-                  data-testid="admin-update"
-                >
-                  <a
-                    href={s.update.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-medium text-accent hover:underline"
-                  >
-                    {t('updateAvailable', { version: s.update.latest })}
-                  </a>
-                  <div className="text-fg-muted">
-                    {t(s.deployment === 'homeassistant' ? 'updateHowHa' : 'updateHow')}
-                  </div>
-                </div>
-              )}
+              <AdminUpdate
+                status={s}
+                offline={status.isError || status.failureCount > 0}
+                waitingFor={updatingTo}
+                onWaitingFor={setUpdatingTo}
+              />
               <ul className="mt-2 space-y-1">
                 {Object.entries(s.checks).map(([k, c]) => (
                   <li

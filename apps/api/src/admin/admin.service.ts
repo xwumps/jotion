@@ -1,9 +1,11 @@
-import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { open, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Inject, Injectable } from '@nestjs/common';
 import {
+  compareVersions,
   createServerInviteSchema,
   runCheck,
+  startAdminUpdateSchema,
   updateAdminSettingsSchema,
   updateAdminUserSchema,
   WORKER_HEARTBEAT_KEY,
@@ -12,6 +14,7 @@ import {
   type AdminBackupDto,
   type AdminSettingsDto,
   type AdminStatusDto,
+  type AdminUpdaterDto,
   type AdminUserDto,
   type ServerInviteDto,
 } from '@jotion/shared';
@@ -30,14 +33,14 @@ import { API_VERSION } from '../version';
 const ARCHIVE = /^jotion-(\d{8})-(\d{6})-([a-z-]+)\.tar$/;
 const started = Date.now();
 const UPDATE_KEY = 'jotion:update-check';
+/** 1.3.13: Lebenszeichen des Update-Dienstes gilt so lange (er schreibt alle paar Sekunden) */
+const UPDATER_FRESH_MS = 30_000;
+const UPDATER_REASONS = ['disabled', 'source', 'docker'] as const;
+/** So viele Zeilen des Update-Protokolls zeigt der Admin-Bereich */
+const UPDATE_LOG_LINES = 40;
 
-/** Vergleicht Versionen der Form 1.2.3: positiv, wenn a neuer ist als b. */
-export function compareVersions(a: string, b: string): number {
-  const pa = a.split('.').map((n) => parseInt(n, 10) || 0);
-  const pb = b.split('.').map((n) => parseInt(n, 10) || 0);
-  for (let i = 0; i < 3; i++) if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) - (pb[i] ?? 0);
-  return 0;
-}
+/** Versionsvergleich liegt in @jotion/shared (auch für die Oberfläche) */
+export { compareVersions };
 
 /**
  * Phase 12: Admin-Bereich für Instanz-Admins: Zustand des Servers, Sicherungen (Liste, jetzt
@@ -84,6 +87,7 @@ export class AdminService {
       counts: { users, workspaces, pages, databases, files: files._count },
       storage: { filesBytes: files._sum.size ?? 0, databaseBytes: Number(sizes[0]?.bytes ?? 0) },
       backups: await this.backups(),
+      updater: await this.updater(),
     };
   }
 
@@ -162,6 +166,92 @@ export class AdminService {
       () => false,
     );
     return { available: true, last, requested, list };
+  }
+
+  /**
+   * 1.3.13: Zustand des Update-Dienstes (Lebenszeichen ready.json), des letzten Updates
+   * (status.json) und das Ende des Protokolls. Alles im Volume, das API und Dienst teilen.
+   */
+  private async updater(): Promise<AdminUpdaterDto> {
+    const none: AdminUpdaterDto = {
+      available: false,
+      reason: 'missing',
+      requested: false,
+      job: null,
+      log: [],
+    };
+    if (this.env.JOTION_DEPLOYMENT === 'homeassistant') return { ...none, reason: 'homeassistant' };
+    const dir = this.env.JOTION_UPDATE_DIR;
+    const ready = await readJson<{ at?: string; ready?: boolean; reason?: string }>(
+      join(dir, 'ready.json'),
+    );
+    const fresh = !!ready?.at && Date.now() - Date.parse(ready.at) < UPDATER_FRESH_MS;
+    let reason: AdminUpdaterDto['reason'] = null;
+    if (!fresh) reason = 'missing';
+    else if (!ready?.ready) {
+      reason = UPDATER_REASONS.find((r) => r === ready?.reason) ?? 'docker';
+    }
+    const st = await readJson<{
+      state?: string;
+      target?: string;
+      startedAt?: string;
+      finishedAt?: string;
+      error?: string;
+    }>(join(dir, 'status.json'));
+    const job: AdminUpdaterDto['job'] =
+      st && (st.state === 'running' || st.state === 'ok' || st.state === 'failed')
+        ? {
+            state: st.state,
+            target: String(st.target ?? ''),
+            startedAt: String(st.startedAt ?? ''),
+            finishedAt: st.finishedAt ?? null,
+            error: st.error ?? null,
+          }
+        : null;
+    const requested = await stat(join(dir, '.request')).then(
+      () => true,
+      () => false,
+    );
+    return {
+      available: reason === null,
+      reason,
+      requested,
+      job,
+      log: await tailLines(join(dir, 'update.log'), UPDATE_LOG_LINES),
+    };
+  }
+
+  /**
+   * 1.3.13: Update anfordern. Der Update-Dienst übernimmt die Datei .request (nur die
+   * Versionsnummer) und startet scripts/update.sh mit Sicherung vorher. Nur vorwärts, weil
+   * Migrationen nicht zurückgehen.
+   */
+  async startUpdate(user: AuthUser, body: unknown): Promise<{ requested: true; version: string }> {
+    this.requireAdmin(user);
+    const input = parse(startAdminUpdateSchema, body ?? {});
+    const updater = await this.updater();
+    if (!updater.available) {
+      throw new AppError('conflict', 'Der Update-Dienst ist nicht verfügbar');
+    }
+    if (updater.requested || updater.job?.state === 'running') {
+      throw new AppError('conflict', 'Ein Update läuft bereits');
+    }
+    const version = input.version ?? (await this.updateInfo())?.latest;
+    if (!version) {
+      throw new AppError('conflict', 'Keine neue Version bekannt (Update-Prüfung aus?)');
+    }
+    if (compareVersions(version, API_VERSION) <= 0) {
+      throw new AppError(
+        'validation_failed',
+        `Version ${version} ist nicht neuer als ${API_VERSION}`,
+      );
+    }
+    try {
+      await writeFile(join(this.env.JOTION_UPDATE_DIR, '.request'), version);
+    } catch {
+      throw new AppError('conflict', 'Das Update-Verzeichnis ist nicht beschreibbar');
+    }
+    return { requested: true, version };
   }
 
   /** Sicherung anfordern: der Backup-Dienst prüft alle 10 Sekunden auf die Datei. */
@@ -417,4 +507,35 @@ function toInviteDto(i: {
     uses: i.uses,
     createdAt: i.createdAt.toISOString(),
   };
+}
+
+/** JSON-Datei lesen; fehlt sie oder ist sie kaputt: null */
+async function readJson<T>(path: string): Promise<T | null> {
+  try {
+    return JSON.parse(await readFile(path, 'utf8')) as T;
+  } catch {
+    return null;
+  }
+}
+
+/** Letzte Zeilen einer Textdatei (liest höchstens die letzten 64 KB) */
+async function tailLines(path: string, lines: number): Promise<string[]> {
+  let fh;
+  try {
+    fh = await open(path, 'r');
+    const { size } = await fh.stat();
+    const len = Math.min(size, 65_536);
+    const buf = Buffer.alloc(len);
+    await fh.read(buf, 0, len, size - len);
+    return buf
+      .toString('utf8')
+      .split('\n')
+      .map((l) => l.replace(/\r$/, ''))
+      .filter((l) => l.trim() !== '')
+      .slice(-lines);
+  } catch {
+    return [];
+  } finally {
+    await fh?.close();
+  }
 }
