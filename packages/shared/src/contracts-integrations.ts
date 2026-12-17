@@ -16,6 +16,7 @@ export const CONNECTOR_TYPES = [
   'microsoft',
   'dropbox',
   'telegram',
+  'webuntis',
 ] as const;
 export type ConnectorType = (typeof CONNECTOR_TYPES)[number];
 
@@ -62,6 +63,30 @@ export const RECORD_FIELDS = {
   message: ['title', 'description', 'date', 'from', 'to', 'categories', 'read', 'url'],
   /** Phase 11: Drive, OneDrive, Dropbox, WebDAV */
   file: ['title', 'path', 'size', 'mime', 'date', 'url'],
+  /** WebUntis: Fächer, Stunden, Klausuren (Ferien sind Termine) */
+  subject: ['title', 'shortName', 'longName', 'color', 'teachers'],
+  lesson: [
+    'title',
+    'date',
+    'subject',
+    'subjectName',
+    'subjectShort',
+    'period',
+    'periodEnd',
+    'teachers',
+    'teacherShort',
+    'rooms',
+    'classes',
+    'status',
+    'cancelled',
+    'originalTeachers',
+    'originalRooms',
+    'substitutionText',
+    'info',
+    'lessonText',
+    'description',
+  ],
+  exam: ['title', 'date', 'subject', 'subjectName', 'examType', 'description'],
 } as const;
 
 /** Sync-Intervall in Minuten: 15 min bis 24 h */
@@ -244,7 +269,13 @@ export interface ConnectionDto {
 export interface ConnectionTestDto {
   ok: boolean;
   accountLabel: string | null;
-  sources: { remoteId: string; name: string; kinds: string[] }[];
+  sources: {
+    remoteId: string;
+    name: string;
+    kinds: string[];
+    /** Voreinstellung des Zeitfensters beim Anlegen (z. B. WebUntis-Stundenplan) */
+    options?: Partial<z.input<typeof sourceOptionsSchema>>;
+  }[];
   capabilities: Record<string, boolean>;
   error: { code: string; message: string } | null;
 }

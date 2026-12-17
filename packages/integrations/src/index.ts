@@ -13,3 +13,4 @@ export * from './microsoft';
 export * from './dropbox';
 export * from './telegram';
 export * from './webdav';
+export * from './webuntis';

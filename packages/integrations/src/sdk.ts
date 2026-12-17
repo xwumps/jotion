@@ -9,7 +9,7 @@ export type OAuthProviderId = 'google' | 'microsoft' | 'dropbox';
  */
 
 /** Phase 11: Nachrichten (E-Mail, Telegram) und Dateien (Drive, OneDrive, Dropbox, WebDAV) */
-export type RecordKind = 'event' | 'task' | 'message' | 'file';
+export type RecordKind = 'event' | 'task' | 'message' | 'file' | 'subject' | 'lesson' | 'exam';
 
 /** Datum oder Zeitraum. Ganztägig: YYYY-MM-DD, sonst ISO-Zeitpunkt in UTC. */
 export interface DateField {
@@ -27,6 +27,11 @@ export type FieldValue = string | number | boolean | string[] | DateField | null
  * - message: title (Betreff), description (Vorschau/Text), date (Eingang), from, to, categories
  *   (Labels, Chat), read, url
  * - file: title (Name), path, size (Bytes), mime, date (geändert), url
+ * - subject (Stundenplan): title, shortName, longName, color, teachers
+ * - lesson (Stundenplan): title, date, subject (Kürzel), subjectName, subjectShort, period,
+ *   periodEnd, teachers, teacherShort, rooms, classes, status, cancelled, originalTeachers,
+ *   originalRooms, substitutionText, info, lessonText, description
+ * - exam (Stundenplan): title, date, subject, subjectName, examType, description
  */
 export interface ExternalRecord {
   /** Stabile ID in der Quelle (UID, bei Terminserien UID#RECURRENCE-ID) */
@@ -73,6 +78,8 @@ export interface ExternalSource {
   kinds: RecordKind[];
   /** Zusatzinfos, z. B. Farbe oder unterstützte Komponenten */
   meta?: Record<string, unknown>;
+  /** Voreinstellung des Zeitfensters beim Anlegen der Quelle (z. B. Stundenplan: 1 + 5 Wochen) */
+  options?: Partial<SourceOptions>;
 }
 
 export interface ConnectorContext {

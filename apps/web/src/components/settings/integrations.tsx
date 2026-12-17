@@ -135,6 +135,7 @@ interface FieldDef {
 
 const TYPE_GROUPS: { id: string; types: ConnectorType[] }[] = [
   { id: 'calendar', types: ['iserv', 'caldav', 'ical', 'icloud'] },
+  { id: 'school', types: ['webuntis'] },
   { id: 'cloud', types: ['google', 'microsoft', 'nextcloud'] },
   { id: 'files', types: ['dropbox', 'webdav'] },
   { id: 'messages', types: ['telegram'] },
@@ -177,6 +178,11 @@ const FIELDS: Record<ConnectorType, FieldDef[]> = {
     { key: 'botToken', kind: 'password', secret: true, required: true },
     { key: 'allowedUsers', kind: 'text', required: true },
   ],
+  webuntis: [
+    { key: 'loginUrl', kind: 'url', required: true },
+    { key: 'username', kind: 'text', required: true },
+    { key: 'password', kind: 'password', secret: true, required: true },
+  ],
   google: [],
   microsoft: [],
   dropbox: [],
@@ -189,6 +195,7 @@ const URL_FIELD: Partial<Record<ConnectorType, string>> = {
   ical: 'url',
   nextcloud: 'serverUrl',
   webdav: 'folderUrl',
+  webuntis: 'loginUrl',
 };
 
 /** Phase 11: Anmeldung beim Anbieter beginnen (Weiterleitung) */
@@ -274,7 +281,8 @@ function AddConnectionDialog({
       <DialogContent
         title={t('addTitle')}
         description={t('addDescription')}
-        className="max-w-[600px]"
+        // Viele Dienste und Felder: auf kleinen Bildschirmen scrollen statt abschneiden
+        className="max-h-[86dvh] max-w-[600px] overflow-y-auto"
       >
         <form
           method="post"

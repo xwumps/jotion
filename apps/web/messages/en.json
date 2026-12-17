@@ -1449,7 +1449,8 @@
       "google": "Google",
       "microsoft": "Microsoft 365",
       "dropbox": "Dropbox",
-      "telegram": "Telegram bot"
+      "telegram": "Telegram bot",
+      "webuntis": "WebUntis"
     },
     "typeHints": {
       "iserv": "Calendars of your IServ account via CalDAV. The exact address is discovered automatically. With two-factor login, use an app password if available. The “Tasks” module has no interface and is not connected.",
@@ -1461,7 +1462,8 @@
       "google": "Google Calendar, Gmail (inbox and starred, read-only) and Google Drive (file details only). Sign in with Google.",
       "microsoft": "Outlook calendars, inbox (last 30 days) and OneDrive via Microsoft 365 or Outlook.com. Sign in with Microsoft.",
       "dropbox": "Files in your Dropbox (names and details only). Sign in with Dropbox.",
-      "telegram": "Messages to your bot become rows, e.g. in an inbox database. Create a bot with @BotFather and enter its token."
+      "telegram": "Messages to your bot become rows, e.g. in an inbox database. Create a bot with @BotFather and enter its token.",
+      "webuntis": "Timetable, subjects, cancellations and substitutions, holidays and (if your school allows it) exams from WebUntis. Read-only through the official interface, with your normal WebUntis account. School sign-in (SSO) and two-factor accounts are not supported."
     },
     "name": "Name",
     "urlLabel": {
@@ -1494,7 +1496,10 @@
       "event": "Events",
       "task": "Tasks",
       "message": "Messages",
-      "file": "Files"
+      "file": "Files",
+      "subject": "Subjects",
+      "lesson": "Lessons",
+      "exam": "Exams"
     },
     "status": {
       "active": "Active",
@@ -1594,7 +1599,26 @@
       "read": "Read",
       "path": "Path",
       "size": "Size (bytes)",
-      "mime": "File type"
+      "mime": "File type",
+      "shortName": "Short name",
+      "longName": "Long name",
+      "color": "Color",
+      "teachers": "Teachers",
+      "subject": "Subject (short name, for relations)",
+      "subjectName": "Subject",
+      "subjectShort": "Subject short name",
+      "period": "Period (number)",
+      "periodEnd": "Until period",
+      "teacherShort": "Teacher short name",
+      "rooms": "Rooms",
+      "classes": "Classes",
+      "cancelled": "Cancelled",
+      "originalTeachers": "Instead of teacher",
+      "originalRooms": "Instead of room",
+      "substitutionText": "Substitution text",
+      "info": "Info",
+      "lessonText": "Lesson text",
+      "examType": "Exam type"
     },
     "conflictsHint": "Changed locally and at the source. The local version was kept.",
     "localValue": "Local",
@@ -1605,7 +1629,8 @@
       "calendar": "Calendars",
       "cloud": "Accounts",
       "files": "Files",
-      "messages": "Messages"
+      "messages": "Messages",
+      "school": "School"
     },
     "inputs": {
       "baseUrl": "Server address",
@@ -1616,7 +1641,8 @@
       "password": "Password",
       "botToken": "Bot token",
       "allowedUsers": "Allowed senders",
-      "folder": "Folder"
+      "folder": "Folder",
+      "loginUrl": "Login page address"
     },
     "inputsOptional": {
       "username": "Username (optional)",
@@ -1646,6 +1672,9 @@
       "telegram": {
         "allowedUsers": "@alex, @anna",
         "botToken": "123456789:ABC…"
+      },
+      "webuntis": {
+        "loginUrl": "https://example.webuntis.com/WebUntis/?school=example-school"
       }
     },
     "hints": {
@@ -1658,6 +1687,9 @@
       "telegram": {
         "allowedUsers": "Telegram usernames or user IDs, comma-separated. Messages from others are discarded.",
         "botToken": "From @BotFather"
+      },
+      "webuntis": {
+        "loginUrl": "Open WebUntis in your browser, search for your school and copy the address of the login page (it contains “school=”)."
       }
     },
     "oauthConnect": "Sign in with {provider}",
