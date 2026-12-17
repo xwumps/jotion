@@ -214,9 +214,19 @@ export function useRealtime(ws: string): void {
       if (event.type === 'notification.created') {
         void qc.invalidateQueries({ queryKey: qk.inbox(ws) });
         // 1.3.6: Erinnerungen zusätzlich als Hinweis in der App und, falls erlaubt, vom System
-        const p = event.payload as { kind?: string; pageId?: string; title?: string };
-        if (p.kind === 'reminder' && p.pageId) {
-          const text = tInbox('type.reminder', { page: p.title || tInbox('untitled') });
+        const p = event.payload as {
+          kind?: string;
+          pageId?: string;
+          title?: string;
+          excerpt?: string;
+        };
+        // Bereich Schule: Entfall, Vertretung oder Raumänderung (mit Details aus dem Hinweis)
+        if ((p.kind === 'reminder' || p.kind === 'school') && p.pageId) {
+          const page = p.title || tInbox('untitled');
+          const text =
+            p.kind === 'school'
+              ? [tInbox('type.school', { page }), p.excerpt].filter(Boolean).join(' · ')
+              : tInbox('type.reminder', { page });
           const open = () => router.push(pageHref(ws, p.pageId!));
           toast(text, { duration: 15_000, action: { label: tInbox('open'), onClick: open } });
           showSystemNotification(text, open);

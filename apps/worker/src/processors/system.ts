@@ -6,6 +6,7 @@ import { writeHeartbeat } from '../heartbeat';
 import { runMaintenance } from './maintenance';
 import type { PushSender } from './push';
 import { runReminders } from './reminders';
+import { runSchoolNotices } from './school';
 
 /** Verarbeitet Jobs der System-Queue. Weitere Queues (Sync, Automations) folgen phasenweise. */
 export function createSystemProcessor(
@@ -13,6 +14,7 @@ export function createSystemProcessor(
   db?: PrismaClient,
   filesDir?: string,
   push?: PushSender,
+  timeZone = 'UTC',
 ) {
   return async (job: Job): Promise<unknown> => {
     switch (job.name) {
@@ -24,6 +26,9 @@ export function createSystemProcessor(
       case SYSTEM_JOBS.reminders:
         if (!db) throw new Error('Datenbank nicht verfügbar');
         return runReminders(db, new Date(), push);
+      case SYSTEM_JOBS.schoolNotices:
+        if (!db) throw new Error('Datenbank nicht verfügbar');
+        return runSchoolNotices(db, new Date(), push, timeZone);
       default:
         throw new Error(`Unbekannter Job: ${job.name}`);
     }

@@ -1720,7 +1720,9 @@
       "done": "School area created",
       "gradeScale": "Grading system",
       "scaleGrades": "Grades 1 to 6",
-      "scalePoints": "Points 0 to 15"
+      "scalePoints": "Points 0 to 15",
+      "notify": "Notify on cancellations, substitutions and room changes",
+      "notifyHint": "New changes within the next seven days arrive in the inbox and, if allowed, as push notifications. The person who created the area is notified."
     }
   },
   "templates": {
@@ -1947,7 +1949,8 @@
       "mention_comment": "{actor} mentioned you in a comment on {page}",
       "reply": "{actor} replied on {page}",
       "comment": "{actor} commented on {page}",
-      "reminder": "Reminder: {page}"
+      "reminder": "Reminder: {page}",
+      "school": "Timetable: {page}"
     },
     "reminderToast": "Reminder: {page}",
     "open": "Open"

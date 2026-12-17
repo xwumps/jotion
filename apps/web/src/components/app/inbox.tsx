@@ -3,7 +3,7 @@
 import type { InboxDto, NotificationDto } from '@jotion/shared';
 import { cn } from '@jotion/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AtSign, Bell, CheckCheck, Inbox, MessageSquare } from 'lucide-react';
+import { AtSign, Bell, CalendarClock, CheckCheck, Inbox, MessageSquare } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -112,6 +112,8 @@ export function InboxButton({ ws }: { ws: string }) {
               >
                 {n.type === 'reminder' ? (
                   <Bell className="mt-0.5 size-4 shrink-0 text-[var(--c-red)]" />
+                ) : n.type === 'school' ? (
+                  <CalendarClock className="mt-0.5 size-4 shrink-0 text-[var(--c-orange)]" />
                 ) : n.type === 'mention_page' || n.type === 'mention_comment' ? (
                   <AtSign className="mt-0.5 size-4 shrink-0 text-fg-muted" />
                 ) : (

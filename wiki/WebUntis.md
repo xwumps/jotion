@@ -71,6 +71,20 @@ Den Zeitraum kannst du je Quelle in den Einstellungen der Quelle ändern.
 - Eine Stunde, die aus dem Plan verschwindet, wird nach der eingestellten Richtlinie markiert, archiviert oder in den Papierkorb gelegt. Hängen eigene Einträge an ihr (etwa eine Hausaufgabe), wird sie nur als entfernt markiert.
 - Stunden werden über Datum, Beginn und Fach-Kürzel wiedererkannt, nicht über die internen Nummern von Untis (die sich bei jedem Import der Schule ändern können). Eigene Notizen auf der Seite einer Stunde bleiben erhalten.
 
+## Benachrichtigungen bei Entfall und Vertretung
+
+Steht im Bereich Schule eine Stunde der nächsten sieben Tage neu auf **Entfall**, **Vertretung** oder **Raumänderung**, bekommst du einen Hinweis:
+
+- im Posteingang (mit Fach, Zeit und Details wie "Vertretung · Frau B statt Herr A"),
+- als Hinweis in der App, solange Jotion offen ist,
+- als Push-Benachrichtigung, wenn du sie in deinem Profil erlaubt hast.
+
+Je Stunde und Status kommt höchstens ein Hinweis. Wird aus einer Vertretung später ein Entfall, kommt ein neuer. Was beim Anlegen des Bereichs schon im Plan steht, wird nicht gemeldet. Jotion prüft alle fünf Minuten, neue Änderungen kommen also spätestens kurz nach dem nächsten Abgleich mit WebUntis.
+
+Benachrichtigt wird, wer den Bereich angelegt hat. Ausschalten lässt sich das auf der Karte der WebUntis-Verbindung (Einstellungen → Integrationen) mit dem Schalter **Bei Entfall, Vertretung und Raumänderung benachrichtigen**.
+
+Hinweis: Automatisierungen der Datenbank (z. B. "wenn Status sich ändert") reagieren nicht auf Änderungen, die der Abgleich mit WebUntis schreibt. Für Entfall und Vertretung sind deshalb diese Hinweise da.
+
 ## Datenschutz
 
 - Jotion nutzt nur die offizielle JSON-RPC-Schnittstelle von WebUntis und meldet sich nach jedem Abruf wieder ab.

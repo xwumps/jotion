@@ -37,6 +37,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Optionen aus einer Datenbank: Auswahl- und Mehrfachauswahl-Spalten können ihre Optionen aus den
   Einträgen einer anderen Datenbank übernehmen, etwa die Fächer als Auswahl in einem Lernplan. Neue
   und umbenannte Einträge (auch aus Integrationen) kommen automatisch an.
+- Hinweise zum Stundenplan: Steht im Bereich Schule eine Stunde der nächsten sieben Tage neu auf
+  Entfall, Vertretung oder Raumänderung, kommt ein Hinweis in den Posteingang, in die App und, falls
+  erlaubt, als Push, etwa "Vertretung: Englisch · Frau B statt Herr A". Ein Schalter auf der Karte
+  der WebUntis-Verbindung schaltet das ab.
 
 ### Verbessert
 

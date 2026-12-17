@@ -8,6 +8,7 @@ import {
   QUEUE_PREFIX,
   QUEUES,
   REMINDER_INTERVAL_MS,
+  SCHOOL_NOTICE_INTERVAL_MS,
   SYSTEM_JOBS,
   WORKER_HEARTBEAT_INTERVAL_MS,
 } from '@jotion/shared';
@@ -53,6 +54,12 @@ async function main(): Promise<void> {
     { name: SYSTEM_JOBS.reminders, opts: { removeOnComplete: 10, removeOnFail: 50 } },
   );
 
+  await systemQueue.upsertJobScheduler(
+    'system-school-notices',
+    { every: SCHOOL_NOTICE_INTERVAL_MS },
+    { name: SYSTEM_JOBS.schoolNotices, opts: { removeOnComplete: 10, removeOnFail: 50 } },
+  );
+
   const systemWorker = new Worker(
     QUEUES.system,
     createSystemProcessor(
@@ -67,6 +74,7 @@ async function main(): Promise<void> {
           ? env.JOTION_PUBLIC_URL
           : `mailto:jotion@${new URL(env.JOTION_PUBLIC_URL).hostname}`,
       }),
+      env.JOTION_TIMEZONE,
     ),
     {
       connection,
@@ -78,6 +86,8 @@ async function main(): Promise<void> {
     if (job.name === SYSTEM_JOBS.maintenance) logger.info({ result }, 'Wartung abgeschlossen');
     if (job.name === SYSTEM_JOBS.reminders && (result as { sent?: number })?.sent)
       logger.info({ result }, 'Erinnerungen verschickt');
+    if (job.name === SYSTEM_JOBS.schoolNotices && (result as { sent?: number })?.sent)
+      logger.info({ result }, 'Hinweise zum Stundenplan verschickt');
   });
   systemWorker.on('failed', (job, err) =>
     logger.error({ job: job?.name, err: err.message }, 'Job fehlgeschlagen'),

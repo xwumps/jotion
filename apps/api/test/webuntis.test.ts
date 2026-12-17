@@ -565,3 +565,46 @@ describe('WebUntis: Fächer als Auswahl in anderen Tabellen', () => {
     );
   });
 });
+
+describe('WebUntis: Hinweise zum Stundenplan', () => {
+  it('Hinweise an- und ausschalten, nur mit Zugriff auf den Bereich', async () => {
+    const created = await owner.post(base(), {
+      type: 'webuntis',
+      name: 'Schule',
+      config: { loginUrl: LOGIN_URL, username: 'alex' },
+      secrets: { password: 'geheim' },
+    });
+    const cid = created.body.id as string;
+    expect((await owner.get(`${base()}/${cid}/school`)).body).toEqual({ area: null });
+    const setup = (await owner.post(`${base()}/${cid}/school`, {})).body as {
+      areaId: string;
+      pageId: string;
+    };
+    const r = await owner.get(`${base()}/${cid}/school`);
+    expect(r.status).toBe(200);
+    expect(r.body.area).toEqual({
+      id: setup.areaId,
+      pageId: setup.pageId,
+      notify: true,
+      canEdit: true,
+    });
+
+    const off = await owner.patch(`/api/school-areas/${setup.areaId}`, { notify: false });
+    expect(off.status).toBe(200);
+    expect(off.body.notify).toBe(false);
+    expect((await owner.get(`${base()}/${cid}/school`)).body.area.notify).toBe(false);
+    expect((await owner.patch(`/api/school-areas/${setup.areaId}`, { notify: 'ja' })).status).toBe(
+      422,
+    );
+    expect(
+      (await owner.patch(`/api/school-areas/${setup.areaId}`, { notify: true, extra: 1 })).status,
+    ).toBe(422);
+
+    // Mitglied ohne Zugriff auf den privaten Bereich: sieht ihn nicht und kann nichts ändern
+    const member = await addMember(app, owner, ws, 'member3@test.local');
+    expect((await member.client.get(`${base()}/${cid}/school`)).body).toEqual({ area: null });
+    expect(
+      (await member.client.patch(`/api/school-areas/${setup.areaId}`, { notify: true })).status,
+    ).toBe(404);
+  });
+});

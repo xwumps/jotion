@@ -63,6 +63,7 @@ export const NOTIFICATION_TYPES = [
   'reply',
   'comment',
   'reminder',
+  'school',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -75,7 +76,10 @@ export interface NotificationDto {
   blockId: string | null;
   threadId: string | null;
   excerpt: string;
-  /** Erinnerung: das Datum, an das erinnert wird (excerpt = Name der Eigenschaft) */
+  /**
+   * Erinnerung: das Datum, an das erinnert wird (excerpt = Name der Eigenschaft).
+   * Schule: Beginn der Stunde (excerpt = Status und Details, z. B. "Vertretung · Herr Beispiel").
+   */
   date?: { start: string; hasTime: boolean } | null;
   readAt: string | null;
   createdAt: string;
