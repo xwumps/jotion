@@ -23,6 +23,12 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Stundenplan mit Stunde, Lehrkraft, Raum und Status (Entfall, Vertretung, Raumänderung,
   Zusatzstunde), Ferien und, wenn die Schule es freigibt, Klausuren. Nur lesend über die offizielle
   Schnittstelle; Stunden lassen sich per Relation mit ihrem Fach verknüpfen.
+- Bereich Schule: Auf der Karte einer WebUntis-Verbindung legt "Bereich Schule anlegen" eine Seite
+  mit Fächern, Stunden, Ferien, Hausaufgaben, Klausuren und Noten an. Alles ist untereinander
+  verknüpft (Stunde und Hausaufgabe mit ihrem Fach, Note mit Fach und Klausur), die Fächer zeigen
+  Notenschnitt und offene Hausaufgaben, und es gibt fertige Ansichten wie "Heute und morgen",
+  Wochenplan und "Entfall und Vertretung". Die WebUntis-Quellen werden gleich verbunden und
+  abgeglichen.
 
 ### Verbessert
 

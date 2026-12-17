@@ -2,7 +2,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { PrismaClient } from '@jotion/db';
 import { FakeUntis } from '@jotion/integrations/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { type Client, createTestApp, resetState, setupOwner } from './helpers';
+import { type Client, addMember, createTestApp, resetState, setupOwner } from './helpers';
 
 /**
  * WebUntis über die API: Verbindung testen und anlegen, Ziel-Datenbanken für Fächer und Stunden,
@@ -224,5 +224,134 @@ describe('WebUntis', () => {
     const stored = await prisma.integrationConnection.findUniqueOrThrow({ where: { id: conn.id } });
     expect(stored.secrets).toMatch(/^v1:/);
     expect(stored.secrets).not.toContain('geheim');
+  });
+});
+
+describe('WebUntis: Bereich Schule', () => {
+  async function connect(client: Client = owner) {
+    const created = await client.post(base(), {
+      type: 'webuntis',
+      name: 'Schule',
+      config: { loginUrl: LOGIN_URL, username: 'alex' },
+      secrets: { password: 'geheim' },
+    });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    return created.body as {
+      id: string;
+      sources: { remoteId: string; targetDatabaseId: string }[];
+    };
+  }
+  const propOf = (db: Awaited<ReturnType<typeof database>>, name: string) =>
+    db.properties.find((p) => p.name === name)!;
+
+  it('legt sechs verknüpfte Datenbanken an und verbindet die Quellen', async () => {
+    untis.holidays = [
+      { id: 1, name: 'HF', longName: 'Herbstferien', startDate: day(10), endDate: day(20) },
+    ];
+    untis.examTypes = [{ id: 1, name: 'KA', longName: 'Klassenarbeit' }];
+    untis.exams = {
+      1: [{ id: 5, subject: 1, date: day(3), startTime: 800, endTime: 930, text: 'Kapitel 3' }],
+    };
+    const conn = await connect();
+
+    const r = await owner.post(`${base()}/${conn.id}/school`, {});
+    expect(r.status, JSON.stringify(r.body)).toBe(201);
+    const setup = r.body as {
+      pageId: string;
+      databases: Record<string, string>;
+      connectedSources: string[];
+    };
+    expect(setup.connectedSources).toEqual(['subjects', 'lessons', 'holidays', 'exams']);
+    expect(Object.keys(setup.databases).sort()).toEqual(
+      ['exams', 'grades', 'holidays', 'homework', 'lessons', 'subjects'].sort(),
+    );
+    const page = await owner.get(`/api/pages/${setup.pageId}`);
+    expect(page.body.title ?? page.body.page?.title).toBe('Schule');
+
+    // Quellen zeigen auf ihre Datenbanken und sind aktiv
+    const after = (await owner.get(`${base()}/${conn.id}`)).body as {
+      sources: { remoteId: string; targetDatabaseId: string; enabled: boolean }[];
+    };
+    for (const s of after.sources) {
+      expect(s.enabled).toBe(true);
+      expect(s.targetDatabaseId).toBe(setup.databases[s.remoteId]);
+    }
+
+    // Der erste Abgleich ist gelaufen: Stunden hängen an ihrem Fach
+    const subjectDb = await database(setup.databases.subjects!);
+    const lessonDb = await database(setup.databases.lessons!);
+    const examDb = await database(setup.databases.exams!);
+    const gradeDb = await database(setup.databases.grades!);
+    const subjectRows = await rows(setup.databases.subjects!);
+    expect(subjectRows.map((x) => x.title).sort()).toEqual(['Deutsch', 'Mathematik']);
+    const mathe = subjectRows.find((x) => x.title === 'Mathematik')!;
+    expect(mathe.values[propOf(subjectDb, 'Kürzel').id]).toBe('M');
+    const lessonRows = await rows(setup.databases.lessons!);
+    expect(lessonRows).toHaveLength(2);
+    const mLesson = lessonRows.find((x) => x.title === 'Mathematik')!;
+    expect(mLesson.values[propOf(lessonDb, 'Fach').id]).toEqual([mathe.id]);
+    expect(mLesson.values[propOf(lessonDb, 'Raum').id]).toBe('R101');
+    const status = propOf(lessonDb, 'Status');
+    expect(status.config.options!.map((o) => o.name)).toEqual([
+      'Normal',
+      'Entfall',
+      'Vertretung',
+      'Raumänderung',
+      'Zusatzstunde',
+      'Prüfung',
+    ]);
+    expect(mLesson.values[status.id]).toBe(
+      status.config.options!.find((o) => o.name === 'Normal')!.id,
+    );
+    // Gegenspalte im Fach
+    const matheAgain = (await rows(setup.databases.subjects!)).find((x) => x.id === mathe.id)!;
+    expect(matheAgain.values[propOf(subjectDb, 'Stunden').id]).toEqual([mLesson.id]);
+
+    // Ferien und Klausuren
+    const holidays = await rows(setup.databases.holidays!);
+    expect(holidays.map((x) => x.title)).toEqual(['Herbstferien']);
+    const exams = await rows(setup.databases.exams!);
+    expect(exams).toHaveLength(1);
+    expect(exams[0]!.values[propOf(examDb, 'Fach').id]).toEqual([mathe.id]);
+    expect(exams[0]!.values[propOf(examDb, 'Themen').id]).toBe('Kapitel 3');
+    const art = propOf(examDb, 'Art');
+    expect(art.config.options!.find((o) => o.id === exams[0]!.values[art.id])?.name).toBe(
+      'Klassenarbeit',
+    );
+
+    // Eigene Note zur Klausur: Notenschnitt im Fach
+    const grade = await owner.post(`/api/databases/${setup.databases.grades}/rows`, {
+      title: 'Erste Klassenarbeit',
+      values: {
+        [propOf(gradeDb, 'Note').id]: 2,
+        [propOf(gradeDb, 'Fach').id]: [mathe.id],
+        [propOf(gradeDb, 'Klausur').id]: [exams[0]!.id],
+      },
+    });
+    expect(grade.status, JSON.stringify(grade.body)).toBe(201);
+    const withGrade = (await rows(setup.databases.subjects!)).find((x) => x.id === mathe.id)!;
+    expect(withGrade.values[propOf(subjectDb, 'Notenschnitt').id]).toBe(2);
+
+    // Erneuter Abgleich ändert nichts und behält die eigenen Zeilen
+    const again = await owner.post(`${base()}/${conn.id}/sync`);
+    expect(again.body.run).toMatchObject({ status: 'succeeded', stats: { created: 0, errors: 0 } });
+    expect(await rows(setup.databases.grades!)).toHaveLength(1);
+  });
+
+  it('nur für die eigene WebUntis-Verbindung und mit gültigen Angaben', async () => {
+    const conn = await connect();
+    const member = await addMember(app, owner, ws, 'member@test.local');
+    const foreign = await member.client.post(`${base()}/${conn.id}/school`, {});
+    expect(foreign.status).toBe(404);
+    const invalid = await owner.post(`${base()}/${conn.id}/school`, { scope: 'PUBLIC' });
+    expect(invalid.status).toBe(422);
+    const unknown = await owner.post(`${base()}/${conn.id}/school`, { extra: true });
+    expect(unknown.status).toBe(422);
+
+    // Elternseite ohne Schreibrecht: nicht sichtbar
+    const secret = await member.client.post(`/api/workspaces/${ws}/pages`, { title: 'Privat' });
+    expect(secret.status).toBe(201);
+    const hidden = await owner.post(`${base()}/${conn.id}/school`, { parentId: secret.body.id });
+    expect(hidden.status).toBe(404);
   });
 });

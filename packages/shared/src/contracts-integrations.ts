@@ -209,6 +209,34 @@ export const disconnectSchema = z
   })
   .strict();
 
+/** Bereich "Schule" aus einer WebUntis-Verbindung anlegen */
+export const schoolSetupSchema = z
+  .object({
+    /** Elternseite; ohne Angabe auf oberster Ebene */
+    parentId: id.nullable().default(null),
+    /** Bereich auf oberster Ebene: privat oder Team */
+    scope: z.enum(['PRIVATE', 'TEAM']).default('PRIVATE'),
+  })
+  .strict();
+
+export const SCHOOL_DATABASES = [
+  'subjects',
+  'lessons',
+  'holidays',
+  'homework',
+  'exams',
+  'grades',
+] as const;
+export type SchoolDatabase = (typeof SCHOOL_DATABASES)[number];
+
+export interface SchoolSetupDto {
+  /** Seite "Schule" mit allen Datenbanken */
+  pageId: string;
+  databases: Record<SchoolDatabase, string>;
+  /** Quellen, die mit einer Datenbank verbunden wurden (Remote-IDs) */
+  connectedSources: string[];
+}
+
 export const resolveConflictSchema = z.object({ resolution: z.enum(['remote', 'local']) }).strict();
 
 export interface SourceDto {

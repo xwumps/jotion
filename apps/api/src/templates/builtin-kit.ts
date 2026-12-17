@@ -1,7 +1,9 @@
 import type { PmNode } from '@jotion/editor/projection';
 import type {
   CreatablePropertyType,
+  FilterOperator,
   OptionColor,
+  RelativeDate,
   RollupAggregation,
   StatusGroup,
   TemplateCategory,
@@ -34,6 +36,13 @@ export interface ViewBlueprint {
   groupBy?: string;
   date?: string;
   sorts?: { ref: string; direction: 'asc' | 'desc' }[];
+  /** Filter (alle Bedingungen müssen gelten); Auswahlwerte als deutscher Optionsname */
+  filter?: ViewFilterBlueprint[];
+}
+export interface ViewFilterBlueprint {
+  ref: string;
+  operator: FilterOperator;
+  value?: string | number | boolean | { option: string } | { relative: RelativeDate };
 }
 /**
  * Werte: Optionsname (T oder deutscher Name), Datum als { days } relativ zu heute, Wahrheitswert,

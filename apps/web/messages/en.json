@@ -1705,7 +1705,17 @@
       "test": "Connected, but access failed.",
       "config": "The provider is not set up on this server."
     },
-    "newBotToken": "New bot token"
+    "newBotToken": "New bot token",
+    "school": {
+      "title": "Create school area",
+      "hint": "Creates a “School” page with subjects, lessons, holidays, homework, exams and grades. Subjects, lessons, holidays and exams come from WebUntis; you add homework and grades yourself.",
+      "scope": "Area",
+      "private": "Private",
+      "team": "Team",
+      "create": "Create",
+      "creating": "Creating …",
+      "done": "School area created"
+    }
   },
   "templates": {
     "gallery": "Templates",

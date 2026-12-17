@@ -14,11 +14,15 @@ import type { FastifyReply } from 'fastify';
 import { CurrentUser, type AuthUser } from '../common/request-context';
 import { UUID } from '../common/uuid.pipe';
 import { IntegrationsService } from './integrations.service';
+import { SchoolService } from './school.service';
 
 /** Phase 8: Einstellungen → Integrationen (Verbindungen des angemeldeten Nutzers). */
 @Controller('workspaces/:id/integrations')
 export class IntegrationsController {
-  constructor(private readonly integrations: IntegrationsService) {}
+  constructor(
+    private readonly integrations: IntegrationsService,
+    private readonly school: SchoolService,
+  ) {}
 
   @Get()
   list(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string) {
@@ -161,6 +165,17 @@ export class IntegrationsController {
     @Body() body: unknown,
   ) {
     return this.integrations.preview(u, id, cid, sid, body);
+  }
+
+  /** WebUntis: Bereich "Schule" mit verknüpften Datenbanken anlegen */
+  @Post(':cid/school')
+  setupSchool(
+    @CurrentUser() u: AuthUser,
+    @Param('id', UUID) id: string,
+    @Param('cid', UUID) cid: string,
+    @Body() body: unknown,
+  ) {
+    return this.school.setup(u, id, cid, body);
   }
 }
 

@@ -14,6 +14,7 @@ import {
   type Mapping,
   type MappingField,
   type MappingPreviewDto,
+  type SchoolSetupDto,
   type SourceDto,
   type SyncRunDto,
   type ConnectorInfoDto,
@@ -24,15 +25,19 @@ import {
   AlertTriangle,
   CalendarDays,
   CheckCircle2,
+  GraduationCap,
   Plus,
   RefreshCw,
   Settings2,
   Trash2,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { apiDelete, apiGet, apiPatch, apiPost, errorMessage } from '@/lib/api-client';
+import { pageHref } from '@/lib/format';
+import { invalidateTree } from '@/lib/hooks';
 import { useDatabase } from '../database/use-database';
 import { Dialog, DialogContent } from '../ui/dialog';
 import { Field, FormError, inputClass } from '../ui/field';
@@ -584,6 +589,9 @@ function ConnectionCard({ ws, conn }: { ws: string; conn: ConnectionDto }) {
           </Select>
           {conn.lastRun && <RunSummary run={conn.lastRun} />}
         </div>
+        {conn.type === 'webuntis' && !conn.sources.some((s) => s.targetDatabaseId) && (
+          <SchoolSetup ws={ws} conn={conn} />
+        )}
         <div className="flex flex-col divide-y divide-border rounded-md border border-border">
           {conn.sources.map((s) => (
             <SourceRow key={s.id} ws={ws} conn={conn} source={s} />
@@ -618,6 +626,62 @@ function ConnectionCard({ ws, conn }: { ws: string; conn: ConnectionDto }) {
       <DisconnectDialog ws={ws} conn={conn} open={disconnecting} onOpenChange={setDisconnecting} />
       <EditConnectionDialog ws={ws} conn={conn} open={editing} onOpenChange={setEditing} />
     </section>
+  );
+}
+
+/**
+ * WebUntis: Bereich "Schule" mit Fächern, Stunden, Ferien, Hausaufgaben, Klausuren und Noten
+ * anlegen und die Quellen damit verbinden (solange noch keine Quelle ein Ziel hat).
+ */
+function SchoolSetup({ ws, conn }: { ws: string; conn: ConnectionDto }) {
+  const t = useTranslations('integrations.school');
+  const qc = useQueryClient();
+  const router = useRouter();
+  const invalidate = useInvalidate(ws);
+  const [scope, setScope] = useState<'PRIVATE' | 'TEAM'>('PRIVATE');
+  const setup = useMutation({
+    mutationFn: () =>
+      apiPost<SchoolSetupDto>(`/workspaces/${ws}/integrations/${conn.id}/school`, { scope }),
+    onSuccess: (r) => {
+      toast.success(t('done'));
+      invalidateTree(qc, ws);
+      void invalidate();
+      router.push(pageHref(ws, r.pageId));
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  return (
+    <div
+      className="flex flex-col gap-2 rounded-md border border-border bg-bg-sidebar px-3 py-2.5"
+      data-testid="school-setup"
+    >
+      <p className="flex items-center gap-1.5 text-[14px] font-medium">
+        <GraduationCap className="size-4 text-fg-muted" />
+        {t('title')}
+      </p>
+      <p className="text-[13px] text-fg-muted">{t('hint')}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Select
+          className={selectCls}
+          value={scope}
+          onChange={(e) => setScope(e.target.value as 'PRIVATE' | 'TEAM')}
+          aria-label={t('scope')}
+          data-testid="school-setup-scope"
+        >
+          <option value="PRIVATE">{t('private')}</option>
+          <option value="TEAM">{t('team')}</option>
+        </Select>
+        <button
+          type="button"
+          className={primaryBtn}
+          onClick={() => setup.mutate()}
+          disabled={setup.isPending}
+          data-testid="school-setup-create"
+        >
+          {setup.isPending ? t('creating') : t('create')}
+        </button>
+      </div>
+    </div>
   );
 }
 

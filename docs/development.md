@@ -118,3 +118,4 @@ Ein Test in `packages/db` prüft, dass die Indizes vorhanden sind.
 - `packages/editor` wird als ESM (für die Web-App) und CommonJS (für API und Worker) gebaut. Nie beide Formate im selben Prozess laden: doppelte Kopien von yjs oder ProseMirror führen zu Fehlern wie "Yjs was already imported" oder "Adding different instances of a keyed plugin".
 - Die Vitest-Konfiguration der API lädt das Editor-Package deshalb direkt aus `src`.
 - E2E-Tests mit Server-Neustart laufen nur mit `JOTION_E2E_DOCKER=1`.
+- Der E2E-Test "Bereich Schule anlegen" startet einen Fake-WebUntis auf `JOTION_E2E_UNTIS_PORT` und läuft nur, wenn die API ihn über `JOTION_INTEGRATION_ENDPOINTS` erreicht. `scripts/local-ci.sh e2e` setzt beides; im Docker-Stack wird er übersprungen (dort prüfen die API-Tests den Ablauf).

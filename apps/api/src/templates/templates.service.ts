@@ -45,6 +45,13 @@ import { PageCopier } from './page-copier';
 
 const DAY_MS = 86_400_000;
 
+/** Ergebnis eines angelegten Bauplans: Wurzelseite, Datenbank- und Spalten-IDs je Ref */
+export interface InstantiatedBlueprint {
+  id: string;
+  databases: Map<string, string>;
+  properties: Map<string, Map<string, string>>;
+}
+
 /** Nächster Zeitpunkt einer Wiederholung nach `after` (Ortszeit in timeZone). */
 export function nextRecurrence(r: Recurrence, after: number, timeZone: string): number {
   const [hh, mm] = r.time.split(':').map(Number) as [number, number];
@@ -180,7 +187,8 @@ export class TemplatesService {
     if (input.templateId.startsWith('builtin:')) {
       const b = blueprint(input.templateId.slice(8));
       if (!b) throw notFound('Vorlage');
-      return this.instantiate(user, workspaceId, b, parent?.id ?? null, scope);
+      const { id } = await this.instantiate(user, workspaceId, b, parent?.id ?? null, scope);
+      return { id };
     }
     const { page: tpl } = await this.perms.requirePage(user.id, input.templateId);
     if (!tpl.isTemplate || tpl.workspaceId !== workspaceId) throw notFound('Vorlage');
@@ -200,13 +208,17 @@ export class TemplatesService {
 
   // ---------------------------------------------------------------- Mitgelieferte Vorlagen
 
-  private async instantiate(
+  /**
+   * Bauplan anlegen. Liefert die Wurzelseite sowie die IDs der Datenbanken und Spalten je Ref
+   * (andere Bereiche, etwa der Schul-Assistent, verdrahten damit ihre Quellen).
+   */
+  async instantiate(
     user: AuthUser,
     workspaceId: string,
     b: Blueprint,
     parentId: string | null,
     scope: 'PRIVATE' | 'TEAM',
-  ): Promise<{ id: string }> {
+  ): Promise<InstantiatedBlueprint> {
     const l = this.lang(user);
     const root = await this.pages.create(user, workspaceId, {
       parentId,
@@ -344,6 +356,26 @@ export class TemplatesService {
           }));
         if (v.type === 'calendar' && v.date) config.calendar = { datePropertyId: ids.get(v.date) };
         if (v.type === 'timeline' && v.date) config.timeline = { startPropertyId: ids.get(v.date) };
+        if (v.filter?.length)
+          config.filter = {
+            type: 'group',
+            op: 'and',
+            children: v.filter.map((f) => ({
+              type: 'condition',
+              propertyId: ids.get(f.ref),
+              operator: f.operator,
+              ...(f.value === undefined
+                ? {}
+                : {
+                    value:
+                      typeof f.value === 'object' && 'option' in f.value
+                        ? options.get(d.ref)!.get(f.ref)?.get(f.value.option)
+                        : typeof f.value === 'object'
+                          ? { kind: 'relative', preset: f.value.relative }
+                          : f.value,
+                  }),
+            })),
+          };
         if (i === 0)
           await this.databases.updateView(user, dbId, first.id, {
             name: v.name[l],
@@ -412,7 +444,7 @@ export class TemplatesService {
     const content = this.resolveDbBlocks(b.content(l), dbIds);
     for (const c of children) content.push({ type: 'subpage', attrs: { pageId: c.id } });
     await this.writeDoc(root.id, content, this.vars(user));
-    return { id: root.id };
+    return { id: root.id, databases: dbIds, properties: propIds };
   }
 
   private rowValue(

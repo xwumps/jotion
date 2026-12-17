@@ -1,9 +1,17 @@
 import { expect, test, type Page } from '@playwright/test';
+import { FakeUntis } from '../../packages/integrations/src/testing/fake-untis';
 
 /**
- * Schule: WebUntis-Verbindung in den Integrationen (ohne echten WebUntis-Server; Anmeldung und
- * Abgleich prüfen die API-Tests gegen einen Fake-Server).
+ * Schule: WebUntis-Verbindung in den Integrationen und der Bereich "Schule".
+ *
+ * Der zweite Test braucht einen Fake-WebUntis-Server, den der Test selbst auf
+ * JOTION_E2E_UNTIS_PORT startet; die API muss dafür mit
+ * JOTION_INTEGRATION_ENDPOINTS={"webuntis":"http://127.0.0.1:<Port>"} und
+ * JOTION_SSRF_ALLOWLIST=127.0.0.1 laufen (lokale E2E ohne Docker). Im Docker-Stack entfällt er;
+ * Anmeldung, Abgleich und Verknüpfungen prüfen dort die API-Tests.
  */
+const UNTIS_PORT = Number(process.env.JOTION_E2E_UNTIS_PORT ?? 0);
+const RUN = Date.now().toString(36).slice(-4);
 const OWNER = {
   name: 'Alex Beispiel',
   email: 'alex@example.com',
@@ -54,4 +62,54 @@ test('WebUntis: Felder und Hinweis bei Adresse ohne Schule', async () => {
   await page.getByTestId('integration-test').click();
   await expect(page.getByRole('alert')).toContainText('school=');
   await page.keyboard.press('Escape');
+});
+
+test('WebUntis: Bereich Schule anlegen', async () => {
+  test.skip(!UNTIS_PORT, 'braucht JOTION_E2E_UNTIS_PORT und eine passend gestartete API');
+  test.setTimeout(90_000);
+  const untis = new FakeUntis();
+  const day = (offset: number) =>
+    Number(new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10).replace(/-/g, ''));
+  untis.subjects = [{ id: 1, name: 'M', longName: `Mathematik ${RUN}` }];
+  untis.periods = [
+    {
+      id: 1,
+      date: day(1),
+      startTime: 800,
+      endTime: 845,
+      su: [{ id: 1, name: 'M' }],
+      te: [{ id: 10, name: 'MUE', longname: 'Müller' }],
+      ro: [{ id: 5, name: 'R101' }],
+      code: 'cancelled',
+    },
+  ];
+  await untis.start(UNTIS_PORT);
+  try {
+    await page.goto(`/w/${ws}/settings/integrations`);
+    await page.getByTestId('integration-add').click();
+    await page.getByTestId('integration-type-webuntis').click();
+    await page
+      .getByTestId('integration-field-loginUrl')
+      .fill('https://beispiel.webuntis.com/WebUntis/?school=beispiel-gymnasium');
+    await page.getByTestId('integration-field-username').fill('alex');
+    await page.getByTestId('integration-field-password').fill('geheim');
+    await page.getByTestId('integration-test').click();
+    await expect(page.getByTestId('integration-test-result')).toBeVisible();
+    await page.getByTestId('integration-save').click();
+
+    const setup = page.getByTestId('school-setup');
+    await expect(setup).toBeVisible();
+    await setup.getByTestId('school-setup-create').click();
+    // Seite "Schule" mit den Datenbanken öffnet sich
+    await page.waitForURL(/\/w\/[0-9a-f-]+\/p\/[0-9a-f-]+$/, { timeout: 30_000 });
+    await expect(page.getByRole('heading', { name: 'Meine Schulwoche' })).toBeVisible();
+    await expect(page.getByText(`Mathematik ${RUN}`).first()).toBeVisible({ timeout: 30_000 });
+
+    // Quellen sind verbunden: der Hinweis verschwindet
+    await page.goto(`/w/${ws}/settings/integrations`);
+    await expect(page.getByTestId('integration-card').first()).toBeVisible();
+    await expect(page.getByTestId('school-setup')).toHaveCount(0);
+  } finally {
+    await untis.stop();
+  }
 });

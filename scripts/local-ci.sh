@@ -112,6 +112,9 @@ cmd_start() {
   export DATABASE_URL="$PG_URL/jotion_e2e"
   export JOTION_FILES_DIR="$STATE/files" JOTION_BACKUP_DIR="$STATE/backups"
   export API_INTERNAL_URL="http://localhost:4000"
+  # Schul-Test (school.spec.ts): Fake-WebUntis, den der Test selbst auf diesem Port startet
+  export JOTION_E2E_UNTIS_PORT=5234 JOTION_SSRF_ALLOWLIST=127.0.0.1
+  export JOTION_INTEGRATION_ENDPOINTS='{"webuntis":"http://127.0.0.1:5234"}'
 
   log "Leere Datenbank (jotion_e2e)"
   psql_admin -c "DROP DATABASE IF EXISTS jotion_e2e WITH (FORCE)"
