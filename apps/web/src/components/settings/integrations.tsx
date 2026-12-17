@@ -639,9 +639,13 @@ function SchoolSetup({ ws, conn }: { ws: string; conn: ConnectionDto }) {
   const router = useRouter();
   const invalidate = useInvalidate(ws);
   const [scope, setScope] = useState<'PRIVATE' | 'TEAM'>('PRIVATE');
+  const [gradeScale, setGradeScale] = useState<'1-6' | '0-15'>('1-6');
   const setup = useMutation({
     mutationFn: () =>
-      apiPost<SchoolSetupDto>(`/workspaces/${ws}/integrations/${conn.id}/school`, { scope }),
+      apiPost<SchoolSetupDto>(`/workspaces/${ws}/integrations/${conn.id}/school`, {
+        scope,
+        gradeScale,
+      }),
     onSuccess: (r) => {
       toast.success(t('done'));
       invalidateTree(qc, ws);
@@ -670,6 +674,16 @@ function SchoolSetup({ ws, conn }: { ws: string; conn: ConnectionDto }) {
         >
           <option value="PRIVATE">{t('private')}</option>
           <option value="TEAM">{t('team')}</option>
+        </Select>
+        <Select
+          className={selectCls}
+          value={gradeScale}
+          onChange={(e) => setGradeScale(e.target.value as '1-6' | '0-15')}
+          aria-label={t('gradeScale')}
+          data-testid="school-setup-scale"
+        >
+          <option value="1-6">{t('scaleGrades')}</option>
+          <option value="0-15">{t('scalePoints')}</option>
         </Select>
         <button
           type="button"

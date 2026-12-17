@@ -216,8 +216,12 @@ export const schoolSetupSchema = z
     parentId: id.nullable().default(null),
     /** Bereich auf oberster Ebene: privat oder Team */
     scope: z.enum(['PRIVATE', 'TEAM']).default('PRIVATE'),
+    /** Notensystem: 1 bis 6 (kleiner ist besser) oder 0 bis 15 Punkte */
+    gradeScale: z.enum(['1-6', '0-15']).default('1-6'),
   })
   .strict();
+export const GRADE_SCALES = ['1-6', '0-15'] as const;
+export type GradeScale = (typeof GRADE_SCALES)[number];
 
 export const SCHOOL_DATABASES = [
   'subjects',
@@ -230,11 +234,50 @@ export const SCHOOL_DATABASES = [
 export type SchoolDatabase = (typeof SCHOOL_DATABASES)[number];
 
 export interface SchoolSetupDto {
+  areaId: string;
   /** Seite "Schule" mit allen Datenbanken */
   pageId: string;
   databases: Record<SchoolDatabase, string>;
   /** Quellen, die mit einer Datenbank verbunden wurden (Remote-IDs) */
   connectedSources: string[];
+}
+
+/** Hausaufgabe oder Klausur aus einer Stunde anlegen */
+export const schoolLessonActionSchema = z
+  .object({
+    lessonId: id,
+    title: z.string().trim().min(1).max(200),
+  })
+  .strict();
+
+/** Wozu eine Seite im Bereich Schule gehört (für Knöpfe auf Zeilenseiten) */
+export interface SchoolContextDto {
+  areaId: string;
+  /** Rolle der Datenbank, in der die Zeile liegt */
+  role: SchoolDatabase;
+  gradeScale: GradeScale;
+  databases: Record<SchoolDatabase, string>;
+}
+
+export interface SchoolGradeStats {
+  /** Gewichteter Schnitt (Gewichtung leer = 1), null ohne Noten */
+  average: number | null;
+  /** Summe der gewichteten Noten (für den Notenrechner) */
+  sum: number;
+  weightSum: number;
+  count: number;
+}
+export interface SchoolSubjectGradesDto extends SchoolGradeStats {
+  subjectId: string;
+  title: string;
+  /** Halbjahre: 1 = August bis Januar, 2 = Februar bis Juli, je mit Schuljahr (z. B. "2026/27") */
+  terms: (SchoolGradeStats & { schoolYear: string; term: 1 | 2 })[];
+}
+export interface SchoolGradesDto {
+  gradeScale: GradeScale;
+  subjects: SchoolSubjectGradesDto[];
+  /** Schnitt über alle Fächer (Mittel der Fachschnitte) */
+  average: number | null;
 }
 
 export const resolveConflictSchema = z.object({ resolution: z.enum(['remote', 'local']) }).strict();

@@ -32,7 +32,24 @@ Fertige Ansichten: bei den Stunden "Heute und morgen", "Wochenplan" (Kalender), 
 
 Was aus WebUntis kommt, gleicht Jotion ab. Eigene Spalten, Notizen auf der Seite einer Stunde, Hausaufgaben und Noten bleiben unberührt. Die Themen einer Klausur füllt WebUntis nur, solange sie leer sind. Spalten umbenennen, Ansichten ändern und eigene Spalten ergänzen geht wie bei jeder Datenbank.
 
-Der Knopf erscheint nur, solange noch keine Quelle der Verbindung ein Ziel hat. Klausuren, die die Schule nicht freigibt, trägst du selbst in "Klausuren und Tests" ein.
+Beim Anlegen wählst du das Notensystem: **Noten 1 bis 6** oder **Punkte 0 bis 15** (Oberstufe).
+
+### Hausaufgaben und Klausuren aus einer Stunde
+
+Auf der Seite einer Stunde (auch in der Vorschau) gibt es zwei Knöpfe:
+
+- **Hausaufgabe** legt eine Hausaufgabe mit dem Fach der Stunde an, "Aufgegeben in" ist diese Stunde. Fällig ist sie zur **nächsten Stunde desselben Fachs**: an einem späteren Tag, nicht entfallen und nicht in den Ferien. Die Stunde steht in "Fällig in", ihr Tag in "Fällig".
+- **Klausur oder Test** legt eine Klausur mit Fach und Zeit der Stunde an.
+
+Danach öffnet sich der neue Eintrag zum Weiterschreiben.
+
+### Noten und Notenrechner
+
+In "Noten" trägst du Note, Fach, Datum und bei Bedarf eine Gewichtung ein (leer zählt wie 1, eine Klausur mit 2 zählt doppelt). Die Spalte "Halbjahr" rechnet Jotion aus dem Datum aus (August bis Januar das erste, Februar bis Juli das zweite).
+
+Auf der Seite eines Fachs siehst du den gewichteten **Notenschnitt**, den Schnitt je Halbjahr und den **Notenrechner**: Wunschschnitt und Gewichtung der nächsten Note eintragen, und Jotion sagt, welche Note du dafür mindestens brauchst (oder dass jede Note reicht oder es mit einer Note nicht mehr geht). In der Datenbank "Fächer" steht der gewichtete Schnitt auch als Spalte.
+
+Der Knopf "Bereich Schule anlegen" erscheint nur, solange noch keine Quelle der Verbindung ein Ziel hat. Klausuren, die die Schule nicht freigibt, trägst du selbst in "Klausuren und Tests" ein.
 
 ## Was übernommen wird
 

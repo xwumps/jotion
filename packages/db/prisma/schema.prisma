@@ -125,6 +125,7 @@ model Workspace {
   files                  File[]
   dashboards             Dashboard[]
   integrationConnections IntegrationConnection[]
+  schoolAreas            SchoolArea[]
   automations            Automation[]
   pagePermissions        PagePermission[]
   comments               Comment[]
@@ -239,6 +240,7 @@ model Page {
   notifications    Notification[]
   reminders        DateReminder[]
   snapshots        PageSnapshot[]
+  schoolArea       SchoolArea?
 
   @@index([workspaceId, parentId, position])
   @@index([databaseId, position])
@@ -1016,4 +1018,27 @@ model Feedback {
 
   @@index([doneAt, createdAt])
   @@map("feedback")
+}
+
+/// Bereich "Schule" (aus einer WebUntis-Verbindung angelegt): merkt sich Datenbanken und Spalten,
+/// damit Knöpfe wie "Hausaufgabe" in einer Stunde wissen, wohin sie schreiben.
+model SchoolArea {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  workspaceId  String   @map("workspace_id") @db.Uuid
+  /// Wurzelseite "Schule"
+  pageId       String   @unique @map("page_id") @db.Uuid
+  connectionId String?  @map("connection_id") @db.Uuid
+  /// Datenbank-IDs je Rolle (subjects, lessons, holidays, homework, exams, grades)
+  databases    Json
+  /// Spalten-IDs je Rolle und Ref, z. B. { lessons: { subject: "…", date: "…" } }
+  properties   Json
+  /// "1-6" (kleiner ist besser) oder "0-15" (Punkte, größer ist besser)
+  gradeScale   String   @default("1-6") @map("grade_scale")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  page      Page      @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("school_areas")
 }

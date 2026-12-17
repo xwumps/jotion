@@ -29,6 +29,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Notenschnitt und offene Hausaufgaben, und es gibt fertige Ansichten wie "Heute und morgen",
   Wochenplan und "Entfall und Vertretung". Die WebUntis-Quellen werden gleich verbunden und
   abgeglichen.
+- Schule im Alltag: Auf der Seite einer Stunde legen "Hausaufgabe" und "Klausur oder Test" einen
+  verknüpften Eintrag an. Die Hausaufgabe ist automatisch zur nächsten Stunde des Fachs fällig
+  (Entfall und Ferien werden übersprungen). Auf der Seite eines Fachs stehen der gewichtete
+  Notenschnitt, der Schnitt je Halbjahr und ein Notenrechner ("welche Note brauche ich?"), für
+  Noten von 1 bis 6 oder Punkte von 0 bis 15.
 
 ### Verbessert
 

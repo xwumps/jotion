@@ -3,13 +3,15 @@ import { DatabasesModule } from '../databases/databases.module';
 import { TemplatesModule } from '../templates/templates.module';
 import { IntegrationsController, OAuthCallbackController } from './integrations.controller';
 import { IntegrationsService } from './integrations.service';
+import { SchoolAreaService } from './school-area.service';
+import { SchoolController } from './school.controller';
 import { SchoolService } from './school.service';
 import { SyncRunnerService } from './sync-runner.service';
 
 @Module({
   imports: [DatabasesModule, TemplatesModule],
-  controllers: [IntegrationsController, OAuthCallbackController],
-  providers: [IntegrationsService, SchoolService, SyncRunnerService],
+  controllers: [IntegrationsController, OAuthCallbackController, SchoolController],
+  providers: [IntegrationsService, SchoolService, SchoolAreaService, SyncRunnerService],
   exports: [SyncRunnerService],
 })
 export class IntegrationsModule {}

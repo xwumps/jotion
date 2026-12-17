@@ -35,6 +35,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from '../ui/menu';
+import { SchoolRowPanel } from '../school/school-row-panel';
 import { RowProperties } from './row-properties';
 import { invalidateRows } from './use-database';
 
@@ -235,6 +236,7 @@ export function RowPeek({
                     />
                   </div>
                   <RowProperties databaseId={databaseId} rowId={rowId} editable={editable} />
+                  <SchoolRowPanel ws={page.data.workspaceId} rowId={rowId} editable={editable} />
                   <PageEditor key={rowId} ref={editorRef} page={page.data} editable={editable} />
                 </>
               ) : (
