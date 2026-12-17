@@ -31,6 +31,7 @@ Jotion läuft danach unter http://localhost:8080. Die erste Person, die sich dor
 - [Vorlagen und Automatisierungen](Vorlagen-und-Automatisierungen)
 - [Zusammenarbeit](Zusammenarbeit): Teilen, Rechte, Kommentare, Versionsverlauf
 - [Integrationen](Integrationen): iCal, CalDAV, IServ, iCloud, Nextcloud, Google, Microsoft, Dropbox, Telegram
+- [WebUntis](WebUntis): Stundenplan mit Entfall und Vertretungen, Fächer, Ferien und Klausuren
 - [Import und Export](Import-und-Export): Markdown, CSV, Notion
 - [REST-API](REST-API): Zugriff für Skripte mit API-Tokens
 

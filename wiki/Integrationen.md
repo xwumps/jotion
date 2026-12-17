@@ -37,6 +37,12 @@ Integrationen holen Termine, Aufgaben, Mails, Dateien und Nachrichten aus andere
 
 Wiederholte Termine werden als Einzeltermine oder als eine Zeile übernommen (einstellbar), Zeitzonen und ganztägige Termine bleiben korrekt.
 
+### Schule
+
+| Dienst       | Anmeldung                                                  | Hinweise                                                                                                                                     |
+| ------------ | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **WebUntis** | Adresse der Anmeldeseite der Schule, Benutzer und Passwort | Fächer, Stundenplan mit Entfall und Vertretungen, Ferien, Klausuren (falls freigegeben), über die offizielle Schnittstelle. [Mehr](WebUntis) |
+
 ### Mails
 
 | Dienst                      | Was                                                                                                 |

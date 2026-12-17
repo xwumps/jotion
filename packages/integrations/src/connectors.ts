@@ -6,6 +6,7 @@ import { googleConnector } from './google';
 import { guard } from './guard';
 import { microsoftConnector } from './microsoft';
 import { telegramConnector } from './telegram';
+import { webuntisConnector } from './webuntis';
 import { checkWebDavFolder, pullWebDavFiles } from './webdav';
 import {
   ConnectorError,
@@ -428,6 +429,7 @@ export const CONNECTORS: Record<string, ConnectorDefinition> = {
   [microsoftConnector.type]: microsoftConnector,
   [dropboxConnector.type]: dropboxConnector,
   [telegramConnector.type]: telegramConnector,
+  [webuntisConnector.type]: webuntisConnector,
 };
 
 export function connectorFor(type: string): ConnectorDefinition {

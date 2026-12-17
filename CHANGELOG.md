@@ -18,6 +18,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Integrationen: Ein Relation-Property kann im Mapping Einträge aus einer anderen Quelle derselben
   Verbindung verknüpfen, etwa Stunden mit ihrem Fach. Die verknüpfte Quelle wird dafür immer zuerst
   abgeglichen, die Gegenseite einer zweiseitigen Relation wird mitgepflegt.
+- WebUntis-Anbindung: In Einstellungen → Integrationen lässt sich WebUntis mit der Adresse der
+  Anmeldeseite der Schule, Benutzername und Passwort verbinden. Jotion übernimmt Fächer, den
+  Stundenplan mit Stunde, Lehrkraft, Raum und Status (Entfall, Vertretung, Raumänderung,
+  Zusatzstunde), Ferien und, wenn die Schule es freigibt, Klausuren. Nur lesend über die offizielle
+  Schnittstelle; Stunden lassen sich per Relation mit ihrem Fach verknüpfen.
 
 ### Verbessert
 

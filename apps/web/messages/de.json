@@ -1449,7 +1449,8 @@
       "google": "Google",
       "microsoft": "Microsoft 365",
       "dropbox": "Dropbox",
-      "telegram": "Telegram-Bot"
+      "telegram": "Telegram-Bot",
+      "webuntis": "WebUntis"
     },
     "typeHints": {
       "iserv": "Kalender deines IServ-Kontos über CalDAV. Die genaue Adresse wird automatisch ermittelt. Mit Zwei-Faktor-Anmeldung ggf. ein App-Passwort verwenden. Das Modul „Aufgaben“ hat keine Schnittstelle und wird nicht angebunden.",
@@ -1461,7 +1462,8 @@
       "google": "Google-Kalender, Gmail (Posteingang und markierte Nachrichten, nur lesend) und Google Drive (nur Dateiangaben). Anmeldung bei Google.",
       "microsoft": "Outlook-Kalender, Posteingang (letzte 30 Tage) und OneDrive über Microsoft 365 oder Outlook.com. Anmeldung bei Microsoft.",
       "dropbox": "Dateien deiner Dropbox (nur Namen und Angaben). Anmeldung bei Dropbox.",
-      "telegram": "Nachrichten an deinen Bot werden zu Zeilen, z. B. in einer Inbox-Datenbank. Bot bei @BotFather anlegen und das Token hier eintragen."
+      "telegram": "Nachrichten an deinen Bot werden zu Zeilen, z. B. in einer Inbox-Datenbank. Bot bei @BotFather anlegen und das Token hier eintragen.",
+      "webuntis": "Stundenplan, Fächer, Entfall und Vertretungen, Ferien und (falls freigegeben) Klausuren aus WebUntis. Nur lesend über die offizielle Schnittstelle, mit deinem normalen WebUntis-Konto. Anmeldung über die Schule (SSO) oder mit Zwei-Faktor wird nicht unterstützt."
     },
     "name": "Name",
     "urlLabel": {
@@ -1494,7 +1496,10 @@
       "event": "Termine",
       "task": "Aufgaben",
       "message": "Nachrichten",
-      "file": "Dateien"
+      "file": "Dateien",
+      "subject": "Fächer",
+      "lesson": "Stunden",
+      "exam": "Klausuren"
     },
     "status": {
       "active": "Aktiv",
@@ -1594,7 +1599,26 @@
       "read": "Gelesen",
       "path": "Pfad",
       "size": "Größe (Bytes)",
-      "mime": "Dateityp"
+      "mime": "Dateityp",
+      "shortName": "Kürzel",
+      "longName": "Langname",
+      "color": "Farbe",
+      "teachers": "Lehrkräfte",
+      "subject": "Fach (Kürzel, für Relationen)",
+      "subjectName": "Fach",
+      "subjectShort": "Fach-Kürzel",
+      "period": "Stunde (Nummer)",
+      "periodEnd": "Bis Stunde",
+      "teacherShort": "Lehrkraft-Kürzel",
+      "rooms": "Räume",
+      "classes": "Klassen",
+      "cancelled": "Entfällt",
+      "originalTeachers": "Statt Lehrkraft",
+      "originalRooms": "Statt Raum",
+      "substitutionText": "Vertretungstext",
+      "info": "Info",
+      "lessonText": "Stundentext",
+      "examType": "Art der Prüfung"
     },
     "conflictsHint": "Lokal und in der Quelle geändert. Die lokale Version wurde behalten.",
     "localValue": "Lokal",
@@ -1605,7 +1629,8 @@
       "calendar": "Kalender",
       "cloud": "Konten",
       "files": "Dateien",
-      "messages": "Nachrichten"
+      "messages": "Nachrichten",
+      "school": "Schule"
     },
     "inputs": {
       "baseUrl": "Serveradresse",
@@ -1616,7 +1641,8 @@
       "password": "Passwort",
       "botToken": "Bot-Token",
       "allowedUsers": "Erlaubte Absender",
-      "folder": "Ordner"
+      "folder": "Ordner",
+      "loginUrl": "Adresse der Anmeldeseite"
     },
     "inputsOptional": {
       "username": "Benutzername (optional)",
@@ -1646,6 +1672,9 @@
       "telegram": {
         "allowedUsers": "@alex, @anna",
         "botToken": "123456789:ABC…"
+      },
+      "webuntis": {
+        "loginUrl": "https://beispiel.webuntis.com/WebUntis/?school=beispiel-gymnasium"
       }
     },
     "hints": {
@@ -1658,6 +1687,9 @@
       "telegram": {
         "allowedUsers": "Telegram-Benutzernamen oder Nutzer-IDs, kommagetrennt. Nachrichten anderer werden verworfen.",
         "botToken": "Von @BotFather"
+      },
+      "webuntis": {
+        "loginUrl": "WebUntis im Browser öffnen, Schule suchen und die Adresse der Anmeldeseite kopieren (sie enthält „school=“)."
       }
     },
     "oauthConnect": "Bei {provider} anmelden",

@@ -382,7 +382,12 @@ export class IntegrationsService {
       return {
         ok: true,
         accountLabel: r.accountLabel,
-        sources: r.sources.map((s) => ({ remoteId: s.remoteId, name: s.name, kinds: s.kinds })),
+        sources: r.sources.map((s) => ({
+          remoteId: s.remoteId,
+          name: s.name,
+          kinds: s.kinds,
+          ...(s.options ? { options: s.options } : {}),
+        })),
         capabilities: r.capabilities,
         error: null,
       };
@@ -471,7 +476,7 @@ export class IntegrationsService {
             kinds: s.kinds,
             // Erst nach Wahl der Ziel-Datenbank aktiv
             enabled: false,
-            options: sourceOptionsSchema.parse({}) as Prisma.InputJsonValue,
+            options: sourceOptionsSchema.parse(s.options ?? {}) as Prisma.InputJsonValue,
           },
         });
       return c;
@@ -556,7 +561,7 @@ export class IntegrationsService {
               name: s.name,
               kinds: s.kinds,
               enabled: false,
-              options: sourceOptionsSchema.parse({}) as Prisma.InputJsonValue,
+              options: sourceOptionsSchema.parse(s.options ?? {}) as Prisma.InputJsonValue,
             },
             update: { name: s.name, kinds: s.kinds },
           });

@@ -9,6 +9,7 @@ import {
   type PropertyValue,
 } from '@jotion/shared';
 import type { DateField, ExternalRecord, FieldValue, RecordKind } from './sdk';
+import { LESSON_STATUS } from './webuntis';
 
 /**
  * Mapping-Engine (Phase 8): normalisierte Felder eines Datensatzes in Werte von Properties.
@@ -311,8 +312,62 @@ export interface SuggestedProperty {
   options?: { name: string; color: OptionColor }[];
 }
 
+/** Optionen des Stunden-Status mit Farben (Entfall rot, Vertretung orange …) */
+export const LESSON_STATUS_OPTIONS: { name: string; color: OptionColor }[] = [
+  { name: LESSON_STATUS.normal, color: 'gray' },
+  { name: LESSON_STATUS.cancelled, color: 'red' },
+  { name: LESSON_STATUS.substitution, color: 'orange' },
+  { name: LESSON_STATUS.roomChange, color: 'yellow' },
+  { name: LESSON_STATUS.additional, color: 'blue' },
+  { name: LESSON_STATUS.exam, color: 'purple' },
+];
+
+const syncStatusProperty = (): SuggestedProperty => ({
+  key: 'syncStatus',
+  name: 'Sync-Status',
+  type: 'select',
+  options: [
+    { name: SYNC_STATUS_ACTIVE, color: 'green' },
+    { name: SYNC_STATUS_REMOVED, color: 'red' },
+  ],
+});
+
+/** Stundenplan (WebUntis): eigene Spalten statt der Termin-Spalten */
+function schoolProperties(kinds: RecordKind[]): SuggestedProperty[] | null {
+  if (kinds.includes('lesson'))
+    return [
+      { key: 'date', name: 'Zeit', type: 'date' },
+      { key: 'period', name: 'Stunde', type: 'number' },
+      { key: 'subjectName', name: 'Fach', type: 'select' },
+      { key: 'status', name: 'Status', type: 'select', options: LESSON_STATUS_OPTIONS },
+      { key: 'teachers', name: 'Lehrkraft', type: 'text' },
+      { key: 'rooms', name: 'Raum', type: 'text' },
+      { key: 'originalTeachers', name: 'Statt Lehrkraft', type: 'text' },
+      { key: 'originalRooms', name: 'Statt Raum', type: 'text' },
+      { key: 'substitutionText', name: 'Vertretungstext', type: 'text' },
+      { key: 'info', name: 'Info', type: 'text' },
+      syncStatusProperty(),
+    ];
+  if (kinds.includes('subject'))
+    return [
+      { key: 'shortName', name: 'Kürzel', type: 'text' },
+      { key: 'teachers', name: 'Lehrkraft', type: 'text' },
+      syncStatusProperty(),
+    ];
+  if (kinds.includes('exam'))
+    return [
+      { key: 'date', name: 'Datum', type: 'date' },
+      { key: 'subjectName', name: 'Fach', type: 'select' },
+      { key: 'examType', name: 'Art', type: 'select' },
+      syncStatusProperty(),
+    ];
+  return null;
+}
+
 /** Properties einer neuen Ziel-Datenbank je nach Art der Datensätze. */
 export function suggestedProperties(kinds: RecordKind[]): SuggestedProperty[] {
+  const school = schoolProperties(kinds);
+  if (school) return school;
   const onlyFiles = kinds.length > 0 && kinds.every((k) => k === 'file');
   const out: SuggestedProperty[] = [
     {
@@ -336,15 +391,7 @@ export function suggestedProperties(kinds: RecordKind[]): SuggestedProperty[] {
   if (kinds.includes('task')) out.push({ key: 'priority', name: 'Priorität', type: 'number' });
   out.push({ key: 'url', name: 'Link', type: 'url' });
   out.push({ key: 'source', name: 'Quelle', type: 'select' });
-  out.push({
-    key: 'syncStatus',
-    name: 'Sync-Status',
-    type: 'select',
-    options: [
-      { name: SYNC_STATUS_ACTIVE, color: 'green' },
-      { name: SYNC_STATUS_REMOVED, color: 'red' },
-    ],
-  });
+  out.push(syncStatusProperty());
   return out;
 }
 
@@ -367,6 +414,15 @@ const NAME_HINTS: Record<string, RegExp> = {
   path: /pfad|path|ordner/i,
   size: /größe|groesse|size/i,
   mime: /typ|type|format/i,
+  // Stundenplan
+  period: /stunde|period|std/i,
+  subjectName: /fach|subject/i,
+  teachers: /lehr|teacher/i,
+  rooms: /raum|room/i,
+  substitutionText: /vertret|substitut/i,
+  examType: /art|typ|type/i,
+  shortName: /kürzel|kurz|short/i,
+  status: /status|zustand/i,
 };
 
 const TYPE_FOR: Record<string, PropertyType[]> = {
@@ -385,6 +441,14 @@ const TYPE_FOR: Record<string, PropertyType[]> = {
   path: ['text'],
   size: ['number'],
   mime: ['select', 'text'],
+  period: ['number', 'text'],
+  subjectName: ['select', 'text'],
+  teachers: ['text', 'multi_select'],
+  rooms: ['text', 'multi_select'],
+  substitutionText: ['text'],
+  examType: ['select', 'text'],
+  shortName: ['text'],
+  status: ['select'],
 };
 
 /** Mapping-Vorschlag für eine bestehende Datenbank: passende Typen, Name als Hinweis. */
@@ -397,6 +461,8 @@ export function suggestMapping(kinds: RecordKind[], props: MapProperty[]): Mappi
   available.add('source');
   for (const key of Object.keys(TYPE_FOR)) {
     if (!available.has(key)) continue;
+    // Status nur beim Stundenplan (Termine liefern technische Werte wie "confirmed")
+    if (key === 'status' && !kinds.includes('lesson')) continue;
     const candidates = props.filter((p) => TYPE_FOR[key]!.includes(p.type) && !used.has(p.id));
     const p =
       candidates.find((c) => NAME_HINTS[key]!.test(c.name)) ??
