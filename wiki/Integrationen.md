@@ -15,7 +15,8 @@ Integrationen holen Termine, Aufgaben, Mails, Dateien und Nachrichten aus andere
 - **Nur lesend**: Jotion holt Daten, schreibt aber nie zurück.
 - **Keine Dubletten**: Einträge werden über ihre ID beim Dienst wiedererkannt.
 - **Lokale Änderungen**: je Feld einstellbar, ob die Quelle gewinnt, deine Änderung erhalten bleibt oder der Wert nur einmal übernommen wird. Widersprüche erscheinen als Konflikt mit "Quelle übernehmen" oder "Lokal behalten".
-- **Gelöscht in der Quelle**: Zeile nur als entfernt markieren, archivieren oder in den Papierkorb legen (einstellbar). Beim Trennen einer Verbindung bleiben die Zeilen erhalten oder werden archiviert, gelöscht werden sie nie.
+- **Gelöscht in der Quelle**: Zeile nur als entfernt markieren, archivieren oder in den Papierkorb legen (einstellbar). Hängen eigene Einträge an der Zeile (etwa eine Hausaufgabe, die per Relation auf eine Stunde zeigt), wird sie nur als entfernt markiert, damit nichts verloren geht. Beim Trennen einer Verbindung bleiben die Zeilen erhalten oder werden archiviert, gelöscht werden sie nie.
+- **Relationen zwischen Quellen**: Liefert ein Dienst mehrere zusammenhängende Listen (z. B. Fächer und Stunden), kann ein Relation-Property im Mapping Einträge einer anderen Quelle derselben Verbindung verknüpfen ("verknüpft mit Einträgen aus …"). Jotion gleicht die verknüpfte Quelle dann immer zuerst ab, damit ihre Zeilen schon existieren; eine zweiseitige Relation wird auf der Gegenseite mitgepflegt.
 - **Verlauf** zeigt jeden Lauf mit Zahlen und Fehlern je Eintrag.
 - Bei falschen Zugangsdaten geht die Verbindung auf "Fehler" und pausiert, bis neue Daten gespeichert sind. Nach 5 Fehlschlägen in Folge pausiert sie ebenfalls.
 - Zugangsdaten liegen verschlüsselt mit dem `JOTION_MASTER_KEY` in der Datenbank.

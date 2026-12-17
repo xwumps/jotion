@@ -198,7 +198,8 @@ jobs:
         env:
           OLD_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}
       - uses: docker/setup-buildx-action@v3
-      # Die Vorversion ist der Stand von main, dessen Images der CI-Lauf auf main schon im Cache hat
+      # Die Vorversion ist der Stand von main, dessen Images der CI-Lauf auf main schon im Cache hat.
+      # Seit dem Update-Dienst startet die Vorversion auch "updater", also dessen Image mitbauen.
       - name: Images der Vorversion bauen
         uses: docker/bake-action@v5
         env:
@@ -206,13 +207,14 @@ jobs:
         with:
           workdir: ${{ runner.temp }}/old
           files: compose.yml
-          targets: api,worker,backup,web
+          targets: api,worker,backup,web,updater
           load: true
           set: |
             api.cache-from=type=gha,scope=compose-api
             worker.cache-from=type=gha,scope=compose-worker
             backup.cache-from=type=gha,scope=compose-backup
             web.cache-from=type=gha,scope=compose-web
+            updater.cache-from=type=gha,scope=compose-updater
       - name: Images des aktuellen Stands bauen
         uses: docker/bake-action@v5
         with:

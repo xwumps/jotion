@@ -655,7 +655,7 @@ export class IntegrationsService {
       }
     }
     if (input.mapping !== undefined) {
-      if (targetId) await this.checkMapping(targetId, input.mapping);
+      if (targetId) await this.checkMapping(targetId, input.mapping, source);
       data.mapping = input.mapping as unknown as Prisma.InputJsonValue;
     }
     if (input.options !== undefined) data.options = input.options as Prisma.InputJsonValue;
@@ -695,13 +695,38 @@ export class IntegrationsService {
     }));
   }
 
-  private async checkMapping(databaseId: string, mapping: Mapping) {
+  private async checkMapping(
+    databaseId: string,
+    mapping: Mapping,
+    source: { connectionId: string; remoteId: string },
+  ) {
     const props = new Map((await this.mapProps(databaseId)).map((p) => [p.id, p]));
-    for (const f of mapping.fields)
+    for (const f of mapping.fields) {
       if (f.target !== 'title' && !props.has(f.target))
         throw new AppError('validation_failed', 'Property gehört nicht zur Ziel-Datenbank', {
           propertyId: f.target,
         });
+      const isRelation = f.target !== 'title' && props.get(f.target)!.type === 'relation';
+      if (isRelation !== Boolean(f.relationSource))
+        throw new AppError(
+          'validation_failed',
+          isRelation
+            ? 'Für eine Relation die verknüpfte Quelle wählen'
+            : 'Verknüpfte Quelle nur bei Relationen',
+          { propertyId: f.target },
+        );
+      if (
+        f.relationSource &&
+        (f.relationSource === source.remoteId ||
+          !(await this.prisma.client.integrationSource.findFirst({
+            where: { connectionId: source.connectionId, remoteId: f.relationSource },
+            select: { id: true },
+          })))
+      )
+        throw new AppError('validation_failed', 'Verknüpfte Quelle gehört nicht zur Verbindung', {
+          propertyId: f.target,
+        });
+    }
     if (mapping.syncStatusPropertyId && props.get(mapping.syncStatusPropertyId)?.type !== 'select')
       throw new AppError('validation_failed', 'Sync-Status muss ein Auswahl-Property sein');
   }
@@ -815,8 +840,9 @@ export class IntegrationsService {
     const missing = collectMissingOptions(first, mapping, props);
     const names = new Map(props.map((p) => [p.id, p.name]));
     const errors: string[] = [];
+    const resolve = await this.runner.engine.relationResolver(conn.id, mapping, props, first);
     const rows = first.map((r) => {
-      const m = mapRecord(r, mapping, props);
+      const m = mapRecord(r, mapping, props, resolve);
       errors.push(...m.errors);
       const values: Record<string, unknown> = {};
       for (const [k, v] of m.values) values[k] = v;

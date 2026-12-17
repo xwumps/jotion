@@ -15,11 +15,17 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Admin-Bereich zeigt Fortschritt und Protokoll und lädt danach von selbst neu. Das geht bei
   Installationen mit fertigen Images. Dafür gibt es den neuen Dienst `updater`, der Zugriff auf
   Docker bekommt; `JOTION_WEB_UPDATE=false` schaltet den Knopf ab.
+- Integrationen: Ein Relation-Property kann im Mapping Einträge aus einer anderen Quelle derselben
+  Verbindung verknüpfen, etwa Stunden mit ihrem Fach. Die verknüpfte Quelle wird dafür immer zuerst
+  abgeglichen, die Gegenseite einer zweiseitigen Relation wird mitgepflegt.
 
 ### Verbessert
 
 - Update mit `scripts/update.sh`: Die neue Version wird erst in die `.env` eingetragen, wenn ihre
   Images geladen sind. Scheitert der Download, bleibt die bisherige Version eingetragen.
+- Integrationen: Verschwindet ein Eintrag aus der Quelle, an dem eigene Zeilen hängen (z. B. eine
+  Hausaufgabe per Relation), wird er nur noch als entfernt markiert statt archiviert oder in den
+  Papierkorb gelegt. So bleiben eigene Daten und ihre Verknüpfungen erhalten.
 
 ### Behoben
 
