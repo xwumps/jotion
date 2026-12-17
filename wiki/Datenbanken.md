@@ -30,6 +30,8 @@ Eine Zeile öffnet sich per Klick als Seitenleiste (rechts) oder als volle Seite
 | Formel                                         | berechneter Wert                                                     |
 | Button                                         | löst eine Automatisierung aus                                        |
 
+**Optionen aus einer Datenbank:** Bei Auswahl und Mehrfachauswahl kann man unter "Optionen" eine andere Datenbank wählen. Die Titel ihrer Einträge werden zu Optionen, etwa die Fächerliste aus dem [Bereich Schule](WebUntis) als Auswahl in einem Lernplan. Neue Einträge kommen als Option dazu, umbenannte Einträge benennen ihre Option um (gewählte Werte bleiben), gelöschte Einträge bleiben als Option stehen. Wählbar ist nur eine Datenbank, die man selbst lesen kann; die übernommenen Titel sieht danach jeder, der die Spalte sieht. Mit "Keine" wird die Verbindung gelöst, die Optionen bleiben.
+
 Der Typ eines Properties lässt sich ändern. Werte werden dabei umgewandelt (zum Beispiel Text in Auswahl mit neuen Optionen), und die Änderung lässt sich rückgängig machen.
 
 ## Ansichten

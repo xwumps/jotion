@@ -522,3 +522,46 @@ describe('WebUntis: Hausaufgaben, Klausuren und Noten im Bereich Schule', () => 
     ).toBe(404);
   });
 });
+
+describe('WebUntis: Fächer als Auswahl in anderen Tabellen', () => {
+  it('neue Fächer aus dem Abgleich erscheinen als Option', async () => {
+    const created = await owner.post(base(), {
+      type: 'webuntis',
+      name: 'Schule',
+      config: { loginUrl: LOGIN_URL, username: 'alex' },
+      secrets: { password: 'geheim' },
+    });
+    const setup = (await owner.post(`${base()}/${created.body.id}/school`, {})).body as {
+      databases: Record<string, string>;
+    };
+    const plan = await owner.post(`/api/workspaces/${ws}/databases`, { title: 'Lernplan' });
+    const fach = await owner.post(`/api/databases/${plan.body.id}/properties`, {
+      name: 'Fach',
+      type: 'select',
+      config: { optionsFrom: setup.databases.subjects },
+    });
+    expect(fach.status, JSON.stringify(fach.body)).toBe(201);
+    expect(fach.body.config.options.map((o: { name: string }) => o.name).sort()).toEqual([
+      'Deutsch',
+      'Mathematik',
+    ]);
+
+    untis.subjects.push({ id: 3, name: 'E', longName: 'Englisch' });
+    untis.periods.push({
+      id: 3,
+      date: day(2),
+      startTime: 800,
+      endTime: 845,
+      su: [{ id: 3, name: 'E' }],
+      te: [{ id: 12, name: 'WEB', longname: 'Weber' }],
+      ro: [{ id: 6, name: 'R102' }],
+    });
+    untis.importTime++;
+    const run = await owner.post(`${base()}/${created.body.id}/sync`);
+    expect(run.body.run).toMatchObject({ status: 'succeeded' });
+    const props = (await database(plan.body.id)).properties;
+    expect(props.find((p) => p.id === fach.body.id)!.config.options!.map((o) => o.name)).toContain(
+      'Englisch',
+    );
+  });
+});

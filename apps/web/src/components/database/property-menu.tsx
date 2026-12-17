@@ -7,6 +7,7 @@ import {
   OPTION_COLORS,
   type CalculationFn,
   type CreatablePropertyType,
+  type DatabaseSearchResultDto,
   type NumberConfig,
   type NumberDisplay,
   type OptionColor,
@@ -29,12 +30,15 @@ import {
   Trash2,
   Undo2,
 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { OptionChip } from './cells';
 import { OptionMenu } from './option-menu';
 import { optionsOf, optionStyle, PROPERTY_ICONS } from './property-meta';
 import { Select } from '@/components/ui/select';
+import { apiGet } from '@/lib/api-client';
 
 function Item({
   icon: Icon,
@@ -180,6 +184,12 @@ export function PropertyMenu({
     return (
       <div className="w-[280px]">
         <Back onClick={() => setPage('main')}>{t('propertyMenu.options')}</Back>
+        {(prop.type === 'select' || prop.type === 'multi_select') && (
+          <OptionsSource
+            prop={prop}
+            onChange={(optionsFrom) => actions.updateConfig({ ...prop.config, optionsFrom })}
+          />
+        )}
         <OptionsEditor
           prop={prop}
           onChange={(options) => actions.updateConfig({ ...prop.config, options })}
@@ -230,6 +240,7 @@ export function PropertyMenu({
         <Item
           icon={Plus}
           onClick={() => setPage('options')}
+          testId="menu-options"
           right={<ChevronRight className="size-4 text-fg-subtle" />}
         >
           {t('propertyMenu.options')}
@@ -515,5 +526,45 @@ function NumberDisplaySettings({
         </>
       )}
     </>
+  );
+}
+
+/**
+ * Optionen aus einer Datenbank: die Zeilentitel der gewählten Datenbank werden zu Optionen und
+ * bleiben aktuell (z. B. die Fächerliste als Auswahl in einer anderen Tabelle).
+ */
+function OptionsSource({
+  prop,
+  onChange,
+}: {
+  prop: PropertyDto;
+  onChange: (databaseId: string | null) => void;
+}) {
+  const t = useTranslations('database');
+  const { workspaceId } = useParams<{ workspaceId?: string }>();
+  const current = (prop.config as { optionsFrom?: string | null }).optionsFrom ?? null;
+  const list = useQuery({
+    queryKey: ['dbSearch', workspaceId, ''],
+    queryFn: () => apiGet<DatabaseSearchResultDto[]>(`/workspaces/${workspaceId}/databases?q=`),
+    enabled: !!workspaceId,
+  });
+  return (
+    <label className="flex flex-col gap-1 px-2 pb-2 text-[12px] text-fg-muted">
+      {t('propertyMenu.optionsFrom')}
+      <Select
+        className="h-7 rounded-md border border-border bg-bg px-1 text-[13px] text-fg"
+        value={current ?? ''}
+        onChange={(e) => onChange(e.target.value || null)}
+        data-testid="options-from"
+      >
+        <option value="">{t('propertyMenu.optionsFromNone')}</option>
+        {(list.data ?? []).map((d) => (
+          <option key={d.id} value={d.id}>
+            {d.title || t('untitled')}
+          </option>
+        ))}
+      </Select>
+      {current && <span>{t('propertyMenu.optionsFromHint')}</span>}
+    </label>
   );
 }

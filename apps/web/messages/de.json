@@ -1000,7 +1000,10 @@
       "numberDisplay": "Anzeigen als",
       "numberColor": "Farbe",
       "divideBy": "Teilen durch",
-      "showNumber": "Zahl anzeigen"
+      "showNumber": "Zahl anzeigen",
+      "optionsFrom": "Optionen aus Datenbank",
+      "optionsFromNone": "Keine (eigene Optionen)",
+      "optionsFromHint": "Neue und umbenannte Einträge der Datenbank werden zu Optionen. Gelöschte bleiben als Option erhalten."
     },
     "row": {
       "properties": "Eigenschaften",

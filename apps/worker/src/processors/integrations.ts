@@ -1,4 +1,4 @@
-import { ComputeEngine } from '@jotion/compute';
+import { ComputeEngine, syncOptionSources } from '@jotion/compute';
 import type { PrismaClient } from '@jotion/db';
 import {
   SafeHttpClient,
@@ -44,6 +44,8 @@ export function createSyncEngine(
       const engine = new ComputeEngine(prisma, { timeZone: env.JOTION_TIMEZONE });
       const own = await engine.recomputeRows(databaseId, rowIds);
       if (own.length) await engine.emitRowsChanged(new Map([[databaseId, new Set(own)]]), actorId);
+      // Optionen aus einer Datenbank (z. B. Fächer als Auswahl in anderen Tabellen)
+      await syncOptionSources(prisma, { sourceDatabaseId: databaseId }, actorId);
       const job: PropagateJob = { databaseId, rowIds, actorId };
       await computeQueue.add(COMPUTE_JOBS.propagate, job, {
         removeOnComplete: 100,

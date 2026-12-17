@@ -154,7 +154,10 @@ export const selectOptionSchema = z.object({
   id,
   name: optionName,
   color: (optionColorSchema as z.ZodType<OptionColorValue>).default('default'),
+  /** Optionen aus einer Datenbank: Zeile, aus deren Titel die Option stammt */
+  rowId: id.optional(),
 });
+export const OPTION_NAME_MAX = 100;
 export type SelectOption = z.infer<typeof selectOptionSchema>;
 
 export const statusOptionSchema = selectOptionSchema.extend({
@@ -162,7 +165,7 @@ export const statusOptionSchema = selectOptionSchema.extend({
 });
 export type StatusOption = z.infer<typeof statusOptionSchema>;
 
-const MAX_OPTIONS = 500;
+export const MAX_OPTIONS = 500;
 
 /** Optionsnamen und IDs müssen eindeutig sein. */
 function uniqueOptions<T extends { id: string; name: string }>(options: T[], ctx: z.RefinementCtx) {
@@ -265,11 +268,19 @@ export const propertyConfigSchemas = {
     })
     .strict(),
   select: z
-    .object({ options: z.array(selectOptionSchema).max(MAX_OPTIONS).default([]) })
+    .object({
+      options: z.array(selectOptionSchema).max(MAX_OPTIONS).default([]),
+      /** Optionen aus den Zeilentiteln dieser Datenbank übernehmen und aktuell halten */
+      optionsFrom: id.nullable().optional(),
+    })
     .strict()
     .superRefine((c, ctx) => uniqueOptions(c.options, ctx)),
   multi_select: z
-    .object({ options: z.array(selectOptionSchema).max(MAX_OPTIONS).default([]) })
+    .object({
+      options: z.array(selectOptionSchema).max(MAX_OPTIONS).default([]),
+      /** Optionen aus den Zeilentiteln dieser Datenbank übernehmen und aktuell halten */
+      optionsFrom: id.nullable().optional(),
+    })
     .strict()
     .superRefine((c, ctx) => uniqueOptions(c.options, ctx)),
   status: z

@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import { syncOptionSources } from '@jotion/compute';
 import {
   SafeHttpClient,
   SecretBox,
@@ -58,6 +59,8 @@ export class SyncRunnerService implements OnModuleDestroy {
       onRowsChanged: async (databaseId, rowIds, actorId) => {
         void this.redis.client.incr(`jotion:chartv:${databaseId}`).catch(() => undefined);
         await this.compute.rowsChanged(databaseId, rowIds, actorId);
+        // Optionen aus einer Datenbank (z. B. Fächer als Auswahl in anderen Tabellen)
+        await syncOptionSources(prisma.client, { sourceDatabaseId: databaseId }, actorId);
       },
     });
   }
