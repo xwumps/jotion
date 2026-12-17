@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.13] - 2026-12-17
+
 ### Neu
 
 - Update per Knopf: Im Admin-Bereich (Einstellungen → Server) gibt es bei einer neuen Version
