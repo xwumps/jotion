@@ -24,6 +24,10 @@ Die Adresse im Browser passt nicht zu `JOTION_PUBLIC_URL`. Schreibende Anfragen 
 
 Gleiche Ursache wie oben, oder ein eigener Reverse Proxy leitet WebSockets nicht weiter. Der Pfad `/collab` braucht WebSocket-Upgrade, `/api/workspaces/<id>/events` Server-Sent Events ohne Pufferung.
 
+## Proxmox-Container: "Temporary failure resolving" oder "Network is unreachable"
+
+Der LXC-Container hat keine Netzwerkverbindung, meist weil IPv4 auf "Static" ohne Adresse steht. Unter Network → net0 auf DHCP stellen oder Adresse und Gateway eintragen, dann neu starten. Details unter [Proxmox](Proxmox#stolpersteine-im-lxc-container).
+
 ## Port 8080 ist schon belegt
 
 In der `.env` `JOTION_HTTP_PORT` (und `JOTION_PUBLIC_URL`) auf einen freien Port ändern, dann `docker compose up -d`.
