@@ -4,6 +4,7 @@ import { appendTextParagraphs } from '@jotion/editor/projection';
 import { fromStorage, toStorage, type StoredColumns } from '@jotion/query';
 import {
   keyBetween,
+  keysBetween,
   mappingSchema,
   parsePropertyConfig,
   PropertyValueError,
@@ -24,9 +25,12 @@ import {
   mapRecord,
   mappingHash,
   optionColor,
+  rawFieldValue,
+  relationKeys,
   SYNC_STATUS_ACTIVE,
   SYNC_STATUS_REMOVED,
   type MapProperty,
+  type RelationResolver,
 } from './mapping';
 import type { SafeHttpClient } from './safe-http';
 import {
@@ -51,12 +55,52 @@ import {
  *  2. je aktiver Quelle: Datensätze holen (Cursor), fehlende Optionen anlegen
  *  3. je Datensatz eine Transaktion: external_entities sperren, Zeile anlegen oder per
  *     Drei-Wege-Vergleich aktualisieren (Ownership je Feld), Konflikte protokollieren
- *  4. Löschungen nach Richtlinie (mark, archive, trash; nie endgültig)
+ *  4. Löschungen nach Richtlinie (mark, archive, trash; nie endgültig). Zeilen, die mit eigenen
+ *     (nicht synchronisierten) Zeilen verknüpft sind, werden nur markiert
+ *
+ * Quellen laufen in fester Reihenfolge: eine Quelle, auf die ein Mapping per Relation verweist
+ * (relationSource), kommt vor der verweisenden Quelle, damit deren Zeilen schon existieren.
  *  5. Cursor erst nach vollständiger Verarbeitung speichern: ein abgebrochener Lauf wiederholt
  *     beim nächsten Mal dieselben Datensätze, ohne Dubletten (Upsert nur über external_entities)
  */
 
 type Tx = Prisma.TransactionClient;
+
+/** Zeilen anderer Datenbanken, deren Gegen-Relation sich änderte (je Datenbank) */
+type ExtraRows = Map<string, Set<string>>;
+
+/**
+ * Reihenfolge der Quellen: Quellen, auf die eine Relation verweist, zuerst; sonst wie übergeben.
+ * Zyklen werden in der übergebenen Reihenfolge aufgelöst.
+ */
+export function orderSources<T extends { remoteId: string; mapping: unknown }>(sources: T[]): T[] {
+  const deps = new Map<T, string[]>();
+  for (const s of sources) {
+    const m = mappingSchema.safeParse(s.mapping ?? {});
+    deps.set(
+      s,
+      m.success
+        ? m.data.fields
+            .map((f) => f.relationSource)
+            .filter((r): r is string => !!r && r !== s.remoteId)
+        : [],
+    );
+  }
+  const out: T[] = [];
+  const visiting = new Set<T>();
+  const visit = (s: T) => {
+    if (out.includes(s) || visiting.has(s)) return;
+    visiting.add(s);
+    for (const r of deps.get(s) ?? []) {
+      const d = sources.find((x) => x.remoteId === r);
+      if (d) visit(d);
+    }
+    visiting.delete(s);
+    out.push(s);
+  };
+  sources.forEach(visit);
+  return out;
+}
 
 export interface SyncEngineOptions {
   prisma: PrismaClient;
@@ -300,10 +344,12 @@ export class SyncEngine {
         type: conn.type,
         connectionId: conn.id,
       });
-      const sources = await this.o.prisma.integrationSource.findMany({
-        where: { connectionId, enabled: true, targetDatabaseId: { not: null } },
-        orderBy: { createdAt: 'asc' },
-      });
+      const sources = orderSources(
+        await this.o.prisma.integrationSource.findMany({
+          where: { connectionId, enabled: true, targetDatabaseId: { not: null } },
+          orderBy: { createdAt: 'asc' },
+        }),
+      );
       let failed: Error | null = null;
       let failedSources = 0;
       for (const source of sources) {
@@ -407,6 +453,7 @@ export class SyncEngine {
     ctx: ConnectorContext,
     source: {
       id: string;
+      connectionId: string;
       name: string;
       remoteId: string;
       targetDatabaseId: string | null;
@@ -441,16 +488,29 @@ export class SyncEngine {
       await this.addOptions(db, missing, ownerId);
       props = await this.properties(db.id);
     }
+    const resolve = await this.relationResolver(source.connectionId, mapping, props, records);
     const version = mappingHash(mapping, options);
     const policy = source.deletionPolicy as DeletionPolicy;
     const changedRows = new Set<string>();
+    const extra: ExtraRows = new Map();
     const seen = new Set<string>();
     let count = 0;
     for (const record of records) {
       seen.add(record.externalId);
       try {
         const r = await this.o.prisma.$transaction((tx) =>
-          this.processRecord(tx, db, ownerId, source.id, record, mapping, props, version),
+          this.processRecord(
+            tx,
+            db,
+            ownerId,
+            source.id,
+            record,
+            mapping,
+            props,
+            version,
+            resolve,
+            extra,
+          ),
         );
         stats[r.result]++;
         if (r.conflicts) stats.conflicts += r.conflicts;
@@ -523,14 +583,71 @@ export class SyncEngine {
         lastSyncedAt: new Date(this.now()),
       },
     });
-    if (changedRows.size) {
-      await this.o.prisma.$executeRaw`
-        INSERT INTO change_events (workspace_id, type, entity_id, actor_id, audience_user_id, payload)
-        VALUES (${db.workspaceId}::uuid, 'database.rows.changed', ${db.id}::uuid, ${ownerId}::uuid,
-                ${db.scope === 'PRIVATE' ? db.ownerId : null}::uuid,
-                ${JSON.stringify({ rowIds: [...changedRows].slice(0, 200), sync: true })}::jsonb)`;
-      await this.o.onRowsChanged?.(db.id, [...changedRows], ownerId);
+    if (changedRows.size) await this.rowsChanged(db, [...changedRows], ownerId);
+    // Gegen-Relationen in anderen Datenbanken (z. B. Fach → Stunden)
+    for (const [otherId, ids] of extra) {
+      const other = await this.databaseInfo(otherId);
+      if (other && ids.size) await this.rowsChanged(other, [...ids], ownerId);
     }
+  }
+
+  /** Echtzeit-Ereignis und Neuberechnung nach geänderten Zeilen. */
+  private async rowsChanged(db: TargetDb, rowIds: string[], actorId: string) {
+    await this.o.prisma.$executeRaw`
+      INSERT INTO change_events (workspace_id, type, entity_id, actor_id, audience_user_id, payload)
+      VALUES (${db.workspaceId}::uuid, 'database.rows.changed', ${db.id}::uuid, ${actorId}::uuid,
+              ${db.scope === 'PRIVATE' ? db.ownerId : null}::uuid,
+              ${JSON.stringify({ rowIds: rowIds.slice(0, 200), sync: true })}::jsonb)`;
+    await this.o.onRowsChanged?.(db.id, rowIds, actorId);
+  }
+
+  private async databaseInfo(id: string): Promise<TargetDb | null> {
+    const [p] = await this.o.prisma.$queryRaw<
+      { id: string; workspace_id: string; scope: string; owner_id: string }[]
+    >`SELECT id::text, workspace_id::text, scope::text, owner_id::text FROM pages WHERE id = ${id}::uuid`;
+    return p
+      ? { id: p.id, workspaceId: p.workspace_id, scope: p.scope, ownerId: p.owner_id }
+      : null;
+  }
+
+  /**
+   * Auflöser für Relationen im Mapping: externe IDs der verknüpften Quelle (derselben Verbindung)
+   * werden zu Zeilen der Ziel-Datenbank der Relation. Eine Abfrage je Relation und Lauf.
+   */
+  async relationResolver(
+    connectionId: string,
+    mapping: Mapping,
+    props: MapProperty[],
+    records: ExternalRecord[],
+  ): Promise<RelationResolver> {
+    const byId = new Map(props.map((p) => [p.id, p]));
+    const maps = new Map<string, Map<string, string>>();
+    for (const f of mapping.fields) {
+      const p = byId.get(f.target);
+      if (!p || p.type !== 'relation' || !f.relationSource) continue;
+      const target = (p.config as { targetDatabaseId?: string } | null)?.targetDatabaseId;
+      const keys = [...new Set(records.flatMap((r) => relationKeys(rawFieldValue(r, f))))];
+      const m = new Map<string, string>();
+      if (target && keys.length) {
+        const found = await this.o.prisma.$queryRaw<{ external_id: string; row_id: string }[]>`
+          SELECT e.external_id, e.row_id::text
+            FROM external_entities e
+            JOIN integration_sources s ON s.id = e.source_id
+            JOIN pages p ON p.id = e.row_id
+           WHERE s.connection_id = ${connectionId}::uuid AND s.remote_id = ${f.relationSource}
+             AND e.external_id = ANY(${keys}::text[]) AND e.suppressed = false
+             AND p.deleted_at IS NULL AND p.database_id = ${target}::uuid`;
+        for (const r of found) m.set(r.external_id, r.row_id);
+      }
+      maps.set(p.id, m);
+    }
+    return (propertyId, externalIds) => {
+      const m = maps.get(propertyId);
+      if (!m) return [];
+      return [
+        ...new Set(externalIds.map((x) => m.get(x)).filter((x): x is string => x !== undefined)),
+      ];
+    };
   }
 
   /** Neue Optionen in Auswahl-Properties (Name aus der Quelle, Farbe stabil aus dem Namen). */
@@ -574,6 +691,8 @@ export class SyncEngine {
     mapping: Mapping,
     props: MapProperty[],
     mapVersion: string,
+    resolve: RelationResolver,
+    extra: ExtraRows,
   ): Promise<{
     result: 'created' | 'updated' | 'unchanged' | 'skipped';
     rowId: string | null;
@@ -594,7 +713,7 @@ export class SyncEngine {
     if (entity.suppressed) return { result: 'skipped', rowId: null, conflicts: 0, errors: [] };
 
     const version = `${record.version}:${mapVersion}`;
-    const { values, errors: mapErrors } = mapRecord(record, mapping, props);
+    const { values, errors: mapErrors } = mapRecord(record, mapping, props, resolve);
     const byId = new Map(props.map((p) => [p.id, p]));
     const errors = [...mapErrors];
     // Werte validieren; ungültige Felder auslassen
@@ -643,7 +762,7 @@ export class SyncEngine {
     }
 
     if (!row) {
-      const rowId = await this.createRow(tx, db, ownerId, values, props, mapping, record);
+      const rowId = await this.createRow(tx, db, ownerId, values, props, mapping, record, extra);
       await tx.$executeRaw`
         UPDATE external_entities SET row_id = ${rowId}::uuid, version = ${version}, field_state = ${JSON.stringify(state)}::jsonb,
                remote_ref = ${record.remoteRef}, weak_id = ${record.weakId}, remote_deleted_at = NULL, updated_at = now()
@@ -698,7 +817,7 @@ export class SyncEngine {
       if (row.archived_at)
         await tx.page.update({ where: { id: row.id }, data: { archivedAt: null } });
     }
-    if (writes.size) await this.writeValues(tx, db, row.id, ownerId, writes, byId);
+    if (writes.size) await this.writeValues(tx, db, row.id, ownerId, writes, byId, extra);
     await tx.$executeRaw`
       UPDATE external_entities SET version = ${version}, field_state = ${JSON.stringify(state)}::jsonb,
              remote_ref = ${record.remoteRef}, remote_deleted_at = NULL, updated_at = now()
@@ -732,8 +851,22 @@ export class SyncEngine {
     byId: Map<string, MapProperty>,
   ): Promise<Map<string, PropertyValue>> {
     const out = new Map<string, PropertyValue>();
-    const pids = targets.filter((t) => t !== 'title');
+    const all = targets.filter((t) => t !== 'title');
     if (targets.includes('title')) out.set('title', title);
+    const rel = all.filter((t) => byId.get(t)?.type === 'relation');
+    const pids = all.filter((t) => !rel.includes(t));
+    if (rel.length) {
+      const links = await tx.$queryRaw<{ property_id: string; to_row_id: string }[]>`
+        SELECT l.property_id::text, l.to_row_id::text
+          FROM relation_links l JOIN pages tp ON tp.id = l.to_row_id AND tp.deleted_at IS NULL
+         WHERE l.from_row_id = ${rowId}::uuid AND l.property_id = ANY(${rel}::uuid[])
+         ORDER BY l.position`;
+      for (const pid of rel)
+        out.set(
+          pid,
+          links.filter((l) => l.property_id === pid).map((l) => l.to_row_id),
+        );
+    }
     if (!pids.length) return out;
     const rows = await tx.$queryRaw<ValueRow[]>`
       SELECT property_id::text, v_text, v_number, v_bool, v_date_start, v_date_end, v_date_has_time, v_tz,
@@ -746,7 +879,7 @@ export class SyncEngine {
     return out;
   }
 
-  /** Werte schreiben (wie RowsService.writeValues, ohne Relationen). */
+  /** Werte schreiben (wie RowsService.writeValues; Relationen samt Gegen-Relation). */
   async writeValues(
     tx: Tx,
     db: TargetDb,
@@ -754,6 +887,7 @@ export class SyncEngine {
     actorId: string,
     values: Map<string, PropertyValue>,
     byId: Map<string, MapProperty>,
+    extra: ExtraRows = new Map(),
   ) {
     let title: string | undefined;
     for (const [target, v] of values) {
@@ -762,6 +896,16 @@ export class SyncEngine {
         continue;
       }
       const prop = byId.get(target)!;
+      if (prop.type === 'relation') {
+        const changed = await this.writeRelation(tx, db.id, rowId, prop, (v as string[]) ?? []);
+        const other = (prop.config as { targetDatabaseId: string }).targetDatabaseId;
+        if (changed.length) {
+          const set = extra.get(other) ?? new Set<string>();
+          for (const id of changed) set.add(id);
+          extra.set(other, set);
+        }
+        continue;
+      }
       const cols = toStorage(prop.type, v);
       if (!cols) {
         await tx.propertyValue.deleteMany({ where: { rowId, propertyId: target } });
@@ -787,6 +931,63 @@ export class SyncEngine {
     });
   }
 
+  /** Verknüpfungen einer Relation ersetzen, Gegen-Relation nachziehen. Liefert geänderte Ziele. */
+  private async writeRelation(
+    tx: Tx,
+    databaseId: string,
+    rowId: string,
+    prop: MapProperty,
+    ids: string[],
+  ): Promise<string[]> {
+    const cfg = prop.config as { targetDatabaseId: string; reversePropertyId?: string | null };
+    const old = (
+      await tx.$queryRaw<{ id: string }[]>`
+        SELECT to_row_id::text AS id FROM relation_links WHERE property_id = ${prop.id}::uuid AND from_row_id = ${rowId}::uuid
+         ORDER BY position`
+    ).map((r) => r.id);
+    if (old.length === ids.length && old.every((x, i) => x === ids[i])) return [];
+    await tx.$executeRaw`DELETE FROM relation_links WHERE property_id = ${prop.id}::uuid AND from_row_id = ${rowId}::uuid`;
+    if (ids.length) {
+      const positions = keysBetween(null, null, ids.length);
+      await tx.$executeRaw`
+        INSERT INTO relation_links (database_id, property_id, from_row_id, to_row_id, position)
+        SELECT ${databaseId}::uuid, ${prop.id}::uuid, ${rowId}::uuid, t.id, t.pos
+          FROM unnest(${ids}::uuid[], ${positions}::text[]) AS t(id, pos)`;
+    }
+    const removed = old.filter((id) => !ids.includes(id));
+    const added = ids.filter((id) => !old.includes(id));
+    if (cfg.reversePropertyId) {
+      if (removed.length)
+        await tx.$executeRaw`
+          DELETE FROM relation_links WHERE property_id = ${cfg.reversePropertyId}::uuid
+             AND from_row_id = ANY(${removed}::uuid[]) AND to_row_id = ${rowId}::uuid`;
+      for (const target of added) {
+        const [last] = await tx.$queryRaw<{ position: string }[]>`
+          SELECT position FROM relation_links WHERE property_id = ${cfg.reversePropertyId}::uuid AND from_row_id = ${target}::uuid
+           ORDER BY position DESC LIMIT 1`;
+        await tx.$executeRaw`
+          INSERT INTO relation_links (database_id, property_id, from_row_id, to_row_id, position)
+          VALUES (${cfg.targetDatabaseId}::uuid, ${cfg.reversePropertyId}::uuid, ${target}::uuid, ${rowId}::uuid,
+                  ${keyBetween(last?.position ?? null, null)})
+          ON CONFLICT DO NOTHING`;
+      }
+    }
+    return [...removed, ...added];
+  }
+
+  /** Mit eigenen (nicht synchronisierten) Zeilen verknüpft, z. B. Hausaufgabe zu einer Stunde? */
+  private async hasOwnLinks(tx: Tx, rowId: string): Promise<boolean> {
+    const [r] = await tx.$queryRaw<{ linked: boolean }[]>`
+      SELECT EXISTS (
+        SELECT 1 FROM relation_links l
+          JOIN pages o ON o.id = CASE WHEN l.from_row_id = ${rowId}::uuid THEN l.to_row_id ELSE l.from_row_id END
+         WHERE (l.from_row_id = ${rowId}::uuid OR l.to_row_id = ${rowId}::uuid)
+           AND o.deleted_at IS NULL
+           AND NOT EXISTS (SELECT 1 FROM external_entities e WHERE e.row_id = o.id)
+      ) AS linked`;
+    return Boolean(r?.linked);
+  }
+
   private async createRow(
     tx: Tx,
     db: TargetDb,
@@ -795,6 +996,7 @@ export class SyncEngine {
     props: MapProperty[],
     mapping: Mapping,
     record: ExternalRecord,
+    extra: ExtraRows,
   ): Promise<string> {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`pages:${db.id}`}, 0))`;
     const [last] = await tx.$queryRaw<{ position: string }[]>`
@@ -817,7 +1019,7 @@ export class SyncEngine {
     const rest = new Map([...values].filter(([k]) => k !== 'title'));
     const status = this.syncStatusValue(mapping, byId, SYNC_STATUS_ACTIVE);
     if (status && !rest.has(status[0])) rest.set(status[0], status[1]);
-    await this.writeValues(tx, db, page.id, ownerId, rest, byId);
+    await this.writeValues(tx, db, page.id, ownerId, rest, byId, extra);
     // Fortlaufende IDs
     for (const p of props.filter((x) => x.type === 'unique_id')) {
       const [locked] = await tx.$queryRaw<{ config: unknown }[]>`
@@ -867,6 +1069,8 @@ export class SyncEngine {
     const byId = new Map(props.map((p) => [p.id, p]));
     const status = this.syncStatusValue(mapping, byId, SYNC_STATUS_REMOVED);
     if (status) await this.writeValues(tx, db, row.id, ownerId, new Map([status]), byId);
+    // Eigene Daten hängen daran (Hausaufgabe, Notiz-Zeile): nur markieren, nicht wegräumen
+    if (policy !== 'mark' && (await this.hasOwnLinks(tx, row.id))) return row.id;
     if (policy === 'archive')
       await tx.page.update({ where: { id: row.id }, data: { archivedAt: new Date() } });
     if (policy === 'trash') {

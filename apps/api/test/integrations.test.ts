@@ -8,6 +8,7 @@ import {
   SafeHttpClient,
   SecretBox,
   secretsContext,
+  orderSources,
   SyncEngine,
   type ConnectorDefinition,
   type ExternalRecord,
@@ -682,5 +683,220 @@ describe('Sync-Engine', () => {
     expect(() => old.decrypt(stored, secretsContext(connId))).toThrow();
     // Falscher Kontext (andere Verbindung) schlägt fehl
     expect(() => rotated.decrypt(stored, secretsContext(crypto.randomUUID()))).toThrow();
+  });
+});
+
+/** Connector mit mehreren Quellen: Datensätze je Remote-ID. */
+function multiConnector(
+  data: Record<string, ExternalRecord[]>,
+  pulled: string[],
+): ConnectorDefinition {
+  return {
+    type: 'multi',
+    displayName: 'Mehrere',
+    authKind: 'none',
+    configFields: [],
+    secretFields: [],
+    capabilities: { kinds: ['event'], incremental: false, write: false },
+    validateConfig: (c) => c,
+    testConnection: async () => ({ accountLabel: 'multi', sources: [], capabilities: {} }),
+    discoverSources: async () => [],
+    pull: async (_ctx, { remoteId }) => {
+      pulled.push(remoteId);
+      return {
+        records: data[remoteId] ?? [],
+        deletedRefs: [],
+        refreshedRefs: [],
+        complete: true,
+        cursor: null,
+      };
+    },
+  };
+}
+
+describe('Relationen zwischen Quellen', () => {
+  it('Reihenfolge: verknüpfte Quellen zuerst, sonst wie angelegt, Zyklen brechen nicht', () => {
+    const src = (remoteId: string, ...refs: string[]) => ({
+      remoteId,
+      mapping: {
+        fields: refs.map((r, i) => ({
+          source: 'subject',
+          target: `00000000-0000-4000-8000-00000000000${i}`,
+          relationSource: r,
+        })),
+      },
+    });
+    const order = (list: ReturnType<typeof src>[]) => orderSources(list).map((s) => s.remoteId);
+    expect(order([src('stunden', 'faecher'), src('ferien'), src('faecher')])).toEqual([
+      'faecher',
+      'stunden',
+      'ferien',
+    ]);
+    expect(order([src('a', 'b'), src('b', 'a')])).toEqual(['b', 'a']);
+    expect(order([src('a', 'a'), src('x', 'gibt-es-nicht')])).toEqual(['a', 'x']);
+  });
+
+  it('verknüpft Zeilen über externe IDs, pflegt Gegen-Relation und schützt eigene Daten', async () => {
+    const createDb = async (title: string) =>
+      (await owner.post(`/api/workspaces/${ws}/databases`, { scope: 'TEAM', title })).body as {
+        id: string;
+      };
+    const prop = async (dbId: string, body: object) => {
+      const r = await owner.post(`/api/databases/${dbId}/properties`, body);
+      expect(r.status, JSON.stringify(r.body)).toBe(201);
+      return r.body as { id: string };
+    };
+    const faecher = await createDb('Fächer');
+    const stunden = await createDb('Stunden');
+    const fach = await prop(stunden.id, {
+      name: 'Fach',
+      type: 'relation',
+      config: { targetDatabaseId: faecher.id, twoWay: true, reverseName: 'Stunden' },
+    });
+    const reverse = (await database(faecher.id)).properties.find((p) => p.name === 'Stunden')!;
+    const status = await prop(stunden.id, {
+      name: 'Sync-Status',
+      type: 'select',
+      config: {
+        options: [
+          { id: crypto.randomUUID(), name: 'Aktiv', color: 'green' },
+          { id: crypto.randomUUID(), name: 'Entfernt', color: 'red' },
+        ],
+      },
+    });
+    const hausaufgaben = await createDb('Hausaufgaben');
+    const stunde = await prop(hausaufgaben.id, {
+      name: 'Stunde',
+      type: 'relation',
+      config: { targetDatabaseId: stunden.id },
+    });
+
+    const conn = await prisma.integrationConnection.create({
+      data: { workspaceId: ws, ownerId, type: 'multi', name: 'Schule', config: {} },
+    });
+    // Stunden zuerst angelegt: die Engine muss trotzdem die Fächer zuerst abgleichen
+    const lessonSource = await prisma.integrationSource.create({
+      data: {
+        connectionId: conn.id,
+        remoteId: 'stunden',
+        name: 'Stunden',
+        kinds: ['event'],
+        enabled: true,
+        targetDatabaseId: stunden.id,
+        deletionPolicy: 'trash',
+        mapping: {
+          fields: [
+            { source: 'title', target: 'title', ownership: 'remote' },
+            { source: 'subject', target: fach.id, ownership: 'remote', relationSource: 'faecher' },
+          ],
+          descriptionToContent: false,
+          syncStatusPropertyId: status.id,
+        },
+      },
+    });
+    await prisma.integrationSource.create({
+      data: {
+        connectionId: conn.id,
+        remoteId: 'faecher',
+        name: 'Fächer',
+        kinds: ['event'],
+        enabled: true,
+        targetDatabaseId: faecher.id,
+        mapping: {
+          fields: [{ source: 'title', target: 'title', ownership: 'remote' }],
+          descriptionToContent: false,
+        },
+      },
+    });
+
+    const data: Record<string, ExternalRecord[]> = {
+      faecher: [rec('M', { title: 'Mathe' }), rec('D', { title: 'Deutsch' })],
+      stunden: [
+        rec('l1', { title: 'Mathe 1. Std', subject: 'M' }),
+        rec('l2', { title: 'Mathe 2. Std', subject: 'M' }),
+        rec('l3', { title: 'Deutsch 3. Std', subject: ['D', 'unbekannt'] }),
+      ],
+    };
+    const pulled: string[] = [];
+    const engine = new SyncEngine({
+      prisma,
+      box: app.get(SyncRunnerService).box,
+      http: () => new SafeHttpClient(),
+      timeZone: 'Europe/Berlin',
+      connectors: { multi: multiConnector(data, pulled) },
+    });
+    expect(await engine.run(conn.id, 'manual')).toMatchObject({
+      status: 'succeeded',
+      stats: { created: 5, errors: 0 },
+    });
+    expect(pulled).toEqual(['faecher', 'stunden']);
+
+    const subjects = await rows(faecher.id);
+    const mathe = subjects.find((r) => r.title === 'Mathe')!;
+    const deutsch = subjects.find((r) => r.title === 'Deutsch')!;
+    let lessons = await rows(stunden.id);
+    const byTitle = (t: string) => lessons.find((r) => r.title === t)!;
+    expect(byTitle('Mathe 1. Std').values[fach.id]).toEqual([mathe.id]);
+    // Unbekannte IDs fallen weg
+    expect(byTitle('Deutsch 3. Std').values[fach.id]).toEqual([deutsch.id]);
+    const matheRow = (await owner.get(`/api/databases/${faecher.id}/rows/${mathe.id}`)).body;
+    expect([...matheRow.values[reverse.id]].sort()).toEqual(
+      [byTitle('Mathe 1. Std').id, byTitle('Mathe 2. Std').id].sort(),
+    );
+
+    // Gleicher Stand: nichts geändert; Fachwechsel hängt um, Gegenseite folgt
+    expect(await engine.run(conn.id, 'manual')).toMatchObject({
+      stats: { unchanged: 5, updated: 0 },
+    });
+    data.stunden![1] = rec('l2', { title: 'Mathe 2. Std', subject: 'D' });
+    expect(await engine.run(conn.id, 'manual')).toMatchObject({ stats: { updated: 1 } });
+    lessons = await rows(stunden.id);
+    expect(byTitle('Mathe 2. Std').values[fach.id]).toEqual([deutsch.id]);
+    const deutschRow = (await owner.get(`/api/databases/${faecher.id}/rows/${deutsch.id}`)).body;
+    expect(deutschRow.values[reverse.id]).toContain(byTitle('Mathe 2. Std').id);
+
+    // Eigene Hausaufgabe hängt an Stunde 1; Stunden 1 und 2 verschwinden aus dem Plan
+    const l1 = byTitle('Mathe 1. Std').id;
+    const l2 = byTitle('Mathe 2. Std').id;
+    const hw = await owner.post(`/api/databases/${hausaufgaben.id}/rows`, {
+      title: 'S. 42 Nr. 3',
+      values: { [stunde.id]: [l1] },
+    });
+    expect(hw.status).toBe(201);
+    data.stunden = [data.stunden![2]!];
+    expect(await engine.run(conn.id, 'manual')).toMatchObject({ stats: { deleted: 2 } });
+    const kept = await prisma.page.findUniqueOrThrow({ where: { id: l1 } });
+    expect(kept.deletedAt).toBeNull();
+    const keptStatus = await prisma.propertyValue.findUnique({
+      where: { rowId_propertyId: { rowId: l1, propertyId: status.id } },
+    });
+    const removedOption = (
+      (await database(stunden.id)).properties.find((p) => p.id === status.id)!.config.options ?? []
+    ).find((o) => o.name === 'Entfernt')!;
+    expect(keptStatus?.vOptionIds).toEqual([removedOption.id]);
+    // Ohne eigene Daten greift die Richtlinie (Papierkorb)
+    expect((await prisma.page.findUniqueOrThrow({ where: { id: l2 } })).deletedAt).not.toBeNull();
+    // Die Hausaufgabe bleibt verknüpft
+    const hwRow = (await owner.get(`/api/databases/${hausaufgaben.id}/rows/${hw.body.id}`)).body;
+    expect(hwRow.values[stunde.id]).toEqual([l1]);
+
+    // Mapping-Prüfung über die API
+    const base = `/api/workspaces/${ws}/integrations/${conn.id}/sources/${lessonSource.id}`;
+    const patch = (fields: object[]) =>
+      owner.patch(base, { mapping: { fields, descriptionToContent: false } });
+    expect((await patch([{ source: 'subject', target: fach.id }])).status).toBe(422);
+    expect(
+      (await patch([{ source: 'subject', target: fach.id, relationSource: 'gibt-es-nicht' }]))
+        .status,
+    ).toBe(422);
+    expect(
+      (await patch([{ source: 'subject', target: fach.id, relationSource: 'stunden' }])).status,
+    ).toBe(422);
+    expect(
+      (await patch([{ source: 'title', target: status.id, relationSource: 'faecher' }])).status,
+    ).toBe(422);
+    expect(
+      (await patch([{ source: 'subject', target: fach.id, relationSource: 'faecher' }])).status,
+    ).toBe(200);
   });
 });

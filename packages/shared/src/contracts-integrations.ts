@@ -83,6 +83,11 @@ export const mappingFieldSchema = z
     /** Wahrheitswert in Auswahl/Status: Optionsnamen für wahr und falsch */
     trueOption: z.string().max(100).optional(),
     falseOption: z.string().max(100).optional(),
+    /**
+     * Relation als Ziel: Remote-ID einer anderen Quelle derselben Verbindung. Der Feldwert enthält
+     * externe IDs von Datensätzen dieser Quelle; verknüpft werden deren Zeilen.
+     */
+    relationSource: z.string().min(1).max(500).optional(),
   })
   .strict();
 export type MappingField = z.output<typeof mappingFieldSchema>;

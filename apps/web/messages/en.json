@@ -1556,6 +1556,7 @@
     "sourceField": "Source field",
     "ownership": "On changes",
     "titleProperty": "Title",
+    "relationSource": "links entries from",
     "notMapped": "don't map",
     "template": "Template …",
     "ownerships": {

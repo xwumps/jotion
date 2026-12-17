@@ -1556,6 +1556,7 @@
     "sourceField": "Feld der Quelle",
     "ownership": "Bei Änderungen",
     "titleProperty": "Titel",
+    "relationSource": "verknüpft mit Einträgen aus",
     "notMapped": "nicht zuordnen",
     "template": "Vorlage …",
     "ownerships": {

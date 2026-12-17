@@ -56,6 +56,7 @@ const MAPPABLE = [
   'url',
   'email',
   'phone',
+  'relation',
 ];
 const OWNERSHIPS: FieldOwnership[] = ['local_preserve', 'remote', 'once'];
 
@@ -920,6 +921,7 @@ function SourceRow({ ws, conn, source }: { ws: string; conn: ConnectionDto; sour
           ws={ws}
           base={base}
           source={source}
+          siblings={conn.sources.filter((s) => s.id !== source.id)}
           open={mapping}
           onOpenChange={setMapping}
         />
@@ -991,12 +993,15 @@ function MappingDialog({
   ws,
   base,
   source,
+  siblings,
   open,
   onOpenChange,
 }: {
   ws: string;
   base: string;
   source: SourceDto;
+  /** Andere Quellen derselben Verbindung (Ziel einer Relation) */
+  siblings: SourceDto[];
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
@@ -1012,7 +1017,11 @@ function MappingDialog({
     ]),
   ];
   const props = (db.data?.properties ?? []).filter(
-    (p) => MAPPABLE.includes(p.type) && p.id !== mapping.syncStatusPropertyId,
+    (p) =>
+      MAPPABLE.includes(p.type) &&
+      p.id !== mapping.syncStatusPropertyId &&
+      // Relationen nur, wenn es eine andere Quelle gibt, deren Zeilen verknüpft werden können
+      (p.type !== 'relation' || siblings.length > 0),
   );
   const targets = [{ id: 'title', name: t('titleProperty'), type: 'title' }, ...props];
   const fieldOf = (target: string) => mapping.fields.find((f) => f.target === target);
@@ -1083,6 +1092,9 @@ function MappingDialog({
                                   ...(e.target.value === TEMPLATE_SOURCE && !f?.template
                                     ? { template: '{{title}}' }
                                     : {}),
+                                  ...(p.type === 'relation' && !f?.relationSource
+                                    ? { relationSource: siblings[0]?.remoteId }
+                                    : {}),
                                 }
                               : null,
                           )
@@ -1104,6 +1116,23 @@ function MappingDialog({
                           onChange={(e) => setField(p.id, { template: e.target.value })}
                           placeholder="{{categories}}: {{title}}"
                         />
+                      )}
+                      {f && p.type === 'relation' && (
+                        <label className="mt-1 flex items-center gap-1.5 text-[12px] text-fg-subtle">
+                          {t('relationSource')}
+                          <Select
+                            className={cn(selectCls, 'min-w-0 flex-1')}
+                            value={f.relationSource ?? ''}
+                            onChange={(e) => setField(p.id, { relationSource: e.target.value })}
+                            data-testid="mapping-relation-source"
+                          >
+                            {siblings.map((x) => (
+                              <option key={x.id} value={x.remoteId}>
+                                {x.name}
+                              </option>
+                            ))}
+                          </Select>
+                        </label>
                       )}
                     </td>
                     <td className="py-1">

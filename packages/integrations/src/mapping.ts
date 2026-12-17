@@ -46,7 +46,28 @@ export const MAPPABLE_TYPES: PropertyType[] = [
   'url',
   'email',
   'phone',
+  // Über die externen IDs einer anderen Quelle derselben Verbindung (relationSource)
+  'relation',
 ];
+
+/**
+ * Löst externe IDs einer Quelle in Zeilen-IDs auf (je Relation-Property). Unbekannte IDs fallen weg,
+ * etwa wenn die verknüpfte Quelle den Datensatz noch nicht geliefert hat.
+ */
+export type RelationResolver = (propertyId: string, externalIds: string[]) => string[];
+
+/** Externe IDs aus einem Feldwert (eine ID oder eine Liste). */
+export function relationKeys(v: FieldValue | undefined): string[] {
+  if (v === null || v === undefined) return [];
+  const list = Array.isArray(v) ? v : [v];
+  const out: string[] = [];
+  for (const x of list) {
+    if (typeof x !== 'string' && typeof x !== 'number') continue;
+    const k = String(x).trim();
+    if (k && !out.includes(k)) out.push(k);
+  }
+  return out;
+}
 
 interface Option {
   id: string;
@@ -156,21 +177,26 @@ function convert(
   }
 }
 
+/** Rohwert eines Mapping-Felds (Feld des Datensatzes oder gerenderte Vorlage). */
+export function rawFieldValue(record: ExternalRecord, f: MappingField): FieldValue {
+  return f.source === TEMPLATE_SOURCE
+    ? renderTemplate(f.template ?? '', record.fields)
+    : (record.fields[f.source] ?? null);
+}
+
 /** Werte eines Datensatzes nach Mapping. Felder ohne passendes Property werden übersprungen. */
 export function mapRecord(
   record: ExternalRecord,
   mapping: Mapping,
   props: MapProperty[],
+  resolve?: RelationResolver,
 ): MapResult {
   const byId = new Map(props.map((p) => [p.id, p]));
   const values: MappedValues = new Map();
   const missingOptions = new Map<string, string[]>();
   const errors: string[] = [];
   for (const f of mapping.fields) {
-    const raw: FieldValue =
-      f.source === TEMPLATE_SOURCE
-        ? renderTemplate(f.template ?? '', record.fields)
-        : (record.fields[f.source] ?? null);
+    const raw = rawFieldValue(record, f);
     if (f.target === 'title') {
       values.set('title', (fieldText(raw) ?? '').replace(/\s+/g, ' ').trim().slice(0, 2000));
       continue;
@@ -182,6 +208,19 @@ export function mapRecord(
     }
     if (!MAPPABLE_TYPES.includes(prop.type)) {
       errors.push(`Property "${prop.name}" (${prop.type}) kann nicht befüllt werden`);
+      continue;
+    }
+    if (prop.type === 'relation') {
+      if (!f.relationSource) {
+        errors.push(`Relation "${prop.name}": verknüpfte Quelle fehlt`);
+        continue;
+      }
+      // Ohne Auflöser (Optionen sammeln) bleibt die Relation unberührt
+      if (resolve) {
+        const ids = resolve(prop.id, relationKeys(raw));
+        const one = (prop.config as { limit?: string } | null)?.limit === 'one';
+        values.set(prop.id, one ? ids.slice(0, 1) : ids);
+      }
       continue;
     }
     const miss: string[] = [];
@@ -249,6 +288,7 @@ export function canonical(type: PropertyType | 'title', v: unknown): string {
     case 'checkbox':
       return v === true ? 'true' : 'null';
     case 'multi_select':
+    case 'relation':
       return Array.isArray(v) && v.length ? JSON.stringify([...v].map(String).sort()) : 'null';
     case 'date': {
       const d = v as { start?: string; end?: string | null; hasTime?: boolean };
