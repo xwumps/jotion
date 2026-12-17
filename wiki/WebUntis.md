@@ -9,9 +9,30 @@ Jede Person verbindet ihr eigenes WebUntis-Konto. Das Passwort liegt verschlüss
 1. WebUntis im Browser öffnen, die eigene Schule suchen und auf der Anmeldeseite die **Adresse aus der Adresszeile kopieren**. Sie sieht etwa so aus: `https://beispiel.webuntis.com/WebUntis/?school=beispiel-gymnasium#/basic/login`. Wichtig ist der Teil `school=…`.
 2. In Jotion: Einstellungen → **Integrationen** → "Hinzufügen" → **WebUntis**.
 3. Adresse, Benutzername und Passwort eintragen und "Verbindung testen". Gezeigt werden die Quellen **Fächer**, **Stundenplan**, **Ferien** und, wenn deine Schule sie freigibt, **Klausuren**.
-4. Je Quelle eine Ziel-Datenbank anlegen lassen. Für Stunden legt Jotion passende Spalten an: Zeit, Stunde, Fach, Status, Lehrkraft, Raum, "Statt Lehrkraft", "Statt Raum", Vertretungstext und Info.
+4. Speichern. Auf der Karte der Verbindung erscheint **Bereich Schule anlegen**: privat oder im Team wählen und "Anlegen" klicken. Jotion legt die Seite **Schule** mit allen Datenbanken an, verbindet die Quellen und gleicht sofort ab (siehe unten).
+
+Wer lieber eigene Datenbanken nutzt, lässt den Bereich weg und legt je Quelle eine Ziel-Datenbank an. Für Stunden legt Jotion dann passende Spalten an: Zeit, Stunde, Fach, Status, Lehrkraft, Raum, "Statt Lehrkraft", "Statt Raum", Vertretungstext und Info.
 
 Was nicht geht: Konten, die sich über die Schule (Single Sign-on, z. B. über ein Schulportal) oder mit Zwei-Faktor-Anmeldung anmelden. Dafür bietet WebUntis keinen Zugang mit Passwort über die offizielle Schnittstelle. Eltern-Konten ohne eigenen Stundenplan werden ebenfalls nicht unterstützt; es braucht ein Schüler- oder Klassenkonto.
+
+## Der Bereich Schule
+
+Die Seite **Schule** enthält sechs Datenbanken, die über Relationen zusammenhängen:
+
+| Datenbank           | Woher                                    | Inhalt                                                                                                                                   |
+| ------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Fächer              | WebUntis                                 | Fach, Kürzel, Lehrkraft; dazu Notenschnitt, offene Hausaufgaben und Klausurtermine (aus den anderen Datenbanken berechnet)               |
+| Stunden             | WebUntis                                 | Zeit, Stunde, Fach (verknüpft), Status, Lehrkraft, Raum, "Statt Lehrkraft", "Statt Raum", Vertretungstext, Info, Hausaufgaben der Stunde |
+| Ferien              | WebUntis                                 | Name und Zeitraum                                                                                                                        |
+| Hausaufgaben        | selbst eintragen                         | Aufgabe, Fach, aufgegeben in welcher Stunde, fällig in welcher Stunde, Fälligkeitsdatum, Erledigt                                        |
+| Klausuren und Tests | WebUntis (wenn freigegeben) und von Hand | Datum, Fach, Art, Themen, Noten                                                                                                          |
+| Noten               | selbst eintragen                         | Note, Fach, Klausur, Art (Klausur, Test, Mündlich, Referat, Hausaufgabe, Sonstiges), Gewichtung, Datum, Kommentar                        |
+
+Fertige Ansichten: bei den Stunden "Heute und morgen", "Wochenplan" (Kalender), "Entfall und Vertretung" (alle Abweichungen ab heute) und "Alle Stunden"; bei Hausaufgaben "Offen", "Nach Status" und "Kalender"; bei Klausuren "Anstehend" und "Kalender"; bei Ferien "Kommende Ferien".
+
+Was aus WebUntis kommt, gleicht Jotion ab. Eigene Spalten, Notizen auf der Seite einer Stunde, Hausaufgaben und Noten bleiben unberührt. Die Themen einer Klausur füllt WebUntis nur, solange sie leer sind. Spalten umbenennen, Ansichten ändern und eigene Spalten ergänzen geht wie bei jeder Datenbank.
+
+Der Knopf erscheint nur, solange noch keine Quelle der Verbindung ein Ziel hat. Klausuren, die die Schule nicht freigibt, trägst du selbst in "Klausuren und Tests" ein.
 
 ## Was übernommen wird
 
@@ -24,7 +45,7 @@ Was nicht geht: Konten, die sich über die Schule (Single Sign-on, z. B. über e
 
 Den Zeitraum kannst du je Quelle in den Einstellungen der Quelle ändern.
 
-**Stunden mit ihrem Fach verknüpfen:** In der Stunden-Datenbank ein Property vom Typ Relation auf die Fächer-Datenbank anlegen und im Mapping der Quelle "Stundenplan" das Feld **Fach (Kürzel, für Relationen)** darauf legen, verknüpft mit Einträgen aus "Fächer". Jotion gleicht dann immer zuerst die Fächer ab und verbindet jede Stunde mit ihrem Fach (auch die Gegenseite, z. B. "Stunden" im Fach).
+**Stunden mit ihrem Fach verknüpfen (ohne den Bereich Schule):** In der Stunden-Datenbank ein Property vom Typ Relation auf die Fächer-Datenbank anlegen und im Mapping der Quelle "Stundenplan" das Feld **Fach (Kürzel, für Relationen)** darauf legen, verknüpft mit Einträgen aus "Fächer". Jotion gleicht dann immer zuerst die Fächer ab und verbindet jede Stunde mit ihrem Fach (auch die Gegenseite, z. B. "Stunden" im Fach).
 
 ## Wie aktuell
 

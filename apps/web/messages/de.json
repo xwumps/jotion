@@ -1705,7 +1705,17 @@
       "test": "Verbunden, aber der Zugriff schlug fehl.",
       "config": "Der Anbieter ist auf diesem Server nicht eingerichtet."
     },
-    "newBotToken": "Neues Bot-Token"
+    "newBotToken": "Neues Bot-Token",
+    "school": {
+      "title": "Bereich Schule anlegen",
+      "hint": "Legt eine Seite „Schule“ mit Fächern, Stunden, Ferien, Hausaufgaben, Klausuren und Noten an. Fächer, Stunden, Ferien und Klausuren kommen aus WebUntis, Hausaufgaben und Noten trägst du selbst ein.",
+      "scope": "Bereich",
+      "private": "Privat",
+      "team": "Team",
+      "create": "Anlegen",
+      "creating": "Wird angelegt …",
+      "done": "Bereich Schule angelegt"
+    }
   },
   "templates": {
     "gallery": "Vorlagen",

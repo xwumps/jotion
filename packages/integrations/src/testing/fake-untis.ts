@@ -55,11 +55,12 @@ export class FakeUntis {
     return { webuntis: this.url };
   }
 
-  async start() {
+  /** Startet auf 127.0.0.1; ohne Port auf einem freien (E2E-Tests nutzen einen festen) */
+  async start(port = 0) {
     this.server = http.createServer((req, res) => {
       void this.handle(req, res);
     });
-    await new Promise<void>((r) => this.server!.listen(0, '127.0.0.1', r));
+    await new Promise<void>((r) => this.server!.listen(port, '127.0.0.1', r));
     this.url = `http://127.0.0.1:${(this.server.address() as AddressInfo).port}`;
   }
 
