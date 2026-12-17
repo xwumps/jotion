@@ -132,7 +132,12 @@ test('Teamseite anlegen, benennen, Icon und Cover setzen', async () => {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - 60, { steps: 5 });
   await page.mouse.up();
   await expect(cover).not.toHaveAttribute('data-position', '50');
+  // Speichern läuft im Hintergrund: erst nach der Antwort neu laden, sonst bricht der Reload ab
+  const savedPosition = page.waitForResponse(
+    (r) => r.request().method() === 'PATCH' && /\/api\/pages\/[0-9a-f-]+$/.test(r.url()),
+  );
   await page.getByTestId('cover-save-position').click();
+  expect((await savedPosition).ok()).toBe(true);
   await expect(page.getByTestId('cover-reposition')).toBeAttached();
   const saved = await cover.getAttribute('data-position');
   expect(Number(saved)).toBeGreaterThan(50);
