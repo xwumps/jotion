@@ -37,6 +37,14 @@ Optionen, vor `bash` als Umgebungsvariablen gesetzt:
 
 Beispiel: `curl -fsSL …/install.sh | JOTION_DIR=/opt/jotion bash`. Eine bestimmte Version: `… | bash -s -- 1.2.0`.
 
+**Auf einem Server, NAS oder in Proxmox immer `JOTION_PUBLIC_URL` mitgeben.** Ohne sie trägt das Skript `http://localhost:8080` ein. Jotion nimmt Anmeldungen, Änderungen und die Live-Bearbeitung nur von genau dieser Adresse an, von einem anderen Gerät aus schlagen sie dann fehl. Beispiel mit der IP des Servers:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/xwumps/jotion/main/scripts/install.sh | JOTION_PUBLIC_URL=http://192.168.1.20:8080 bash
+```
+
+Schon ohne installiert? Dann die Adresse nachträglich setzen (siehe [Zugriff im LAN oder per VPN](#zugriff-im-lan-oder-per-vpn)). Die IP des Servers sollte fest sein (im Router reservieren), sonst passt die Adresse nach einem Neustart nicht mehr.
+
 Braucht Docker auf dem Rechner `sudo`, das Skript mit `sudo bash` statt `bash` starten.
 
 > **Wichtig:** Den Wert von `JOTION_MASTER_KEY` aus `jotion/.env` zusätzlich an einem sicheren Ort aufbewahren (Passwortmanager, Ausdruck). Ohne ihn lassen sich Sicherungen nicht einspielen und gespeicherte Zugangsdaten von Integrationen nicht mehr lesen.
@@ -84,6 +92,10 @@ Daten liegen in Docker-Volumes: `pg_data` (Datenbank), `files_data` (hochgeladen
 ## Zugriff im LAN oder per VPN
 
 Standardmäßig lauscht Jotion auf Port 8080 ohne TLS. Andere Geräte im Netz erreichen es unter `http://<IP-des-Servers>:8080`. Dann in der `.env` `JOTION_PUBLIC_URL` auf genau diese Adresse setzen und neu starten (`docker compose up -d`), sonst werden Einladungslinks und Anmeldungen mit falscher Adresse erzeugt.
+
+```bash
+cd jotion && sed -i 's|^JOTION_PUBLIC_URL=.*|JOTION_PUBLIC_URL=http://192.168.1.20:8080|' .env && docker compose up -d
+```
 
 ## Eigene Domain mit HTTPS
 

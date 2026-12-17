@@ -107,6 +107,14 @@ curl -fsSL https://raw.githubusercontent.com/xwumps/jotion/main/scripts/install.
 
 Das Skript legt den Ordner `jotion/` an, erzeugt Passwörter und Schlüssel, lädt die fertigen Images und startet Jotion unter http://localhost:8080. Beim ersten Aufruf richtest du dein Konto ein. Weitere Personen kommen über Einladungslinks dazu.
 
+Läuft Jotion auf einem anderen Rechner als dem, an dem du sitzt (Server, NAS, Proxmox), gib die Adresse mit, unter der du Jotion im Browser öffnest. Sonst klappen Anmelden und Speichern nicht:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/xwumps/jotion/main/scripts/install.sh | JOTION_PUBLIC_URL=http://192.168.1.20:8080 bash
+```
+
+Anleitung für Proxmox (LXC-Container oder VM): [Wiki: Proxmox](https://github.com/xwumps/jotion/wiki/Proxmox)
+
 Aktualisieren:
 
 ```bash
