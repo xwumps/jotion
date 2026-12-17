@@ -1000,7 +1000,10 @@
       "numberDisplay": "Show as",
       "numberColor": "Color",
       "divideBy": "Divide by",
-      "showNumber": "Show number"
+      "showNumber": "Show number",
+      "optionsFrom": "Options from database",
+      "optionsFromNone": "None (own options)",
+      "optionsFromHint": "New and renamed entries of the database become options. Deleted ones stay as options."
     },
     "row": {
       "properties": "Properties",

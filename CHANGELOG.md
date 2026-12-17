@@ -34,6 +34,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   (Entfall und Ferien werden übersprungen). Auf der Seite eines Fachs stehen der gewichtete
   Notenschnitt, der Schnitt je Halbjahr und ein Notenrechner ("welche Note brauche ich?"), für
   Noten von 1 bis 6 oder Punkte von 0 bis 15.
+- Optionen aus einer Datenbank: Auswahl- und Mehrfachauswahl-Spalten können ihre Optionen aus den
+  Einträgen einer anderen Datenbank übernehmen, etwa die Fächer als Auswahl in einem Lernplan. Neue
+  und umbenannte Einträge (auch aus Integrationen) kommen automatisch an.
 
 ### Verbessert
 

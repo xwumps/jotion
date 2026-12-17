@@ -5,6 +5,7 @@ import { ComputedSchemaService } from './computed-schema';
 import { DatabaseAccessService } from './database-access';
 import { DatabasesController } from './databases.controller';
 import { DatabasesService } from './databases.service';
+import { OptionSourcesListener } from './option-sources.listener';
 import { RowsService } from './rows.service';
 import { PageCopier } from '../templates/page-copier';
 
@@ -18,6 +19,7 @@ import { PageCopier } from '../templates/page-copier';
     ComputedSchemaService,
     ChartsService,
     PageCopier,
+    OptionSourcesListener,
   ],
   exports: [
     DatabaseAccessService,

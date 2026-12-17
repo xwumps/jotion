@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
+import { syncOptionSources } from '@jotion/compute';
 import { Prisma, type DbView, type Page } from '@jotion/db';
 import {
   calculationsFor,
@@ -308,6 +309,7 @@ export class DatabasesService {
         })
       : null;
     const parsed = parsePropertyConfig(input.type, prepared ? prepared.config : config);
+    const optionsFrom = await this.checkOptionsFrom(user, a.page.workspaceId, parsed);
     if (input.viewId) await this.requireView(databaseId, input.viewId);
 
     const created = await this.prisma.client.$transaction(async (tx) => {
@@ -364,6 +366,13 @@ export class DatabasesService {
       return tx.dbProperty.findUniqueOrThrow({ where: { id: prop.id } });
     });
     if (isComputed) await this.compute.databaseChanged(dataId, user.id);
+    if (optionsFrom) {
+      await syncOptionSources(this.prisma.client, { propertyId: created.id }, user.id);
+      Object.assign(
+        created,
+        await this.prisma.client.dbProperty.findUniqueOrThrow({ where: { id: created.id } }),
+      );
+    }
     return propertyDto({
       id: created.id,
       name: created.name,
@@ -403,6 +412,7 @@ export class DatabasesService {
         });
     } else {
       let config: unknown = undefined;
+      let optionsFrom: string | null = null;
       let prepared: Awaited<ReturnType<ComputedSchemaService['prepare']>> | null = null;
       if (input.config && COMPUTED_TYPES.includes(type)) {
         prepared = await this.computed.prepare(user, a.data, type, input.config, {
@@ -416,6 +426,12 @@ export class DatabasesService {
             ? { ...input.config, nextValue: (prop.config as { nextValue?: number }).nextValue ?? 1 }
             : input.config;
         config = parsePropertyConfig(type, merged);
+        optionsFrom = await this.checkOptionsFrom(
+          user,
+          a.page.workspaceId,
+          config,
+          (prop.config as { optionsFrom?: string | null } | null)?.optionsFrom,
+        );
       }
       const oldRelation =
         type === 'relation' ? (prop.config as { reversePropertyId?: string | null }) : null;
@@ -478,6 +494,8 @@ export class DatabasesService {
         await this.access.event(tx, a.data.page, 'database.changed', user.id);
       });
       if (involvesComputed || input.name) await this.compute.databaseChanged(dataId, user.id);
+      if (optionsFrom)
+        await syncOptionSources(this.prisma.client, { propertyId: prop.id }, user.id);
     }
     const p = await this.prisma.client.dbProperty.findUniqueOrThrow({ where: { id: prop.id } });
     return propertyDto({
@@ -488,6 +506,27 @@ export class DatabasesService {
       config: safeConfig(p.type as PropertyType, p.config),
       pageVisibility: p.pageVisibility,
     });
+  }
+
+  /**
+   * Optionen aus einer Datenbank: Die Quelle muss für den Nutzer lesbar sein und im selben
+   * Workspace liegen (ihre Zeilentitel werden zu Optionen). Unveränderte Quelle wird nicht neu
+   * geprüft, damit andere Bearbeiter die Optionen weiter pflegen können.
+   */
+  private async checkOptionsFrom(
+    user: AuthUser,
+    workspaceId: string,
+    config: unknown,
+    previous?: string | null,
+  ): Promise<string | null> {
+    const from = (config as { optionsFrom?: string | null } | null)?.optionsFrom ?? null;
+    if (!from || from === previous) return from;
+    const src = await this.access.requireData(user.id, from).catch(() => null);
+    if (!src || src.page.workspaceId !== workspaceId)
+      throw new AppError('validation_failed', 'Datenbank für die Optionen nicht gefunden', {
+        optionsFrom: from,
+      });
+    return from;
   }
 
   async deleteProperty(user: AuthUser, databaseId: string, propertyId: string): Promise<void> {

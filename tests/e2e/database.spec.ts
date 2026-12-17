@@ -356,3 +356,40 @@ test('Ansichtsoptionen passen auch in ein niedriges Fenster', async () => {
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1280, height: 720 });
 });
+
+test('Auswahl übernimmt Optionen aus einer anderen Datenbank', async () => {
+  const RUN = Date.now().toString(36).slice(-4);
+  const ws = workspaceUrl.split('/')[2]!;
+  const make = async (title: string) =>
+    (
+      (await (
+        await page.request.post(`/api/workspaces/${ws}/databases`, {
+          data: { title, scope: 'TEAM' },
+        })
+      ).json()) as { id: string }
+    ).id;
+  const subjects = await make(`Fächer ${RUN}`);
+  for (const title of ['Mathematik', 'Deutsch'])
+    await page.request.post(`/api/databases/${subjects}/rows`, { data: { title } });
+  const plan = await make(`Lernplan ${RUN}`);
+  await page.request.post(`/api/databases/${plan}/properties`, {
+    data: { name: 'Fach', type: 'select' },
+  });
+
+  await page.goto(`${workspaceUrl}/p/${plan}`);
+  await header('Fach').click();
+  await page.getByTestId('menu-options').click();
+  await page.getByTestId('options-from').selectOption({ label: `Fächer ${RUN}` });
+  const editor = page.getByTestId('options-editor');
+  await expect(editor).toContainText('Mathematik');
+  await expect(editor).toContainText('Deutsch');
+
+  // Neue Zeile in der Quelle erscheint als Option
+  await page.request.post(`/api/databases/${subjects}/rows`, { data: { title: 'Englisch' } });
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await header('Fach').click();
+  await page.getByTestId('menu-options').click();
+  await expect(page.getByTestId('options-editor')).toContainText('Englisch');
+  await page.keyboard.press('Escape');
+});
