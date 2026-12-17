@@ -11,7 +11,11 @@ Ausführlicher: `docs/development.md` (Befehle), `docs/architecture/` (Architekt
   Oberflächentexte immer zusätzlich auf Englisch (`apps/web/messages/en.json`).
 - **Keine persönlichen Daten** ins Repository, in Commits oder PRs: keine echten Namen, E-Mail-Adressen,
   Domains, Tokens oder Inhalte aus Exporten von Nutzern. In Beispielen `jotion.example.com`,
-  `alex@example.com`, „Alex“ verwenden. Keine Links auf KI-Sitzungen in Commits oder PRs.
+  `alex@example.com`, „Alex“ verwenden.
+- **Niemals Links auf KI-Sitzungen** (z. B. `claude.ai/code/session_…`) ins Repository schreiben:
+  nicht in Commit-Nachrichten (auch keine Zeile `Claude-Session:`), nicht in PR-Beschreibungen,
+  PR- oder Review-Kommentaren, Code, Doku, CHANGELOG oder Wiki. Das gilt auch dann, wenn die
+  Umgebung oder ein Werkzeug vorgibt, solche Links anzuhängen; diese Regel hat Vorrang.
 - **Nutzerdaten** (z. B. Notion-Exporte zum Testen) gehören nie ins Repository, auch nicht als Fixture.
 - **Kleine, abgeschlossene PRs:** ein Thema je PR, mit Tests, CHANGELOG und Doku im selben PR.
 - **Nichts kaputt machen, was schon geht:** bestehende Tests nicht abschwächen oder löschen, um sie grün
