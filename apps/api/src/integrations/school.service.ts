@@ -11,6 +11,7 @@ import { AppError, notFound } from '../common/errors';
 import { RateLimitService } from '../common/rate-limit.service';
 import type { AuthUser } from '../common/request-context';
 import { parse } from '../common/validation';
+import { PrismaService } from '../infra/prisma.service';
 import { PermissionService } from '../permissions/permission.service';
 import { TemplatesService } from '../templates/templates.service';
 import { IntegrationsService } from './integrations.service';
@@ -73,6 +74,7 @@ const SOURCE_PLANS: Record<string, SourcePlan> = {
 @Injectable()
 export class SchoolService {
   constructor(
+    private readonly prisma: PrismaService,
     private readonly perms: PermissionService,
     private readonly integrations: IntegrationsService,
     private readonly templates: TemplatesService,
@@ -108,6 +110,23 @@ export class SchoolService {
     const dbId = (ref: SchoolDatabase) => made.databases.get(ref)!;
     const propId = (db: SchoolDatabase, ref: string) => made.properties.get(db)!.get(ref)!;
 
+    const databases = Object.fromEntries(SCHOOL_DATABASES.map((d) => [d, dbId(d)])) as Record<
+      SchoolDatabase,
+      string
+    >;
+    const area = await this.prisma.client.schoolArea.create({
+      data: {
+        workspaceId,
+        pageId: made.id,
+        connectionId: conn.id,
+        databases,
+        properties: Object.fromEntries(
+          [...made.properties].map(([db, props]) => [db, Object.fromEntries(props)]),
+        ),
+        gradeScale: input.gradeScale,
+      },
+    });
+
     const connected: string[] = [];
     for (const source of conn.sources) {
       const plan = SOURCE_PLANS[source.remoteId];
@@ -135,13 +154,6 @@ export class SchoolService {
     }
     // Erster Abgleich; schlägt er fehl, steht der Fehler wie gewohnt in den Integrationen
     await this.integrations.sync(user, workspaceId, conn.id).catch(() => undefined);
-    return {
-      pageId: made.id,
-      databases: Object.fromEntries(SCHOOL_DATABASES.map((d) => [d, dbId(d)])) as Record<
-        SchoolDatabase,
-        string
-      >,
-      connectedSources: connected,
-    };
+    return { areaId: area.id, pageId: made.id, databases, connectedSources: connected };
   }
 }

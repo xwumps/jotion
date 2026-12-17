@@ -82,6 +82,15 @@ test('WebUntis: Bereich Schule anlegen', async () => {
       ro: [{ id: 5, name: 'R101' }],
       code: 'cancelled',
     },
+    {
+      id: 2,
+      date: day(2),
+      startTime: 800,
+      endTime: 845,
+      su: [{ id: 1, name: 'M' }],
+      te: [{ id: 10, name: 'MUE', longname: 'Müller' }],
+      ro: [{ id: 5, name: 'R101' }],
+    },
   ];
   await untis.start(UNTIS_PORT);
   try {
@@ -109,6 +118,33 @@ test('WebUntis: Bereich Schule anlegen', async () => {
     await page.goto(`/w/${ws}/settings/integrations`);
     await expect(page.getByTestId('integration-card').first()).toBeVisible();
     await expect(page.getByTestId('school-setup')).toHaveCount(0);
+
+    // Hausaufgabe aus der Stunde: fällig zur nächsten Mathestunde (übermorgen)
+    const conns = (await (await page.request.get(`/api/workspaces/${ws}/integrations`)).json()) as {
+      sources: { remoteId: string; targetDatabaseId: string | null }[];
+    }[];
+    const target = (id: string) =>
+      conns.flatMap((c) => c.sources).find((s) => s.remoteId === id && s.targetDatabaseId)!
+        .targetDatabaseId!;
+    const lessonRows = (await (
+      await page.request.post(`/api/databases/${target('lessons')}/query`, { data: {} })
+    ).json()) as { rows: { id: string }[] };
+    const subjectRows = (await (
+      await page.request.post(`/api/databases/${target('subjects')}/query`, { data: {} })
+    ).json()) as { rows: { id: string; title: string }[] };
+    await page.goto(`/w/${ws}/p/${lessonRows.rows[0]!.id}`);
+    await page.getByTestId('school-add-homework').click();
+    await expect(page.getByText('Hausaufgabe angelegt')).toBeVisible();
+    await page.waitForURL((u) => !u.pathname.endsWith(lessonRows.rows[0]!.id));
+    await expect(page.getByTestId('page-title')).toHaveValue('Hausaufgabe');
+    await expect(page.getByText(`Mathematik ${RUN}`).first()).toBeVisible();
+
+    // Fach: Notenschnitt und Notenrechner
+    const fach = subjectRows.rows.find((r) => r.title === `Mathematik ${RUN}`)!;
+    await page.goto(`/w/${ws}/p/${fach.id}`);
+    await expect(page.getByTestId('school-grade-average')).toHaveText('noch keine Noten');
+    await page.getByTestId('school-calc-target').fill('2');
+    await expect(page.getByTestId('school-calc-result')).toContainText('2.00');
   } finally {
     await untis.stop();
   }

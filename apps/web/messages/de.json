@@ -1714,7 +1714,10 @@
       "team": "Team",
       "create": "Anlegen",
       "creating": "Wird angelegt …",
-      "done": "Bereich Schule angelegt"
+      "done": "Bereich Schule angelegt",
+      "gradeScale": "Notensystem",
+      "scaleGrades": "Noten 1 bis 6",
+      "scalePoints": "Punkte 0 bis 15"
     }
   },
   "templates": {
@@ -2178,5 +2181,23 @@
     "leaveConfirm": "Gastzugang in diesem Browser beenden? Mit dem Link kannst du die Seite später wieder öffnen.",
     "haveAccount": "Du hast ein Konto? Anmelden",
     "expand": "Unterseiten ein- oder ausklappen"
+  },
+  "school": {
+    "addHomework": "Hausaufgabe",
+    "addExam": "Klausur oder Test",
+    "homeworkTitle": "Hausaufgabe",
+    "examTitle": "Klausur",
+    "homeworkCreated": "Hausaufgabe angelegt, fällig zur nächsten Stunde",
+    "examCreated": "Klausur angelegt",
+    "average": "Notenschnitt",
+    "noGrades": "noch keine Noten",
+    "gradeCount": "{n, plural, one {# Note} other {# Noten}}",
+    "term": "{year}, {term}. Halbjahr",
+    "calculator": "Notenrechner",
+    "targetAverage": "Wunschschnitt",
+    "nextWeight": "Gewichtung der nächsten Note",
+    "calcNeeded": "Du brauchst mindestens eine {grade}.",
+    "calcAnyGrade": "Den Schnitt hältst du mit jeder Note.",
+    "calcImpossible": "Mit einer Note ist das nicht mehr zu schaffen."
   }
 }

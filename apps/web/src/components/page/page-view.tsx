@@ -19,6 +19,7 @@ import { PageTopbar } from './page-topbar';
 import { TitleEditor } from './title-editor';
 import { DatabaseView } from '../database/database-view';
 import { RowEmptyHint, RowProperties } from '../database/row-properties';
+import { SchoolRowPanel } from '../school/school-row-panel';
 import { Backlinks } from './backlinks';
 import { useDocumentTitle } from '@/lib/use-document-title';
 
@@ -215,6 +216,9 @@ function PageBody({ page }: { page: PageDto }) {
                 editable={editable}
                 onComment={canComment && comments ? () => comments.setOpen(true) : undefined}
               />
+            )}
+            {page.kind === 'DATABASE_ROW' && (
+              <SchoolRowPanel ws={ws} rowId={page.id} editable={editable} />
             )}
             <div className="mt-2">
               {page.kind === 'DATABASE' ? (

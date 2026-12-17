@@ -355,3 +355,170 @@ describe('WebUntis: Bereich Schule', () => {
     expect(hidden.status).toBe(404);
   });
 });
+
+describe('WebUntis: Hausaufgaben, Klausuren und Noten im Bereich Schule', () => {
+  it('Hausaufgabe ist zur nächsten Stunde des Fachs fällig, ohne Entfall und Ferien', async () => {
+    const mathe = (id: number, offset: number, extra: object = {}) => ({
+      id,
+      date: day(offset),
+      startTime: 800,
+      endTime: 845,
+      su: [{ id: 1, name: 'M' }],
+      te: [{ id: 10, name: 'MUE', longname: 'Müller' }],
+      ro: [{ id: 5, name: 'R101' }],
+      ...extra,
+    });
+    untis.periods = [
+      mathe(1, 1),
+      // Doppelstunde am selben Tag zählt nicht
+      { ...mathe(2, 1), startTime: 845, endTime: 930 },
+      mathe(3, 3, { code: 'cancelled' }),
+      mathe(4, 8),
+      mathe(5, 10),
+    ];
+    untis.holidays = [
+      { id: 1, name: 'BT', longName: 'Brückentag', startDate: day(7), endDate: day(9) },
+    ];
+    const created = await owner.post(base(), {
+      type: 'webuntis',
+      name: 'Schule',
+      config: { loginUrl: LOGIN_URL, username: 'alex' },
+      secrets: { password: 'geheim' },
+    });
+    const setup = (await owner.post(`${base()}/${created.body.id}/school`, { gradeScale: '1-6' }))
+      .body as { areaId: string; databases: Record<string, string> };
+    const lessonDb = await database(setup.databases.lessons!);
+    const zeit = lessonDb.properties.find((p) => p.name === 'Zeit')!.id;
+    const lessons = (await rows(setup.databases.lessons!)).sort((a, b) =>
+      String((a.values[zeit] as { start: string }).start).localeCompare(
+        String((b.values[zeit] as { start: string }).start),
+      ),
+    );
+    expect(lessons).toHaveLength(5);
+    const [first, , , , last] = lessons;
+
+    const ctx = await owner.get(`/api/pages/${first!.id}/school`);
+    expect(ctx.status).toBe(200);
+    expect(ctx.body.area).toMatchObject({
+      areaId: setup.areaId,
+      role: 'lessons',
+      gradeScale: '1-6',
+    });
+    // Seiten außerhalb des Bereichs haben keinen Kontext
+    const none = await owner.get(`/api/pages/${setup.databases.lessons}/school`);
+    expect(none.status).toBe(200);
+    expect(none.body).toEqual({ area: null });
+
+    const hw = await owner.post(`/api/school-areas/${setup.areaId}/homework`, {
+      lessonId: first!.id,
+      title: 'Aufgaben S. 12',
+    });
+    expect(hw.status, JSON.stringify(hw.body)).toBe(201);
+    const homeworkDb = await database(setup.databases.homework!);
+    const hp = (name: string) => homeworkDb.properties.find((p) => p.name === name)!.id;
+    const subjects = await rows(setup.databases.subjects!);
+    expect(hw.body.values[hp('Fach')]).toEqual([subjects[0]!.id]);
+    expect(hw.body.values[hp('Aufgegeben in')]).toEqual([first!.id]);
+    expect(hw.body.values[hp('Fällig in')]).toEqual([last!.id]);
+    const lastDay = new Date((last!.values[zeit] as { start: string }).start)
+      .toISOString()
+      .slice(0, 10);
+    expect(hw.body.values[hp('Fällig')]).toMatchObject({ start: lastDay, hasTime: false });
+
+    const exam = await owner.post(`/api/school-areas/${setup.areaId}/exams`, {
+      lessonId: last!.id,
+      title: 'Klassenarbeit',
+    });
+    expect(exam.status, JSON.stringify(exam.body)).toBe(201);
+    const examDb = await database(setup.databases.exams!);
+    const ep = (name: string) => examDb.properties.find((p) => p.name === name)!.id;
+    expect(exam.body.values[ep('Fach')]).toEqual([subjects[0]!.id]);
+    expect(exam.body.values[ep('Datum')]).toMatchObject({
+      start: (last!.values[zeit] as { start: string }).start,
+    });
+
+    // Validierung
+    expect(
+      (await owner.post(`/api/school-areas/${setup.areaId}/homework`, { lessonId: first!.id }))
+        .status,
+    ).toBe(422);
+    // Eine Zeile aus einer anderen Datenbank ist keine Stunde
+    expect(
+      (
+        await owner.post(`/api/school-areas/${setup.areaId}/homework`, {
+          lessonId: subjects[0]!.id,
+          title: 'x',
+        })
+      ).status,
+    ).toBe(404);
+  });
+
+  it('Notenschnitt gewichtet je Fach und Halbjahr, Bereich für Fremde unsichtbar', async () => {
+    const created = await owner.post(base(), {
+      type: 'webuntis',
+      name: 'Schule',
+      config: { loginUrl: LOGIN_URL, username: 'alex' },
+      secrets: { password: 'geheim' },
+    });
+    const setup = (await owner.post(`${base()}/${created.body.id}/school`, {})).body as {
+      areaId: string;
+      databases: Record<string, string>;
+    };
+    const subjects = await rows(setup.databases.subjects!);
+    const mathe = subjects.find((s) => s.title === 'Mathematik')!;
+    const gradeDb = await database(setup.databases.grades!);
+    const gp = (name: string) => gradeDb.properties.find((p) => p.name === name)!.id;
+    const add = async (grade: number, date: string, weight?: number) => {
+      const r = await owner.post(`/api/databases/${setup.databases.grades}/rows`, {
+        title: `Note ${grade}`,
+        values: {
+          [gp('Note')]: grade,
+          [gp('Fach')]: [mathe.id],
+          [gp('Datum')]: { start: date },
+          ...(weight !== undefined ? { [gp('Gewichtung')]: weight } : {}),
+        },
+      });
+      expect(r.status, JSON.stringify(r.body)).toBe(201);
+      return r.body as { values: Record<string, unknown> };
+    };
+    const g1 = await add(2, '2026-10-05', 2);
+    await add(3, '2026-11-20');
+    await add(1, '2027-03-01');
+    expect(g1.values[gp('Halbjahr')]).toBe('1. Halbjahr');
+
+    const r = await owner.get(`/api/school-areas/${setup.areaId}/grades`);
+    expect(r.status).toBe(200);
+    const m = (r.body.subjects as { title: string }[]).find((s) => s.title === 'Mathematik');
+    // (2*2 + 3 + 1) / 4 = 2
+    expect(m).toMatchObject({
+      average: 2,
+      weightSum: 4,
+      count: 3,
+      terms: [
+        { schoolYear: '2026/27', term: 1, average: 2.33, count: 2 },
+        { schoolYear: '2026/27', term: 2, average: 1, count: 1 },
+      ],
+    });
+    expect(r.body.average).toBe(2);
+    // Gewichteter Schnitt auch als Spalte im Fach
+    const subjectDb = await database(setup.databases.subjects!);
+    const withGrades = (await rows(setup.databases.subjects!)).find((s) => s.id === mathe.id)!;
+    expect(withGrades.values[subjectDb.properties.find((p) => p.name === 'Notenschnitt')!.id]).toBe(
+      2,
+    );
+
+    // Mitglied ohne Zugriff auf den privaten Bereich
+    const member = await addMember(app, owner, ws, 'member2@test.local');
+    expect((await member.client.get(`/api/school-areas/${setup.areaId}/grades`)).status).toBe(404);
+    const lesson = (await rows(setup.databases.lessons!))[0]!;
+    expect((await member.client.get(`/api/pages/${lesson.id}/school`)).status).toBe(404);
+    expect(
+      (
+        await member.client.post(`/api/school-areas/${setup.areaId}/homework`, {
+          lessonId: lesson.id,
+          title: 'x',
+        })
+      ).status,
+    ).toBe(404);
+  });
+});

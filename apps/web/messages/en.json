@@ -1714,7 +1714,10 @@
       "team": "Team",
       "create": "Create",
       "creating": "Creating …",
-      "done": "School area created"
+      "done": "School area created",
+      "gradeScale": "Grading system",
+      "scaleGrades": "Grades 1 to 6",
+      "scalePoints": "Points 0 to 15"
     }
   },
   "templates": {
@@ -2178,5 +2181,23 @@
     "leaveConfirm": "End guest access in this browser? You can open the page again later with the link.",
     "haveAccount": "Have an account? Sign in",
     "expand": "Expand or collapse subpages"
+  },
+  "school": {
+    "addHomework": "Homework",
+    "addExam": "Exam or test",
+    "homeworkTitle": "Homework",
+    "examTitle": "Exam",
+    "homeworkCreated": "Homework created, due next lesson",
+    "examCreated": "Exam created",
+    "average": "Grade average",
+    "noGrades": "no grades yet",
+    "gradeCount": "{n, plural, one {# grade} other {# grades}}",
+    "term": "{year}, term {term}",
+    "calculator": "Grade calculator",
+    "targetAverage": "Target average",
+    "nextWeight": "Weight of the next grade",
+    "calcNeeded": "You need at least {grade}.",
+    "calcAnyGrade": "Any grade keeps your average.",
+    "calcImpossible": "One grade can no longer get you there."
   }
 }

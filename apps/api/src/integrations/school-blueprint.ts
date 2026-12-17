@@ -59,10 +59,26 @@ export const SCHOOL_BLUEPRINT: Blueprint = {
         { ref: 'short', name: t('Kürzel', 'Short name'), type: 'text' },
         { ref: 'teacher', name: t('Lehrkraft', 'Teacher'), type: 'text' },
         {
+          ref: 'weightedSum',
+          name: t('Summe gewichtet', 'Weighted sum'),
+          type: 'rollup',
+          rollup: { relation: 'grades', target: 'weighted', aggregation: 'sum' },
+        },
+        {
+          ref: 'weightSum',
+          name: t('Gewichtung gesamt', 'Total weight'),
+          type: 'rollup',
+          rollup: { relation: 'grades', target: 'counts', aggregation: 'sum' },
+        },
+        {
+          // Gewichteter Schnitt; ohne Noten leer (Division durch 0)
           ref: 'average',
           name: t('Notenschnitt', 'Grade average'),
-          type: 'rollup',
-          rollup: { relation: 'grades', target: 'grade', aggregation: 'average' },
+          type: 'formula',
+          formula: t(
+            'round(prop("Summe gewichtet") / prop("Gewichtung gesamt"), 2)',
+            'round(prop("Weighted sum") / prop("Total weight"), 2)',
+          ),
         },
         {
           ref: 'openHomework',
@@ -259,6 +275,35 @@ export const SCHOOL_BLUEPRINT: Blueprint = {
         { ref: 'weight', name: t('Gewichtung', 'Weight'), type: 'number' },
         { ref: 'date', name: t('Datum', 'Date'), type: 'date' },
         { ref: 'comment', name: t('Kommentar', 'Comment'), type: 'text' },
+        {
+          // Halbjahre: August bis Januar das erste, Februar bis Juli das zweite
+          ref: 'half',
+          name: t('Halbjahr', 'Term'),
+          type: 'formula',
+          formula: t(
+            'if(empty(prop("Datum")), "", if(month(prop("Datum")) >= 2 and month(prop("Datum")) <= 7, "2. Halbjahr", "1. Halbjahr"))',
+            'if(empty(prop("Date")), "", if(month(prop("Date")) >= 2 and month(prop("Date")) <= 7, "2nd term", "1st term"))',
+          ),
+        },
+        {
+          // Für den gewichteten Schnitt im Fach: Gewichtung leer zählt als 1
+          ref: 'counts',
+          name: t('Zählt', 'Counts'),
+          type: 'formula',
+          formula: t(
+            'if(empty(prop("Note")), 0, if(empty(prop("Gewichtung")), 1, prop("Gewichtung")))',
+            'if(empty(prop("Grade")), 0, if(empty(prop("Weight")), 1, prop("Weight")))',
+          ),
+        },
+        {
+          ref: 'weighted',
+          name: t('Gewichtet', 'Weighted'),
+          type: 'formula',
+          formula: t(
+            'if(empty(prop("Note")), 0, prop("Note") * if(empty(prop("Gewichtung")), 1, prop("Gewichtung")))',
+            'if(empty(prop("Grade")), 0, prop("Grade") * if(empty(prop("Weight")), 1, prop("Weight")))',
+          ),
+        },
       ],
       views: [
         {
