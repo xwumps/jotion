@@ -242,6 +242,22 @@ export interface SchoolSetupDto {
   connectedSources: string[];
 }
 
+/** Bereich Schule einer WebUntis-Verbindung (für die Einstellungen der Verbindung) */
+export interface SchoolAreaDto {
+  id: string;
+  pageId: string;
+  /** Hinweise bei Entfall, Vertretung und Raumänderung */
+  notify: boolean;
+  /** Darf der Nutzer die Einstellungen ändern (Bearbeiten-Recht auf der Seite "Schule") */
+  canEdit: boolean;
+}
+
+export const schoolAreaPatchSchema = z
+  .object({
+    notify: z.boolean(),
+  })
+  .strict();
+
 /** Hausaufgabe oder Klausur aus einer Stunde anlegen */
 export const schoolLessonActionSchema = z
   .object({

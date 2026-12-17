@@ -2,11 +2,13 @@ import { Injectable } from '@nestjs/common';
 import type { SchoolArea } from '@jotion/db';
 import {
   queryRowsSchema,
+  schoolAreaPatchSchema,
   schoolLessonActionSchema,
   ROW_PAGE_MAX,
   type DateValue,
   type GradeScale,
   type RowDto,
+  type SchoolAreaDto,
   type SchoolContextDto,
   type SchoolDatabase,
   type SchoolGradeStats,
@@ -20,7 +22,7 @@ import { parse } from '../common/validation';
 import { DatabaseAccessService } from '../databases/database-access';
 import { RowsService } from '../databases/rows.service';
 import { PrismaService } from '../infra/prisma.service';
-import { PermissionService } from '../permissions/permission.service';
+import { atLeast, PermissionService } from '../permissions/permission.service';
 
 type Props = Partial<Record<SchoolDatabase, Record<string, string>>>;
 
@@ -87,6 +89,44 @@ export class SchoolAreaService {
       throw notFound('Bereich');
     });
     return area;
+  }
+
+  /**
+   * Bereich Schule einer Verbindung (für die Einstellungen der Verbindung); null, wenn es keinen
+   * gibt oder der Nutzer die Seite "Schule" nicht sehen darf.
+   */
+  async forConnection(
+    user: AuthUser,
+    workspaceId: string,
+    connectionId: string,
+  ): Promise<{ area: SchoolAreaDto | null }> {
+    await this.perms.requireMember(user.id, workspaceId);
+    const areas = await this.prisma.client.schoolArea.findMany({
+      where: { workspaceId, connectionId },
+      orderBy: { createdAt: 'asc' },
+    });
+    for (const area of areas) {
+      const access = await this.perms.requirePage(user.id, area.pageId).catch(() => null);
+      if (!access) continue;
+      return { area: this.toDto(area, atLeast(access.level, 'edit')) };
+    }
+    return { area: null };
+  }
+
+  /** Einstellungen des Bereichs ändern (Bearbeiten-Recht auf der Seite "Schule") */
+  async update(user: AuthUser, areaId: string, body: unknown): Promise<SchoolAreaDto> {
+    const area = await this.requireArea(user, areaId);
+    const input = parse(schoolAreaPatchSchema, body);
+    await this.perms.requireEditablePage(user.id, area.pageId);
+    const updated = await this.prisma.client.schoolArea.update({
+      where: { id: area.id },
+      data: { notify: input.notify },
+    });
+    return this.toDto(updated, true);
+  }
+
+  private toDto(area: SchoolArea, canEdit: boolean): SchoolAreaDto {
+    return { id: area.id, pageId: area.pageId, notify: area.notify, canEdit };
   }
 
   /**

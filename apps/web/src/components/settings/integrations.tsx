@@ -14,6 +14,7 @@ import {
   type Mapping,
   type MappingField,
   type MappingPreviewDto,
+  type SchoolAreaDto,
   type SchoolSetupDto,
   type SourceDto,
   type SyncRunDto,
@@ -589,9 +590,12 @@ function ConnectionCard({ ws, conn }: { ws: string; conn: ConnectionDto }) {
           </Select>
           {conn.lastRun && <RunSummary run={conn.lastRun} />}
         </div>
-        {conn.type === 'webuntis' && !conn.sources.some((s) => s.targetDatabaseId) && (
-          <SchoolSetup ws={ws} conn={conn} />
-        )}
+        {conn.type === 'webuntis' &&
+          (conn.sources.some((s) => s.targetDatabaseId) ? (
+            <SchoolNotify ws={ws} conn={conn} />
+          ) : (
+            <SchoolSetup ws={ws} conn={conn} />
+          ))}
         <div className="flex flex-col divide-y divide-border rounded-md border border-border">
           {conn.sources.map((s) => (
             <SourceRow key={s.id} ws={ws} conn={conn} source={s} />
@@ -695,6 +699,43 @@ function SchoolSetup({ ws, conn }: { ws: string; conn: ConnectionDto }) {
           {setup.isPending ? t('creating') : t('create')}
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Bereich Schule: Hinweise bei Entfall, Vertretung und Raumänderung an- und ausschalten */
+function SchoolNotify({ ws, conn }: { ws: string; conn: ConnectionDto }) {
+  const t = useTranslations('integrations.school');
+  const qc = useQueryClient();
+  const key = ['schoolArea', ws, conn.id];
+  const { data } = useQuery({
+    queryKey: key,
+    queryFn: () =>
+      apiGet<{ area: SchoolAreaDto | null }>(`/workspaces/${ws}/integrations/${conn.id}/school`),
+  });
+  const patch = useMutation({
+    mutationFn: (notify: boolean) =>
+      apiPatch<SchoolAreaDto>(`/school-areas/${data!.area!.id}`, { notify }),
+    onSuccess: (area) => qc.setQueryData(key, { area }),
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  const area = data?.area;
+  if (!area) return null;
+  return (
+    <div className="flex flex-col gap-1 text-[13px]" data-testid="school-notify">
+      <label className="inline-flex items-center gap-1.5">
+        <input
+          type="checkbox"
+          role="switch"
+          className="jt-switch"
+          checked={area.notify}
+          disabled={!area.canEdit || patch.isPending}
+          onChange={(e) => patch.mutate(e.target.checked)}
+          data-testid="school-notify-toggle"
+        />
+        {t('notify')}
+      </label>
+      <p className="text-[12px] text-fg-muted">{t('notifyHint')}</p>
     </div>
   );
 }

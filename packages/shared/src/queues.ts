@@ -47,7 +47,14 @@ export const SYSTEM_JOBS = {
   heartbeat: 'heartbeat',
   maintenance: 'maintenance',
   reminders: 'reminders',
+  /** Bereich Schule: Hinweise bei Entfall, Vertretung und Raumänderung */
+  schoolNotices: 'school-notices',
 } as const;
+
+/** So oft prüft der Worker den Stundenplan auf neue Änderungen. */
+export const SCHOOL_NOTICE_INTERVAL_MS = 5 * 60 * 1000;
+/** So weit im Voraus wird über Änderungen im Stundenplan informiert. */
+export const SCHOOL_NOTICE_AHEAD_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** 1.3.6: So oft prüft der Worker fällige Erinnerungen. */
 export const REMINDER_INTERVAL_MS = 60 * 1000;

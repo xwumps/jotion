@@ -1720,7 +1720,9 @@
       "done": "Bereich Schule angelegt",
       "gradeScale": "Notensystem",
       "scaleGrades": "Noten 1 bis 6",
-      "scalePoints": "Punkte 0 bis 15"
+      "scalePoints": "Punkte 0 bis 15",
+      "notify": "Bei Entfall, Vertretung und Raumänderung benachrichtigen",
+      "notifyHint": "Neue Änderungen in den nächsten sieben Tagen kommen in den Posteingang und, falls erlaubt, als Push. Benachrichtigt wird, wer den Bereich angelegt hat."
     }
   },
   "templates": {
@@ -1947,7 +1949,8 @@
       "mention_comment": "{actor} hat dich in einem Kommentar auf {page} erwähnt",
       "reply": "{actor} hat auf {page} geantwortet",
       "comment": "{actor} hat {page} kommentiert",
-      "reminder": "Erinnerung: {page}"
+      "reminder": "Erinnerung: {page}",
+      "school": "Stundenplan: {page}"
     },
     "reminderToast": "Erinnerung: {page}",
     "open": "Öffnen"

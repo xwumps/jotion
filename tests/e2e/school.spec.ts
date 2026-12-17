@@ -119,6 +119,16 @@ test('WebUntis: Bereich Schule anlegen', async () => {
     await expect(page.getByTestId('integration-card').first()).toBeVisible();
     await expect(page.getByTestId('school-setup')).toHaveCount(0);
 
+    // Hinweise bei Entfall und Vertretung: an, lassen sich ausschalten
+    const notify = page.getByTestId('school-notify-toggle');
+    await expect(notify).toBeChecked();
+    const saved = page.waitForResponse(
+      (r) => r.request().method() === 'PATCH' && r.url().includes('/api/school-areas/'),
+    );
+    await notify.click();
+    expect((await saved).ok()).toBe(true);
+    await expect(notify).not.toBeChecked();
+
     // Hausaufgabe aus der Stunde: fällig zur nächsten Mathestunde (übermorgen)
     const conns = (await (await page.request.get(`/api/workspaces/${ws}/integrations`)).json()) as {
       sources: { remoteId: string; targetDatabaseId: string | null }[];
