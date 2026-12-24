@@ -12,6 +12,7 @@ import { setMobileNav, useMobileNav } from '@/lib/mobile-nav-store';
 import { openQuickSearch } from '@/lib/quick-search-store';
 import { useFavorites, usePageActions, useRealtime, useRecent, useSidebar } from '@/lib/hooks';
 import { applySection, useSectionOrder, useSectionPref, type SectionId } from '@/lib/section-prefs';
+import { useKbd } from '@/lib/keys';
 import { toggleSidebar, useSidebarCollapsed } from '@/lib/sidebar-store';
 import { useLongPress } from '@/lib/touch';
 import { PageIcon } from '../page/page-icon';
@@ -231,6 +232,7 @@ export function Sidebar({ ws }: { ws: string }) {
   const recent = useRecent(ws);
   const order = useSectionOrder();
   const collapsed = useSidebarCollapsed();
+  const kbd = useKbd();
   useRealtime(ws);
   // Phase 12: auf schmalen Bildschirmen ausklappbar, schließt beim Seitenwechsel
   const mobileOpen = useMobileNav();
@@ -340,7 +342,7 @@ export function Sidebar({ ws }: { ws: string }) {
             <Search className="size-[18px] shrink-0" />
             <span className="truncate">{t('search')}</span>
             <kbd className="ml-auto hidden font-sans text-[11px] text-fg-subtle md:inline">
-              Strg K
+              {kbd('Mod+K')}
             </kbd>
           </button>
           <Tooltip label={t('newPage')} side="top">

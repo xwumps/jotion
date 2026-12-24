@@ -81,7 +81,7 @@ export class DashboardService {
     return this.get(user, workspaceId, scope);
   }
 
-  /** Anstehend (heute bis heute + days) und überfällig (vor heute, nicht erledigt, letztes Jahr). */
+  /** Anstehend (heute bis heute + days) und überfällig (vor heute, letztes Jahr), ohne Erledigtes. */
   async agenda(
     user: AuthUser,
     workspaceId: string,
@@ -143,7 +143,7 @@ export class DashboardService {
         endDay,
       };
     };
-    const items = rows.map(toItem);
+    const items = rows.filter((r) => !done.has(r.row_id)).map(toItem);
     const strip = ({ endDay: _e, ...rest }: AgendaItemDto & { endDay: string }): AgendaItemDto =>
       rest;
     const upcoming = items
@@ -152,7 +152,7 @@ export class DashboardService {
       .slice(0, 100)
       .map(strip);
     const overdue = items
-      .filter((i) => i.endDay < today && !done.has(i.rowId))
+      .filter((i) => i.endDay < today)
       .sort((a, b) => b.day.localeCompare(a.day))
       .slice(0, 100)
       .map(strip);

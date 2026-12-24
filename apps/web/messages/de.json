@@ -301,7 +301,7 @@
     "confirmRemove": "{name} wirklich aus dem Workspace entfernen?",
     "confirmLeave": "Workspace wirklich verlassen? Du brauchst danach eine neue Einladung.",
     "apiTokens": "API-Tokens",
-    "apiTokensHint": "Für Skripte und andere Programme. Ein Token handelt mit deinen Rechten; nur lesende Tokens können nichts ändern. Anleitung: docs/api.md",
+    "apiTokensHint": "Für Skripte und andere Programme. Ein Token handelt mit deinen Rechten; nur lesende Tokens können nichts ändern.",
     "dangerZone": "Gefahrenbereich",
     "deleteWorkspace": "Workspace löschen",
     "deleteWorkspaceHint": "Der Workspace verschwindet sofort für alle Mitglieder. Du kannst ihn 30 Tage lang unter Mein Konto wiederherstellen, danach wird er mit allen Seiten und Dateien endgültig gelöscht.",
@@ -327,7 +327,8 @@
     "deleteAccountTitle": "Konto endgültig löschen?",
     "deleteAccountWarning": "Du wirst abgemeldet und kannst dich nicht mehr anmelden. Deine privaten Seiten kommen in den Papierkorb und werden nach 30 Tagen endgültig gelöscht. Workspaces, deren einziger Owner du bist, gehen an ein anderes Mitglied; ohne weitere Mitglieder werden sie gelöscht.",
     "deleteAccountName": "Gib zur Bestätigung deinen Namen ein ({name})",
-    "deleteAccountSubmit": "Konto löschen"
+    "deleteAccountSubmit": "Konto löschen",
+    "apiTokensGuide": "Anleitung öffnen"
   },
   "theme": {
     "label": "Darstellung",
@@ -550,6 +551,14 @@
       "undo": "Rückgängig",
       "redo": "Wiederholen",
       "hideKeyboard": "Tastatur schließen"
+    },
+    "commandGroups": {
+      "recent": "Zuletzt benutzt",
+      "basic": "Text",
+      "media": "Medien",
+      "layout": "Aufbau",
+      "data": "Daten",
+      "colors": "Farben"
     }
   },
   "search": {

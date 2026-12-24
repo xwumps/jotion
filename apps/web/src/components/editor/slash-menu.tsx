@@ -5,8 +5,14 @@ import { PluginKey } from '@tiptap/pm/state';
 import { ReactRenderer } from '@tiptap/react';
 import Suggestion, { exitSuggestion, type SuggestionProps } from '@tiptap/suggestion';
 import { cn } from '@jotion/ui';
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { filterCommands, type BlockCommand, type CommandContext } from './commands';
+import { forwardRef, Fragment, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import {
+  filterCommands,
+  rememberCommand,
+  type CommandContext,
+  type CommandGroup,
+  type MenuCommand,
+} from './commands';
 import { useHoverSelect } from '@/lib/use-hover-select';
 
 export interface SlashLabels {
@@ -14,16 +20,25 @@ export interface SlashLabels {
   description: (id: string) => string;
   empty: string;
   heading: string;
+  group: (id: CommandGroup) => string;
 }
 
 interface ListProps {
-  items: BlockCommand[];
+  items: MenuCommand[];
   labels: SlashLabels;
-  onSelect: (item: BlockCommand) => void;
+  onSelect: (item: MenuCommand) => void;
 }
 
 interface ListHandle {
   onKeyDown: (e: KeyboardEvent) => boolean;
+}
+
+function Heading({ children }: { children: string }) {
+  return (
+    <div className="px-2 pb-1.5 pt-2 text-[11px] font-medium uppercase tracking-[0.02em] text-fg-subtle">
+      {children}
+    </div>
+  );
 }
 
 const CommandList = forwardRef<ListHandle, ListProps>(function CommandList(
@@ -61,50 +76,55 @@ const CommandList = forwardRef<ListHandle, ListProps>(function CommandList(
       data-testid="slash-menu"
       className="max-h-[340px] w-[324px] overflow-y-auto rounded-[10px] bg-bg-elevated p-1 text-fg shadow-popover"
     >
-      <div className="px-2 pb-1.5 pt-2 text-[11px] font-medium uppercase tracking-[0.02em] text-fg-subtle">
-        {labels.heading}
-      </div>
+      {!items[0]?.group && <Heading>{labels.heading}</Heading>}
       {items.length === 0 && (
         <div className="px-2 py-2 text-[14px] text-fg-subtle">{labels.empty}</div>
       )}
       {items.map((item, i) => (
-        <button
-          key={item.id}
-          type="button"
-          role="option"
-          aria-selected={i === index}
-          data-index={i}
-          onMouseMove={hover(i)}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            onSelect(item);
-          }}
-          className={cn(
-            'flex w-full items-center gap-2.5 rounded-md px-2 py-1 text-left',
-            i === index && 'bg-hover',
+        <Fragment key={`${item.group ?? ''}:${item.id}`}>
+          {item.group && item.group !== items[i - 1]?.group && (
+            <Heading>{labels.group(item.group)}</Heading>
           )}
-        >
-          <span className="flex size-[46px] shrink-0 items-center justify-center rounded-[4px] bg-bg shadow-[0_0_0_1px_rgba(15,15,15,0.1)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]">
-            {item.swatch ? (
-              item.swatch.background ? (
-                <span className="size-6 rounded border border-border" data-bg={item.swatch.color} />
-              ) : (
-                <span className="text-[20px] font-medium" data-color={item.swatch.color}>
-                  A
-                </span>
-              )
-            ) : (
-              <item.icon className="size-6 text-fg-muted" strokeWidth={1.5} />
+          <button
+            type="button"
+            role="option"
+            aria-selected={i === index}
+            data-index={i}
+            onMouseMove={hover(i)}
+            onMouseDown={(e) => {
+              e.preventDefault();
+              onSelect(item);
+            }}
+            className={cn(
+              'flex w-full items-center gap-2.5 rounded-md px-2 py-1 text-left',
+              i === index && 'bg-hover',
             )}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[14px] leading-5">{labels.label(item.id)}</span>
-            <span className="block truncate text-[12px] leading-4 text-fg-muted">
-              {labels.description(item.id)}
+          >
+            <span className="flex size-[46px] shrink-0 items-center justify-center rounded-[4px] bg-bg shadow-[0_0_0_1px_rgba(15,15,15,0.1)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]">
+              {item.swatch ? (
+                item.swatch.background ? (
+                  <span
+                    className="size-6 rounded border border-border"
+                    data-bg={item.swatch.color}
+                  />
+                ) : (
+                  <span className="text-[20px] font-medium" data-color={item.swatch.color}>
+                    A
+                  </span>
+                )
+              ) : (
+                <item.icon className="size-6 text-fg-muted" strokeWidth={1.5} />
+              )}
             </span>
-          </span>
-          {item.shortcut && <span className="text-[12px] text-fg-subtle">{item.shortcut}</span>}
-        </button>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[14px] leading-5">{labels.label(item.id)}</span>
+              <span className="block truncate text-[12px] leading-4 text-fg-muted">
+                {labels.description(item.id)}
+              </span>
+            </span>
+            {item.shortcut && <span className="text-[12px] text-fg-subtle">{item.shortcut}</span>}
+          </button>
+        </Fragment>
       ))}
     </div>
   );
@@ -118,7 +138,7 @@ export function createSlashCommand(getLabels: () => SlashLabels, getContext: () 
     name: 'slashCommand',
     addProseMirrorPlugins() {
       return [
-        Suggestion<BlockCommand, BlockCommand>({
+        Suggestion<MenuCommand, MenuCommand>({
           editor: this.editor,
           pluginKey: slashPluginKey,
           char: '/',
@@ -127,13 +147,19 @@ export function createSlashCommand(getLabels: () => SlashLabels, getContext: () 
           // Nicht in Codeblöcken
           allow: ({ state, range }) =>
             state.doc.resolve(range.from).parent.type.name !== 'codeBlock',
-          items: ({ query }) => filterCommands(query, getLabels().label).slice(0, 20),
-          command: ({ editor, range, props }) =>
-            void props.run(editor as Editor, range as Range, getContext()),
+          // Ohne Eingabe alles zeigen (nach Gruppen), sonst fände man Datenbanken nur per Suche
+          items: ({ query }) =>
+            query.trim()
+              ? filterCommands(query, getLabels().label).slice(0, 20)
+              : filterCommands('', getLabels().label),
+          command: ({ editor, range, props }) => {
+            rememberCommand(props.id);
+            void props.run(editor as Editor, range as Range, getContext());
+          },
           render: () => {
             let renderer: ReactRenderer<ListHandle, ListProps> | null = null;
             let host: HTMLDivElement | null = null;
-            const place = (props: SuggestionProps<BlockCommand, BlockCommand>) => {
+            const place = (props: SuggestionProps<MenuCommand, MenuCommand>) => {
               const rect = props.clientRect?.();
               if (!rect || !host) return;
               const below = window.innerHeight - rect.bottom > 360;
@@ -151,7 +177,7 @@ export function createSlashCommand(getLabels: () => SlashLabels, getContext: () 
                   props: {
                     items: props.items,
                     labels: getLabels(),
-                    onSelect: (item: BlockCommand) => props.command(item),
+                    onSelect: (item: MenuCommand) => props.command(item),
                   },
                 });
                 host.appendChild(renderer.element);
@@ -175,7 +201,7 @@ export function createSlashCommand(getLabels: () => SlashLabels, getContext: () 
                 renderer?.updateProps({
                   items: props.items,
                   labels: getLabels(),
-                  onSelect: (item: BlockCommand) => props.command(item),
+                  onSelect: (item: MenuCommand) => props.command(item),
                 });
                 place(props);
               },

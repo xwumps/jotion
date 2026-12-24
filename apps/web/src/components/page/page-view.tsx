@@ -22,6 +22,7 @@ import { RowEmptyHint, RowProperties } from '../database/row-properties';
 import { SchoolOverview } from '../school/school-overview';
 import { SchoolRowPanel } from '../school/school-row-panel';
 import { Backlinks } from './backlinks';
+import { MobileMenuButton } from '../app/mobile-bar';
 import { useDocumentTitle } from '@/lib/use-document-title';
 
 export function PageView({ pageId }: { pageId: string }) {
@@ -33,16 +34,24 @@ export function PageView({ pageId }: { pageId: string }) {
   if (query.isError) {
     return (
       <div
-        className="flex h-full flex-col items-center justify-center gap-2 text-center"
+        className="relative flex h-full flex-col items-center justify-center gap-2 text-center"
         data-testid="page-not-found"
       >
+        <MobileMenuButton className="absolute left-2 top-1.5" />
         <FileText className="size-10 text-fg-subtle" />
         <h1 className="text-[18px] font-semibold">{t('notFound')}</h1>
         <p className="max-w-sm text-[14px] text-fg-muted">{t('notFoundHint')}</p>
       </div>
     );
   }
-  if (!query.data) return <div className="h-full" aria-busy="true" />;
+  if (!query.data)
+    return (
+      <div className="h-full" aria-busy="true">
+        <div className="flex h-12 items-center px-2 md:hidden">
+          <MobileMenuButton />
+        </div>
+      </div>
+    );
   return (
     <SaveStatusProvider>
       <CommentsProvider key={query.data.id} pageId={query.data.id}>
