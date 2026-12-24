@@ -17,7 +17,11 @@ export interface Command {
  */
 export function matchCommands(all: Command[], query: string): Command[] {
   const only = query.startsWith('>');
-  const parts = (only ? query.slice(1) : query).trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const parts = (only ? query.slice(1) : query)
+    .trim()
+    .toLowerCase()
+    .split(/[\s-]+/)
+    .filter(Boolean);
   if (!parts.length) return only ? all : [];
   if (!only && parts.join('').length < 2) return [];
   const hits = all.filter((c) => {

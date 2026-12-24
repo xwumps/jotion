@@ -115,7 +115,7 @@ export function GraphCanvas({
     const grow = Math.pow(view.scale, 0.65);
     m.nodes.forEach((n, i) => {
       const [x, y] = [X(i), Y(i)];
-      const r = Math.max(1.2, radius[i]! * grow);
+      const r = Math.max(2.4, radius[i]! * grow);
       if (x < -r || y < -r || x > s.width + r || y > s.height + r) return;
       ctx.globalAlpha = dim(i) ? 0.16 : 1;
       ctx.fillStyle = i === active || n.id === center ? colors.accent! : colors[nodeGroup(n)]!;
@@ -146,7 +146,7 @@ export function GraphCanvas({
     for (const i of [...must, ...s.byDegree]) {
       if (taken.length >= limit) break;
       if (dim(i)) continue;
-      const [x, y] = [X(i), Y(i) + Math.max(1.2, radius[i]! * grow) + 4];
+      const [x, y] = [X(i), Y(i) + Math.max(2.4, radius[i]! * grow) + 4];
       if (x < -60 || y < -20 || x > s.width + 60 || y > s.height + 10) continue;
       const n = m.nodes[i]!;
       const full = n.title || props.current.untitled;
@@ -225,7 +225,7 @@ export function GraphCanvas({
       bg: read('--bg'),
       fg: read('--fg'),
       muted: read('--fg-muted'),
-      line: resolvedTheme === 'dark' ? '#4a4a4a' : '#cfcecb',
+      line: resolvedTheme === 'dark' ? '#6a6a6a' : '#aeaca6',
       accent: read('--accent'),
       ...Object.fromEntries(Object.entries(NODE_COLORS).map(([k, v]) => [k, read(v)])),
     };
