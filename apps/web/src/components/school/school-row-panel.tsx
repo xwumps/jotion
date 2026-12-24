@@ -1,12 +1,6 @@
 'use client';
 
-import type {
-  GradeScale,
-  RowDto,
-  SchoolContextDto,
-  SchoolGradesDto,
-  SchoolSubjectGradesDto,
-} from '@jotion/shared';
+import type { GradeScale, RowDto, SchoolContextDto, SchoolSubjectGradesDto } from '@jotion/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { BookOpen, Calculator, ClipboardCheck, GraduationCap } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -17,6 +11,7 @@ import { apiGet, apiPost, errorMessage } from '@/lib/api-client';
 import { pageHref } from '@/lib/format';
 import { gradeVerdict, neededGrade } from '@/lib/grades';
 import { inputClass } from '../ui/field';
+import { useSchoolGrades } from './use-school';
 
 const btn =
   'inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2.5 text-[13px] hover:bg-hover disabled:opacity-50';
@@ -100,10 +95,7 @@ function LessonActions({
 
 function SubjectGrades({ area, subjectId }: { area: SchoolContextDto; subjectId: string }) {
   const t = useTranslations('school');
-  const grades = useQuery({
-    queryKey: ['school-grades', area.areaId],
-    queryFn: () => apiGet<SchoolGradesDto>(`/school-areas/${area.areaId}/grades`),
-  });
+  const grades = useSchoolGrades(area.areaId);
   const subject = grades.data?.subjects.find((s) => s.subjectId === subjectId);
   if (!subject) return null;
   return (

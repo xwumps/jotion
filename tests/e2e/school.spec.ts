@@ -111,8 +111,41 @@ test('WebUntis: Bereich Schule anlegen', async () => {
     await setup.getByTestId('school-setup-create').click();
     // Seite "Schule" mit den Datenbanken öffnet sich
     await page.waitForURL(/\/w\/[0-9a-f-]+\/p\/[0-9a-f-]+$/, { timeout: 30_000 });
-    await expect(page.getByRole('heading', { name: 'Meine Schulwoche' })).toBeVisible();
-    await expect(page.getByText(`Mathematik ${RUN}`).first()).toBeVisible({ timeout: 30_000 });
+
+    // Stundenplan: zeigt die Woche mit dem nächsten Schultag (die Stunde morgen fällt aus)
+    const plan = page.getByTestId('school-timetable');
+    const lesson = plan.getByTestId('timetable-lesson').filter({ hasText: `Mathematik ${RUN}` });
+    await expect(lesson.last()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('school-now')).toContainText('08:00');
+    await plan.getByTestId('timetable-next').click();
+    await expect(plan.getByTestId('timetable-empty')).toBeVisible();
+    await plan.getByTestId('timetable-jump').click();
+
+    // Stunde antippen: Hausaufgabe eintragen, sie steht in der Karte und lässt sich abhaken
+    await lesson.last().click();
+    await page.getByTestId('lesson-homework-input').fill(`Seite 12 ${RUN}`);
+    await page.getByTestId('lesson-homework-save').click();
+    const homework = page
+      .getByTestId('school-homework-item')
+      .filter({ hasText: `Seite 12 ${RUN}` });
+    await expect(homework).toBeVisible();
+    await homework.getByTestId('school-homework-done').click();
+    await expect(homework).toHaveCount(0);
+
+    // Karten auf der Startseite
+    const school = page.url();
+    await page.getByTestId('school-add-to-home').click();
+    await expect(page.getByTestId('school-add-to-home')).toHaveCount(0);
+    await page.goto(`/w/${ws}`);
+    await expect(page.locator('[data-testid=widget][data-type=timetable]')).toBeVisible();
+    await expect(page.getByTestId('timetable-lesson').first()).toBeVisible();
+
+    // Handy: ein Tag mit Wochentagen zum Umschalten
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(school);
+    await expect(page.getByTestId('timetable-day-tab')).not.toHaveCount(0);
+    await expect(page.getByTestId('timetable-day')).toHaveCount(1);
+    await page.setViewportSize({ width: 1280, height: 900 });
 
     // Quellen sind verbunden: der Hinweis verschwindet
     await page.goto(`/w/${ws}/settings/integrations`);

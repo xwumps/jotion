@@ -8,6 +8,32 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Stundenplan: Die Seite "Schule" beginnt jetzt mit einem richtigen Stundenplan als Wochenraster mit
+  Uhrzeiten, Farben je Fach und Linie für die aktuelle Zeit. Doppelstunden sind zusammengefasst,
+  Entfall ist durchgestrichen und steht neben seinem Ersatz, Vertretung, Raumänderung und Klausur
+  haben ein Schild. In den Ferien springt der Plan von selbst zur ersten Schulwoche danach. Auf dem
+  Handy zeigt er einen Tag, Wischen blättert. Das gilt auch für schon angelegte Bereiche.
+- Stunde antippen: Ein Fenster zeigt Zeit, Raum, Lehrkraft, Hinweise und fällige Hausaufgaben. Dort
+  trägst du Hausaufgaben ("Was ist auf?") und Klausuren ein, ohne den Plan zu verlassen, und änderst
+  die Farbe des Fachs.
+- Schul-Karten: Unter dem Stundenplan stehen offene Hausaufgaben zum Abhaken, kommende Klausuren
+  und der Notenschnitt, darüber was gerade läuft und was als Nächstes kommt. Für die Startseite gibt
+  es die Karten "Stundenplan", "Schultag", "Hausaufgaben" und "Klausuren"; "Auf die Startseite" legt
+  sie mit einem Klick an.
+- Klausuren, die eine Schule nur in den Vertretungstext schreibt, erkennt Jotion und zeigt sie im
+  Stundenplan und bei den Klausuren.
+
+### Verbessert
+
+- Bereich Schule: Fächer erscheinen im Stundenplan ohne Kursnummer ("Biologie" statt
+  "Biologie 11.5"), Ferien ohne Namen heißen "Ferien" statt "21.12.2026-31.12.2026".
+
+### Behoben
+
+- Hausaufgaben aus einer Stunde wurden auch auf Stunden fällig, die nicht mehr im Plan stehen.
+
 ## [1.3.13] - 2026-12-17
 
 ### Neu
