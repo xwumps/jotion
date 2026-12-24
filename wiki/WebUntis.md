@@ -15,9 +15,31 @@ Wer lieber eigene Datenbanken nutzt, lässt den Bereich weg und legt je Quelle e
 
 Was nicht geht: Konten, die sich über die Schule (Single Sign-on, z. B. über ein Schulportal) oder mit Zwei-Faktor-Anmeldung anmelden. Dafür bietet WebUntis keinen Zugang mit Passwort über die offizielle Schnittstelle. Eltern-Konten ohne eigenen Stundenplan werden ebenfalls nicht unterstützt; es braucht ein Schüler- oder Klassenkonto.
 
+## Der Stundenplan
+
+Die Seite **Schule** beginnt mit deinem Stundenplan. Schon angelegte Bereiche bekommen ihn mit dem Update von selbst.
+
+- Eine Zeile oben sagt, was gerade läuft, was danach kommt, wann Schluss ist oder wie lange noch Ferien sind.
+- Die Woche steht als Raster mit Uhrzeiten, jedes Fach hat seine Farbe. Doppelstunden sind zusammengefasst, eine rote Linie zeigt die aktuelle Zeit.
+- **Entfall** ist gestreift und durchgestrichen. Findet stattdessen etwas anderes statt, steht es breit daneben. **Vertretung**, **Anderer Raum**, **Zusatzstunde** und **Klausur** haben ein Schild, sonstige Texte (z. B. "selbstständiges Arbeiten") stehen in der Stunde.
+- Gezeigt wird die Woche mit dem nächsten Schultag, nach den Ferien also die erste Schulwoche. Mit den Pfeilen (oder Wischen) blätterst du, "Heute" springt zurück.
+- Auf dem Handy und in schmalen Karten siehst du einen Tag und schaltest oben zwischen den Wochentagen um. Ein roter Punkt heißt: an dem Tag gibt es eine Änderung.
+- Der Knopf mit den Pfeilen im Kreis gleicht sofort mit WebUntis ab.
+
+**Eine Stunde antippen** öffnet alles dazu: Zeit, Raum, Lehrkraft (falls die Schule sie zeigt), Hinweise und fällige Hausaufgaben. Dort kannst du:
+
+- unter "Was ist auf?" eine **Hausaufgabe** eintragen, fällig zur nächsten Stunde des Fachs,
+- eine **Klausur** eintragen (bei Doppelstunden für die ganze Zeit),
+- die **Farbe** des Fachs ändern,
+- mit "Notizen" die Seite der Stunde öffnen.
+
+Unter dem Plan stehen die Karten **Hausaufgaben** (zum Abhaken), **Klausuren** und **Noten**. Viele Schulen geben Klausuren nicht frei, schreiben aber "Klausur" in den Vertretungstext; auch diese Termine erkennt Jotion.
+
+**Auf der Startseite:** "Auf die Startseite" legt Stundenplan, Hausaufgaben und Klausuren auf dein Dashboard. Einzeln geht es dort über Bearbeiten → "Widget hinzufügen": **Stundenplan**, **Schultag** (die Stunden von heute oder des nächsten Schultags als Liste), **Hausaufgaben** und **Klausuren**.
+
 ## Der Bereich Schule
 
-Die Seite **Schule** enthält sechs Datenbanken, die über Relationen zusammenhängen:
+Unter dem Stundenplan enthält die Seite **Schule** sechs Datenbanken, die über Relationen zusammenhängen:
 
 | Datenbank           | Woher                                    | Inhalt                                                                                                                                   |
 | ------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |

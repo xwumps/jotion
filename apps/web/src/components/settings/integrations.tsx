@@ -653,6 +653,7 @@ function SchoolSetup({ ws, conn }: { ws: string; conn: ConnectionDto }) {
     onSuccess: (r) => {
       toast.success(t('done'));
       invalidateTree(qc, ws);
+      void qc.invalidateQueries({ queryKey: ['school-areas', ws] });
       void invalidate();
       router.push(pageHref(ws, r.pageId));
     },
