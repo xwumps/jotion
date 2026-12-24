@@ -196,3 +196,119 @@ async function setupStranger(): Promise<Client> {
   await owner.del(`/api/workspaces/${ws}/members/${me}`);
   return client;
 }
+
+describe('Schnellerfassung', () => {
+  const capture = (c: Client, body: object) =>
+    c.post(`/api/workspaces/${ws}/quick-tasks`, { timeZone: 'Europe/Berlin', ...body });
+  const settings = (c: Client) => c.get(`/api/workspaces/${ws}/quick-capture`);
+  type Prop = { id: string; name: string; type: string; config: { options?: Option[] } };
+  type Option = { id: string; name: string };
+  const props = async (id: string) =>
+    (await owner.get(`/api/databases/${id}`)).body.properties as Prop[];
+  const values = async (db: string, row: string) =>
+    (await owner.get(`/api/databases/${db}/rows/${row}`)).body as {
+      title: string;
+      values: Record<string, unknown>;
+    };
+
+  it('legt beim ersten Mal die private Liste "Aufgaben" an und füllt alle Spalten', async () => {
+    const before = (await settings(owner)).body;
+    expect(before).toMatchObject({
+      databaseId: null,
+      fields: { date: true, tags: true, priority: true },
+    });
+    // Gleichzeitig: es entsteht trotzdem nur eine Liste
+    const [a, b] = await Promise.all([
+      capture(owner, { text: 'Mathe S. 12 lernen 2027-01-15 18:30 #schule !hoch' }),
+      capture(owner, { text: 'Müll' }),
+    ]);
+    expect(a.status, JSON.stringify(a.body)).toBe(201);
+    expect(b.body.databaseId).toBe(a.body.databaseId);
+    const db = a.body.databaseId as string;
+    const list = await props(db);
+    expect(list.map((p) => [p.name, p.type])).toEqual([
+      ['Name', 'title'],
+      ['Fällig', 'date'],
+      ['Erledigt', 'checkbox'],
+      ['Priorität', 'select'],
+      ['Tags', 'multi_select'],
+    ]);
+    const by = (name: string) => list.find((p) => p.name === name)!;
+    const row = await values(db, a.body.rows[0].id);
+    expect(row.title).toBe('Mathe S. 12 lernen');
+    expect(row.values[by('Fällig').id]).toMatchObject({
+      start: '2027-01-15T17:30:00.000Z',
+      hasTime: true,
+    });
+    const option = (p: string, name: string) =>
+      by(p).config.options!.find((o) => o.name === name)!.id;
+    expect(row.values[by('Priorität').id]).toBe(option('Priorität', 'Hoch'));
+    expect(row.values[by('Tags').id]).toEqual([option('Tags', 'schule')]);
+    // Privat: andere sehen weder Liste noch Aufgaben
+    expect((await member.get(`/api/databases/${db}`)).status).toBe(404);
+    expect((await settings(owner)).body.databaseId).toBe(db);
+  });
+
+  it('mehrere Zeilen, vorhandene Tags, Zeitraum über Mitternacht und Notiz', async () => {
+    const r = await capture(owner, {
+      text: '- Lesen #Deutsch\n- Schreiben #deutsch\n- Party 2027-01-15 22-2 Uhr',
+      defaultDay: '2027-01-10',
+      note: 'wird bei mehreren Aufgaben ignoriert',
+    });
+    expect(titles(r.body.rows)).toEqual(['Lesen', 'Schreiben', 'Party']);
+    const list = await props(r.body.databaseId);
+    expect(list.find((p) => p.name === 'Tags')!.config.options!.map((o) => o.name)).toEqual([
+      'Deutsch',
+    ]);
+    const due = list.find((p) => p.name === 'Fällig')!.id;
+    const get = async (i: number) =>
+      (await values(r.body.databaseId, r.body.rows[i].id)).values[due];
+    expect(await get(0)).toMatchObject({ start: '2027-01-10', hasTime: false });
+    expect(await get(2)).toMatchObject({
+      start: '2027-01-15T21:00:00.000Z',
+      end: '2027-01-16T01:00:00.000Z',
+    });
+
+    const one = await capture(owner, { text: 'Artikel lesen', note: 'https://example.com/a' });
+    const content = await owner.get(`/api/pages/${one.body.rows[0].id}/content`);
+    expect(JSON.stringify(content.body)).toContain('https://example.com/a');
+  });
+
+  it('eigene Datenbank als Ziel: Angaben ohne Spalte bleiben im Titel', async () => {
+    const d = (
+      await owner.post(`/api/workspaces/${ws}/databases`, { scope: 'TEAM', title: 'Einkauf' })
+    ).body;
+    const set = await owner.put(`/api/workspaces/${ws}/quick-capture`, { databaseId: d.id });
+    expect(set.body).toMatchObject({
+      databaseId: d.id,
+      fields: { date: false, tags: true, priority: false },
+    });
+    const r = await capture(owner, { text: 'Milch morgen !hoch #bio' });
+    expect(r.body).toMatchObject({ databaseId: d.id, rows: [{ title: 'Milch morgen !hoch' }] });
+
+    // Im Papierkorb: es geht mit der eigenen Liste weiter
+    await owner.del(`/api/pages/${d.id}`);
+    expect((await settings(owner)).body.databaseId).toBeNull();
+    const next = await capture(owner, { text: 'Brot' });
+    expect(next.body.databaseId).not.toBe(d.id);
+  });
+
+  it('Rechte und Eingaben', async () => {
+    const secret = await database('Geheim', 'PRIVATE');
+    const url = `/api/workspaces/${ws}/quick-capture`;
+    expect((await member.put(url, { databaseId: secret.id })).status).toBe(404);
+    const team = await database('Nur lesen', 'TEAM');
+    await owner.put(`/api/pages/${team.id}/permissions`, { userId: memberId, level: 'view' });
+    expect((await member.put(url, { databaseId: team.id })).status).toBe(403);
+    expect((await settings(member)).body.databases).toEqual([]);
+    expect(titles((await settings(owner)).body.databases)).toEqual(['Geheim', 'Nur lesen']);
+
+    expect((await capture(owner, { text: '  ' })).status).toBe(422);
+    expect((await capture(owner, { text: '- \n-  ' })).status).toBe(422);
+    expect((await capture(owner, { text: 'a\n'.repeat(51) })).status).toBe(422);
+    expect((await capture(owner, { text: 'a', extra: 1 })).status).toBe(422);
+    const stranger = await setupStranger();
+    expect((await capture(stranger, { text: 'a' })).status).toBe(404);
+    expect((await settings(stranger)).status).toBe(404);
+  });
+});

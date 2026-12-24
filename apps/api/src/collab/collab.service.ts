@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { Hocuspocus, type Document } from '@hocuspocus/server';
-import { appendSubpageBlock, removeSubpageBlocks } from '@jotion/editor/projection';
+import { appendSubpageBlock, appendTextParagraphs, removeSubpageBlocks } from '@jotion/editor/projection';
 import { DOC_FRAGMENT, pageDocName, pageIdFromDocName } from '@jotion/editor';
 import * as Y from 'yjs';
 import type { ServerEnv } from '@jotion/shared/env';
@@ -279,6 +279,11 @@ export class CollabService implements OnApplicationBootstrap, OnModuleDestroy {
       parentId,
       (doc) => void appendSubpageBlock(doc, childId, randomUUID()),
     );
+  }
+
+  /** Text als Absätze ans Ende einer Seite hängen (z. B. ein geteilter Link) */
+  addText(pageId: string, text: string): Promise<void> {
+    return this.withDocument(pageId, (doc) => void appendTextParagraphs(doc, text, randomUUID));
   }
 
   removeSubpageBlock(parentId: string, childId: string): Promise<void> {

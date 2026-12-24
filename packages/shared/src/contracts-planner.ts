@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import type { PageIcon } from './contracts';
 import type { DateValue } from './contracts-database';
+import { QUICK_TASK_PARTS } from './quick-task';
 
 const timeZone = z.string().max(100);
 
@@ -58,3 +59,39 @@ export interface PlannerDto {
 
 /** To-do mit Datumserwähnung auf einen anderen Tag legen */
 export const setTaskDateSchema = z.object({ from: z.iso.date(), to: z.iso.date() }).strict();
+
+/** Schnellerfassung: Zieldatenbank wählen; null heißt eigene Liste "Aufgaben" */
+export const quickCaptureSettingsSchema = z.object({ databaseId: z.uuid().nullable() }).strict();
+
+export const quickTasksSchema = z
+  .object({
+    /** Eine Aufgabe je Zeile, z. B. "Mathe lernen morgen 18 Uhr #schule !hoch" */
+    text: z.string().trim().min(1).max(20_000),
+    timeZone: timeZone.optional(),
+    /** Tag für Aufgaben ohne eigene Angabe */
+    defaultDay: z.iso.date().optional(),
+    /** Was im Titel stehen bleiben soll */
+    ignore: z.array(z.enum(QUICK_TASK_PARTS)).max(3).optional(),
+    /** Text für die Seite der Aufgabe, z. B. ein geteilter Link (nur bei einer Aufgabe) */
+    note: z.string().max(20_000).optional(),
+  })
+  .strict();
+export type QuickTasksInput = z.input<typeof quickTasksSchema>;
+
+export interface QuickCaptureDatabaseDto {
+  id: string;
+  title: string;
+  icon: PageIcon | null;
+}
+export interface QuickCaptureDto {
+  /** Gewählte Datenbank; null, solange die eigene Liste noch nicht angelegt ist */
+  databaseId: string | null;
+  /** Wofür die Zieldatenbank eine Spalte hat */
+  fields: { date: boolean; tags: boolean; priority: boolean };
+  /** Datenbanken, in die der Nutzer schreiben darf */
+  databases: QuickCaptureDatabaseDto[];
+}
+export interface QuickTasksResultDto {
+  databaseId: string;
+  rows: { id: string; title: string }[];
+}

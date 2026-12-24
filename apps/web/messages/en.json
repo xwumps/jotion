@@ -615,7 +615,8 @@
       "general": "General",
       "sidebar": "Sidebar",
       "editor": "Editor"
-    }
+    },
+    "capture": "Capture a task"
   },
   "contentBlocks": {
     "storedAsFile": "Saved as a file, this format cannot be shown here",
@@ -2331,7 +2332,40 @@
     "allDone": "All done.",
     "doneCount": "{count} done",
     "count": "{count, plural, =0 {nothing open} one {# entry open} other {# entries open}}",
-    "school": "School {from} to {to}"
+    "school": "School {from} to {to}",
+    "add": "Task"
+  },
+  "capture": {
+    "title": "Capture a task",
+    "placeholder": "Study maths p. 12 tomorrow 6pm #school !high",
+    "label": "Task",
+    "target": "Save to",
+    "ownList": "Tasks (will be created)",
+    "untitled": "Untitled",
+    "save": "Save",
+    "saved": "{count, plural, one {Task saved} other {# tasks saved}}",
+    "open": "Open",
+    "keep": "{value}: keep in the title",
+    "restore": {
+      "date": "Detect date",
+      "tags": "Detect tags",
+      "priority": "Detect priority"
+    },
+    "priority": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "more": "and {count} more",
+    "tooMany": "At most {max} tasks at once",
+    "note": "Added to the page: {text}",
+    "hint": "New line: {newline} · Save and continue: {again}",
+    "noField": "This database has no column for it. {list} stays in the title.",
+    "fields": {
+      "date": "Date",
+      "tags": "Tags",
+      "priority": "Priority"
+    }
   },
   "focus": {
     "task": "What are you working on?",
@@ -2353,6 +2387,10 @@
     "newPage": {
       "name": "New page",
       "words": "create add database"
+    },
+    "capture": {
+      "name": "Capture a task",
+      "words": "quick add new task todo capture event"
     },
     "tools": {
       "name": "Tools",

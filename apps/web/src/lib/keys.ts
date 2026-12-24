@@ -40,6 +40,7 @@ export function useKbd(): (keys: string) => string {
         if (k === 'Shift') return mac ? '⇧' : 'Shift';
         if (k === 'Alt') return mac ? '⌥' : 'Alt';
         if (k === 'Del') return locale === 'de' ? 'Entf' : 'Del';
+        if (k === 'Space') return locale === 'de' ? 'Leertaste' : 'Space';
         return k;
       })
       .join(mac ? '' : '+');

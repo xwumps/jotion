@@ -615,7 +615,8 @@
       "general": "Allgemein",
       "sidebar": "Seitenleiste",
       "editor": "Editor"
-    }
+    },
+    "capture": "Aufgabe erfassen"
   },
   "contentBlocks": {
     "storedAsFile": "Als Datei gespeichert, das Format wird hier nicht angezeigt",
@@ -2331,7 +2332,40 @@
     "allDone": "Alles erledigt.",
     "doneCount": "{count} erledigt",
     "count": "{count, plural, =0 {nichts offen} one {# Eintrag offen} other {# Einträge offen}}",
-    "school": "Schule {from} bis {to} Uhr"
+    "school": "Schule {from} bis {to} Uhr",
+    "add": "Aufgabe"
+  },
+  "capture": {
+    "title": "Aufgabe erfassen",
+    "placeholder": "Mathe S. 12 lernen morgen 18 Uhr #schule !hoch",
+    "label": "Aufgabe",
+    "target": "Speichern in",
+    "ownList": "Aufgaben (wird angelegt)",
+    "untitled": "Ohne Titel",
+    "save": "Speichern",
+    "saved": "{count, plural, one {Aufgabe gespeichert} other {# Aufgaben gespeichert}}",
+    "open": "Öffnen",
+    "keep": "{value}: im Titel lassen",
+    "restore": {
+      "date": "Datum erkennen",
+      "tags": "Tags erkennen",
+      "priority": "Priorität erkennen"
+    },
+    "priority": {
+      "high": "Hoch",
+      "medium": "Mittel",
+      "low": "Niedrig"
+    },
+    "more": "und {count, plural, one {# weitere} other {# weitere}}",
+    "tooMany": "Höchstens {max} Aufgaben auf einmal",
+    "note": "Dazu in die Seite: {text}",
+    "hint": "Neue Zeile: {newline} · Speichern und weiter: {again}",
+    "noField": "Diese Datenbank hat keine Spalte dafür. {list} bleibt im Titel.",
+    "fields": {
+      "date": "Datum",
+      "tags": "Tags",
+      "priority": "Priorität"
+    }
   },
   "focus": {
     "task": "Woran arbeitest du?",
@@ -2353,6 +2387,10 @@
     "newPage": {
       "name": "Neue Seite",
       "words": "anlegen erstellen datenbank"
+    },
+    "capture": {
+      "name": "Aufgabe erfassen",
+      "words": "schnellerfassung neue aufgabe todo notieren quick capture termin"
     },
     "tools": {
       "name": "Werkzeuge",

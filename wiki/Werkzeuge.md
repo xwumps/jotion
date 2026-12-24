@@ -20,6 +20,30 @@ Alles, was heute ansteht, auf einer Seite: Einträge mit Datum aus allen Datenba
 - **Öffnen**: Ein Klick zeigt den Eintrag in der Seitenvorschau, bei To-dos die Stelle in der Seite.
 - **Woche**: Der Streifen oben zeigt, wie viel je Tag offen ist; "Woche" listet alle sieben Tage auf.
 
+## Schnellerfassung
+
+**Strg+Umschalt+Leertaste** (Mac: ⌘⇧ Leertaste) öffnet auf jeder Seite ein kleines Fenster, genauso der Befehl "Aufgabe erfassen" in der Schnellsuche und "+ Aufgabe" in "Mein Tag". Eine Zeile genügt:
+
+> Mathe S. 12 lernen morgen 18 Uhr #schule !hoch
+
+Darunter siehst du, was Jotion verstanden hat. Klickst du auf eine Angabe, bleibt sie stattdessen im Titel.
+
+| Angabe    | Beispiele                                                                                                                                                      |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Datum     | heute, morgen, übermorgen, Montag, nächsten Freitag, nächste Woche, am Wochenende, in 3 Tagen, 24.12., 3. Januar, tomorrow, next monday, in 2 weeks, March 3rd |
+| Uhrzeit   | 18 Uhr, 18:30, um 7, halb 8, heute Abend, 18-20 Uhr, von 14 bis 16 Uhr, 7pm, in 2 Stunden                                                                      |
+| Tag       | `#schule`. Passt auf vorhandene Auswahl-Werte, sonst kommt ein neuer dazu                                                                                      |
+| Priorität | `!hoch`, `!mittel`, `!niedrig`, `!!`, `!1` bis `!3`                                                                                                            |
+
+- "Freitag" ist der nächste Freitag, "nächsten Freitag" der in der Kalenderwoche danach. Eine Uhrzeit ohne Tag gilt für heute, oder für morgen, wenn sie schon vorbei ist.
+- **Enter** speichert, **Strg+Enter** speichert und lässt das Fenster offen, **Umschalt+Enter** beginnt eine neue Zeile. Mehrere Zeilen (auch eingefügt) werden mehrere Aufgaben.
+- **Ziel**: Beim ersten Mal legt Jotion die private Datenbank "Aufgaben" an (Name, Fällig, Erledigt, Priorität, Tags). Unten im Fenster wählst du eine andere Datenbank. Angaben, für die dort keine Spalte da ist, bleiben im Titel.
+
+### Aus anderen Apps
+
+- **Android** (Jotion zum Startbildschirm hinzugefügt): "Teilen" → Jotion legt den Text als Aufgabe vor, Links und längere Texte landen in der Seite der Aufgabe. Langes Drücken auf das Symbol zeigt "Mein Tag", "Schnellerfassung" und "Neue Seite".
+- **iPhone**: Safari-Apps können keine geteilten Inhalte empfangen. Dafür geht ein Kurzbefehl mit der Aktion "Inhalte von URL abrufen": `POST https://jotion.example.com/api/workspaces/<ID>/quick-tasks`, Kopfzeile `Authorization: Bearer <API-Token>`, JSON-Inhalt `{"text": "…", "timeZone": "Europe/Berlin"}`. Das Token (Lesen und Schreiben) erstellst du in den Einstellungen, die ID steht in der Adresszeile hinter `/w/`. Mehr dazu unter [REST-API](REST-API).
+
 ## Fokus-Timer
 
 Konzentriert arbeiten mit festen Pausen (Pomodoro): 25/5, 45/10, 50/10 oder 90/20 Minuten. Oben kannst du eintragen, woran du arbeitest.

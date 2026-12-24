@@ -14,7 +14,7 @@ import {
 } from '@dnd-kit/core';
 import type { DateValue, PlannerItemDto, TimetableDto } from '@jotion/shared';
 import { cn } from '@jotion/ui';
-import { ChevronDown, ChevronLeft, ChevronRight, Palmtree, School } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Palmtree, Plus, School } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
@@ -28,6 +28,7 @@ import {
   splitDay,
   weekNumber,
 } from '@/lib/planner';
+import { openQuickCapture } from '@/lib/quick-capture-store';
 import { holidayOn, mergeLessons, schoolHours } from '@/lib/timetable';
 import { RowPeek } from '../../database/row-peek';
 import { addDays, localDay, weekStart } from '../../database/views/dates';
@@ -239,6 +240,15 @@ export function TodayView({ ws }: { ws: string }) {
                 <ChevronRight />
               </IconButton>
             </div>
+            <button
+              type="button"
+              onClick={() => openQuickCapture({ day: week ? today : day })}
+              className="ml-1 flex h-8 items-center gap-1 rounded-lg bg-accent pl-2 pr-3 text-[13px] font-medium text-white hover:bg-accent-hover touch:h-9"
+              data-testid="today-add"
+            >
+              <Plus className="size-4" />
+              {t('add')}
+            </button>
           </div>
 
           {week ? (

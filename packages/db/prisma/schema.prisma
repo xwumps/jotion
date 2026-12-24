@@ -73,6 +73,7 @@ model User {
   reminders         DateReminder[]
   pushSubscriptions PushSubscription[]
   shareLinkGuests   ShareLinkGuest[]
+  quickCaptureTargets QuickCaptureTarget[]
 
   @@map("users")
 }
@@ -132,6 +133,7 @@ model Workspace {
   notifications          Notification[]
   reminders              DateReminder[]
   shareLinks             ShareLink[]
+  quickCaptureTargets QuickCaptureTarget[]
 
   @@map("workspaces")
 }
@@ -449,6 +451,7 @@ model Database {
   views      DbView[]
   values     PropertyValue[]
   relations  RelationLink[]
+  quickCaptureTargets QuickCaptureTarget[]
 
   @@index([workspaceId])
   @@index([sourceDatabaseId])
@@ -1065,4 +1068,19 @@ model SchoolNotice {
   @@unique([areaId, rowId, status])
   @@index([rowId])
   @@map("school_notices")
+}
+
+/// Schnellerfassung: in welche Datenbank ein Nutzer je Workspace schreibt
+model QuickCaptureTarget {
+  userId      String @map("user_id") @db.Uuid
+  workspaceId String @map("workspace_id") @db.Uuid
+  databaseId  String @map("database_id") @db.Uuid
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  database  Database  @relation(fields: [databaseId], references: [id], onDelete: Cascade)
+
+  @@id([userId, workspaceId])
+  @@index([databaseId])
+  @@map("quick_capture_targets")
 }

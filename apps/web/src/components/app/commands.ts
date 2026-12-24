@@ -1,5 +1,6 @@
 import {
   FileUp,
+  ListPlus,
   Home,
   Keyboard,
   LayoutTemplate,
@@ -18,6 +19,7 @@ import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
 import type { Command } from '@/lib/match-commands';
 import { openNewPage } from '@/lib/new-page-store';
+import { openQuickCapture } from '@/lib/quick-capture-store';
 import { toggleSidebar } from '@/lib/sidebar-store';
 import { toolHref, TOOLS } from '@/lib/tools';
 import { OPEN_SHORTCUTS_EVENT } from './shortcuts-dialog';
@@ -46,6 +48,7 @@ export function useCommands(ws: string, actions: CommandActions): Command[] {
   });
   return [
     c('newPage', SquarePen, () => openNewPage()),
+    c('capture', ListPlus, () => openQuickCapture(), 'Mod+Shift+Space'),
     ...TOOLS.map((x) => ({
       id: `tool-${x.id}`,
       icon: x.icon,

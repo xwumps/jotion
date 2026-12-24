@@ -17,6 +17,13 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   To-dos mit erwähntem Datum, Überfälliges und der Schultag, daneben eine Zeitleiste. Du hakst direkt
   ab, verschiebst auf morgen oder nächste Woche und ziehst Aufgaben auf eine Uhrzeit. Dazu ein
   Überblick über die Woche.
+- Schnellerfassung: Strg+Umschalt+Leertaste öffnet auf jeder Seite eine Zeile. "Mathe S. 12 lernen
+  morgen 18 Uhr #schule !hoch" wird zu Titel, Datum, Tag und Priorität, auf Deutsch und Englisch und
+  mit Vorschau. Die Aufgaben landen in deiner Liste "Aufgaben" oder in einer Datenbank deiner Wahl;
+  mehrere Zeilen legen mehrere Aufgaben an.
+- App auf dem Handy: Text und Links aus anderen Apps lassen sich unter Android an Jotion teilen und
+  werden zur Aufgabe. Langes Drücken auf das App-Symbol bietet "Mein Tag", "Schnellerfassung" und
+  "Neue Seite".
 - Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
   Mit ">" am Anfang siehst du nur Befehle.
 - Stundenplan: Die Seite "Schule" beginnt jetzt mit einem richtigen Stundenplan als Wochenraster mit

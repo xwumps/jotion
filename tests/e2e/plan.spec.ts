@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** Planen: Mein Tag */
+/** Planen: Mein Tag, Schnellerfassung */
 const RUN = Date.now().toString(36).slice(-4);
 const OWNER = {
   name: 'Alex Beispiel',
@@ -131,5 +131,60 @@ test('Mein Tag: abhaken, verschieben und auf die Zeitleiste ziehen', async () =>
   // Klick öffnet die Zeile
   await item(`Einkaufen ${RUN}`).getByTestId('today-open').click();
   await expect(page.getByTestId('row-peek')).toBeVisible();
+  await page.keyboard.press('Escape');
+});
+
+test('Schnellerfassung: Kürzel, Vorschau, mehrere Zeilen und geteilter Inhalt', async () => {
+  await page.goto(`/w/${ws}/tools/today`);
+  await expect(page.getByTestId('today-list')).toBeVisible();
+  await page.keyboard.press('Control+Shift+Space');
+  const box = page.getByTestId('quick-capture');
+  const text = page.getByTestId('capture-text');
+  await expect(text).toBeFocused();
+  await text.fill(`Mathe S. 12 lernen ${RUN} heute 18 Uhr #schule !hoch`);
+  await expect(page.getByTestId('capture-title')).toHaveText(`Mathe S. 12 lernen ${RUN}`);
+  await expect(page.getByTestId('capture-date')).toHaveText('Heute, 18:00');
+  await expect(page.getByTestId('capture-tags')).toHaveText('schule');
+  // Angabe im Titel lassen und wieder erkennen
+  await page.getByTestId('capture-priority').click();
+  await expect(page.getByTestId('capture-title')).toHaveText(`Mathe S. 12 lernen ${RUN} !hoch`);
+  await page.getByTestId('capture-restore-priority').click();
+  await expect(page.getByTestId('capture-priority')).toHaveText('Hoch');
+  await text.press('Enter');
+  await expect(box).toHaveCount(0);
+  await expect(item(`Mathe S. 12 lernen ${RUN}`).getByTestId('today-time')).toHaveText('18:00');
+
+  // Aus "Mein Tag" mit dem gezeigten Tag, mehrere Zeilen, Fenster bleibt mit Strg+Enter offen
+  await page.getByTestId('today-next').click();
+  await page.getByTestId('today-add').click();
+  await text.fill(`Milch ${RUN}\nBrot ${RUN}`);
+  await expect(page.getByTestId('capture-title')).toHaveCount(2);
+  await text.press('Control+Enter');
+  await expect(text).toHaveValue('');
+  await expect(page.getByTestId('capture-target')).toContainText('Aufgaben');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('today-list')).toContainText(`Brot ${RUN}`);
+  await expect(page.getByTestId('today-list')).toContainText(`Milch ${RUN}`);
+
+  // Teilen aus einer anderen App und App-Verknüpfungen
+  const manifest = await (await page.request.get('/manifest.webmanifest')).json();
+  expect(manifest.share_target.action).toBe('/go/capture');
+  expect(manifest.shortcuts).toHaveLength(3);
+  await page.goto(
+    `/go/capture?title=Artikel+${RUN}&text=${encodeURIComponent('https://example.com/a?b=1')}`,
+  );
+  await expect(text).toHaveValue(`Artikel ${RUN}`);
+  await expect(page.getByTestId('capture-note')).toContainText('https://example.com/a?b=1');
+  await expect(page).toHaveURL(new RegExp(`/w/${ws}$`));
+  await page.getByTestId('capture-save').click();
+  await expect(box).toHaveCount(0);
+  await page.goto('/go/today');
+  await expect(page.getByTestId('tool-today')).toBeVisible();
+
+  // Auch über die Schnellsuche
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('>aufgabe erfassen');
+  await page.keyboard.press('Enter');
+  await expect(box).toBeVisible();
   await page.keyboard.press('Escape');
 });
