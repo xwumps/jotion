@@ -711,7 +711,8 @@
     "print": "Print / Save as PDF",
     "exportMarkdown": "Export as Markdown (ZIP)",
     "exportHtml": "Export as HTML (ZIP)",
-    "exportCsv": "Export database as CSV"
+    "exportCsv": "Export database as CSV",
+    "exportObsidian": "Export as Obsidian vault (ZIP)"
   },
   "contentSearch": {
     "titleOnly": "Titles only",
@@ -2029,7 +2030,7 @@
     "title": "Import",
     "description": "Bring in pages and databases from files.",
     "choose": "Choose a file or drop it here",
-    "formats": "Markdown (.md), CSV (.csv) or ZIP (Notion export, Markdown folder)",
+    "formats": "Markdown (.md), CSV (.csv) or ZIP (Notion export, Obsidian vault, Markdown folder)",
     "scope": "Place under",
     "team": "Shared",
     "private": "Private",
@@ -2311,6 +2312,10 @@
     "today": {
       "name": "Today's daily note",
       "words": "diary journal"
+    },
+    "exportVault": {
+      "name": "Export workspace as Obsidian vault",
+      "words": "download backup markdown zip"
     }
   },
   "backlinks": {

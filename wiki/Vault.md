@@ -37,3 +37,7 @@ Du siehst nur Seiten, auf die du Zugriff hast. Bei sehr großen Workspaces zeigt
 - **Vorlage**: Wähle eine eigene Seite, dann starten neue Tagesnotizen mit deren Inhalt. `@heute` wird zum Datum der Notiz, `@ersteller` zu deinem Namen.
 
 Liegt eine Tagesnotiz im Papierkorb, legt der nächste Klick auf den Tag eine neue an.
+
+## Vault importieren und exportieren
+
+Einen vorhandenen Vault als ZIP importieren oder Seiten und ganze Workspaces als Vault mitnehmen: siehe [Import und Export](Import-und-Export).

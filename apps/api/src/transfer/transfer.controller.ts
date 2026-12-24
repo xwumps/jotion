@@ -1,3 +1,4 @@
+import type { Readable } from 'node:stream';
 import { Controller, Get, HttpCode, Param, Post, Query, Req, Res } from '@nestjs/common';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { AppError } from '../common/errors';
@@ -5,6 +6,7 @@ import { CurrentUser, type AuthUser } from '../common/request-context';
 import { UUID } from '../common/uuid.pipe';
 import { FilesService } from '../files/files.service';
 import { TransferService } from './transfer.service';
+import { VaultExportService } from './vault-export.service';
 
 const attachment = (name: string) =>
   `attachment; filename="${name.replace(/[^\x20-\x7e]|"/g, '_')}"; filename*=UTF-8''${encodeURIComponent(name)}`;
@@ -14,6 +16,7 @@ const attachment = (name: string) =>
 export class TransferController {
   constructor(
     private readonly transfer: TransferService,
+    private readonly vault: VaultExportService,
     private readonly files: FilesService,
   ) {}
 
@@ -49,6 +52,7 @@ export class TransferController {
     @Query('format') format: string | undefined,
     @Res() res: FastifyReply,
   ) {
+    if (format === 'obsidian') return this.sendVault(res, await this.vault.exportPage(u, id));
     const { name, data } = await this.transfer.exportPage(
       u,
       id,
@@ -59,6 +63,24 @@ export class TransferController {
       .header('content-disposition', attachment(name))
       .header('cache-control', 'no-store')
       .send(data);
+  }
+
+  /** Alles Sichtbare eines Workspace als Obsidian-Vault */
+  @Get('workspaces/:id/export')
+  async exportWorkspace(
+    @CurrentUser() u: AuthUser,
+    @Param('id', UUID) id: string,
+    @Res() res: FastifyReply,
+  ) {
+    return this.sendVault(res, await this.vault.exportWorkspace(u, id));
+  }
+
+  private sendVault(res: FastifyReply, { name, stream }: { name: string; stream: Readable }) {
+    return res
+      .header('content-type', 'application/zip')
+      .header('content-disposition', attachment(name))
+      .header('cache-control', 'no-store')
+      .send(stream);
   }
 
   @Get('databases/:id/export.csv')

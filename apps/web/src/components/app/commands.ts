@@ -1,5 +1,6 @@
 import {
   CalendarCheck,
+  Download,
   FileUp,
   Home,
   Keyboard,
@@ -61,6 +62,7 @@ export function useCommands(ws: string, actions: CommandActions): Command[] {
     c('home', Home, go(`/w/${ws}`)),
     c('templates', LayoutTemplate, actions.onTemplates),
     c('import', FileUp, actions.onImport),
+    c('exportVault', Download, () => window.location.assign(`/api/workspaces/${ws}/export`)),
     c('trash', Trash2, actions.onTrash),
     c(
       dark ? 'light' : 'dark',

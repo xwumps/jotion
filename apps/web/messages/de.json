@@ -711,7 +711,8 @@
     "print": "Drucken / Als PDF",
     "exportMarkdown": "Exportieren als Markdown (ZIP)",
     "exportHtml": "Exportieren als HTML (ZIP)",
-    "exportCsv": "Datenbank als CSV exportieren"
+    "exportCsv": "Datenbank als CSV exportieren",
+    "exportObsidian": "Exportieren als Obsidian-Vault (ZIP)"
   },
   "contentSearch": {
     "titleOnly": "Nur Titel",
@@ -2029,7 +2030,7 @@
     "title": "Importieren",
     "description": "Seiten und Datenbanken aus Dateien übernehmen.",
     "choose": "Datei wählen oder hierher ziehen",
-    "formats": "Markdown (.md), CSV (.csv) oder ZIP (Notion-Export, Markdown-Ordner)",
+    "formats": "Markdown (.md), CSV (.csv) oder ZIP (Notion-Export, Obsidian-Vault, Markdown-Ordner)",
     "scope": "Ablegen unter",
     "team": "Geteilt",
     "private": "Privat",
@@ -2311,6 +2312,10 @@
     "today": {
       "name": "Tagesnotiz von heute",
       "words": "daily note tagebuch journal notiz"
+    },
+    "exportVault": {
+      "name": "Workspace als Obsidian-Vault exportieren",
+      "words": "herunterladen backup markdown zip"
     }
   },
   "backlinks": {

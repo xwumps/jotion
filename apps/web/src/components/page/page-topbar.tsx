@@ -434,6 +434,14 @@ export function PageTopbar({ page }: { page: PageDto }) {
                   >
                     {tx('exportHtml')}
                   </SheetItem>
+                  <SheetItem
+                    icon={Download}
+                    onClick={() =>
+                      window.location.assign(`/api/pages/${page.id}/export?format=obsidian`)
+                    }
+                  >
+                    {tx('exportObsidian')}
+                  </SheetItem>
                   <SheetItem icon={Printer} onClick={() => router.push(`/print/${page.id}`)}>
                     {tx('print')}
                   </SheetItem>
@@ -573,6 +581,15 @@ export function PageTopbar({ page }: { page: PageDto }) {
                     }
                   >
                     {tx('exportHtml')}
+                  </MenuItem>
+                  <MenuItem
+                    icon={Download}
+                    onSelect={() =>
+                      window.location.assign(`/api/pages/${page.id}/export?format=obsidian`)
+                    }
+                    data-testid="export-obsidian"
+                  >
+                    {tx('exportObsidian')}
                   </MenuItem>
                   {page.kind === 'DATABASE' && (
                     <MenuItem

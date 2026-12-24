@@ -20,6 +20,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Tagesnotizen (Werkzeuge → Tagesnotizen oder "Tagesnotiz" in der Schnellsuche): ein Klick öffnet die
   private Notiz für heute und legt sie bei Bedarf an. Mit Kalender, eigener Vorlage und Pfeilen zur
   Notiz davor und danach.
+- Import eines Obsidian-Vaults (ZIP): Ordner, Wikilinks, eingebettete Bilder und Dateien,
+  Frontmatter, Callouts und Markierungen kommen an.
+- Export als Obsidian-Vault, für eine Seite oder den ganzen Workspace, mit Wikilinks, Eigenschaften
+  im Frontmatter und Anhängen. Lässt sich wieder importieren.
 - Nicht verlinkte Erwähnungen: Unter den Rückverweisen (oder über das Seitenmenü "Erwähnungen
   suchen") siehst du Seiten, die den Titel nennen, ohne die Seite zu verlinken.
 
