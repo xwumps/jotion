@@ -13,5 +13,6 @@ export const qk = {
   people: (ws: string) => ['members', ws, 'people'] as const,
   invitations: (ws: string) => ['invitations', ws] as const,
   inbox: (ws: string) => ['inbox', ws] as const,
+  cards: (ws: string) => ['cards', ws] as const,
   comments: (pageId: string) => ['comments', pageId] as const,
 };

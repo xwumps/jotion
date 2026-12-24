@@ -15,6 +15,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.
 - Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
   Mit ">" am Anfang siehst du nur Befehle.
+- Karteikarten: Jede Seite kann ein Stapel sein. Toggles und Zeilen mit "Frage :: Antwort" (":::" für
+  beide Richtungen) werden zu Karten, gelernt wird mit Wiederholung in wachsenden Abständen, mit
+  Tastatur oder am Handy. Dazu Import aus Quizlet und Anki, Tageslimit für neue Karten, Serie und
+  Statistik. Auf geteilten Seiten lernt jede Person mit eigenem Stand.
 
 ## [1.3.13] - 2026-12-17
 

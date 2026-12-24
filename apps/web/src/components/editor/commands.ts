@@ -13,6 +13,7 @@ import {
   Database,
   FileText,
   Film,
+  GalleryVerticalEnd,
   Globe,
   ImageIcon,
   ListTree,
@@ -130,6 +131,13 @@ export const BLOCK_COMMANDS: BlockCommand[] = [
     aliases: ['toggle', 'aufklappen', 'details'],
     turnInto: true,
     shortcut: '>',
+    run: (e, r) =>
+      void chainAt(e, r).setDetails().updateAttributes('details', { open: true }).run(),
+  },
+  {
+    id: 'flashcard',
+    icon: GalleryVerticalEnd,
+    aliases: ['karteikarte', 'lernkarte', 'flashcard', 'frage', 'quiz', 'lernen'],
     run: (e, r) =>
       void chainAt(e, r).setDetails().updateAttributes('details', { open: true }).run(),
   },
