@@ -70,13 +70,14 @@ for _ in $(seq 1 60); do
 done
 ARCHIVE="$(ls "$WORK/share/jotion/backups" | grep -- '-manual\.tar$' | head -1 || true)"
 [[ -n "$ARCHIVE" ]] || fail "Keine Sicherung in /share/jotion/backups"
-tar -tf "$WORK/share/jotion/backups/$ARCHIVE" | grep -qx payload.enc || fail "Sicherung nicht verschlüsselt"
+# Erst ganz lesen, dann suchen: "tar | grep -q" bricht mit pipefail ab, wenn grep vor tar fertig ist
+grep -qx payload.enc <<<"$(tar -tf "$WORK/share/jotion/backups/$ARCHIVE")" || fail "Sicherung nicht verschlüsselt"
 
 echo "Neustart mit neuer Version …"
 api -X POST "$BASE/api/workspaces/$WS/pages" -d '{"title":"Nach der Sicherung","scope":"TEAM"}' >/dev/null
 stop
 start -e JOTION_APP_VERSION=99.0.0
-ls "$WORK/share/jotion/backups" | grep -q -- '-pre-update\.tar$' || fail "Keine Sicherung vor dem Update"
+grep -q -- '-pre-update\.tar$' <<<"$(ls "$WORK/share/jotion/backups")" || fail "Keine Sicherung vor dem Update"
 api -X POST "$BASE/api/auth/login" -d '{"email":"ha@example.com","password":"ha-passwort-12345"}' >/dev/null
 [[ "$(api "$BASE/api/pages/$PAGE" | json 'o.title')" == "Vor der Sicherung" ]] || fail "Seite nach Neustart verloren"
 
