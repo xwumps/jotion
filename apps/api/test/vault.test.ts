@@ -171,3 +171,97 @@ describe('Graph', () => {
     expect((await member.get(`/api/workspaces/${other.body.id}/graph`)).status).toBe(404);
   });
 });
+
+describe('Tagesnotizen', () => {
+  const open = async (c: Client, day: string) => {
+    const res = await c.post(`/api/workspaces/${ws}/journal/${day}`);
+    expect(res.status).toBe(200);
+    return res.body as { pageId: string; created: boolean };
+  };
+  const overview = async (c: Client, month: string) =>
+    (await c.get(`/api/workspaces/${ws}/journal?month=${month}`)).body;
+  const page = async (c: Client, id: string) => (await c.get(`/api/pages/${id}`)).body;
+
+  it('legt je Tag genau eine private Notiz an, auch bei gleichzeitigen Klicks', async () => {
+    const all = await Promise.all(Array.from({ length: 6 }, () => open(owner, '2026-12-24')));
+    expect(new Set(all.map((r) => r.pageId)).size).toBe(1);
+    expect(all.filter((r) => r.created)).toHaveLength(1);
+    const id = all[0]!.pageId;
+    const note = await page(owner, id);
+    expect(note.title).toBe('Donnerstag, 24. Dezember 2026');
+    expect(note.scope).toBe('PRIVATE');
+    expect(note.breadcrumbs.map((b: { title: string }) => b.title)).toEqual(['Tagesnotizen']);
+    expect(note.journal).toEqual({ date: '2026-12-24', prev: null, next: null });
+    // Umbenannt bleibt sie die Notiz dieses Tages
+    await owner.patch(`/api/pages/${id}`, { title: 'Heiligabend' });
+    expect(await open(owner, '2026-12-24')).toEqual({ pageId: id, created: false });
+    const side = (await owner.get(`/api/workspaces/${ws}/sidebar`)).body;
+    expect(side.private.map((n: { title: string }) => n.title)).toEqual(['Tagesnotizen']);
+
+    // Andere haben ihre eigenen und sehen fremde nicht
+    const theirs = await open(member, '2026-12-24');
+    expect(theirs.pageId).not.toBe(id);
+    expect((await member.get(`/api/pages/${id}`)).status).toBe(404);
+    expect((await overview(member, '2026-12')).recent).toHaveLength(1);
+  });
+
+  it('Nachbarn, Reihenfolge, Kalender und Papierkorb', async () => {
+    const b = await open(owner, '2026-12-10');
+    const c = await open(owner, '2026-12-31');
+    const a = await open(owner, '2026-11-30');
+    await write(b.pageId, [p(text('Viel gelernt')), p(text('und gelacht'))]);
+    expect((await page(owner, b.pageId)).journal).toEqual({
+      date: '2026-12-10',
+      prev: { date: '2026-11-30', pageId: a.pageId },
+      next: { date: '2026-12-31', pageId: c.pageId },
+    });
+    const root = (await page(owner, b.pageId)).parentId;
+    const kids = (await owner.get(`/api/pages/${root}/children`)).body;
+    expect(kids.map((n: { id: string }) => n.id)).toEqual([c.pageId, b.pageId, a.pageId]);
+
+    const dec = await overview(owner, '2026-12');
+    expect(dec.days).toEqual(['2026-11-30', '2026-12-10', '2026-12-31']);
+    expect(dec.recent.map((r: { date: string }) => r.date)).toEqual([
+      '2026-12-31',
+      '2026-12-10',
+      '2026-11-30',
+    ]);
+    expect(dec.recent[1].excerpt).toBe('Viel gelernt · und gelacht');
+
+    await owner.del(`/api/pages/${b.pageId}`);
+    expect((await overview(owner, '2026-12')).days).toEqual(['2026-11-30', '2026-12-31']);
+    const again = await open(owner, '2026-12-10');
+    expect(again.created).toBe(true);
+    expect(again.pageId).not.toBe(b.pageId);
+    // Sammelseite gelöscht: die nächste Notiz bekommt eine neue
+    await owner.del(`/api/pages/${root}`);
+    const fresh = await open(owner, '2026-12-11');
+    expect((await page(owner, fresh.pageId)).parentId).not.toBe(root);
+  });
+
+  it('Vorlage je Nutzer mit Datum im Text, nur lesbare Seiten', async () => {
+    const tpl = await newPage(owner, { scope: 'PRIVATE', title: 'Tagesvorlage' });
+    await write(tpl, [p(text('Plan für @heute'))]);
+    const url = `/api/workspaces/${ws}/journal`;
+    expect((await member.patch(url, { templatePageId: tpl })).status).toBe(404);
+    expect((await owner.patch(url, { templatePageId: tpl })).status).toBe(204);
+    expect((await overview(owner, '2026-12')).template.title).toBe('Tagesvorlage');
+    const { pageId } = await open(owner, '2026-12-24');
+    const content = JSON.stringify((await owner.get(`/api/pages/${pageId}/content`)).body);
+    expect(content).toContain('Plan für 24.12.2026');
+    expect((await page(owner, pageId)).title).toBe('Donnerstag, 24. Dezember 2026');
+    // Gelöschte Vorlage: leere Notiz statt Fehler
+    await owner.del(`/api/pages/${tpl}`);
+    expect((await open(owner, '2026-12-25')).created).toBe(true);
+    expect((await overview(owner, '2026-12')).template).toBeNull();
+  });
+
+  it('prüft Datum und Mitgliedschaft', async () => {
+    for (const bad of ['2026-02-30', 'heute', '2026-1-1'])
+      expect((await owner.post(`/api/workspaces/${ws}/journal/${bad}`)).status, bad).toBe(422);
+    const other = await owner.post('/api/workspaces', { name: 'Anderer' });
+    const url = `/api/workspaces/${other.body.id}/journal`;
+    expect((await member.post(`${url}/2026-12-24`)).status).toBe(404);
+    expect((await member.get(`${url}?month=2026-12`)).status).toBe(404);
+  });
+});

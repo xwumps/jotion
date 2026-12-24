@@ -2231,6 +2231,11 @@
         "name": "Graph",
         "hint": "Your pages as a network: links as lines, well-connected pages larger.",
         "words": "network links obsidian connections map"
+      },
+      "journal": {
+        "name": "Daily notes",
+        "hint": "One private note a day, with a calendar and your own template.",
+        "words": "diary journal calendar obsidian"
       }
     }
   },
@@ -2302,6 +2307,10 @@
     "shortcuts": {
       "name": "Keyboard shortcuts",
       "words": "help keys"
+    },
+    "today": {
+      "name": "Today's daily note",
+      "words": "diary journal"
     }
   },
   "backlinks": {
@@ -2341,5 +2350,20 @@
     "truncated": "{shown} of {total} pages, the most connected ones",
     "empty": "No pages yet. Link pages with [[ and your network appears here.",
     "close": "Close"
+  },
+  "journal": {
+    "openToday": "Open today",
+    "recent": "Recent notes",
+    "empty": "No daily notes yet. Start with “Open today”, or pick any other day in the calendar.",
+    "noText": "Empty",
+    "template": "Template",
+    "templateHint": "New daily notes start with the content of this page. @today becomes the date.",
+    "templatePick": "Choose a page",
+    "templateRemove": "No template",
+    "nav": "Browse daily notes",
+    "calendar": "Calendar",
+    "today": "Today",
+    "prev": "Previous note: {day}",
+    "next": "Next note: {day}"
   }
 }

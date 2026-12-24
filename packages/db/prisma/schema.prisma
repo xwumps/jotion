@@ -73,6 +73,8 @@ model User {
   reminders         DateReminder[]
   pushSubscriptions PushSubscription[]
   shareLinkGuests   ShareLinkGuest[]
+  journalEntries    JournalEntry[]
+  journalSettings   JournalSettings[]
 
   @@map("users")
 }
@@ -132,6 +134,8 @@ model Workspace {
   notifications          Notification[]
   reminders              DateReminder[]
   shareLinks             ShareLink[]
+  journalEntries         JournalEntry[]
+  journalSettings        JournalSettings[]
 
   @@map("workspaces")
 }
@@ -242,6 +246,9 @@ model Page {
   snapshots        PageSnapshot[]
   schoolArea       SchoolArea?
   schoolNotices    SchoolNotice[]
+  journalEntry     JournalEntry?
+  journalRoots     JournalSettings[] @relation("JournalRoot")
+  journalTemplates JournalSettings[] @relation("JournalTemplate")
 
   @@index([workspaceId, parentId, position])
   @@index([databaseId, position])
@@ -1063,4 +1070,41 @@ model SchoolNotice {
   @@unique([areaId, rowId, status])
   @@index([rowId])
   @@map("school_notices")
+}
+
+// ---------------------------------------------------------------------------
+// Tagesnotizen
+// ---------------------------------------------------------------------------
+
+/// Tagesnotiz eines Nutzers: je Workspace und Tag höchstens eine, unabhängig vom Seitentitel.
+model JournalEntry {
+  userId      String   @map("user_id") @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  date        DateTime @db.Date
+  pageId      String   @unique @map("page_id") @db.Uuid
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  page      Page      @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@id([userId, workspaceId, date])
+  @@index([workspaceId])
+  @@map("journal_entries")
+}
+
+/// Private Sammelseite und eigene Vorlage für neue Tagesnotizen
+model JournalSettings {
+  userId         String  @map("user_id") @db.Uuid
+  workspaceId    String  @map("workspace_id") @db.Uuid
+  rootPageId     String? @map("root_page_id") @db.Uuid
+  templatePageId String? @map("template_page_id") @db.Uuid
+
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  rootPage     Page?     @relation("JournalRoot", fields: [rootPageId], references: [id], onDelete: SetNull)
+  templatePage Page?     @relation("JournalTemplate", fields: [templatePageId], references: [id], onDelete: SetNull)
+
+  @@id([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("journal_settings")
 }

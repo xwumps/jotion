@@ -3,6 +3,7 @@ import { Prisma, type Page } from '@jotion/db';
 import type {
   BreadcrumbDto,
   FavoriteDto,
+  JournalNavDto,
   PageCover,
   PageDto,
   PageIcon,
@@ -738,7 +739,7 @@ export class PagesService {
   }
 
   private async toDto(user: AuthUser, page: Page): Promise<PageDto> {
-    const [breadcrumbs, level, fav, people, childCount, shared] = await Promise.all([
+    const [breadcrumbs, level, fav, people, childCount, shared, journal] = await Promise.all([
       this.breadcrumbs(user.id, page.id),
       this.perms.level(user.id, page.id),
       this.prisma.client.favorite.findUnique({
@@ -764,6 +765,7 @@ export class PagesService {
              AND jotion_level_rank(jotion_page_level(p.path, p.scope, p.owner_id, p.workspace_id, m.user_id)) >= 3
         ) AS shared
           FROM pages p WHERE p.id = ${page.id}::uuid`,
+      this.journalNav(user, page),
     ]);
     const name = (id: string) => people.find((p) => p.id === id)?.name ?? '';
     return {
@@ -792,7 +794,27 @@ export class PagesService {
       kind: page.kind,
       isTemplate: page.isTemplate,
       databaseId: page.databaseId,
+      journal,
     };
+  }
+
+  /** Eigene Tagesnotiz: ihr Tag und die nächsten Notizen davor und danach. */
+  private async journalNav(user: AuthUser, page: Page): Promise<JournalNavDto | null> {
+    if (page.kind !== 'PAGE') return null;
+    const near = (before: boolean) => Prisma.sql`
+      (SELECT jsonb_build_object('date', to_char(x.date, 'YYYY-MM-DD'), 'pageId', x.page_id)
+         FROM journal_entries x JOIN pages p ON p.id = x.page_id
+        WHERE x.user_id = e.user_id AND x.workspace_id = e.workspace_id
+          AND ${before ? Prisma.sql`x.date < e.date` : Prisma.sql`x.date > e.date`}
+          AND p.workspace_id = x.workspace_id AND p.deleted_at IS NULL
+          AND ${PermissionService.visibleSql(user.id)}
+        ORDER BY ${before ? Prisma.sql`x.date DESC` : Prisma.sql`x.date`} LIMIT 1)`;
+    const [row] = await this.prisma.client.$queryRaw<JournalNavDto[]>`
+      SELECT to_char(e.date, 'YYYY-MM-DD') AS date, ${near(true)} AS prev, ${near(false)} AS next
+        FROM journal_entries e
+       WHERE e.page_id = ${page.id}::uuid AND e.user_id = ${user.id}::uuid
+         AND e.workspace_id = ${page.workspaceId}::uuid`;
+    return row ?? null;
   }
 }
 

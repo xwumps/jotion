@@ -20,6 +20,7 @@ import { TitleEditor } from './title-editor';
 import { DatabaseView } from '../database/database-view';
 import { RowEmptyHint, RowProperties } from '../database/row-properties';
 import { SchoolRowPanel } from '../school/school-row-panel';
+import { DayNav } from './day-nav';
 import { Backlinks } from './backlinks';
 import { useDocumentTitle } from '@/lib/use-document-title';
 
@@ -206,6 +207,7 @@ function PageBody({ page }: { page: PageDto }) {
               />
             </div>
 
+            {page.journal && !page.deletedAt && <DayNav ws={ws} nav={page.journal} />}
             {page.kind !== 'DATABASE' && !page.settings.hideBacklinks && (
               <Backlinks pageId={page.id} workspaceId={ws} />
             )}

@@ -18,3 +18,7 @@ Der Timer läuft weiter, während du in Jotion blätterst oder neu lädst; unten
 ## Graph
 
 Alle Seiten als Netz ihrer Verweise, siehe [Jotion wie Obsidian benutzen](Vault#graph).
+
+## Tagesnotizen
+
+Jeden Tag eine private Notiz, siehe [Jotion wie Obsidian benutzen](Vault#tagesnotizen).

@@ -2231,6 +2231,11 @@
         "name": "Graph",
         "hint": "Deine Seiten als Netz: Verweise als Linien, viel Verknüpftes größer.",
         "words": "netz verweise obsidian verknüpfungen karte"
+      },
+      "journal": {
+        "name": "Tagesnotizen",
+        "hint": "Jeden Tag eine private Notiz, mit Kalender und eigener Vorlage.",
+        "words": "daily notes tagebuch journal kalender obsidian"
       }
     }
   },
@@ -2302,6 +2307,10 @@
     "shortcuts": {
       "name": "Tastaturkürzel",
       "words": "hilfe tasten shortcuts"
+    },
+    "today": {
+      "name": "Tagesnotiz von heute",
+      "words": "daily note tagebuch journal notiz"
     }
   },
   "backlinks": {
@@ -2341,5 +2350,20 @@
     "truncated": "{shown} von {total} Seiten, die am stärksten verknüpften",
     "empty": "Noch keine Seiten. Verknüpfe Seiten mit [[, dann entsteht hier dein Netz.",
     "close": "Schließen"
+  },
+  "journal": {
+    "openToday": "Heute öffnen",
+    "recent": "Letzte Notizen",
+    "empty": "Noch keine Tagesnotizen. Mit „Heute öffnen“ fängst du an, im Kalender geht auch jeder andere Tag.",
+    "noText": "Leer",
+    "template": "Vorlage",
+    "templateHint": "Neue Tagesnotizen starten mit dem Inhalt dieser Seite. @heute wird zum Datum.",
+    "templatePick": "Seite wählen",
+    "templateRemove": "Ohne Vorlage",
+    "nav": "Tagesnotizen blättern",
+    "calendar": "Kalender",
+    "today": "Heute",
+    "prev": "Vorherige Notiz: {day}",
+    "next": "Nächste Notiz: {day}"
   }
 }

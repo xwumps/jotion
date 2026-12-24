@@ -25,3 +25,15 @@ Darunter lassen sich **nicht verlinkte Erwähnungen** aufklappen: Seiten, in der
 - **Umgebung einer Seite**: Seitenmenü → **Im Graph zeigen**, bis zu drei Schritte weit.
 
 Du siehst nur Seiten, auf die du Zugriff hast. Bei sehr großen Workspaces zeigt der Graph die 2000 am stärksten verknüpften Seiten.
+
+## Tagesnotizen
+
+**Werkzeuge → Tagesnotizen** oder in der Schnellsuche (`Strg/⌘ K`) "Tagesnotiz": Ein Klick öffnet die Notiz für heute und legt sie beim ersten Mal an.
+
+- Die Notizen liegen unter der privaten Seite **Tagesnotizen**, die neueste oben. Nur du siehst sie, jedes Mitglied hat eigene.
+- Je Tag gibt es genau eine. Sie gehört zum Datum, nicht zum Titel: Umbenennen und Verschieben ist erlaubt.
+- Im Kalender haben Tage mit Notiz einen Punkt. Ein Klick auf einen anderen Tag öffnet oder erstellt dessen Notiz.
+- In der Notiz führen kleine Pfeile zur vorherigen und nächsten.
+- **Vorlage**: Wähle eine eigene Seite, dann starten neue Tagesnotizen mit deren Inhalt. `@heute` wird zum Datum der Notiz, `@ersteller` zu deinem Namen.
+
+Liegt eine Tagesnotiz im Papierkorb, legt der nächste Klick auf den Tag eine neue an.

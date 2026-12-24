@@ -17,6 +17,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Mit ">" am Anfang siehst du nur Befehle.
 - Graph (Werkzeuge → Graph): alle sichtbaren Seiten als Netz mit ihren Verweisen, zum Ziehen,
   Zoomen, Suchen und Filtern. "Im Graph zeigen" im Seitenmenü zeigt nur die Umgebung einer Seite.
+- Tagesnotizen (Werkzeuge → Tagesnotizen oder "Tagesnotiz" in der Schnellsuche): ein Klick öffnet die
+  private Notiz für heute und legt sie bei Bedarf an. Mit Kalender, eigener Vorlage und Pfeilen zur
+  Notiz davor und danach.
 - Nicht verlinkte Erwähnungen: Unter den Rückverweisen (oder über das Seitenmenü "Erwähnungen
   suchen") siehst du Seiten, die den Titel nennen, ohne die Seite zu verlinken.
 
