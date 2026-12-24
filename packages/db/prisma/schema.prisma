@@ -1046,6 +1046,8 @@ model SchoolArea {
   notify       Boolean   @default(true)
   /// Erster Lauf der Hinweise (null: noch keiner, dann wird still erfasst)
   noticesSince DateTime? @map("notices_since") @db.Timestamptz(3)
+  /// Eigene Farben der Fächer im Stundenplan: { "<Zeilen-ID des Fachs>": "blue" }
+  subjectColors Json     @default("{}") @map("subject_colors")
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
   workspace Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
