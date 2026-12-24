@@ -14,3 +14,4 @@ export * from './contracts-sharing';
 export * from './contracts-comments';
 export * from './contracts-cards';
 export * from './school';
+export * from './contracts-study';

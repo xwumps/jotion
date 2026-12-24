@@ -146,6 +146,8 @@ model WorkspaceMember {
   joinedAt    DateTime      @default(now()) @map("joined_at") @db.Timestamptz(3)
   /// Karteikarten: höchstens so viele neue Karten am Tag
   newCards    Int           @default(20) @map("new_cards")
+  /// Lernplan: eigene Datenbank und Spalten-IDs (databaseId, date, exam, minutes, done)
+  studyPlan   Json?         @map("study_plan")
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)

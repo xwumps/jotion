@@ -1,6 +1,8 @@
 # Lernen
 
-Unter [Werkzeuge](Werkzeuge) → **Karteikarten** lernst du mit Karten, die beim normalen Mitschreiben entstehen.
+Zwei [Werkzeuge](Werkzeuge) helfen beim Lernen: **Karteikarten**, die beim normalen Mitschreiben entstehen, und ein **Lernplan** für die nächste Klausur.
+
+# Karteikarten
 
 ## Karten schreiben
 
@@ -39,3 +41,17 @@ Erst antwortest du im Kopf, dann zeigst du die Antwort und bewertest dich ehrlic
 - Die **Statistik** zeigt deine Serie in Tagen und die Wiederholungen der letzten zwölf Wochen.
 
 Dein Lernstand gehört nur dir. Wer eine geteilte Stapel-Seite lesen darf, lernt dieselben Karten mit eigenem Stand. Wenn du den Text einer Karte änderst, bleibt der Stand erhalten.
+
+# Lernplan
+
+Der Lernplan verteilt die Themen einer Klausur auf die Tage davor.
+
+1. **Klausur** wählen: Mit einem Bereich [Schule](WebUntis) stehen die nächsten Klausuren zur Auswahl, samt eingetragener Themen. Sonst Titel und Datum eintippen.
+2. **Themen** eintragen, jedes mit Umfang (klein, mittel, groß). Eine kopierte Liste kannst du am Stück einfügen.
+3. **Zeit** festlegen: Minuten am Tag, deine Lerntage und wie viele Tage nur zum Wiederholen bleiben sollen. Diese Angaben merkt sich der Browser.
+
+Darunter steht sofort die Vorschau. Gibt es mehr Tage als Themen, kommt jedes Thema mit Abstand mehrmals dran, große öfter. Bei wenig Zeit teilen sich mehrere Themen einen Tag. Der letzte Lerntag vor der Klausur gehört der Wiederholung. Jeden Eintrag kannst du umbenennen, kürzen, verschieben oder entfernen; **Neu verteilen** verwirft deine Änderungen.
+
+**Übernehmen** schreibt die Einträge in deine private Datenbank "Lernplan" (beim ersten Mal wird sie angelegt) mit Datum, Thema, Klausur, Dauer und Erledigt. Dort gibt es einen Kalender, und auf der Startseite stehen die Einträge unter "Anstehend". Die Datenbank ist ganz normal: umbenennen, verschieben und um Spalten ergänzen ist erlaubt.
+
+Planst du mehrere Klausuren, zählt die schon verplante Zeit mit, damit kein Tag überläuft. Für dieselbe Klausur ersetzt ein neuer Plan auf Wunsch die offenen Einträge ab heute, Erledigtes bleibt stehen.

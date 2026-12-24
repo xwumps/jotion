@@ -2295,6 +2295,11 @@
         "hint": "Lernen mit Wiederholung im richtigen Moment. Karten entstehen auf deinen normalen Seiten.",
         "words": "lernen vokabeln anki quizlet flashcards stapel wiederholen"
       },
+      "study": {
+        "name": "Lernplan",
+        "hint": "Themen einer Klausur auf die Tage davor verteilen und als Termine übernehmen.",
+        "words": "lernen klausur test abi prüfung planen termine"
+      },
       "focus": {
         "name": "Fokus-Timer",
         "hint": "Konzentriert arbeiten mit festen Pausen. Läuft weiter, während du in Jotion schreibst.",
@@ -2447,5 +2452,45 @@
       "tooMany": "Höchstens {max} Karten auf einmal, der Rest wird ausgelassen",
       "import": "{count, plural, =0 {Importieren} one {# Karte importieren} other {# Karten importieren}}"
     }
+  },
+  "study": {
+    "exam": "Klausur",
+    "fromSchool": "Kommende Klausuren aus dem Bereich Schule",
+    "examPlaceholder": "Was steht an? Z. B. Bio-Klausur",
+    "examDate": "Datum der Klausur",
+    "topics": "Themen",
+    "topicPlaceholder": "Thema oder ganze Liste einfügen",
+    "addTopic": "Thema hinzufügen",
+    "removeTopic": "{topic} entfernen",
+    "sizeOf": "Umfang von {topic}",
+    "size": {
+      "1": "klein",
+      "2": "mittel",
+      "3": "groß"
+    },
+    "time": "Zeit",
+    "minutesPerDay": "Minuten am Tag",
+    "weekdays": "An diesen Tagen lernst du",
+    "reviewDays": "Tage nur zum Wiederholen",
+    "preview": "Vorschau",
+    "redistribute": "Neu verteilen",
+    "needExam": "Trage oben Klausur und Datum ein, dann steht hier dein Plan.",
+    "needTopics": "Noch die Themen eintragen, dann steht hier dein Plan.",
+    "examPast": "Das Datum muss nach heute liegen.",
+    "noDays": "Bis zur Klausur bleibt kein passender Tag. Wähle mehr Wochentage oder mehr Minuten.",
+    "review": "Wiederholen: {topics}",
+    "reviewAll": "Alles wiederholen",
+    "busy": "+ {count} Min. für anderes",
+    "entryTitle": "Thema",
+    "entryMinutes": "Minuten",
+    "min": "Min.",
+    "moveEntry": "Auf anderen Tag legen",
+    "removeEntry": "Eintrag entfernen",
+    "replace": "{count, plural, one {# offenen Eintrag} other {# offene Einträge}} dieser Klausur ersetzen",
+    "save": "{count, plural, one {# Eintrag} other {# Einträge}} übernehmen",
+    "saving": "Wird übernommen …",
+    "saveHint": "Die Einträge landen in deiner privaten Datenbank \"Lernplan\", mit Kalender und zum Abhaken, und stehen auf der Startseite unter \"Anstehend\".",
+    "saved": "{count, plural, one {# Eintrag} other {# Einträge}} im Lernplan",
+    "open": "Lernplan öffnen"
   }
 }

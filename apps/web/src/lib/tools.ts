@@ -1,4 +1,4 @@
-import { GalleryVerticalEnd, Timer, type LucideIcon } from 'lucide-react';
+import { CalendarCheck2, GalleryVerticalEnd, Timer, type LucideIcon } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 
 /**
@@ -19,6 +19,7 @@ export type ToolGroup = (typeof TOOL_GROUPS)[number];
 
 export const TOOLS: Tool[] = [
   { id: 'cards', icon: GalleryVerticalEnd, group: 'learn' },
+  { id: 'study', icon: CalendarCheck2, group: 'learn' },
   { id: 'focus', icon: Timer, group: 'learn' },
 ];
 

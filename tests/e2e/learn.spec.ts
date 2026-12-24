@@ -116,3 +116,48 @@ test('Karteikarten: aus einer normalen Seite über das Seitenmenü', async ({ pa
   await page.keyboard.press('3');
   await expect(page.getByTestId('card-front')).toHaveText('Wo liegt die DNA?');
 });
+
+test('Lernplan: Klausur eintragen, Vorschau anpassen, übernehmen', async ({ page }) => {
+  const ws = await loginOwner(page);
+  const exam = `Bio-Klausur ${RUN}`;
+  await page.goto(`/w/${ws}/tools/study`);
+  await expect(page.getByTestId('study-hint')).toBeVisible();
+  await page.getByTestId('study-title').fill(exam);
+  const d = new Date();
+  d.setDate(d.getDate() + 10);
+  await page.getByTestId('study-date').click();
+  const field = page.getByRole('textbox', { name: 'Datum der Klausur' });
+  await field.fill(`${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`);
+  await field.press('Enter');
+  for (const topic of ['Zellatmung', 'Genetik', 'Ökologie']) {
+    await page.getByTestId('study-topic-input').fill(topic);
+    await page.getByTestId('study-topic-input').press('Enter');
+  }
+  await expect(page.getByTestId('study-topic')).toHaveCount(3);
+  // Jeden Tag lernen: 10 Tage bis zur Klausur, der letzte ist Wiederholung
+  await page.getByTestId('study-weekday-0').click();
+  const entries = page.getByTestId('study-entry');
+  await expect(entries).toHaveCount(10);
+  await expect(entries.last().getByRole('textbox')).toHaveValue('Alles wiederholen');
+  await entries.first().getByRole('button', { name: 'Eintrag entfernen' }).click();
+  await expect(entries).toHaveCount(9);
+  await entries.first().getByRole('textbox').fill(`Genetik ${RUN}`);
+  await page.getByTestId('study-save').click();
+  await page.waitForURL(/\/p\/[0-9a-f-]+$/);
+  await expect(page.getByText(`Genetik ${RUN}`).first()).toBeVisible();
+
+  // Beim nächsten Mal bekannt: Die Klausur hat schon einen Plan
+  await page.goto(`/w/${ws}/tools/study`);
+  await expect(page.getByTestId('study-open')).toBeVisible();
+  await page.getByTestId('study-title').fill(exam);
+  await page.getByTestId('study-date').click();
+  await field.fill(`${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`);
+  await field.press('Enter');
+  await page.getByTestId('study-topic-input').fill('Nur noch Genetik');
+  await page.getByTestId('study-topic-input').press('Enter');
+  await expect(page.getByText('9 offene Einträge dieser Klausur ersetzen')).toBeVisible();
+  // Ohne Ersetzen ist die Zeit an diesen Tagen schon vergeben
+  await expect(entries).toHaveCount(10);
+  await page.getByTestId('study-replace').uncheck();
+  await expect(entries).toHaveCount(1);
+});
