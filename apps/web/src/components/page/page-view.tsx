@@ -19,6 +19,7 @@ import { PageTopbar } from './page-topbar';
 import { TitleEditor } from './title-editor';
 import { DatabaseView } from '../database/database-view';
 import { RowEmptyHint, RowProperties } from '../database/row-properties';
+import { SchoolOverview } from '../school/school-overview';
 import { SchoolRowPanel } from '../school/school-row-panel';
 import { Backlinks } from './backlinks';
 import { useDocumentTitle } from '@/lib/use-document-title';
@@ -220,6 +221,7 @@ function PageBody({ page }: { page: PageDto }) {
             {page.kind === 'DATABASE_ROW' && (
               <SchoolRowPanel ws={ws} rowId={page.id} editable={editable} />
             )}
+            {page.kind === 'PAGE' && !page.deletedAt && <SchoolOverview ws={ws} pageId={page.id} />}
             <div className="mt-2">
               {page.kind === 'DATABASE' ? (
                 <DatabaseView databaseId={page.id} mode="page" editable={!page.deletedAt} />
