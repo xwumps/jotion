@@ -10,10 +10,13 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { apiGet } from '@/lib/api-client';
 import { pageHref, relativeTime } from '@/lib/format';
+import { useKbd } from '@/lib/keys';
+import { matchCommands } from '@/lib/match-commands';
 import { closeQuickSearch, openQuickSearch, useQuickSearch } from '@/lib/quick-search-store';
 import { autoFocusSearch } from '@/lib/touch';
 import { PageIcon } from '../page/page-icon';
 import { useMe } from './providers';
+import { useCommands, type CommandActions } from './commands';
 import { Select as UiSelect } from '@/components/ui/select';
 
 function useDebounced<T>(value: T, ms: number): T {
@@ -26,7 +29,7 @@ function useDebounced<T>(value: T, ms: number): T {
 }
 
 /** Schnellsuche über Seitentitel (Strg/Cmd+K). Dient auch als Seitenauswahl für Links. */
-export function QuickSearch({ ws }: { ws: string }) {
+export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions) {
   const t = useTranslations('search');
   const tc = useTranslations('common');
   const locale = useLocale();
@@ -37,8 +40,13 @@ export function QuickSearch({ ws }: { ws: string }) {
   const q = useDebounced(query, 120);
   const me = useMe();
   const tf = useTranslations('contentSearch');
+  const kbd = useKbd();
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const picking = state.open && state.mode === 'pick';
+  // Befehle und Werkzeuge stehen über den Seiten; „>“ zeigt nur Befehle
+  const all = useCommands(ws, actions);
+  const onlyCommands = !picking && query.startsWith('>');
+  const commands = picking ? [] : matchCommands(all, query);
   // Seitenauswahl: nur Titel; Suche: Volltext über Titel und Inhalt mit Filtern
   const params = new URLSearchParams({ q });
   if (filters.scope !== 'all') params.set('scope', filters.scope);
@@ -56,10 +64,13 @@ export function QuickSearch({ ws }: { ws: string }) {
       picking
         ? apiGet<SearchResultDto[]>(`/workspaces/${ws}/search?q=${encodeURIComponent(q)}`)
         : apiGet<ContentSearchResultDto[]>(`/workspaces/${ws}/search/content?${params.toString()}`),
-    enabled: state.open,
+    enabled: state.open && !onlyCommands,
     placeholderData: (prev) => prev,
   });
-  const items: (SearchResultDto & Partial<ContentSearchResultDto>)[] = results.data ?? [];
+  const items: (SearchResultDto & Partial<ContentSearchResultDto>)[] = onlyCommands
+    ? []
+    : (results.data ?? []);
+  const count = commands.length + items.length;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -82,7 +93,15 @@ export function QuickSearch({ ws }: { ws: string }) {
       setFilters(NO_FILTERS);
     }
   }, [state.open]);
-  useEffect(() => setIndex(0), [q]);
+  useEffect(() => setIndex(0), [query]);
+
+  const runCommand = (i: number) => {
+    const c = commands[i];
+    if (!c) return;
+    closeQuickSearch();
+    // Erst schließen, dann ausführen: Dialoge bekommen so den Fokus
+    setTimeout(c.run, 0);
+  };
 
   const choose = (r: SearchResultDto & Partial<ContentSearchResultDto>) => {
     if (state.open && state.mode === 'pick') closeQuickSearch(r.id);
@@ -116,13 +135,19 @@ export function QuickSearch({ ws }: { ws: string }) {
               onKeyDown={(e) => {
                 if (e.key === 'ArrowDown') {
                   e.preventDefault();
-                  setIndex((i) => Math.min(i + 1, items.length - 1));
+                  setIndex((i) => Math.min(i + 1, count - 1));
                 } else if (e.key === 'ArrowUp') {
                   e.preventDefault();
                   setIndex((i) => Math.max(i - 1, 0));
-                } else if (e.key === 'Enter' && items[index]) {
-                  e.preventDefault();
-                  choose(items[index]);
+                } else if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                  const item = items[index - commands.length];
+                  if (index < commands.length) {
+                    e.preventDefault();
+                    runCommand(index);
+                  } else if (item) {
+                    e.preventDefault();
+                    choose(item);
+                  }
                 }
               }}
               placeholder={
@@ -137,7 +162,7 @@ export function QuickSearch({ ws }: { ws: string }) {
               aria-controls="quick-search-results"
             />
           </div>
-          {!picking && (
+          {!picking && !onlyCommands && (
             <div
               className="flex flex-wrap items-center gap-1.5 border-b border-border px-3 py-2 text-[12px]"
               data-testid="search-filters"
@@ -179,44 +204,76 @@ export function QuickSearch({ ws }: { ws: string }) {
             role="listbox"
             className="max-h-[50vh] overflow-y-auto p-1"
           >
-            <div className="px-3 pb-1 pt-2 text-[12px] font-medium text-fg-subtle">
-              {q ? t('results') : t('recent')}
-            </div>
-            {items.map((r, i) => (
+            {commands.length > 0 && (
+              <div className="px-3 pb-1 pt-2 text-[12px] font-medium text-fg-subtle">
+                {t('commands')}
+              </div>
+            )}
+            {commands.map((c, i) => (
               <button
-                key={r.id}
+                key={c.id}
                 type="button"
                 role="option"
                 aria-selected={i === index}
                 onMouseEnter={() => setIndex(i)}
-                onClick={() => choose(r)}
+                onClick={() => runCommand(i)}
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left',
+                  'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-[14px]',
                   i === index && 'bg-hover',
                 )}
-                data-testid="quick-search-result"
+                data-testid={`quick-command-${c.id}`}
               >
-                <PageIcon icon={r.icon} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px]">{r.title || tc('untitled')}</span>
-                  {r.path && (
-                    <span className="block truncate text-[12px] text-fg-subtle">{r.path}</span>
-                  )}
-                  {r.snippet && (
-                    <span
-                      className="mt-0.5 line-clamp-2 block text-[12px] text-fg-muted"
-                      data-testid="search-snippet"
-                    >
-                      <Highlighted text={r.snippet} ranges={r.highlights ?? []} />
-                    </span>
-                  )}
-                </span>
-                <span className="text-[12px] text-fg-subtle">
-                  {relativeTime(r.lastEditedAt, locale)}
-                </span>
+                <c.icon className="size-[18px] shrink-0 text-fg-muted" aria-hidden />
+                <span className="min-w-0 flex-1 truncate">{c.label}</span>
+                {c.keys && (
+                  <kbd className="font-sans text-[12px] text-fg-subtle touch:hidden">
+                    {kbd(c.keys)}
+                  </kbd>
+                )}
               </button>
             ))}
-            {results.isSuccess && items.length === 0 && (
+            {!onlyCommands && (
+              <div className="px-3 pb-1 pt-2 text-[12px] font-medium text-fg-subtle">
+                {q ? t('results') : t('recent')}
+              </div>
+            )}
+            {items
+              .map((r, n) => [r, n + commands.length] as const)
+              .map(([r, i]) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  role="option"
+                  aria-selected={i === index}
+                  onMouseEnter={() => setIndex(i)}
+                  onClick={() => choose(r)}
+                  className={cn(
+                    'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left',
+                    i === index && 'bg-hover',
+                  )}
+                  data-testid="quick-search-result"
+                >
+                  <PageIcon icon={r.icon} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14px]">{r.title || tc('untitled')}</span>
+                    {r.path && (
+                      <span className="block truncate text-[12px] text-fg-subtle">{r.path}</span>
+                    )}
+                    {r.snippet && (
+                      <span
+                        className="mt-0.5 line-clamp-2 block text-[12px] text-fg-muted"
+                        data-testid="search-snippet"
+                      >
+                        <Highlighted text={r.snippet} ranges={r.highlights ?? []} />
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-[12px] text-fg-subtle">
+                    {relativeTime(r.lastEditedAt, locale)}
+                  </span>
+                </button>
+              ))}
+            {(onlyCommands ? !commands.length : results.isSuccess && items.length === 0) && (
               <p className="px-3 py-6 text-center text-[14px] text-fg-subtle">{t('empty')}</p>
             )}
           </div>

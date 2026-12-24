@@ -51,6 +51,10 @@ Auf iPhone und iPad hat die Home-Bildschirm-App eigene Cookies. Du meldest dich 
 - Freigabelinks für Gäste ohne Konto (ansehen, kommentieren oder bearbeiten, mit Ablaufdatum und Gästeliste).
 - Kommentare mit Erwähnungen, Posteingang, Versionsverlauf mit Vergleich und Wiederherstellen.
 
+## [Werkzeuge](Werkzeuge)
+
+Fokus-Timer und weitere Funktionen in einem eigenen Menü, bei Bedarf an die Seitenleiste geheftet. Befehle über Strg+K.
+
 ## [Integrationen](Integrationen)
 
 Kalender, Aufgaben, Mails, Dateien und Nachrichten aus iCal, CalDAV, IServ, Apple iCloud, Nextcloud, WebDAV, Google, Microsoft 365, Dropbox und Telegram als Datenbankzeilen, mit automatischer Synchronisierung.

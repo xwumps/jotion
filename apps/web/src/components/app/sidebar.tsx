@@ -30,6 +30,8 @@ import { ImportDialog } from './import-dialog';
 import { TrashDialog } from './trash-dialog';
 import { AccountMenu } from './account-menu';
 import { SectionMenu, SectionMore } from './section-menu';
+import { FocusPill } from '../tools/focus-pill';
+import { toolHref, TOOLS, usePinnedTools } from '@/lib/tools';
 
 /** Runder Knopf oben in der Seitenleiste (Startseite, Vorlagen), wie in Notion */
 function Pill({
@@ -187,6 +189,36 @@ function LinkSection({
   );
 }
 
+/** Angeheftete Werkzeuge; ohne Auswahl bleibt die Seitenleiste wie sie ist */
+function PinnedTools({ ws }: { ws: string }) {
+  const t = useTranslations('tools');
+  const pathname = usePathname();
+  const pinned = usePinnedTools();
+  if (!pinned.length) return null;
+  return (
+    <div className="mb-1 mt-1" data-testid="pinned-tools">
+      {pinned.map((id) => {
+        const Icon = TOOLS.find((x) => x.id === id)!.icon;
+        const href = toolHref(ws, id);
+        return (
+          <Link
+            key={id}
+            href={href}
+            className={cn(
+              'jt-side-item',
+              pathname === href ? 'bg-active font-medium text-fg' : 'hover:bg-hover',
+            )}
+            data-testid={`pinned-tool-${id}`}
+          >
+            <Icon className="size-[18px] shrink-0 text-fg-muted" />
+            <span className="truncate">{t(`items.${id}.name`)}</span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
 export function Sidebar({ ws }: { ws: string }) {
   const t = useTranslations('sidebar');
   const pathname = usePathname();
@@ -249,6 +281,7 @@ export function Sidebar({ ws }: { ws: string }) {
           />
         </div>
         <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-2">
+          <PinnedTools ws={ws} />
           <PageTreeDnd ws={ws}>
             {order.map((id) => {
               switch (id) {
@@ -327,9 +360,15 @@ export function Sidebar({ ws }: { ws: string }) {
         <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
         <TemplateGallery ws={ws} open={gallery} onOpenChange={setGallery} />
         <NewPageDialog ws={ws} />
-        <QuickSearch ws={ws} />
+        <QuickSearch
+          ws={ws}
+          onTrash={() => setTrashOpen(true)}
+          onImport={() => setImportOpen(true)}
+          onTemplates={() => setGallery(true)}
+        />
         <ShortcutsDialog />
       </aside>
+      <FocusPill ws={ws} />
     </>
   );
 }

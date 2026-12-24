@@ -12,6 +12,7 @@ import {
   Settings,
   Trash2,
   Users,
+  Wrench,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -19,6 +20,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import type { WorkspaceSummaryDto } from '@jotion/shared';
 import { apiPost, errorMessage, logout } from '@/lib/api-client';
+import { toolHref } from '@/lib/tools';
 import { LanguageSwitch } from '../language-switch';
 import { PageIcon } from '../page/page-icon';
 import { ThemeSwitch } from '../theme-switch';
@@ -152,6 +154,13 @@ export function AccountMenu({
             </MenuSubContent>
           </MenuSub>
           <MenuSeparator />
+          <MenuItem
+            icon={Wrench}
+            onSelect={() => router.push(toolHref(ws))}
+            data-testid="nav-tools"
+          >
+            {t('tools')}
+          </MenuItem>
           <MenuItem
             icon={Settings}
             onSelect={() =>

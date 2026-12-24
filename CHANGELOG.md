@@ -10,6 +10,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Neu
 
+- Werkzeuge: Größere Funktionen stehen ab jetzt gesammelt unter "Werkzeuge" im Profil-Menü. Was du
+  oft brauchst, heftest du an die Seitenleiste; ohne Anheften bleibt sie wie bisher.
+- Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.
+- Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
+  Mit ">" am Anfang siehst du nur Befehle.
 - Stundenplan: Die Seite "Schule" beginnt jetzt mit einem richtigen Stundenplan als Wochenraster mit
   Uhrzeiten, Farben je Fach und Linie für die aktuelle Zeit. Doppelstunden sind zusammengefasst,
   Entfall ist durchgestrichen und steht neben seinem Ersatz, Vertretung, Raumänderung und Klausur

@@ -118,7 +118,8 @@
     },
     "rename": "Umbenennen",
     "openInNewTab": "In neuem Tab öffnen",
-    "addNew": "Neu hinzufügen"
+    "addNew": "Neu hinzufügen",
+    "tools": "Werkzeuge"
   },
   "trash": {
     "title": "Papierkorb",
@@ -554,12 +555,13 @@
   "search": {
     "title": "Suchen",
     "pickTitle": "Seite auswählen",
-    "placeholder": "Seiten und Inhalte durchsuchen …",
+    "placeholder": "Seiten, Inhalte und Befehle suchen …",
     "pickPlaceholder": "Seite zum Verlinken suchen …",
     "moveToPlaceholder": "Zielseite suchen …",
     "results": "Treffer",
     "recent": "Zuletzt bearbeitet",
-    "empty": "Keine passenden Seiten"
+    "empty": "Keine passenden Seiten",
+    "commands": "Befehle"
   },
   "shortcuts": {
     "title": "Tastaturkürzel",
@@ -2270,5 +2272,93 @@
     "addToHome": "Auf die Startseite",
     "addedToHome": "Stundenplan, Hausaufgaben und Klausuren stehen jetzt auf der Startseite",
     "colorNumber": "Farbe {n}"
+  },
+  "tools": {
+    "title": "Werkzeuge",
+    "intro": "Größere Funktionen neben deinen Seiten. Mit der Nadel heftest du ein Werkzeug an die Seitenleiste.",
+    "pin": "An die Seitenleiste heften",
+    "unpin": "Von der Seitenleiste lösen",
+    "groups": {
+      "plan": "Planen",
+      "knowledge": "Wissen",
+      "learn": "Lernen und Konzentration"
+    },
+    "items": {
+      "focus": {
+        "name": "Fokus-Timer",
+        "hint": "Konzentriert arbeiten mit festen Pausen. Läuft weiter, während du in Jotion schreibst.",
+        "words": "pomodoro konzentration timer stoppuhr lernen"
+      }
+    }
+  },
+  "focus": {
+    "task": "Woran arbeitest du?",
+    "work": "Fokus",
+    "break": "Pause",
+    "start": "Start",
+    "pause": "Anhalten",
+    "reset": "Zurücksetzen",
+    "skip": "Phase überspringen",
+    "lengths": "Fokus und Pause in Minuten",
+    "week": "Letzte 7 Tage",
+    "today": "Heute {count} min",
+    "minutes": "{count} min",
+    "workDone": "Geschafft! Zeit für eine Pause.",
+    "breakDone": "Pause vorbei. Weiter geht es.",
+    "open": "Fokus-Timer öffnen"
+  },
+  "commands": {
+    "newPage": {
+      "name": "Neue Seite",
+      "words": "anlegen erstellen datenbank"
+    },
+    "tools": {
+      "name": "Werkzeuge",
+      "words": "funktionen mehr"
+    },
+    "home": {
+      "name": "Startseite",
+      "words": "dashboard übersicht"
+    },
+    "templates": {
+      "name": "Vorlagen",
+      "words": "galerie"
+    },
+    "import": {
+      "name": "Importieren",
+      "words": "notion obsidian markdown csv datei"
+    },
+    "trash": {
+      "name": "Papierkorb",
+      "words": "gelöscht archiv wiederherstellen"
+    },
+    "light": {
+      "name": "Helles Design",
+      "words": "light mode theme darstellung"
+    },
+    "dark": {
+      "name": "Dunkles Design",
+      "words": "dark mode theme darstellung"
+    },
+    "sidebar": {
+      "name": "Seitenleiste ein- oder ausblenden",
+      "words": "sidebar menü"
+    },
+    "settings": {
+      "name": "Einstellungen",
+      "words": "konto passwort profil"
+    },
+    "members": {
+      "name": "Mitglieder",
+      "words": "einladen personen team"
+    },
+    "integrations": {
+      "name": "Integrationen",
+      "words": "webuntis kalender nextcloud google verbinden"
+    },
+    "shortcuts": {
+      "name": "Tastaturkürzel",
+      "words": "hilfe tasten shortcuts"
+    }
   }
 }
