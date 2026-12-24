@@ -328,7 +328,10 @@ export const pageSettingsSchema = z
     hideBacklinks: z.boolean().optional(),
   })
   .strict();
-export type PageSettings = z.infer<typeof pageSettingsSchema>;
+export type PageSettings = z.infer<typeof pageSettingsSchema> & {
+  /** Seite "KI-Gedächtnis" ihres Besitzers (setzt nur der Server) */
+  aiMemory?: boolean;
+};
 
 /** Platzierung: unter parentId, zwischen afterId und beforeId (beide optional). */
 const placement = {

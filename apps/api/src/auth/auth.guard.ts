@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { FastifyRequest } from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { AppError } from '../common/errors';
 import { IS_PUBLIC } from '../common/request-context';
 import { ApiTokensService, TOKEN_PREFIX } from '../tokens/api-tokens.service';
@@ -11,6 +11,8 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const TOKEN_BLOCKED = ['/api/auth/', '/api/me/tokens', '/api/admin', '/api/integrations/oauth/'];
 /** Abfragen, die per POST einen Filter mitschicken, aber nichts ändern (auch für lesende Tokens) */
 const READ_ONLY_POST = /^\/api\/databases\/[0-9a-f-]{36}\/(query|calculate|chart|groups)$/i;
+/** KI-Programme: Der Endpunkt prüft den Umfang selbst je Werkzeug (lesende Tokens nur lesende) */
+const MCP_PATH = '/api/mcp';
 const ID = '[0-9a-f-]{36}';
 /**
  * 1.3.8: Was Gäste über einen Freigabelink erreichen dürfen. Alles andere (Workspaces, Konto,
@@ -43,18 +45,30 @@ export class AuthGuard implements CanActivate {
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
     const req = ctx.switchToHttp().getRequest<FastifyRequest>();
+    const path = (req.url ?? '').split('?')[0]!;
+    // Sagt MCP-Programmen, wie sie sich anmelden (gilt nur für Antworten mit 401)
+    const challenge = () => {
+      if (path === MCP_PATH)
+        void ctx
+          .switchToHttp()
+          .getResponse<FastifyReply>()
+          .header('www-authenticate', 'Bearer realm="Jotion"');
+    };
     // Phase 12: API-Token im Authorization-Header (ohne Cookie)
     const auth = req.headers.authorization;
     if (auth?.startsWith(`Bearer ${TOKEN_PREFIX}`)) {
       const user = await this.tokens.authenticate(auth.slice(7).trim());
-      if (!user) throw new AppError('unauthenticated', 'API-Token ungültig oder abgelaufen');
-      const path = (req.url ?? '').split('?')[0]!;
+      if (!user) {
+        challenge();
+        throw new AppError('unauthenticated', 'API-Token ungültig oder abgelaufen');
+      }
       // Konto, Tokens und Admin-Bereich nur mit Anmeldung in der Oberfläche
       const whoAmI = path === '/api/auth/me' && req.method === 'GET';
       if (!whoAmI && TOKEN_BLOCKED.some((p) => path.startsWith(p)))
         throw new AppError('forbidden', 'Mit einem API-Token nicht erlaubt');
       const readOnly =
-        SAFE_METHODS.has(req.method) || (req.method === 'POST' && READ_ONLY_POST.test(path));
+        SAFE_METHODS.has(req.method) ||
+        (req.method === 'POST' && (path === MCP_PATH || READ_ONLY_POST.test(path)));
       if (user.tokenScope === 'read' && !readOnly)
         throw new AppError('forbidden', 'Das API-Token darf nur lesen');
       req.user = user;
@@ -64,7 +78,7 @@ export class AuthGuard implements CanActivate {
     const user = await this.sessions.fromCookies(req.cookies ?? {});
     if (user) req.user = user;
     if (user?.isGuest) {
-      const line = `${req.method} ${(req.url ?? '').split('?')[0]}`;
+      const line = `${req.method} ${path}`;
       if (!GUEST_ALLOWED.some((r) => r.test(line)))
         throw new AppError('not_found', 'Nicht gefunden');
     }
@@ -72,7 +86,9 @@ export class AuthGuard implements CanActivate {
       ctx.getHandler(),
       ctx.getClass(),
     ]);
-    if (isPublic || req.user) return true;
+    // MCP nur mit Token: Cookies zählen dort nicht (kein Aufruf durch fremde Webseiten)
+    if (isPublic || (req.user && path !== MCP_PATH)) return true;
+    challenge();
     throw new AppError('unauthenticated', 'Nicht angemeldet');
   }
 }

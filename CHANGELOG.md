@@ -15,6 +15,15 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.
 - Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
   Mit ">" am Anfang siehst du nur Befehle.
+- KI-Gedächtnis: Claude Code, Claude Desktop und andere KI-Programme (MCP) lassen sich mit Jotion
+  verbinden. Sie suchen, lesen und schreiben mit deinen Rechten und merken sich Dinge auf einer
+  privaten Seite, die du jederzeit lesen und ändern kannst. Einrichtung unter Werkzeuge.
+- REST-API: Seiten als Markdown lesen, Text anhängen und gezielt ersetzen, auch während jemand die
+  Seite offen hat.
+
+### Behoben
+
+- Markdown-Import: Listen, die Aufgaben und normale Punkte mischen, behalten ihre Haken.
 
 ## [1.3.13] - 2026-12-17
 

@@ -13,5 +13,7 @@ export const qk = {
   people: (ws: string) => ['members', ws, 'people'] as const,
   invitations: (ws: string) => ['invitations', ws] as const,
   inbox: (ws: string) => ['inbox', ws] as const,
+  apiTokens: ['apiTokens'] as const,
+  aiMemory: (ws: string) => ['ai-memory', ws] as const,
   comments: (pageId: string) => ['comments', pageId] as const,
 };

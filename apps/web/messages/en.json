@@ -2219,6 +2219,11 @@
       "learn": "Learning and focus"
     },
     "items": {
+      "ai": {
+        "name": "AI memory",
+        "hint": "Connect Claude and other AI apps to Jotion as a knowledge base and memory.",
+        "words": "ai claude mcp memory token connect assistant"
+      },
       "focus": {
         "name": "Focus timer",
         "hint": "Work in focused blocks with fixed breaks. Keeps running while you write in Jotion.",
@@ -2241,6 +2246,37 @@
     "workDone": "Done! Time for a break.",
     "breakDone": "Break is over. Back to it.",
     "open": "Open focus timer"
+  },
+  "ai": {
+    "intro": "Claude and other AI apps can read your Jotion, write in it and remember things across conversations. They see exactly what you see.",
+    "connect": "Connect",
+    "app": "App",
+    "apps": {
+      "code": "Claude Code",
+      "desktop": "Claude Desktop",
+      "other": "Other"
+    },
+    "scope": "May",
+    "create": "Create access",
+    "createHint": "Creates a token and fills it in above. It is shown only once.",
+    "created": "Access created. The token is shown only now, copy it right away.",
+    "howto": {
+      "code": "Run this in a terminal, then check with /mcp in Claude Code:",
+      "desktop": "In Claude Desktop, go to Settings → Developer → Edit config, add this and restart. Requires Node.js on the computer.",
+      "other": "For apps that support MCP over HTTP, such as Cursor. In VS Code the outer key is called servers."
+    },
+    "address": "Address",
+    "copy": "Copy",
+    "copied": "Copied",
+    "memory": "Memory",
+    "memoryHint": "Regular pages, visible only to you. You can read, edit and delete everything.",
+    "openMemory": "Open page",
+    "empty": "Nothing remembered yet. As soon as a connected app remembers something, the topics appear here.",
+    "createMemory": "Create page now",
+    "entries": "{count, plural, =0 {empty} one {# entry} other {# entries}}",
+    "access": "Access",
+    "accessHint": "All tokens of your account. Revoking disconnects the app immediately.",
+    "safety": "A connected app acts with your permissions and sends what it reads to its provider. When in doubt, allow reading only. It cannot delete anything for good, only move it to the trash."
   },
   "commands": {
     "newPage": {

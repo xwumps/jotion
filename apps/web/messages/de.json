@@ -2219,6 +2219,11 @@
       "learn": "Lernen und Konzentration"
     },
     "items": {
+      "ai": {
+        "name": "KI-Gedächtnis",
+        "hint": "Claude und andere KI-Programme mit Jotion verbinden, als Wissensspeicher und Gedächtnis.",
+        "words": "ki ai claude mcp gedächtnis memory token verbinden assistent"
+      },
       "focus": {
         "name": "Fokus-Timer",
         "hint": "Konzentriert arbeiten mit festen Pausen. Läuft weiter, während du in Jotion schreibst.",
@@ -2241,6 +2246,37 @@
     "workDone": "Geschafft! Zeit für eine Pause.",
     "breakDone": "Pause vorbei. Weiter geht es.",
     "open": "Fokus-Timer öffnen"
+  },
+  "ai": {
+    "intro": "Claude und andere KI-Programme können dein Jotion lesen, darin schreiben und sich Dinge über Gespräche hinweg merken. Sie sehen genau das, was du siehst.",
+    "connect": "Verbinden",
+    "app": "Programm",
+    "apps": {
+      "code": "Claude Code",
+      "desktop": "Claude Desktop",
+      "other": "Andere"
+    },
+    "scope": "Darf",
+    "create": "Zugang anlegen",
+    "createHint": "Legt ein Token an und setzt es oben ein. Es wird nur einmal angezeigt.",
+    "created": "Zugang angelegt. Das Token steht nur jetzt da, kopiere es gleich.",
+    "howto": {
+      "code": "Im Terminal ausführen, danach in Claude Code mit /mcp prüfen:",
+      "desktop": "In Claude Desktop unter Einstellungen → Entwickler → Konfiguration bearbeiten eintragen und neu starten. Braucht Node.js auf dem Computer.",
+      "other": "Für Programme mit MCP über HTTP, zum Beispiel Cursor. In VS Code heißt der äußere Schlüssel servers."
+    },
+    "address": "Adresse",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "memory": "Gedächtnis",
+    "memoryHint": "Normale Seiten, nur für dich sichtbar. Du kannst alles lesen, ändern und löschen.",
+    "openMemory": "Seite öffnen",
+    "empty": "Noch nichts gemerkt. Sobald sich ein verbundenes Programm etwas merkt, stehen hier die Themen.",
+    "createMemory": "Seite jetzt anlegen",
+    "entries": "{count, plural, =0 {leer} one {# Eintrag} other {# Einträge}}",
+    "access": "Zugänge",
+    "accessHint": "Alle Tokens deines Kontos. Widerrufen trennt das Programm sofort.",
+    "safety": "Ein Programm mit Zugang handelt mit deinen Rechten und schickt gelesene Inhalte an seinen Anbieter. Nimm im Zweifel nur Lesen. Endgültig löschen kann es nichts, höchstens in den Papierkorb legen."
   },
   "commands": {
     "newPage": {
