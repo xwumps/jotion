@@ -15,7 +15,7 @@ import {
   type SchoolGradesDto,
   type SchoolSubjectGradesDto,
 } from '@jotion/shared';
-import { LESSON_STATUS } from '@jotion/integrations';
+import { LESSON_STATUS, SYNC_STATUS_REMOVED } from '@jotion/integrations';
 import { AppError, notFound } from '../common/errors';
 import type { AuthUser } from '../common/request-context';
 import { parse } from '../common/validation';
@@ -74,15 +74,15 @@ export class SchoolAreaService {
     private readonly rows: RowsService,
   ) {}
 
-  private databases(area: SchoolArea) {
+  databases(area: SchoolArea) {
     return area.databases as Record<SchoolDatabase, string>;
   }
-  private prop(area: SchoolArea, db: SchoolDatabase, ref: string): string | undefined {
+  prop(area: SchoolArea, db: SchoolDatabase, ref: string): string | undefined {
     return (area.properties as Props)[db]?.[ref];
   }
 
   /** Bereich laden; ohne Lesezugriff auf seine Seite: 404 */
-  private async requireArea(user: AuthUser, areaId: string): Promise<SchoolArea> {
+  async requireArea(user: AuthUser, areaId: string): Promise<SchoolArea> {
     const area = await this.prisma.client.schoolArea.findUnique({ where: { id: areaId } });
     if (!area) throw notFound('Bereich');
     await this.perms.requirePage(user.id, area.pageId).catch(() => {
@@ -118,6 +118,16 @@ export class SchoolAreaService {
     const area = await this.requireArea(user, areaId);
     const input = parse(schoolAreaPatchSchema, body);
     await this.perms.requireEditablePage(user.id, area.pageId);
+    if (input.subjectColor) {
+      const { subjectId, color } = input.subjectColor;
+      await this.rows.get(user, this.databases(area).subjects, subjectId);
+      // In der Datenbank zusammenführen: zwei Farben kurz nacheinander überschreiben sich nicht
+      await this.prisma.client.$executeRaw`
+        UPDATE school_areas
+           SET subject_colors = (subject_colors - ${subjectId}::text)
+                                || ${JSON.stringify(color ? { [subjectId]: color } : {})}::jsonb
+         WHERE id = ${area.id}::uuid`;
+    }
     const updated = await this.prisma.client.schoolArea.update({
       where: { id: area.id },
       data: { notify: input.notify },
@@ -164,7 +174,7 @@ export class SchoolAreaService {
   }
 
   /** Alle Zeilen einer Datenbank (in Seiten zu ROW_PAGE_MAX) */
-  private async allRows(user: AuthUser, databaseId: string, filter?: unknown): Promise<RowDto[]> {
+  async allRows(user: AuthUser, databaseId: string, filter?: unknown): Promise<RowDto[]> {
     const out: RowDto[] = [];
     let cursor: string | null = null;
     for (let i = 0; i < 50; i++) {
@@ -210,17 +220,16 @@ export class SchoolAreaService {
     const fromDay = dayOf(lesson.values[dateProp]);
     if (!subject || from === null || !fromDay) return null;
     const lessonsDb = this.databases(area).lessons;
-    let cancelled: string | undefined;
-    if (statusProp) {
-      const props = await this.access.properties(lessonsDb);
-      const opts =
-        (
-          props.find((p) => p.id === statusProp)?.config as {
-            options?: { id: string; name: string }[];
-          } | null
-        )?.options ?? [];
-      cancelled = opts.find((o) => o.name === LESSON_STATUS.cancelled)?.id;
-    }
+    const props = await this.access.properties(lessonsDb);
+    const option = (propertyId: string | undefined, name: string) =>
+      (
+        props.find((p) => p.id === propertyId)?.config as {
+          options?: { id: string; name: string }[];
+        } | null
+      )?.options?.find((o) => o.name === name)?.id;
+    const syncProp = this.prop(area, 'lessons', 'syncStatus');
+    const cancelled = option(statusProp, LESSON_STATUS.cancelled);
+    const removed = option(syncProp, SYNC_STATUS_REMOVED);
     const candidates = await this.allRows(user, lessonsDb, {
       type: 'group',
       op: 'and',
@@ -247,6 +256,8 @@ export class SchoolAreaService {
             // Doppelstunde: die zweite Hälfte am selben Tag zählt nicht als nächste Stunde
             x.day > fromDay &&
             !(cancelled && statusProp && x.r.values[statusProp] === cancelled) &&
+            // Aus dem Plan genommen, aber wegen eigener Einträge noch da
+            !(removed && syncProp && x.r.values[syncProp] === removed) &&
             !inHolidays(x.day),
         )
         .sort((a, b) => a.ms - b.ms)[0]?.r ?? null
@@ -288,7 +299,13 @@ export class SchoolAreaService {
     const subjectId = ids(lesson.values[this.prop(area, 'lessons', 'subject') ?? ''])[0];
     const subjectProp = this.prop(area, 'exams', 'subject');
     if (subjectId && subjectProp) values[subjectProp] = [subjectId];
-    const date = lesson.values[this.prop(area, 'lessons', 'date') ?? ''];
+    const lessonDate = this.prop(area, 'lessons', 'date') ?? '';
+    let date = lesson.values[lessonDate] as DateValue | undefined;
+    if (date && input.untilLessonId) {
+      const until = (await this.lesson(user, area, input.untilLessonId)).values[lessonDate];
+      const end = (until as DateValue | undefined)?.end;
+      if (end && dayOf(until) === dayOf(date) && end > date.start) date = { ...date, end };
+    }
     const dateProp = this.prop(area, 'exams', 'date');
     if (date && dateProp) values[dateProp] = date;
     return this.rows.create(user, this.databases(area).exams, {

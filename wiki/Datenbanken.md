@@ -90,4 +90,4 @@ Ansicht **Diagramm** oder Block `/diagramm` in einer Seite:
 
 ## Dashboard
 
-Die Startseite eines Workspace ist ein Dashboard, persönlich oder für alle geteilt. Widgets: Anstehend und Überfällig (aus allen Datenbanken mit Datum), Board, Diagramm, Kalender, Kennzahl, zuletzt besucht, Favoriten, Schnellnotiz, Links. Widgets lassen sich frei verschieben und in der Größe ändern.
+Die Startseite eines Workspace ist ein Dashboard, persönlich oder für alle geteilt. Widgets: Anstehend und Überfällig (aus allen Datenbanken mit Datum), Board, Diagramm, Kalender, Kennzahl, zuletzt besucht, Favoriten, Schnellnotiz, Links. Mit einem Bereich "Schule" kommen Stundenplan, Schultag, Hausaufgaben und Klausuren dazu ([WebUntis](WebUntis)). Widgets lassen sich frei verschieben und in der Größe ändern.

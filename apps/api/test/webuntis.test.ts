@@ -608,3 +608,209 @@ describe('WebUntis: Hinweise zum Stundenplan', () => {
     ).toBe(404);
   });
 });
+
+describe('WebUntis: Stundenplan und Schul-Karten', () => {
+  const iso = (offset: number) =>
+    new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+
+  async function setup(scope: 'PRIVATE' | 'TEAM' = 'PRIVATE') {
+    const conn = (
+      await owner.post(base(), {
+        type: 'webuntis',
+        name: 'Schule',
+        config: { loginUrl: LOGIN_URL, username: 'alex' },
+        secrets: { password: 'geheim' },
+      })
+    ).body as { id: string };
+    const res = await owner.post(`${base()}/${conn.id}/school`, { scope });
+    expect(res.status, JSON.stringify(res.body)).toBe(201);
+    return {
+      conn,
+      area: res.body as { areaId: string; pageId: string; databases: Record<string, string> },
+    };
+  }
+  const plan = async (c: Client, areaId: string, from = iso(0), to = iso(14)) =>
+    c.get(`/api/school-areas/${areaId}/timetable?from=${from}&to=${to}&tz=UTC`);
+
+  beforeEach(() => {
+    untis.subjects = [
+      { id: 1, name: 'Ma 11.1', longName: 'Mathematik 11.1' },
+      { id: 2, name: 'Deu 11.2', longName: 'Deutsch 11.2' },
+      { id: 3, name: 'Mittag', longName: 'Mittagessen' },
+    ];
+    const p = (id: number, d: number, su: number, start: number, extra = {}) => ({
+      id,
+      date: day(d),
+      startTime: start,
+      endTime: start + 40,
+      su: [{ id: su, name: String(untis.subjects[su - 1]!.name) }],
+      ro: [{ id: 5, name: 'R101' }],
+      ...extra,
+    });
+    untis.periods = [
+      p(1, 1, 1, 800, { code: 'cancelled' }),
+      p(2, 2, 1, 800, { substText: 'Klausur' }),
+      p(3, 2, 2, 900, { substText: 'selbstständiges Arbeiten' }),
+      p(4, 2, 3, 1200),
+      p(5, 9, 1, 800),
+    ];
+    untis.holidays = [
+      { id: 1, name: 'Frei', longName: 'Brückentag', startDate: day(4), endDate: day(5) },
+    ];
+  });
+
+  it('liefert Stunden mit lesbaren Namen, Zustand, Farben und nächstem Schultag', async () => {
+    const { conn, area } = await setup();
+    const list = await owner.get(`/api/workspaces/${ws}/school-areas`);
+    expect(list.body).toMatchObject([{ id: area.areaId, pageId: area.pageId }]);
+
+    const res = await plan(owner, area.areaId);
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    expect(
+      res.body.lessons.map((l: Record<string, unknown>) => [l.title, l.day, l.state, l.room]),
+    ).toEqual([
+      ['Mathematik', iso(1), 'cancelled', 'R101'],
+      ['Mathematik', iso(2), 'exam', 'R101'],
+      ['Deutsch', iso(2), 'note', 'R101'],
+      ['Mittagessen', iso(2), 'normal', 'R101'],
+      ['Mathematik', iso(9), 'normal', 'R101'],
+    ]);
+    expect(res.body).toMatchObject({
+      canEdit: true,
+      nextSchoolDay: iso(2),
+      lastDay: iso(9),
+      holidays: [{ title: 'Brückentag', start: iso(4), end: iso(5) }],
+      sync: { connectionId: conn.id, canSync: true, error: null },
+    });
+    expect(res.body.sync.lastSyncedAt).toBeTruthy();
+    const colors = new Map(
+      res.body.subjects.map((s: { title: string; color: string }) => [s.title, s.color]),
+    );
+    expect(colors.get('Mittagessen')).toBe('gray');
+    expect(colors.get('Mathematik')).not.toBe(colors.get('Deutsch'));
+    // Zeitraum ohne Stunden: der nächste Schultag bleibt bekannt
+    const later = await plan(owner, area.areaId, iso(20), iso(26));
+    expect(later.body).toMatchObject({ lessons: [], nextSchoolDay: iso(2) });
+  });
+
+  it('prüft den Zeitraum', async () => {
+    const { area } = await setup();
+    const bad = async (q: string) =>
+      (await owner.get(`/api/school-areas/${area.areaId}/timetable${q}`)).status;
+    expect(await bad('')).toBe(422);
+    expect(await bad(`?from=${iso(2)}&to=${iso(1)}`)).toBe(422);
+    expect(await bad(`?from=${iso(0)}&to=${iso(60)}`)).toBe(422);
+  });
+
+  it('zeigt Hausaufgaben und Klausuren an der Stunde und in den Karten', async () => {
+    const { area } = await setup();
+    const first = (await plan(owner, area.areaId)).body.lessons as { id: string; day: string }[];
+    const hw = await owner.post(`/api/school-areas/${area.areaId}/homework`, {
+      lessonId: first[1]!.id,
+      title: 'S. 42 Nr. 3',
+    });
+    expect(hw.status).toBe(201);
+    const exam = await owner.post(`/api/school-areas/${area.areaId}/exams`, {
+      lessonId: first[4]!.id,
+      title: 'Klausur Mathematik',
+    });
+    expect(exam.status).toBe(201);
+
+    const lessons = (await plan(owner, area.areaId)).body.lessons;
+    expect(lessons[4]).toMatchObject({
+      state: 'exam',
+      homework: [{ title: 'S. 42 Nr. 3', done: false }],
+      exams: [{ title: 'Klausur Mathematik' }],
+    });
+
+    const agenda = (await owner.get(`/api/school-areas/${area.areaId}/agenda?tz=UTC`)).body;
+    expect(agenda.homework).toMatchObject([{ title: 'S. 42 Nr. 3', due: iso(9), done: false }]);
+    // Die angekündigte Klausur aus dem Vertretungstext zählt mit
+    expect(agenda.exams.map((e: { day: string; source: string }) => [e.day, e.source])).toEqual([
+      [iso(2), 'lesson'],
+      [iso(9), 'exam'],
+    ]);
+
+    await owner.patch(`/api/databases/${agenda.databases.homework}/rows/${hw.body.id}/properties`, {
+      values: { [agenda.doneProperty]: true },
+    });
+    const after = (await owner.get(`/api/school-areas/${area.areaId}/agenda?tz=UTC`)).body;
+    expect(after.homework).toEqual([]);
+  });
+
+  it('Klausur in einer Doppelstunde gilt für beide Stunden', async () => {
+    untis.periods.push({ ...untis.periods[4]!, id: 6, startTime: 845, endTime: 925 });
+    const { area } = await setup();
+    const at = async () =>
+      ((await plan(owner, area.areaId)).body.lessons as Record<string, string>[]).filter(
+        (l) => l.day === iso(9),
+      );
+    const [a, b] = await at();
+    const res = await owner.post(`/api/school-areas/${area.areaId}/exams`, {
+      lessonId: a!.id,
+      untilLessonId: b!.id,
+      title: 'Klausur',
+    });
+    expect(res.status).toBe(201);
+    expect((await at()).map((l) => l.state)).toEqual(['exam', 'exam']);
+  });
+
+  it('blendet Stunden aus, die nicht mehr im Plan stehen, und macht dort nichts fällig', async () => {
+    const { conn, area } = await setup();
+    const before = (await plan(owner, area.areaId)).body.lessons as { id: string }[];
+    untis.periods = untis.periods.filter((x) => x.id !== 5);
+    untis.importTime += 1000;
+    expect((await owner.post(`${base()}/${conn.id}/sync`)).status).toBeLessThan(300);
+    const lessons = (await plan(owner, area.areaId)).body.lessons as { day: string }[];
+    expect(lessons.map((l) => l.day)).toEqual([iso(1), iso(2), iso(2), iso(2)]);
+    await owner.post(`/api/school-areas/${area.areaId}/homework`, {
+      lessonId: before[1]!.id,
+      title: 'Ohne nächste Stunde',
+    });
+    const agenda = (await owner.get(`/api/school-areas/${area.areaId}/agenda?tz=UTC`)).body;
+    expect(agenda.homework).toMatchObject([{ title: 'Ohne nächste Stunde', due: null }]);
+  });
+
+  it('Farbe eines Fachs ändern und zurücksetzen', async () => {
+    const { area } = await setup();
+    const subject = async () =>
+      (await plan(owner, area.areaId)).body.subjects.find(
+        (s: { title: string }) => s.title === 'Deutsch',
+      ) as { id: string; color: string };
+    const { id, color } = await subject();
+    const patch = (body: unknown) => owner.patch(`/api/school-areas/${area.areaId}`, body);
+    expect((await patch({ subjectColor: { subjectId: id, color: 'pink' } })).status).toBe(200);
+    expect((await subject()).color).toBe('pink');
+    // Der Schalter für Hinweise bleibt davon unberührt
+    expect((await patch({ subjectColor: { subjectId: id, color: null } })).body.notify).toBe(true);
+    expect((await subject()).color).toBe(color);
+    expect((await patch({ subjectColor: { subjectId: id, color: 'neon' } })).status).toBe(422);
+    expect((await patch({ subjectColor: { subjectId: area.pageId, color: 'pink' } })).status).toBe(
+      404,
+    );
+  });
+
+  it('ist für andere unsichtbar; im Team sichtbar, aber ohne Abgleich', async () => {
+    const { area } = await setup();
+    const other = (await addMember(app, owner, ws, 'sam@example.com')).client;
+    expect((await other.get(`/api/workspaces/${ws}/school-areas`)).body).toEqual([]);
+    expect((await plan(other, area.areaId)).status).toBe(404);
+    expect((await other.get(`/api/school-areas/${area.areaId}/agenda`)).status).toBe(404);
+
+    const team = await setup('TEAM');
+    const seen = await plan(other, team.area.areaId);
+    expect(seen.status).toBe(200);
+    expect(seen.body.sync).toMatchObject({ canSync: false, error: null });
+  });
+
+  it('Schul-Karten lassen sich auf dem Dashboard speichern', async () => {
+    const { area } = await setup();
+    const res = await owner.put(`/api/workspaces/${ws}/dashboard`, {
+      widgets: [
+        { id: 't', type: 'timetable', x: 0, y: 0, w: 12, h: 13, schoolAreaId: area.areaId },
+      ],
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.widgets[0]).toMatchObject({ type: 'timetable', schoolAreaId: area.areaId });
+  });
+});
