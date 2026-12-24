@@ -1,0 +1,61 @@
+import { Timer, type LucideIcon } from 'lucide-react';
+import { useSyncExternalStore } from 'react';
+
+/**
+ * Werkzeuge: größere Funktionen neben Seiten und Datenbanken. Sie stehen gesammelt unter
+ * „Werkzeuge“ (Profil-Menü, Schnellsuche), damit die Hauptansicht schlank bleibt. Wer eines oft
+ * braucht, heftet es an die Seitenleiste.
+ *
+ * Neues Werkzeug: hier eintragen, Route `app/(app)/w/[workspaceId]/tools/<id>/page.tsx` anlegen
+ * und Texte unter `tools.items.<id>` (`name`, `hint`) ergänzen.
+ */
+export interface Tool {
+  id: string;
+  icon: LucideIcon;
+  group: ToolGroup;
+}
+export const TOOL_GROUPS = ['plan', 'knowledge', 'learn'] as const;
+export type ToolGroup = (typeof TOOL_GROUPS)[number];
+
+export const TOOLS: Tool[] = [{ id: 'focus', icon: Timer, group: 'learn' }];
+
+export const toolHref = (ws: string, id?: string) => `/w/${ws}/tools${id ? `/${id}` : ''}`;
+
+/* Angeheftete Werkzeuge: persönliche Vorliebe, nur im Browser gespeichert */
+const KEY = 'jotion:pinned-tools';
+const NONE: string[] = [];
+let pinned: string[] | null = null;
+const listeners = new Set<() => void>();
+
+function read(): string[] {
+  if (pinned) return pinned;
+  try {
+    const raw: unknown = JSON.parse(window.localStorage.getItem(KEY) ?? '[]');
+    pinned = Array.isArray(raw) ? raw.filter((i) => TOOLS.some((t) => t.id === i)) : NONE;
+  } catch {
+    pinned = NONE;
+  }
+  return pinned;
+}
+
+export function togglePinnedTool(id: string): void {
+  const now = read();
+  pinned = now.includes(id) ? now.filter((i) => i !== id) : [...now, id];
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(pinned));
+  } catch {
+    /* ohne Speicher gilt es bis zum Neuladen */
+  }
+  for (const l of listeners) l();
+}
+
+export function usePinnedTools(): string[] {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    read,
+    () => NONE,
+  );
+}

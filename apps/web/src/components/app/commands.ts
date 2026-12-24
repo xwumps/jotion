@@ -1,0 +1,73 @@
+import {
+  FileUp,
+  Home,
+  Keyboard,
+  LayoutTemplate,
+  Moon,
+  PanelLeft,
+  Settings,
+  SquarePen,
+  Sun,
+  Trash2,
+  Users,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useTheme } from 'next-themes';
+import { useRouter } from 'next/navigation';
+import type { Command } from '@/lib/match-commands';
+import { openNewPage } from '@/lib/new-page-store';
+import { toggleSidebar } from '@/lib/sidebar-store';
+import { toolHref, TOOLS } from '@/lib/tools';
+import { OPEN_SHORTCUTS_EVENT } from './shortcuts-dialog';
+
+export interface CommandActions {
+  onTrash: () => void;
+  onImport: () => void;
+  onTemplates: () => void;
+}
+
+/** Alle Befehle der Schnellsuche: Werkzeuge, Orte und Aktionen */
+export function useCommands(ws: string, actions: CommandActions): Command[] {
+  const t = useTranslations('commands');
+  const tt = useTranslations('tools');
+  const router = useRouter();
+  const { resolvedTheme, setTheme } = useTheme();
+  const dark = resolvedTheme === 'dark';
+  const go = (path: string) => () => router.push(path);
+  const c = (id: string, icon: LucideIcon, run: () => void, keys?: string): Command => ({
+    id,
+    icon,
+    run,
+    keys,
+    label: t(`${id}.name`),
+    words: t(`${id}.words`),
+  });
+  return [
+    c('newPage', SquarePen, () => openNewPage()),
+    ...TOOLS.map((x) => ({
+      id: `tool-${x.id}`,
+      icon: x.icon,
+      label: tt(`items.${x.id}.name`),
+      words: tt(`items.${x.id}.words`),
+      run: go(toolHref(ws, x.id)),
+    })),
+    c('tools', Wrench, go(toolHref(ws))),
+    c('home', Home, go(`/w/${ws}`)),
+    c('templates', LayoutTemplate, actions.onTemplates),
+    c('import', FileUp, actions.onImport),
+    c('trash', Trash2, actions.onTrash),
+    c(
+      dark ? 'light' : 'dark',
+      dark ? Sun : Moon,
+      () => setTheme(dark ? 'light' : 'dark'),
+      'Mod+Shift+L',
+    ),
+    c('sidebar', PanelLeft, toggleSidebar, 'Mod+\\'),
+    c('settings', Settings, go(`/w/${ws}/settings`)),
+    c('members', Users, go(`/w/${ws}/settings/members`)),
+    c('integrations', Settings, go(`/w/${ws}/settings/integrations`)),
+    c('shortcuts', Keyboard, () => window.dispatchEvent(new Event(OPEN_SHORTCUTS_EVENT)), 'Mod+/'),
+  ];
+}

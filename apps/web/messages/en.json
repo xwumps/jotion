@@ -118,7 +118,8 @@
     },
     "rename": "Rename",
     "openInNewTab": "Open in new tab",
-    "addNew": "Add new"
+    "addNew": "Add new",
+    "tools": "Tools"
   },
   "trash": {
     "title": "Trash",
@@ -554,12 +555,13 @@
   "search": {
     "title": "Search",
     "pickTitle": "Choose a page",
-    "placeholder": "Search pages and content …",
+    "placeholder": "Search pages, content and commands …",
     "pickPlaceholder": "Search a page to link …",
     "moveToPlaceholder": "Search a destination page …",
     "results": "Results",
     "recent": "Recently edited",
-    "empty": "No matching pages"
+    "empty": "No matching pages",
+    "commands": "Commands"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -2205,5 +2207,93 @@
     "calcNeeded": "You need at least {grade}.",
     "calcAnyGrade": "Any grade keeps your average.",
     "calcImpossible": "One grade can no longer get you there."
+  },
+  "tools": {
+    "title": "Tools",
+    "intro": "Bigger features next to your pages. Use the pin to add a tool to the sidebar.",
+    "pin": "Pin to sidebar",
+    "unpin": "Unpin from sidebar",
+    "groups": {
+      "plan": "Planning",
+      "knowledge": "Knowledge",
+      "learn": "Learning and focus"
+    },
+    "items": {
+      "focus": {
+        "name": "Focus timer",
+        "hint": "Work in focused blocks with fixed breaks. Keeps running while you write in Jotion.",
+        "words": "pomodoro concentration timer stopwatch study"
+      }
+    }
+  },
+  "focus": {
+    "task": "What are you working on?",
+    "work": "Focus",
+    "break": "Break",
+    "start": "Start",
+    "pause": "Pause",
+    "reset": "Reset",
+    "skip": "Skip phase",
+    "lengths": "Focus and break in minutes",
+    "week": "Last 7 days",
+    "today": "Today {count} min",
+    "minutes": "{count} min",
+    "workDone": "Done! Time for a break.",
+    "breakDone": "Break is over. Back to it.",
+    "open": "Open focus timer"
+  },
+  "commands": {
+    "newPage": {
+      "name": "New page",
+      "words": "create add database"
+    },
+    "tools": {
+      "name": "Tools",
+      "words": "features more"
+    },
+    "home": {
+      "name": "Home",
+      "words": "dashboard overview"
+    },
+    "templates": {
+      "name": "Templates",
+      "words": "gallery"
+    },
+    "import": {
+      "name": "Import",
+      "words": "notion obsidian markdown csv file"
+    },
+    "trash": {
+      "name": "Trash",
+      "words": "deleted archive restore"
+    },
+    "light": {
+      "name": "Light appearance",
+      "words": "light mode theme"
+    },
+    "dark": {
+      "name": "Dark appearance",
+      "words": "dark mode theme"
+    },
+    "sidebar": {
+      "name": "Toggle sidebar",
+      "words": "menu"
+    },
+    "settings": {
+      "name": "Settings",
+      "words": "account password profile"
+    },
+    "members": {
+      "name": "Members",
+      "words": "invite people team"
+    },
+    "integrations": {
+      "name": "Integrations",
+      "words": "webuntis calendar nextcloud google connect"
+    },
+    "shortcuts": {
+      "name": "Keyboard shortcuts",
+      "words": "help keys"
+    }
   }
 }

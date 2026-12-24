@@ -8,6 +8,14 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Werkzeuge: Größere Funktionen stehen ab jetzt gesammelt unter "Werkzeuge" im Profil-Menü. Was du
+  oft brauchst, heftest du an die Seitenleiste; ohne Anheften bleibt sie wie bisher.
+- Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.
+- Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
+  Mit ">" am Anfang siehst du nur Befehle.
+
 ## [1.3.13] - 2026-12-17
 
 ### Neu

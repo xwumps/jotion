@@ -19,6 +19,7 @@
 - [Vorlagen und Automatisierungen](Vorlagen-und-Automatisierungen)
 - [Zusammenarbeit](Zusammenarbeit)
 - [Integrationen](Integrationen)
+- [Werkzeuge](Werkzeuge)
 - [WebUntis](WebUntis)
 - [Import und Export](Import-und-Export)
 - [REST-API](REST-API)
