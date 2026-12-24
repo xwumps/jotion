@@ -2284,12 +2284,54 @@
       "learn": "Learning and focus"
     },
     "items": {
+      "today": {
+        "name": "My day",
+        "hint": "Tasks, events and school at a glance. Check off, move and schedule on the timeline.",
+        "words": "today planner calendar agenda events tasks week"
+      },
       "focus": {
         "name": "Focus timer",
         "hint": "Work in focused blocks with fixed breaks. Keeps running while you write in Jotion.",
         "words": "pomodoro concentration timer stopwatch study"
       }
     }
+  },
+  "today": {
+    "untitled": "Untitled",
+    "done": "Mark “{title}” as done",
+    "menu": "Actions for “{title}”",
+    "moveToday": "Move to today",
+    "moveTomorrow": "Move to tomorrow",
+    "moveNextWeek": "Move to next week",
+    "editDate": "Change date…",
+    "editDateTime": "Date and time…",
+    "removeTime": "Remove time",
+    "timelineEmpty": "Nothing with a time yet. Drag a task here to schedule it.",
+    "date": "Date",
+    "from": "From",
+    "to": "To",
+    "save": "Save",
+    "moved": "{count, plural, one {Moved: {day}} other {# entries moved: {day}}}",
+    "undo": "Undo",
+    "week": "Week {number}",
+    "mode": "View",
+    "modes": {
+      "day": "Day",
+      "week": "Week"
+    },
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "today": "Today",
+    "overdue": "Overdue",
+    "allToday": "Move all to today",
+    "entries": "Tasks and events",
+    "empty": "Nothing planned.",
+    "allDone": "All done.",
+    "doneCount": "{count} done",
+    "count": "{count, plural, =0 {nothing open} one {# entry open} other {# entries open}}",
+    "school": "School {from} to {to}"
   },
   "focus": {
     "task": "What are you working on?",

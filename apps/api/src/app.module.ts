@@ -15,6 +15,7 @@ import { IntegrationsModule } from './integrations/integrations.module';
 import { TemplatesModule } from './templates/templates.module';
 import { AutomationsModule } from './automations/automations.module';
 import { loggerOptions } from './logger';
+import { PlannerModule } from './planner/planner.module';
 import { PagesModule } from './pages/pages.module';
 import { SharingModule } from './sharing/sharing.module';
 import { CommentsModule } from './comments/comments.module';
@@ -45,6 +46,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     ContentModule,
     HealthModule,
     DashboardModule,
+    PlannerModule,
     IntegrationsModule,
     TemplatesModule,
     AutomationsModule,

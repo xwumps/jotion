@@ -189,6 +189,47 @@ export class CollabService implements OnApplicationBootstrap, OnModuleDestroy {
     checked: boolean,
     userId: string,
   ): Promise<boolean> {
+    return this.withTask(pageId, blockId, userId, (el) => {
+      if (Boolean(el.getAttribute('checked')) === checked) return;
+      el.setAttribute('checked', checked as unknown as string);
+      // 1.3.9: Wer abgehakt hat (für geteilte Listen)
+      if (checked) el.setAttribute('checkedBy', userId);
+      else el.removeAttribute('checkedBy');
+    });
+  }
+
+  /** Verschiebt die Datumserwähnung eines To-dos; false, wenn es sie (so) nicht mehr gibt */
+  async setTaskDate(
+    pageId: string,
+    blockId: string,
+    from: string,
+    to: string,
+    userId: string,
+  ): Promise<boolean> {
+    let moved = false;
+    await this.withTask(pageId, blockId, userId, (el) => {
+      const mention = el
+        .createTreeWalker(
+          (n) =>
+            n instanceof Y.XmlElement &&
+            n.nodeName === 'mention' &&
+            n.getAttribute('date') === from,
+        )
+        .next().value as Y.XmlElement | undefined;
+      if (!mention) return;
+      mention.setAttribute('date', to);
+      moved = true;
+    });
+    return moved;
+  }
+
+  /** Änderung an einem To-do als normale Änderung des Nutzers; false, wenn es das To-do nicht gibt */
+  private async withTask(
+    pageId: string,
+    blockId: string,
+    userId: string,
+    change: (el: Y.XmlElement) => void,
+  ): Promise<boolean> {
     const conn = await this.hocuspocus.openDirectConnection(pageDocName(pageId), {
       userId,
       pageId,
@@ -196,23 +237,18 @@ export class CollabService implements OnApplicationBootstrap, OnModuleDestroy {
     let found = false;
     try {
       await conn.transact((doc) => {
-        const walker = doc
+        const el = doc
           .getXmlFragment(DOC_FRAGMENT)
           .createTreeWalker(
             (n) =>
               n instanceof Y.XmlElement &&
               n.nodeName === 'taskItem' &&
               n.getAttribute('id') === blockId,
-          );
-        const el = walker.next().value as Y.XmlElement | undefined;
+          )
+          .next().value as Y.XmlElement | undefined;
         if (!el) return;
         found = true;
-        if (Boolean(el.getAttribute('checked')) !== checked) {
-          el.setAttribute('checked', checked as unknown as string);
-          // 1.3.9: Wer abgehakt hat (für geteilte Listen)
-          if (checked) el.setAttribute('checkedBy', userId);
-          else el.removeAttribute('checkedBy');
-        }
+        change(el);
       });
     } finally {
       await conn.disconnect();

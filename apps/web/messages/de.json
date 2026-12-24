@@ -2284,12 +2284,54 @@
       "learn": "Lernen und Konzentration"
     },
     "items": {
+      "today": {
+        "name": "Mein Tag",
+        "hint": "Aufgaben, Termine und Schule auf einen Blick. Abhaken, verschieben und auf der Zeitleiste einplanen.",
+        "words": "heute tagesplan kalender agenda termine aufgaben woche today"
+      },
       "focus": {
         "name": "Fokus-Timer",
         "hint": "Konzentriert arbeiten mit festen Pausen. Läuft weiter, während du in Jotion schreibst.",
         "words": "pomodoro konzentration timer stoppuhr lernen"
       }
     }
+  },
+  "today": {
+    "untitled": "Ohne Titel",
+    "done": "„{title}“ abhaken",
+    "menu": "Aktionen für „{title}“",
+    "moveToday": "Auf heute verschieben",
+    "moveTomorrow": "Auf morgen verschieben",
+    "moveNextWeek": "Auf nächste Woche verschieben",
+    "editDate": "Datum ändern…",
+    "editDateTime": "Datum und Uhrzeit…",
+    "removeTime": "Uhrzeit entfernen",
+    "timelineEmpty": "Noch nichts mit Uhrzeit. Ziehe eine Aufgabe hierher, um sie einzuplanen.",
+    "date": "Datum",
+    "from": "Von",
+    "to": "Bis",
+    "save": "Speichern",
+    "moved": "{count, plural, one {Verschoben: {day}} other {# Einträge verschoben: {day}}}",
+    "undo": "Rückgängig",
+    "week": "KW {number}",
+    "mode": "Ansicht",
+    "modes": {
+      "day": "Tag",
+      "week": "Woche"
+    },
+    "previousDay": "Voriger Tag",
+    "nextDay": "Nächster Tag",
+    "previousWeek": "Vorige Woche",
+    "nextWeek": "Nächste Woche",
+    "today": "Heute",
+    "overdue": "Überfällig",
+    "allToday": "Alle auf heute",
+    "entries": "Aufgaben und Termine",
+    "empty": "Nichts geplant.",
+    "allDone": "Alles erledigt.",
+    "doneCount": "{count} erledigt",
+    "count": "{count, plural, =0 {nichts offen} one {# Eintrag offen} other {# Einträge offen}}",
+    "school": "Schule {from} bis {to} Uhr"
   },
   "focus": {
     "task": "Woran arbeitest du?",

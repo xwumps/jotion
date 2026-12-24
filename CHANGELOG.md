@@ -13,6 +13,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Werkzeuge: Größere Funktionen stehen ab jetzt gesammelt unter "Werkzeuge" im Profil-Menü. Was du
   oft brauchst, heftest du an die Seitenleiste; ohne Anheften bleibt sie wie bisher.
 - Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.
+- Mein Tag: Neues Werkzeug mit allem, was heute ansteht: Aufgaben und Termine aus allen Datenbanken,
+  To-dos mit erwähntem Datum, Überfälliges und der Schultag, daneben eine Zeitleiste. Du hakst direkt
+  ab, verschiebst auf morgen oder nächste Woche und ziehst Aufgaben auf eine Uhrzeit. Dazu ein
+  Überblick über die Woche.
 - Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
   Mit ">" am Anfang siehst du nur Befehle.
 - Stundenplan: Die Seite "Schule" beginnt jetzt mit einem richtigen Stundenplan als Wochenraster mit
@@ -34,6 +38,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 - Bereich Schule: Fächer erscheinen im Stundenplan ohne Kursnummer ("Biologie" statt
   "Biologie 11.5"), Ferien ohne Namen heißen "Ferien" statt "21.12.2026-31.12.2026".
+
+- Startseite: Die Karten "Anstehend" und "Überfällig" zeigen keine einzelnen Schulstunden mehr, dafür
+  gibt es den Stundenplan.
 
 ### Behoben
 
