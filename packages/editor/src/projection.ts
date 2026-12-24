@@ -27,6 +27,13 @@ export interface Projection {
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Seiten-ID aus einem internen Link (`/w/<workspace>/p/<seite>`, auch mit #block). */
+export function pageIdFromHref(href: unknown): string | null {
+  if (typeof href !== 'string') return null;
+  const m = /^(?:https?:\/\/[^/]+)?\/w\/[0-9a-f-]{36}\/p\/([0-9a-f-]{36})(?:[?#].*)?$/i.exec(href);
+  return m && UUID_RE.test(m[1]!) ? m[1]!.toLowerCase() : null;
+}
+
 const PROP_KEYS = [
   'level',
   'checked',
@@ -79,6 +86,19 @@ function inlineText(el: Y.XmlElement): string {
         if (typeof op.insert === 'string') out += op.insert;
     } else if (child instanceof Y.XmlElement && !child.getAttribute('id')) {
       out += inlineElementText(child);
+    }
+  }
+  return out;
+}
+
+function linkedPages(el: Y.XmlElement): string[] {
+  const out: string[] = [];
+  for (const child of el.toArray()) {
+    if (!(child instanceof Y.XmlText)) continue;
+    for (const op of child.toDelta() as { attributes?: Record<string, unknown> }[]) {
+      const link = op.attributes?.link as { href?: unknown } | undefined;
+      const id = pageIdFromHref(link?.href);
+      if (id) out.push(id);
     }
   }
   return out;
@@ -156,6 +176,9 @@ export function projectDoc(doc: Y.Doc): Projection {
         ) {
           addRef({ blockId: id, targetType: 'page', targetId: attrs.pageId.toLowerCase() });
         }
+        // Text mit Link auf eine Seite zählt wie eine Erwähnung
+        for (const target of linkedPages(child))
+          addRef({ blockId: id, targetType: 'page', targetId: target });
         const fileId = fileIdFromUrl(attrs.src);
         if (fileId) addRef({ blockId: id, targetType: 'file', targetId: fileId });
       }

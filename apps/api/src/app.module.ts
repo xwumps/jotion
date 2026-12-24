@@ -26,6 +26,7 @@ import { PushModule } from './push/push.module';
 import { StockModule } from './stock/stock.module';
 import { AdminModule } from './admin/admin.module';
 import { PermissionsModule } from './permissions/permissions.module';
+import { VaultModule } from './vault/vault.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
 
 @Module({
@@ -57,6 +58,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     FeedbackModule,
     PushModule,
     StockModule,
+    VaultModule,
   ],
 })
 export class AppModule {}

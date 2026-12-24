@@ -10,6 +10,7 @@ import {
   ArrowLeftRight,
   ArrowRightLeft,
   ArrowUpLeft,
+  AtSign,
   CornerDownRight,
   Copy,
   Download,
@@ -61,6 +62,7 @@ import { HistoryDialog } from './history-dialog';
 import { PresenceAvatars } from './presence-avatars';
 import { useMe } from '../app/providers';
 import { CommentsToggle } from '../comments/comments-panel';
+import { showMentions } from './backlinks';
 
 const FONTS = ['default', 'serif', 'mono'] as const;
 
@@ -115,6 +117,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
   const canMove = page.level === 'full' && (page.kind === 'PAGE' || page.kind === 'DATABASE');
   // 1.3.9: Sperren und Entsperren nur mit vollen Rechten
   const canLock = page.level === 'full' && !page.deletedAt;
+  const hasMentions = page.kind !== 'DATABASE' && !page.settings.hideBacklinks;
   const kbd = useKbd();
   const [hist, setHist] = useState({ undo: false, redo: false });
   const [words, setWords] = useState<number | null>(null);
@@ -355,6 +358,17 @@ export function PageTopbar({ page }: { page: PageDto }) {
                   >
                     {t('copyLink')}
                   </SheetItem>
+                  {hasMentions && (
+                    <SheetItem
+                      icon={AtSign}
+                      onClick={() => {
+                        setSheetOpen(false);
+                        showMentions();
+                      }}
+                    >
+                      {t('findMentions')}
+                    </SheetItem>
+                  )}
                   <SheetItem
                     icon={Copy}
                     onClick={() => {
@@ -490,6 +504,11 @@ export function PageTopbar({ page }: { page: PageDto }) {
                   <MenuItem icon={Link2} onSelect={() => void copyLink()}>
                     {t('copyLink')}
                   </MenuItem>
+                  {hasMentions && (
+                    <MenuItem icon={AtSign} onSelect={showMentions} data-testid="find-mentions">
+                      {t('findMentions')}
+                    </MenuItem>
+                  )}
                   {canMove && (
                     <MenuItem
                       icon={CornerDownRight}

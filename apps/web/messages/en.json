@@ -231,7 +231,8 @@
       "cancel": "Cancel",
       "dragHint": "Drag to reposition",
       "source": "Source"
-    }
+    },
+    "findMentions": "Find mentions"
   },
   "home": {
     "greetingMorning": "Good morning",
@@ -682,7 +683,8 @@
       "newPage": "New page",
       "newSubpage": "New sub-page “{title}”",
       "newPrivatePage": "New page “{title}” in Private",
-      "privateHint": "Private"
+      "privateHint": "Private",
+      "createLinked": "Create page “{title}”"
     },
     "embedExpand": "Expand",
     "embedOpen": "Open in browser",
@@ -2295,5 +2297,10 @@
       "name": "Keyboard shortcuts",
       "words": "help keys"
     }
+  },
+  "backlinks": {
+    "none": "No backlinks",
+    "unlinked": "Unlinked mentions",
+    "noUnlinked": "No other pages mention this title."
   }
 }

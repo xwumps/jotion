@@ -231,7 +231,8 @@
       "cancel": "Abbrechen",
       "dragHint": "Zum Verschieben ziehen",
       "source": "Quelle"
-    }
+    },
+    "findMentions": "Erwähnungen suchen"
   },
   "home": {
     "greetingMorning": "Guten Morgen",
@@ -682,7 +683,8 @@
       "newPage": "Neue Seite",
       "newSubpage": "Neue Unterseite „{title}“",
       "newPrivatePage": "Neue Seite „{title}“ in Privat",
-      "privateHint": "Privat"
+      "privateHint": "Privat",
+      "createLinked": "Seite „{title}“ anlegen"
     },
     "embedExpand": "Vergrößern",
     "embedOpen": "Im Browser öffnen",
@@ -2295,5 +2297,10 @@
       "name": "Tastaturkürzel",
       "words": "hilfe tasten shortcuts"
     }
+  },
+  "backlinks": {
+    "none": "Keine Rückverweise",
+    "unlinked": "Nicht verlinkte Erwähnungen",
+    "noUnlinked": "Keine weiteren Seiten nennen diesen Titel."
   }
 }

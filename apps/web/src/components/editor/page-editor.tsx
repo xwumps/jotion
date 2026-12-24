@@ -157,6 +157,7 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
       newPage: tm('newPage'),
       newSubpage: (title) => tm('newSubpage', { title }),
       newPrivatePage: (title) => tm('newPrivatePage', { title }),
+      createLinked: (title) => tm('createLinked', { title }),
       privateHint: tm('privateHint'),
       formatDate: (iso) => formatMentionDate(iso, locale),
       createPage: async (where, title) => {

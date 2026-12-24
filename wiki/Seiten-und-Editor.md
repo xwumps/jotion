@@ -18,6 +18,7 @@
 - Der Ziehgriff links neben einem Block verschiebt ihn, sein Menü löscht, dupliziert, wandelt um, färbt oder kopiert einen Link zum Block. "+" fügt darunter einen Block ein.
 - Mehrere Blöcke mit der Maus aufziehen markiert sie (Entf, Kopieren, Ausschneiden).
 - `@` erwähnt Personen (sie werden benachrichtigt), Seiten oder ein Datum ("heute", "morgen" oder ein eingetipptes Datum).
+- `[[` verlinkt eine Seite: Titel tippen und Enter, oder den ganzen Titel mit `]]` schließen. Gibt es die Seite noch nicht, legt der Eintrag "Seite … anlegen" sie an. Mehr dazu unter [Jotion wie Obsidian benutzen](Vault).
 - Strg+/ zeigt alle Tastaturkürzel.
 
 ## Blocktypen

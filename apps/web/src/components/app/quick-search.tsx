@@ -18,6 +18,7 @@ import { PageIcon } from '../page/page-icon';
 import { useMe } from './providers';
 import { useCommands, type CommandActions } from './commands';
 import { Select as UiSelect } from '@/components/ui/select';
+import { Highlighted } from '@/components/ui/highlighted';
 
 function useDebounced<T>(value: T, ms: number): T {
   const [v, setV] = useState(value);
@@ -350,20 +351,4 @@ function Select<T extends string>({
       ))}
     </UiSelect>
   );
-}
-
-function Highlighted({ text, ranges }: { text: string; ranges: [number, number][] }) {
-  const parts: ReactNode[] = [];
-  let last = 0;
-  ranges.forEach(([s, e], i) => {
-    if (s > last) parts.push(text.slice(last, s));
-    parts.push(
-      <mark key={i} className="rounded-sm bg-[var(--cb-yellow)] px-px text-fg">
-        {text.slice(s, e)}
-      </mark>,
-    );
-    last = e;
-  });
-  parts.push(text.slice(last));
-  return <>{parts}</>;
 }

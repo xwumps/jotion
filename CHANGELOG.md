@@ -15,6 +15,15 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.
 - Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
   Mit ">" am Anfang siehst du nur Befehle.
+- Nicht verlinkte Erwähnungen: Unter den Rückverweisen (oder über das Seitenmenü "Erwähnungen
+  suchen") siehst du Seiten, die den Titel nennen, ohne die Seite zu verlinken.
+
+### Verbessert
+
+- Rückverweise zeigen aufgeklappt die Textstelle, ein Klick springt zum Block. Auch Text, der auf
+  eine Seite verlinkt, zählt jetzt als Rückverweis.
+- `[[` schlägt eine Seite mit genau diesem Titel zuerst vor und legt sie sonst direkt an. Wer
+  `[[Titel]]` ausschreibt, verlinkt ohne Enter.
 
 ## [1.3.13] - 2026-12-17
 
