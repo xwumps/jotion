@@ -24,6 +24,7 @@ import {
   Trash2,
   Type,
   Undo2,
+  Waypoints,
   Redo2,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -41,6 +42,7 @@ import { historyState, redoInPage, undoInPage, wordCount } from '@/lib/editor-re
 import { useKbd } from '@/lib/keys';
 import { pickPage } from '@/lib/quick-search-store';
 import { toggleSidebar } from '@/lib/sidebar-store';
+import { toolHref } from '@/lib/tools';
 import { useIsTouch } from '@/lib/touch';
 import { IconButton } from '../ui/icon-button';
 import { Sheet, SheetGroup, SheetItem } from '../ui/sheet';
@@ -117,6 +119,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
   const canMove = page.level === 'full' && (page.kind === 'PAGE' || page.kind === 'DATABASE');
   // 1.3.9: Sperren und Entsperren nur mit vollen Rechten
   const canLock = page.level === 'full' && !page.deletedAt;
+  const graphHref = `${toolHref(ws, 'graph')}?page=${page.id}`;
   const hasMentions = page.kind !== 'DATABASE' && !page.settings.hideBacklinks;
   const kbd = useKbd();
   const [hist, setHist] = useState({ undo: false, redo: false });
@@ -358,6 +361,9 @@ export function PageTopbar({ page }: { page: PageDto }) {
                   >
                     {t('copyLink')}
                   </SheetItem>
+                  <SheetItem icon={Waypoints} onClick={() => router.push(graphHref)}>
+                    {t('showInGraph')}
+                  </SheetItem>
                   {hasMentions && (
                     <SheetItem
                       icon={AtSign}
@@ -503,6 +509,13 @@ export function PageTopbar({ page }: { page: PageDto }) {
                   <MenuSeparator />
                   <MenuItem icon={Link2} onSelect={() => void copyLink()}>
                     {t('copyLink')}
+                  </MenuItem>
+                  <MenuItem
+                    icon={Waypoints}
+                    onSelect={() => router.push(graphHref)}
+                    data-testid="show-in-graph"
+                  >
+                    {t('showInGraph')}
                   </MenuItem>
                   {hasMentions && (
                     <MenuItem icon={AtSign} onSelect={showMentions} data-testid="find-mentions">

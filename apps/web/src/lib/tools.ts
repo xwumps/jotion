@@ -1,4 +1,4 @@
-import { Timer, type LucideIcon } from 'lucide-react';
+import { Timer, Waypoints, type LucideIcon } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 
 /**
@@ -17,7 +17,10 @@ export interface Tool {
 export const TOOL_GROUPS = ['plan', 'knowledge', 'learn'] as const;
 export type ToolGroup = (typeof TOOL_GROUPS)[number];
 
-export const TOOLS: Tool[] = [{ id: 'focus', icon: Timer, group: 'learn' }];
+export const TOOLS: Tool[] = [
+  { id: 'graph', icon: Waypoints, group: 'knowledge' },
+  { id: 'focus', icon: Timer, group: 'learn' },
+];
 
 export const toolHref = (ws: string, id?: string) => `/w/${ws}/tools${id ? `/${id}` : ''}`;
 

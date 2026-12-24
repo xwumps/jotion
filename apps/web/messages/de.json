@@ -232,7 +232,8 @@
       "dragHint": "Zum Verschieben ziehen",
       "source": "Quelle"
     },
-    "findMentions": "Erwähnungen suchen"
+    "findMentions": "Erwähnungen suchen",
+    "showInGraph": "Im Graph zeigen"
   },
   "home": {
     "greetingMorning": "Guten Morgen",
@@ -2225,6 +2226,11 @@
         "name": "Fokus-Timer",
         "hint": "Konzentriert arbeiten mit festen Pausen. Läuft weiter, während du in Jotion schreibst.",
         "words": "pomodoro konzentration timer stoppuhr lernen"
+      },
+      "graph": {
+        "name": "Graph",
+        "hint": "Deine Seiten als Netz: Verweise als Linien, viel Verknüpftes größer.",
+        "words": "netz verweise obsidian verknüpfungen karte"
       }
     }
   },
@@ -2302,5 +2308,38 @@
     "none": "Keine Rückverweise",
     "unlinked": "Nicht verlinkte Erwähnungen",
     "noUnlinked": "Keine weiteren Seiten nennen diesen Titel."
+  },
+  "graph": {
+    "search": "Im Graph suchen …",
+    "noMatch": "Keine passende Seite",
+    "filter": "Filter",
+    "depth": "Schritte entfernt",
+    "scope": "Bereich",
+    "scopes": {
+      "all": "Alle",
+      "TEAM": "Geteilt",
+      "PRIVATE": "Privat"
+    },
+    "tree": "Unterseiten verbinden",
+    "orphans": "Verwaiste Seiten",
+    "rows": "Datenbankzeilen",
+    "legend": {
+      "team": "Geteilt",
+      "private": "Privat",
+      "database": "Datenbank",
+      "row": "Zeile"
+    },
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "fit": "Alles zeigen",
+    "around": "Rund um „{title}“",
+    "showAll": "Ganzen Graph zeigen",
+    "surroundings": "Umgebung",
+    "open": "Öffnen",
+    "degree": "{count, plural, =0 {Keine Verbindungen} one {# Verbindung} other {# Verbindungen}}",
+    "summary": "Graph mit {nodes} Seiten und {links} Verbindungen",
+    "truncated": "{shown} von {total} Seiten, die am stärksten verknüpften",
+    "empty": "Noch keine Seiten. Verknüpfe Seiten mit [[, dann entsteht hier dein Netz.",
+    "close": "Schließen"
   }
 }

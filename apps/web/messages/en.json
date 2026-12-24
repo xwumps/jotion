@@ -232,7 +232,8 @@
       "dragHint": "Drag to reposition",
       "source": "Source"
     },
-    "findMentions": "Find mentions"
+    "findMentions": "Find mentions",
+    "showInGraph": "Show in graph"
   },
   "home": {
     "greetingMorning": "Good morning",
@@ -2225,6 +2226,11 @@
         "name": "Focus timer",
         "hint": "Work in focused blocks with fixed breaks. Keeps running while you write in Jotion.",
         "words": "pomodoro concentration timer stopwatch study"
+      },
+      "graph": {
+        "name": "Graph",
+        "hint": "Your pages as a network: links as lines, well-connected pages larger.",
+        "words": "network links obsidian connections map"
       }
     }
   },
@@ -2302,5 +2308,38 @@
     "none": "No backlinks",
     "unlinked": "Unlinked mentions",
     "noUnlinked": "No other pages mention this title."
+  },
+  "graph": {
+    "search": "Search the graph …",
+    "noMatch": "No matching page",
+    "filter": "Filters",
+    "depth": "Steps away",
+    "scope": "Area",
+    "scopes": {
+      "all": "All",
+      "TEAM": "Shared",
+      "PRIVATE": "Private"
+    },
+    "tree": "Connect subpages",
+    "orphans": "Orphaned pages",
+    "rows": "Database rows",
+    "legend": {
+      "team": "Shared",
+      "private": "Private",
+      "database": "Database",
+      "row": "Row"
+    },
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Show everything",
+    "around": "Around “{title}”",
+    "showAll": "Show the whole graph",
+    "surroundings": "Surroundings",
+    "open": "Open",
+    "degree": "{count, plural, =0 {No connections} one {# connection} other {# connections}}",
+    "summary": "Graph with {nodes} pages and {links} connections",
+    "truncated": "{shown} of {total} pages, the most connected ones",
+    "empty": "No pages yet. Link pages with [[ and your network appears here.",
+    "close": "Close"
   }
 }

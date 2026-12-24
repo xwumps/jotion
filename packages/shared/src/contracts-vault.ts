@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { PageIcon } from './contracts';
 
 /** Jotion wie ein Obsidian-Vault: Verweise, Graph, Tagesnotizen, Tags. */
@@ -19,4 +20,37 @@ export interface UnlinkedMentionDto extends SnippetDto {
   title: string;
   icon: PageIcon | null;
   path: string;
+}
+
+// ---------- Graph ----------
+/** So viele Punkte zeigt der Graph höchstens (die am stärksten verknüpften) */
+export const GRAPH_MAX_NODES = 2000;
+const flag = z.stringbool().default(false);
+
+export const graphQuerySchema = z.object({
+  /** Datenbankzeilen als eigene Punkte */
+  rows: flag,
+  /** Nur die Umgebung dieser Seite (Zeilen sind dann immer dabei) */
+  page: z.uuid().optional(),
+  depth: z.coerce.number().int().min(1).max(3).default(1),
+  /** Umgebung auch über Eltern und Unterseiten suchen */
+  tree: flag,
+});
+
+export interface GraphNodeDto {
+  id: string;
+  title: string;
+  /** Nur Emojis, Bilder zeigt der Graph nicht */
+  emoji: string | null;
+  kind: 'page' | 'database' | 'row';
+  scope: 'TEAM' | 'PRIVATE';
+  /** Index der Elternseite in nodes; null ohne oder mit nicht enthaltener Elternseite */
+  parent: number | null;
+}
+export interface GraphDto {
+  nodes: GraphNodeDto[];
+  /** Verweise und Relationen als Paare von Indizes in nodes, je Paar einmal */
+  links: [number, number][];
+  /** Zahl aller passenden Seiten (größer als nodes, wenn gekürzt wurde) */
+  total: number;
 }

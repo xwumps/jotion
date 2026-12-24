@@ -15,6 +15,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.
 - Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
   Mit ">" am Anfang siehst du nur Befehle.
+- Graph (Werkzeuge → Graph): alle sichtbaren Seiten als Netz mit ihren Verweisen, zum Ziehen,
+  Zoomen, Suchen und Filtern. "Im Graph zeigen" im Seitenmenü zeigt nur die Umgebung einer Seite.
 - Nicht verlinkte Erwähnungen: Unter den Rückverweisen (oder über das Seitenmenü "Erwähnungen
   suchen") siehst du Seiten, die den Titel nennen, ohne die Seite zu verlinken.
 

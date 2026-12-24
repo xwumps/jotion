@@ -98,3 +98,76 @@ describe('Verweise', () => {
     expect((await member.get(`/api/pages/${priv}/unlinked-mentions`)).status).toBe(404);
   });
 });
+
+describe('Graph', () => {
+  interface G {
+    nodes: { id: string; title: string; kind: string; parent: number | null }[];
+    links: [number, number][];
+    total: number;
+  }
+  const graph = async (c: Client, query = '') =>
+    (await c.get(`/api/workspaces/${ws}/graph${query}`)).body as G;
+  const titles = (g: G) => g.nodes.map((n) => n.title).sort();
+  const pairs = (g: G) =>
+    g.links
+      .map((l) =>
+        l
+          .map((i) => g.nodes[i]!.title)
+          .sort()
+          .join(' - '),
+      )
+      .sort();
+
+  it('Seiten, Verweise und Hierarchie, nur Sichtbares', async () => {
+    const a = await newPage(owner, { scope: 'TEAM', title: 'A' });
+    const b = await newPage(owner, { parentId: a, title: 'B' });
+    const c = await newPage(owner, { scope: 'PRIVATE', title: 'C' });
+    const gone = await newPage(owner, { scope: 'TEAM', title: 'Weg' });
+    await write(a, [{ type: 'subpage', attrs: { pageId: b } }, p(mention(c)), p(mention(gone))]);
+    await write(c, [p(mention(a))]);
+    await owner.del(`/api/pages/${gone}`);
+
+    const mine = await graph(owner);
+    expect(titles(mine)).toEqual(['A', 'B', 'C']);
+    // Hin und zurück zählt einmal, der Unterseiten-Block ist Hierarchie
+    expect(pairs(mine)).toEqual(['A - C']);
+    const nb = mine.nodes.find((n) => n.id === b)!;
+    expect(mine.nodes[nb.parent!]!.id).toBe(a);
+    const theirs = await graph(member);
+    expect(titles(theirs)).toEqual(['A', 'B']);
+    expect(theirs.links).toEqual([]);
+
+    expect(titles(await graph(owner, `?page=${c}`))).toEqual(['A', 'C']);
+    expect(titles(await graph(owner, `?page=${c}&depth=2`))).toEqual(['A', 'C']);
+    expect(titles(await graph(owner, `?page=${c}&depth=2&tree=true`))).toEqual(['A', 'B', 'C']);
+    expect((await member.get(`/api/workspaces/${ws}/graph?page=${c}`)).status).toBe(404);
+    expect((await owner.get(`/api/workspaces/${ws}/graph?depth=9`)).status).toBe(422);
+  });
+
+  it('Datenbankzeilen nur auf Wunsch, mit Relationen', async () => {
+    const mk = async (title: string) =>
+      (await owner.post(`/api/workspaces/${ws}/databases`, { title, scope: 'TEAM' })).body.id;
+    const [books, authors] = [await mk('Bücher'), await mk('Autoren')];
+    const rel = await owner.post(`/api/databases/${books}/properties`, {
+      name: 'Autor',
+      type: 'relation',
+      config: { targetDatabaseId: authors, twoWay: false, limit: 'many' },
+    });
+    expect(rel.status).toBe(201);
+    const author = (await owner.post(`/api/databases/${authors}/rows`, { title: 'Kafka' })).body;
+    const book = await owner.post(`/api/databases/${books}/rows`, {
+      title: 'Prozess',
+      values: { [rel.body.id]: [author.id] },
+    });
+    expect(book.status).toBe(201);
+    expect(titles(await graph(owner))).toEqual(['Autoren', 'Bücher']);
+    const g = await graph(owner, '?rows=true');
+    expect(titles(g)).toEqual(['Autoren', 'Bücher', 'Kafka', 'Prozess']);
+    expect(pairs(g)).toEqual(['Kafka - Prozess']);
+  });
+
+  it('nur für Mitglieder', async () => {
+    const other = await owner.post('/api/workspaces', { name: 'Anderer' });
+    expect((await member.get(`/api/workspaces/${other.body.id}/graph`)).status).toBe(404);
+  });
+});
