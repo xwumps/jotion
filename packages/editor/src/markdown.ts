@@ -124,7 +124,8 @@ function inline(tokens: Token[] | undefined, marks: Mark[], o: MarkdownImportOpt
         out.push(...inline(tok.tokens, [...marks, { type: 'strike' }], o));
         break;
       case 'codespan':
-        text(decode(tok.text), [...marks, { type: 'code' }]);
+        // Im Editor schließt Code alle anderen Formatierungen aus (sonst ungültiger Inhalt)
+        text(decode(tok.text), [{ type: 'code' }]);
         break;
       case 'br':
         out.push({ type: 'hardBreak' });
@@ -237,25 +238,34 @@ function blocks(tokens: Token[], o: MarkdownImportOptions): PmNode[] {
         out.push({ type: 'horizontalRule' });
         break;
       case 'list': {
-        const isTask = tok.items.length > 0 && tok.items.every((i: Tokens.ListItem) => i.task);
-        const items = tok.items.map((i: Tokens.ListItem) => {
-          const content = nonEmpty(
-            blocks(
-              i.tokens.filter((t) => t.type !== 'checkbox'),
-              o,
-            ),
-          );
-          return isTask
-            ? { type: 'taskItem', attrs: { checked: !!i.checked }, content }
-            : { type: 'listItem', content };
-        });
-        out.push({
-          type: isTask ? 'taskList' : tok.ordered ? 'orderedList' : 'bulletList',
-          ...(tok.ordered && !isTask && tok.start && tok.start !== 1
-            ? { attrs: { start: tok.start } }
-            : {}),
-          content: items,
-        });
+        // Gemischte Listen aufteilen: To-dos und normale Einträge sind im Editor eigene Listen
+        const runs: Tokens.ListItem[][] = [];
+        for (const i of tok.items as Tokens.ListItem[])
+          if (runs.at(-1)?.[0]!.task === i.task) runs.at(-1)!.push(i);
+          else runs.push([i]);
+        let start = Number(tok.start) || 1;
+        for (const run of runs) {
+          const isTask = run[0]!.task;
+          const items = run.map((i) => {
+            const content = nonEmpty(
+              blocks(
+                i.tokens.filter((t) => t.type !== 'checkbox'),
+                o,
+              ),
+            );
+            // Listeneinträge beginnen im Editor immer mit einem Absatz
+            if (content[0]!.type !== 'paragraph') content.unshift({ type: 'paragraph' });
+            return isTask
+              ? { type: 'taskItem', attrs: { checked: !!i.checked }, content }
+              : { type: 'listItem', content };
+          });
+          out.push({
+            type: isTask ? 'taskList' : tok.ordered ? 'orderedList' : 'bulletList',
+            ...(tok.ordered && !isTask && start !== 1 ? { attrs: { start } } : {}),
+            content: items,
+          });
+          start += run.length;
+        }
         break;
       }
       case 'table': {
@@ -512,12 +522,16 @@ function mdBlocks(nodes: PmNode[], o: ExportOptions, indent = ''): string[] {
   return out.filter((l, i, arr) => !(l === '' && arr[i - 1] === ''));
 }
 
-export function pmToMarkdown(title: string, content: PmNode[], o: ExportOptions = {}): string {
-  const body = mdBlocks(content, o)
+/** Blöcke als Markdown ohne Titelzeile. */
+export function pmBlocksToMarkdown(content: PmNode[], o: ExportOptions = {}): string {
+  return mdBlocks(content, o)
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
-  return `# ${title || 'Ohne Titel'}\n\n${body}\n`;
+}
+
+export function pmToMarkdown(title: string, content: PmNode[], o: ExportOptions = {}): string {
+  return `# ${title || 'Ohne Titel'}\n\n${pmBlocksToMarkdown(content, o)}\n`;
 }
 
 const esc = (s: string) =>

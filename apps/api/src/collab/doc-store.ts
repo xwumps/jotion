@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { DOC_FRAGMENT } from '@jotion/editor';
 import { projectDoc, type Projection } from '@jotion/editor/projection';
 import { Prisma } from '@jotion/db';
 import * as Y from 'yjs';
@@ -108,19 +109,36 @@ export class DocStore {
     });
   }
 
+  /**
+   * Stand vor einer Änderung durch ein Programm (API, KI) als Version sichern, damit er in der
+   * Seitenhistorie bleibt. Ohne force nur, wenn die letzte Version älter als das Intervall ist.
+   */
+  async snapshotBefore(pageId: string, doc: Y.Doc, force = false): Promise<void> {
+    if (!doc.getXmlFragment(DOC_FRAGMENT).length) return;
+    const state = Y.encodeStateAsUpdate(doc);
+    await this.prisma.client.$transaction(async (tx) => {
+      const page = await tx.page.findUnique({
+        where: { id: pageId },
+        select: { lastEditedById: true },
+      });
+      if (page) await this.maybeSnapshot(tx, pageId, state, page.lastEditedById, force);
+    });
+  }
+
   /** Legt eine Version an, wenn die letzte älter als SNAPSHOT_INTERVAL_MS ist; behält die neuesten. */
   private async maybeSnapshot(
     tx: Prisma.TransactionClient,
     pageId: string,
     state: Uint8Array,
     userId: string | null,
+    force = false,
   ): Promise<void> {
     const last = await tx.pageSnapshot.findFirst({
       where: { pageId },
       orderBy: { createdAt: 'desc' },
       select: { createdAt: true },
     });
-    if (last && Date.now() - last.createdAt.getTime() < SNAPSHOT_INTERVAL_MS) return;
+    if (!force && last && Date.now() - last.createdAt.getTime() < SNAPSHOT_INTERVAL_MS) return;
     const page = await tx.page.findUniqueOrThrow({
       where: { id: pageId },
       select: { title: true },

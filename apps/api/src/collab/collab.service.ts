@@ -220,6 +220,33 @@ export class CollabService implements OnApplicationBootstrap, OnModuleDestroy {
     return found;
   }
 
+  /**
+   * Inhalt im Namen eines Nutzers ändern (Markdown über API und KI-Programme). Läuft auf demselben
+   * Dokument wie offene Editoren: Sie übernehmen die Änderung live, gleichzeitige Eingaben bleiben.
+   * Lesen und Ändern in fn ist ein Schritt (fn ist synchron). Kehrt erst zurück, wenn gespeichert ist.
+   */
+  async edit<T>(
+    pageId: string,
+    userId: string,
+    fn: (doc: Y.Doc) => T,
+    opts: { forceSnapshot?: boolean } = {},
+  ): Promise<T> {
+    const conn = await this.hocuspocus.openDirectConnection(pageDocName(pageId), {
+      userId,
+      pageId,
+    } satisfies CollabContext);
+    try {
+      if (conn.document) await this.store.snapshotBefore(pageId, conn.document, opts.forceSnapshot);
+      let result!: T;
+      await conn.transact((doc) => {
+        result = fn(doc);
+      });
+      return result;
+    } finally {
+      await conn.disconnect();
+    }
+  }
+
   /** Serverseitige Änderung am Dokument einer Seite (z. B. Unterseiten-Block). Fehler werden nur protokolliert. */
   private async withDocument(pageId: string, fn: (doc: Document) => void): Promise<void> {
     try {
