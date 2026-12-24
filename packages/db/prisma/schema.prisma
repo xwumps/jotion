@@ -246,6 +246,7 @@ model Page {
   snapshots        PageSnapshot[]
   schoolArea       SchoolArea?
   schoolNotices    SchoolNotice[]
+  tags             PageTag[]
   journalEntry     JournalEntry?
   journalRoots     JournalSettings[] @relation("JournalRoot")
   journalTemplates JournalSettings[] @relation("JournalTemplate")
@@ -382,6 +383,23 @@ model BlockReference {
   @@id([pageId, blockId, targetId])
   @@index([targetId])
   @@map("block_references")
+}
+
+/// Tags aus dem Text (#schule/mathe), je Seite einmal; abgeleitet wie Block
+model PageTag {
+  pageId  String @map("page_id") @db.Uuid
+  /// Klein geschrieben, zum Vergleichen
+  tag     String
+  /// Wie im Text geschrieben
+  label   String
+  /// Erste Fundstelle
+  blockId String @map("block_id")
+
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@id([pageId, tag])
+  @@index([tag(ops: raw("text_pattern_ops"))])
+  @@map("page_tags")
 }
 
 // ---------------------------------------------------------------------------

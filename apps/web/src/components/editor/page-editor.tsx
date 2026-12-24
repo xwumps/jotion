@@ -1,6 +1,7 @@
 'use client';
 
 import type { HocuspocusProvider } from '@hocuspocus/provider';
+import { useRouter } from 'next/navigation';
 import { DOC_FRAGMENT, jotionExtensions } from '@jotion/editor';
 import { atLeastLevel, type PageDto } from '@jotion/shared';
 import Collaboration from '@tiptap/extension-collaboration';
@@ -36,6 +37,8 @@ import { nodeViewOverrides } from './node-views';
 import { TouchIslandGuard } from './touch-island-guard';
 import { createTaskCheckers, refreshTaskCheckers, type TaskCheckerState } from './task-checkers';
 import { useMembers } from '../database/use-database';
+import { tagHref } from '@/lib/tools';
+import { createTags } from './tags';
 import { useTrackSaveState } from './save-status';
 import { createSlashCommand, type SlashLabels } from './slash-menu';
 import { PasteHandler } from '@jotion/editor/paste';
@@ -106,6 +109,7 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
     const qc = useQueryClient();
     const [scope, setScope] = useState<'read-write' | 'readonly' | null>(null);
     const me = useMe();
+    const router = useRouter();
     usePresenceSync(page.id, session);
     const canWrite = editable && scope !== 'readonly';
     useTrackSaveState(session.provider, editable);
@@ -256,6 +260,12 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
       ),
     };
 
+    // Klick auf #tag: alle Seiten damit (Gäste haben keine Werkzeuge)
+    const openTagRef = useRef<((tag: string) => void) | null>(null);
+    openTagRef.current = me.user.isGuest
+      ? null
+      : (tag) => router.push(tagHref(page.workspaceId, tag));
+
     const extensions = useMemo(
       () =>
         jotionExtensions({
@@ -275,6 +285,7 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
             Collaboration.configure({ document: session.doc, field: 'default' }),
             createTaskCheckers(() => checkersRef.current),
             TouchIslandGuard,
+            createTags(() => openTagRef.current),
             // Phase 10: Live-Cursor und Auswahl anderer Personen
             CollaborationCaret.configure({
               provider: session.provider,

@@ -22,3 +22,7 @@ Alle Seiten als Netz ihrer Verweise, siehe [Jotion wie Obsidian benutzen](Vault#
 ## Tagesnotizen
 
 Jeden Tag eine private Notiz, siehe [Jotion wie Obsidian benutzen](Vault#tagesnotizen).
+
+## Tags
+
+Alle Seiten mit einem `#tag` im Text, siehe [Jotion wie Obsidian benutzen](Vault#tags).

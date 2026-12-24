@@ -38,6 +38,18 @@ Du siehst nur Seiten, auf die du Zugriff hast. Bei sehr großen Workspaces zeigt
 
 Liegt eine Tagesnotiz im Papierkorb, legt der nächste Klick auf den Tag eine neue an.
 
+## Tags
+
+Schreibe `#schule` irgendwo in den Text. Der Tag wird farbig, ein Klick darauf zeigt alle Seiten damit.
+
+- Mit `/` entstehen Ebenen: `#schule/mathe` zählt auch zu `#schule`.
+- Erlaubt sind Buchstaben, Ziffern, `_`, `-` und `/`. Groß- und Kleinschreibung ist egal.
+- Keine Tags sind reine Zahlen (`#1`), Farben mit 3, 6 oder 8 Zeichen (`#fff`), Links und Code.
+- **Werkzeuge → Tags** listet alle Tags mit der Anzahl ihrer Seiten.
+- In der Schnellsuche (`Strg/⌘ K`) sucht `#` nach Tags.
+
+Tags sind gewöhnlicher Text und bleiben beim Kopieren, Exportieren und Importieren erhalten.
+
 ## Vault importieren und exportieren
 
 Einen vorhandenen Vault als ZIP importieren oder Seiten und ganze Workspaces als Vault mitnehmen: siehe [Import und Export](Import-und-Export).

@@ -8,6 +8,8 @@ export interface Command {
   /** Weitere Suchwörter, durch Leerzeichen getrennt */
   words?: string;
   keys?: string;
+  /** Zusatz rechts, z. B. eine Anzahl */
+  note?: string;
 }
 /**
  * Passende Befehle zur Eingabe. Jedes eingetippte Wort muss ein Wort des Befehls beginnen, damit

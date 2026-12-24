@@ -4,15 +4,17 @@ import type { ContentSearchResultDto, SearchResultDto } from '@jotion/shared';
 import { useQuery } from '@tanstack/react-query';
 import * as D from '@radix-ui/react-dialog';
 import { cn } from '@jotion/ui';
-import { Search } from 'lucide-react';
+import { Hash, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { apiGet } from '@/lib/api-client';
 import { pageHref, relativeTime } from '@/lib/format';
 import { useKbd } from '@/lib/keys';
-import { matchCommands } from '@/lib/match-commands';
+import { type Command, matchCommands } from '@/lib/match-commands';
 import { closeQuickSearch, openQuickSearch, useQuickSearch } from '@/lib/quick-search-store';
+import { matchTags, useTags } from '@/lib/tags';
+import { tagHref } from '@/lib/tools';
 import { autoFocusSearch } from '@/lib/touch';
 import { PageIcon } from '../page/page-icon';
 import { useMe } from './providers';
@@ -46,8 +48,21 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
   const picking = state.open && state.mode === 'pick';
   // Befehle und Werkzeuge stehen über den Seiten; „>“ zeigt nur Befehle
   const all = useCommands(ws, actions);
-  const onlyCommands = !picking && query.startsWith('>');
-  const commands = picking ? [] : matchCommands(all, query);
+  // „#“ sucht nach Tags; sie stehen wie Befehle in der Liste
+  const tagSearch = !picking && query.startsWith('#');
+  const tags = useTags(ws, state.open && tagSearch);
+  const onlyCommands = !picking && (query.startsWith('>') || tagSearch);
+  const commands: Command[] = picking
+    ? []
+    : tagSearch
+      ? matchTags(tags.data ?? [], query).map((x) => ({
+          id: `tag-${x.tag}`,
+          icon: Hash,
+          label: x.label,
+          note: String(x.count),
+          run: () => router.push(tagHref(ws, x.tag)),
+        }))
+      : matchCommands(all, query);
   // Seitenauswahl: nur Titel; Suche: Volltext über Titel und Inhalt mit Filtern
   const params = new URLSearchParams({ q });
   if (filters.scope !== 'all') params.set('scope', filters.scope);
@@ -207,7 +222,7 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
           >
             {commands.length > 0 && (
               <div className="px-3 pb-1 pt-2 text-[12px] font-medium text-fg-subtle">
-                {t('commands')}
+                {t(tagSearch ? 'tags' : 'commands')}
               </div>
             )}
             {commands.map((c, i) => (
@@ -226,6 +241,7 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
               >
                 <c.icon className="size-[18px] shrink-0 text-fg-muted" aria-hidden />
                 <span className="min-w-0 flex-1 truncate">{c.label}</span>
+                {c.note && <span className="text-[12px] text-fg-subtle">{c.note}</span>}
                 {c.keys && (
                   <kbd className="font-sans text-[12px] text-fg-subtle touch:hidden">
                     {kbd(c.keys)}
@@ -274,7 +290,9 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
                   </span>
                 </button>
               ))}
-            {(onlyCommands ? !commands.length : results.isSuccess && items.length === 0) && (
+            {(onlyCommands
+              ? !commands.length && !tags.isFetching
+              : results.isSuccess && items.length === 0) && (
               <p className="px-3 py-6 text-center text-[14px] text-fg-subtle">{t('empty')}</p>
             )}
           </div>

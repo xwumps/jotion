@@ -563,7 +563,8 @@
     "results": "Treffer",
     "recent": "Zuletzt bearbeitet",
     "empty": "Keine passenden Seiten",
-    "commands": "Befehle"
+    "commands": "Befehle",
+    "tags": "Tags"
   },
   "shortcuts": {
     "title": "Tastaturkürzel",
@@ -2237,6 +2238,11 @@
         "name": "Tagesnotizen",
         "hint": "Jeden Tag eine private Notiz, mit Kalender und eigener Vorlage.",
         "words": "daily notes tagebuch journal kalender obsidian"
+      },
+      "tags": {
+        "name": "Tags",
+        "hint": "Schreibe #tag in den Text und finde hier alle Seiten damit.",
+        "words": "schlagwörter hashtag themen obsidian"
       }
     }
   },
@@ -2370,5 +2376,15 @@
     "today": "Heute",
     "prev": "Vorherige Notiz: {day}",
     "next": "Nächste Notiz: {day}"
+  },
+  "tagsTool": {
+    "search": "Tags filtern …",
+    "list": "Alle Tags",
+    "empty": "Noch keine Tags. Schreibe zum Beispiel #schule oder #schule/mathe irgendwo in eine Seite.",
+    "noMatch": "Kein passender Tag",
+    "choose": "Wähle einen Tag, um seine Seiten zu sehen.",
+    "pages": "{count, plural, =0 {Keine Seiten} one {# Seite} other {# Seiten}}",
+    "more": "Es werden die {max} zuletzt bearbeiteten Seiten gezeigt.",
+    "back": "Alle Tags"
   }
 }

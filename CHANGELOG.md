@@ -24,6 +24,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Frontmatter, Callouts und Markierungen kommen an.
 - Export als Obsidian-Vault, für eine Seite oder den ganzen Workspace, mit Wikilinks, Eigenschaften
   im Frontmatter und Anhängen. Lässt sich wieder importieren.
+- Tags: `#schule` oder `#schule/mathe` im Text wird erkannt. Ein Klick zeigt alle Seiten damit,
+  Werkzeuge → Tags listet alle mit Anzahl, `#` in der Schnellsuche sucht nach Tags.
 - Nicht verlinkte Erwähnungen: Unter den Rückverweisen (oder über das Seitenmenü "Erwähnungen
   suchen") siehst du Seiten, die den Titel nennen, ohne die Seite zu verlinken.
 

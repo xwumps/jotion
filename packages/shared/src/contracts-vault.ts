@@ -88,3 +88,17 @@ export interface JournalOpenDto {
   pageId: string;
   created: boolean;
 }
+
+// ---------- Tags ----------
+export const tagPagesQuerySchema = z.object({
+  /** Tag ohne Raute; Untertags zählen mit */
+  tag: z.string().trim().min(1).max(100),
+});
+export interface TagDto {
+  /** Klein geschrieben, z. B. "schule/mathe" */
+  tag: string;
+  label: string;
+  /** Seiten mit dem Tag oder einem Untertag */
+  count: number;
+}
+export const TAG_PAGES_MAX = 200;

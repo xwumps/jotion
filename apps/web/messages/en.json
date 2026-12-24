@@ -563,7 +563,8 @@
     "results": "Results",
     "recent": "Recently edited",
     "empty": "No matching pages",
-    "commands": "Commands"
+    "commands": "Commands",
+    "tags": "Tags"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -2237,6 +2238,11 @@
         "name": "Daily notes",
         "hint": "One private note a day, with a calendar and your own template.",
         "words": "diary journal calendar obsidian"
+      },
+      "tags": {
+        "name": "Tags",
+        "hint": "Write #tag in your text and find every page with it here.",
+        "words": "keywords hashtag topics obsidian"
       }
     }
   },
@@ -2370,5 +2376,15 @@
     "today": "Today",
     "prev": "Previous note: {day}",
     "next": "Next note: {day}"
+  },
+  "tagsTool": {
+    "search": "Filter tags …",
+    "list": "All tags",
+    "empty": "No tags yet. Write #school or #school/maths anywhere in a page, for example.",
+    "noMatch": "No matching tag",
+    "choose": "Choose a tag to see its pages.",
+    "pages": "{count, plural, =0 {No pages} one {# page} other {# pages}}",
+    "more": "Showing the {max} most recently edited pages.",
+    "back": "All tags"
   }
 }

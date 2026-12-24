@@ -265,3 +265,47 @@ describe('Tagesnotizen', () => {
     expect((await member.get(`${url}?month=2026-12`)).status).toBe(404);
   });
 });
+
+describe('Tags', () => {
+  const list = async (c: Client) => (await c.get(`/api/workspaces/${ws}/tags`)).body;
+  const pagesOf = async (c: Client, tag: string) =>
+    (await c.get(`/api/workspaces/${ws}/tags/pages?tag=${encodeURIComponent(tag)}`)).body;
+
+  it('Liste mit Ebenen und Anzahl, Seiten je Tag, nur Sichtbares', async () => {
+    const a = await newPage(owner, { title: 'Hausaufgaben' });
+    const b = await newPage(owner, { title: 'Formeln' });
+    const secret = await newPage(member, { title: 'Geheim', scope: 'PRIVATE' });
+    await write(a, [p(text('Heute #Schule/Mathe und #schule/bio machen, Farbe #fff'))]);
+    await write(b, [p(text('Nichts')), p(text('Zu #schule/mathe lernen'))]);
+    await write(secret, [p(text('#schule #privat'))]);
+
+    expect(await list(owner)).toEqual([
+      { tag: 'schule', label: expect.stringMatching(/^schule$/i), count: 2 },
+      { tag: 'schule/bio', label: 'schule/bio', count: 1 },
+      { tag: 'schule/mathe', label: expect.stringMatching(/^schule\/mathe$/i), count: 2 },
+    ]);
+    expect((await list(member)).map((t: { tag: string }) => t.tag)).toContain('privat');
+
+    const hits = await pagesOf(owner, 'schule');
+    expect(hits.map((h: { title: string }) => h.title).sort()).toEqual(['Formeln', 'Hausaufgaben']);
+    const [math] = (await pagesOf(owner, '#Schule/Mathe')).filter(
+      (h: { id: string }) => h.id === b,
+    );
+    const [from, to] = math.highlights[0];
+    expect(math.snippet.slice(from, to)).toBe('#schule/mathe');
+    // "schul" ist kein übergeordneter Tag, Platzhalter zählen als Text
+    expect(await pagesOf(owner, 'schul')).toEqual([]);
+    expect(await pagesOf(owner, '%')).toEqual([]);
+
+    // Gelöschte Seite und entfernter Tag verschwinden
+    await owner.del(`/api/pages/${b}`);
+    await write(a, [p(text('ohne'))]);
+    expect(await pagesOf(owner, 'schule/mathe')).toEqual([]);
+  });
+
+  it('nur für Mitglieder, mit Prüfung der Eingabe', async () => {
+    const other = await owner.post('/api/workspaces', { name: 'Anderer' });
+    expect((await member.get(`/api/workspaces/${other.body.id}/tags`)).status).toBe(404);
+    expect((await owner.get(`/api/workspaces/${ws}/tags/pages?tag=`)).status).toBe(422);
+  });
+});

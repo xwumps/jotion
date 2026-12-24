@@ -1,11 +1,17 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
-import { graphQuerySchema, journalMonthSchema, journalSettingsSchema } from '@jotion/shared';
+import {
+  graphQuerySchema,
+  journalMonthSchema,
+  journalSettingsSchema,
+  tagPagesQuerySchema,
+} from '@jotion/shared';
 import { CurrentUser, type AuthUser } from '../common/request-context';
 import { UUID } from '../common/uuid.pipe';
 import { parse } from '../common/validation';
 import { GraphService } from './graph.service';
 import { JournalService } from './journal.service';
 import { LinksService } from './links.service';
+import { TagsService } from './tags.service';
 
 /** Wissen vernetzen: Verweise, Graph, Tagesnotizen, Tags. Nur für Mitglieder, nicht für Gäste. */
 @Controller()
@@ -14,6 +20,7 @@ export class VaultController {
     private readonly links: LinksService,
     private readonly graphs: GraphService,
     private readonly journal: JournalService,
+    private readonly tags: TagsService,
   ) {}
 
   @Get('pages/:id/backlinks/context')
@@ -63,5 +70,19 @@ export class VaultController {
     @Param('day') day: string,
   ) {
     return this.journal.open(u, id, day);
+  }
+
+  @Get('workspaces/:id/tags')
+  tagList(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string) {
+    return this.tags.list(u, id);
+  }
+
+  @Get('workspaces/:id/tags/pages')
+  tagPages(
+    @CurrentUser() u: AuthUser,
+    @Param('id', UUID) id: string,
+    @Query() query: Record<string, unknown>,
+  ) {
+    return this.tags.pages(u, id, parse(tagPagesQuerySchema, query).tag);
   }
 }

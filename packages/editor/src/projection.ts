@@ -1,3 +1,4 @@
+import { findTags, noTagMark, NOT_TEXT } from './tags';
 import * as Y from 'yjs';
 import { BLOCK_NODE_TYPES, DOC_FRAGMENT, PAGE_REFERENCE_NODES } from './constants';
 import { mentionText } from './nodes/inline';
@@ -19,9 +20,16 @@ export interface ProjectedReference {
   targetId: string;
 }
 
+export interface ProjectedTag {
+  /** Wie im Text geschrieben */
+  label: string;
+  blockId: string;
+}
 export interface Projection {
   blocks: ProjectedBlock[];
   references: ProjectedReference[];
+  /** Tags im Text, je Tag die erste Fundstelle */
+  tags: ProjectedTag[];
   /** Gesamter Klartext (für die Volltextsuche) */
   text: string;
 }
@@ -104,6 +112,25 @@ function linkedPages(el: Y.XmlElement): string[] {
   return out;
 }
 
+/** Tags im Fließtext eines Blocks, ohne Code und Links */
+function tagsIn(el: Y.XmlElement): string[] {
+  let text = '';
+  for (const child of el.toArray()) {
+    if (!(child instanceof Y.XmlText)) {
+      text += NOT_TEXT;
+      continue;
+    }
+    for (const op of child.toDelta() as {
+      insert: unknown;
+      attributes?: Record<string, unknown>;
+    }[]) {
+      const plain = !Object.keys(op.attributes ?? {}).some((k) => noTagMark(markName(k)));
+      text += typeof op.insert === 'string' && plain ? op.insert : NOT_TEXT;
+    }
+  }
+  return findTags(text).map((t) => t.label);
+}
+
 function atomText(type: string, attrs: Record<string, unknown>): string {
   const keys = ATOM_TEXT_KEYS[type];
   if (!keys) return '';
@@ -121,6 +148,7 @@ export function projectDoc(doc: Y.Doc): Projection {
   const blocks: ProjectedBlock[] = [];
   const references: ProjectedReference[] = [];
   const texts: string[] = [];
+  const tags = new Map<string, ProjectedTag>();
   const seen = new Set<string>();
   const refSeen = new Set<string>();
   const addRef = (r: ProjectedReference) => {
@@ -176,6 +204,11 @@ export function projectDoc(doc: Y.Doc): Projection {
         ) {
           addRef({ blockId: id, targetType: 'page', targetId: attrs.pageId.toLowerCase() });
         }
+        if (type !== 'codeBlock')
+          for (const label of tagsIn(child)) {
+            const key = label.toLowerCase();
+            if (!tags.has(key)) tags.set(key, { label, blockId: id });
+          }
         // Text mit Link auf eine Seite zählt wie eine Erwähnung
         for (const target of linkedPages(child))
           addRef({ blockId: id, targetType: 'page', targetId: target });
@@ -186,7 +219,7 @@ export function projectDoc(doc: Y.Doc): Projection {
     }
   };
   walk(doc.getXmlFragment(DOC_FRAGMENT), null);
-  return { blocks, references, text: texts.join('\n') };
+  return { blocks, references, tags: [...tags.values()], text: texts.join('\n') };
 }
 
 export interface PMJson {
