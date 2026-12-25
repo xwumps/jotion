@@ -10,6 +10,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Neu
 
+- Schule: Vorschau auf morgen als Push am Abend. Wann es wirklich losgeht, was ausfällt, welche
+  Klausur ansteht und welche Hausaufgabe noch offen ist (Einstellungen, Integrationen, WebUntis).
 - Werkzeuge: Größere Funktionen stehen ab jetzt gesammelt unter "Werkzeuge" im Profil-Menü. Was du
   oft brauchst, heftest du an die Seitenleiste; ohne Anheften bleibt sie wie bisher.
 - Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.

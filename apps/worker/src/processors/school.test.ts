@@ -2,6 +2,7 @@ import { createPrismaClient } from '@jotion/db';
 import { LESSON_STATUS } from '@jotion/integrations';
 import { afterAll, describe, expect, it } from 'vitest';
 import { describe as describeLesson, runSchoolNotices } from './school';
+import { eveningMessage, runSchoolEvening } from './school-evening';
 
 // Läuft gegen DATABASE_URL (Testdatenbank). Legt eigene Daten an und räumt sie auf.
 const db = createPrismaClient();
@@ -180,5 +181,104 @@ describe('Hinweise zum Stundenplan', () => {
     expect(describeLesson(LESSON_STATUS.substitution, { teacher: 'Frau B' }, true)).toBe(
       'Vertretung · Frau B',
     );
+  });
+});
+
+describe('Vorschau auf morgen', () => {
+  const NOW = new Date('2027-03-01T18:05:00.000Z'); // 19:05 in Berlin
+  const TZ = 'Europe/Berlin';
+
+  it('sendet einmal am Abend, nur vor einem Schultag und nur an Mitglieder', async () => {
+    const s = await setup();
+    const got: { userId: string; title: string; body: string; url: string }[] = [];
+    const push = async (userId: string, m: { title: string; body: string; url: string }) => {
+      if (userId === s.user.id) got.push({ userId, ...m });
+      return 1;
+    };
+    const at = (h: number, day = 2) => new Date(Date.UTC(2027, 2, day, h));
+    await s.lesson('Mathe', at(7), LESSON_STATUS.cancelled);
+    await s.lesson('Deutsch', at(8), LESSON_STATUS.normal);
+    await s.lesson('Kunst', at(8, 4), LESSON_STATUS.normal);
+    const run = (now = NOW) => runSchoolEvening(db, now, push, TZ);
+    const set = (data: object) => db.schoolArea.update({ where: { id: s.area.id }, data });
+
+    await run(); // aus
+    await set({ eveningHour: 20 });
+    await run(); // noch zu früh
+    expect(got).toHaveLength(0);
+    await set({ eveningHour: 19 });
+    await Promise.all([run(), run()]);
+    await run();
+    expect(got).toHaveLength(1);
+    expect(got[0]).toMatchObject({
+      title: 'Morgen: 09:00 bis 09:00',
+      body: 'Deutsch\nEntfall: Mathe',
+      url: `/w/${s.ws.id}/p/${s.area.pageId}`,
+    });
+
+    // Am nächsten Abend: übermorgen ist frei, danach wieder Schule
+    await run(new Date('2027-03-02T18:05:00.000Z'));
+    expect(got).toHaveLength(1);
+    await db.workspaceMember.deleteMany({ where: { workspaceId: s.ws.id } });
+    await run(new Date('2027-03-03T18:05:00.000Z'));
+    expect(got).toHaveLength(1);
+    await s.cleanup();
+  });
+
+  it('nennt Klausuren und offene Hausaufgaben des nächsten Tages', async () => {
+    const s = await setup();
+    const base = { workspaceId: s.ws.id, position: 'a0', scope: 'TEAM' as const };
+    const by = { ownerId: s.user.id, createdById: s.user.id, lastEditedById: s.user.id };
+    const hw = await db.page.create({ data: { ...base, ...by, title: 'HA', kind: 'DATABASE' } });
+    await db.database.create({ data: { id: hw.id, workspaceId: s.ws.id } });
+    const prop = (type: 'date' | 'checkbox', name: string) =>
+      db.dbProperty.create({ data: { databaseId: hw.id, type, name, position: name } });
+    const due = await prop('date', 'a');
+    const done = await prop('checkbox', 'b');
+    for (const [title, day, checked] of [
+      ['Vokabeln', 2, false],
+      ['Fertig', 2, true],
+      ['Später', 3, false],
+    ] as const) {
+      const row = await db.page.create({
+        data: { ...base, ...by, title, kind: 'DATABASE_ROW', databaseId: hw.id, parentId: hw.id },
+      });
+      const v = { rowId: row.id, databaseId: hw.id };
+      await db.propertyValue.create({
+        data: { ...v, propertyId: due.id, vDateStart: new Date(Date.UTC(2027, 2, day)) },
+      });
+      await db.propertyValue.create({ data: { ...v, propertyId: done.id, vBool: checked } });
+    }
+    await s.lesson('Deutsch', new Date('2027-03-02T08:00:00.000Z'), LESSON_STATUS.normal);
+    const area = await db.schoolArea.findUniqueOrThrow({ where: { id: s.area.id } });
+    await db.schoolArea.update({
+      where: { id: area.id },
+      data: {
+        eveningHour: 19,
+        databases: { ...(area.databases as object), homework: hw.id },
+        properties: { ...(area.properties as object), homework: { due: due.id, done: done.id } },
+      },
+    });
+    let body = '';
+    await runSchoolEvening(
+      db,
+      NOW,
+      async (userId, m) => {
+        if (userId === s.user.id) body = m.body;
+        return 1;
+      },
+      TZ,
+    );
+    expect(body).toBe('Deutsch\nNoch offen: Vokabeln');
+    await s.cleanup();
+  });
+
+  it('meldet, wenn alles ausfällt', () => {
+    const start = new Date('2027-03-02T07:00:00.000Z');
+    const lessons = [{ title: 'Mathe', start, end: null, status: LESSON_STATUS.cancelled }];
+    expect(eveningMessage({ lessons, exams: ['Bio'], homework: [] }, true, TZ)).toEqual({
+      title: 'Morgen fällt alles aus',
+      body: 'Entfall: Mathe\nKlausur: Bio',
+    });
   });
 });

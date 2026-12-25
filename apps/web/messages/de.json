@@ -1739,7 +1739,11 @@
       "scaleGrades": "Noten 1 bis 6",
       "scalePoints": "Punkte 0 bis 15",
       "notify": "Bei Entfall, Vertretung und Raumänderung benachrichtigen",
-      "notifyHint": "Neue Änderungen in den nächsten sieben Tagen kommen in den Posteingang und, falls erlaubt, als Push. Benachrichtigt wird, wer den Bereich angelegt hat."
+      "notifyHint": "Neue Änderungen in den nächsten sieben Tagen kommen in den Posteingang und, falls erlaubt, als Push. Benachrichtigt wird, wer den Bereich angelegt hat.",
+      "evening": "Vorschau auf morgen",
+      "eveningOff": "Aus",
+      "eveningAt": "{hour} Uhr",
+      "eveningHint": "Am Abend vor einem Schultag kommt eine Push-Nachricht: Beginn und Ende, Entfall, Vertretung, Klausuren und offene Hausaufgaben. Push erlaubst du in deinem Profil."
     }
   },
   "templates": {

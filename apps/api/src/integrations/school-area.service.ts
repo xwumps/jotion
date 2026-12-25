@@ -130,13 +130,19 @@ export class SchoolAreaService {
     }
     const updated = await this.prisma.client.schoolArea.update({
       where: { id: area.id },
-      data: { notify: input.notify },
+      data: { notify: input.notify, eveningHour: input.eveningHour },
     });
     return this.toDto(updated, true);
   }
 
   private toDto(area: SchoolArea, canEdit: boolean): SchoolAreaDto {
-    return { id: area.id, pageId: area.pageId, notify: area.notify, canEdit };
+    return {
+      id: area.id,
+      pageId: area.pageId,
+      notify: area.notify,
+      eveningHour: area.eveningHour,
+      canEdit,
+    };
   }
 
   /**

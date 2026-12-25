@@ -1739,7 +1739,11 @@
       "scaleGrades": "Grades 1 to 6",
       "scalePoints": "Points 0 to 15",
       "notify": "Notify on cancellations, substitutions and room changes",
-      "notifyHint": "New changes within the next seven days arrive in the inbox and, if allowed, as push notifications. The person who created the area is notified."
+      "notifyHint": "New changes within the next seven days arrive in the inbox and, if allowed, as push notifications. The person who created the area is notified.",
+      "evening": "Preview of tomorrow",
+      "eveningOff": "Off",
+      "eveningAt": "{hour}:00",
+      "eveningHint": "On the evening before a school day you get a push message: start and end, cancellations, substitutions, exams and open homework. Allow push in your profile."
     }
   },
   "templates": {
