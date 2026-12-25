@@ -100,9 +100,10 @@ export class WorkspaceMoveService {
           ids,
           to,
         );
-        // Dateien, die nur im Teilbaum verwendet werden, wandern mit
+        // Dateien, die nur im Teilbaum verwendet werden, wandern mit. In der Ablage (samt Ordner)
+        // des alten Workspace liegen sie dann nicht mehr.
         await tx.$executeRaw`
-          UPDATE files f SET workspace_id = ${to}::uuid
+          UPDATE files f SET workspace_id = ${to}::uuid, shelf_user_id = NULL, folder_id = NULL
            WHERE f.workspace_id = ${from}::uuid
              AND (EXISTS (SELECT 1 FROM block_references r WHERE r.target_id = f.id AND r.page_id = ANY(${ids}::uuid[]))
                   OR EXISTS (SELECT 1 FROM pages p WHERE p.id = ANY(${ids}::uuid[])

@@ -10,6 +10,7 @@ export interface MaintenanceResult {
   oldResetTokens: number;
   purgedWorkspaces: number;
   oldCardStates: number;
+  oldShelfFiles: number;
 }
 
 export interface MaintenanceOptions {
@@ -21,7 +22,9 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 /**
  * Aufräumen: alte Papierkorb-Einträge, abgelaufene Sessions, alte Ereignisse und Reset-Tokens,
- * gelöschte Workspaces nach WORKSPACE_TRASH_DAYS samt ihrer Dateien (1.2).
+ * gelöschte Workspaces nach WORKSPACE_TRASH_DAYS samt ihrer Dateien (1.2). Einzelne Dateien löscht
+ * der Job nur aus der Ablage gelöschter Konten: Eine Datei, die auf keiner Seite liegt, kann in einer
+ * privaten Ablage oder in einer gespeicherten Version stehen und gilt deshalb nicht als verwaist.
  */
 export async function runMaintenance(
   db: PrismaClient,
@@ -51,6 +54,7 @@ export async function runMaintenance(
     DELETE FROM card_states s
      WHERE s.last_review < ${trashCutoff}
        AND NOT EXISTS (SELECT 1 FROM blocks b WHERE b.page_id = s.page_id AND b.id = s.block_id)`;
+  const oldShelfFiles = await purgeShelves(db, trashCutoff, opts.filesDir);
   const purgedWorkspaces = await purgeWorkspaces(
     db,
     new Date(now.getTime() - WORKSPACE_TRASH_DAYS * day),
@@ -63,7 +67,32 @@ export async function runMaintenance(
     oldResetTokens,
     purgedWorkspaces,
     oldCardStates,
+    oldShelfFiles,
   };
+}
+
+/** Private Ablage gelöschter Konten, wie ihre privaten Seiten nach der Frist des Papierkorbs */
+async function purgeShelves(
+  db: PrismaClient,
+  cutoff: Date,
+  filesDir: string | undefined,
+): Promise<number> {
+  const gone = await db.$queryRaw<{ key: string }[]>`
+    DELETE FROM files f USING users u
+     WHERE u.id = f.shelf_user_id AND u.deleted_at < ${cutoff} AND NOT jotion_file_used(f.id)
+    RETURNING f.storage_key AS key`;
+  // Was noch auf einer Seite liegt, gehört ab jetzt nur noch zu ihr
+  await db.$executeRaw`
+    UPDATE files f SET shelf_user_id = NULL, folder_id = NULL FROM users u
+     WHERE u.id = f.shelf_user_id AND u.deleted_at < ${cutoff}`;
+  if (filesDir)
+    for (const { key } of gone) {
+      await rm(join(resolve(filesDir), key), { force: true });
+      await rm(join(resolve(filesDir), key.replace(/([^/]+)\.[^./]+$/, 'thumbs/$1.webp')), {
+        force: true,
+      });
+    }
+  return gone.length;
 }
 
 /** Endgültig löschen: Datenbank per ON DELETE CASCADE, danach das Dateiverzeichnis. */
