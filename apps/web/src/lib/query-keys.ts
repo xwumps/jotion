@@ -15,6 +15,7 @@ export const qk = {
   inbox: (ws: string) => ['inbox', ws] as const,
   apiTokens: ['apiTokens'] as const,
   aiMemory: (ws: string) => ['ai-memory', ws] as const,
+  boards: (ws: string) => ['boards', ws] as const,
   cards: (ws: string) => ['cards', ws] as const,
   studyPlan: (ws: string) => ['studyPlan', ws] as const,
   comments: (pageId: string) => ['comments', pageId] as const,

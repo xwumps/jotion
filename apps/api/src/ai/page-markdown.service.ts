@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { Prisma } from '@jotion/db';
+import { boardToPm } from '@jotion/editor/board';
 import { markdownToPm } from '@jotion/editor/markdown';
 import {
   appendBlocks,
@@ -50,6 +51,9 @@ export class PageMarkdownService {
     if (page.kind === 'DATABASE')
       throw new AppError('bad_request', 'Das ist eine Datenbank, keine Seite mit Text');
     const doc = await this.store.loadDoc(page.id);
+    // Whiteboard: Zettel, Texte und Seitenkarten als Absätze (nur zum Lesen)
+    if ((page.settings as PageSettings | null)?.board)
+      appendBlocks(doc, boardToPm(doc), randomUUID);
     try {
       const { pageLink } = await this.links(user, page.workspaceId, doc);
       return {
@@ -97,6 +101,8 @@ export class PageMarkdownService {
     const { page } = await this.perms.requireEditablePage(user.id, pageId);
     if (page.kind === 'DATABASE')
       throw new AppError('bad_request', 'Das ist eine Datenbank, keine Seite mit Text');
+    if ((page.settings as PageSettings | null)?.board)
+      throw new AppError('bad_request', 'Das ist ein Whiteboard, keine Seite mit Text');
     if ((page.settings as PageSettings | null)?.locked) throw forbidden('Seite ist gesperrt');
     return page;
   }

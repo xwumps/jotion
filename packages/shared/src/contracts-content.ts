@@ -78,6 +78,8 @@ export interface PageContentDto {
   pageId: string;
   /** ProseMirror-JSON des Inhalts */
   doc: { type: 'doc'; content?: unknown[] };
+  /** Elemente eines Whiteboards (BoardElement aus @jotion/editor/board) */
+  board: unknown[];
 }
 
 // ---------- Duplizieren ----------

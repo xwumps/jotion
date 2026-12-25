@@ -1,5 +1,6 @@
 import { findTags, noTagMark, NOT_TEXT } from './tags';
 import * as Y from 'yjs';
+import { boardElements, remapBoard } from './board';
 import { BLOCK_NODE_TYPES, DOC_FRAGMENT, PAGE_REFERENCE_NODES } from './constants';
 import { mentionText } from './nodes/inline';
 import { fileIdFromUrl } from './urls';
@@ -219,6 +220,29 @@ export function projectDoc(doc: Y.Doc): Projection {
     }
   };
   walk(doc.getXmlFragment(DOC_FRAGMENT), null);
+  // Whiteboard: Texte der Elemente sind durchsuchbar, Karten und Bilder zählen als Verweise
+  for (const el of boardElements(doc)) {
+    if (!el.text && !el.pageId && !el.src) continue;
+    const id = el.id;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    if (el.text) texts.push(el.text);
+    blocks.push({
+      id,
+      parentId: null,
+      type: `board_${el.type}`,
+      position: blocks.length,
+      text: el.text,
+      props: {},
+    });
+    if (el.pageId) addRef({ blockId: id, targetType: 'page', targetId: el.pageId });
+    const fileId = fileIdFromUrl(el.src);
+    if (fileId) addRef({ blockId: id, targetType: 'file', targetId: fileId });
+    for (const { label } of findTags(el.text)) {
+      const key = label.toLowerCase();
+      if (!tags.has(key)) tags.set(key, { label, blockId: id });
+    }
+  }
   return { blocks, references, tags: [...tags.values()], text: texts.join('\n') };
 }
 
@@ -400,6 +424,7 @@ export function remapDocIds(doc: Y.Doc, map: Map<string, string>): void {
       }
     };
     visit(doc.getXmlFragment(DOC_FRAGMENT));
+    remapBoard(doc, map);
   }, 'jotion-server');
 }
 

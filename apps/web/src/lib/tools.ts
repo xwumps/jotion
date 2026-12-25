@@ -5,6 +5,7 @@ import {
   GalleryVerticalEnd,
   Hash,
   ListChecks,
+  PenTool,
   Sun,
   Timer,
   Waypoints,
@@ -31,6 +32,7 @@ export type ToolGroup = (typeof TOOL_GROUPS)[number];
 export const TOOLS: Tool[] = [
   { id: 'ai', icon: BrainCircuit, group: 'knowledge' },
   { id: 'graph', icon: Waypoints, group: 'knowledge' },
+  { id: 'boards', icon: PenTool, group: 'knowledge' },
   { id: 'journal', icon: CalendarCheck, group: 'knowledge' },
   { id: 'tags', icon: Hash, group: 'knowledge' },
   { id: 'today', icon: Sun, group: 'plan' },

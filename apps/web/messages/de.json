@@ -2332,6 +2332,11 @@
         "hint": "Deine Seiten als Netz: Verweise als Linien, viel Verknüpftes größer.",
         "words": "netz verweise obsidian verknüpfungen karte"
       },
+      "boards": {
+        "name": "Whiteboards",
+        "hint": "Unendliche Fläche zum Skizzieren, mit Zetteln, Pfeilen und Seitenkarten. Auch gleichzeitig mit anderen.",
+        "words": "zeichnen skizze mindmap figjam excalidraw canvas miro tafel brainstorming stift zettel"
+      },
       "journal": {
         "name": "Tagesnotizen",
         "hint": "Jeden Tag eine private Notiz, mit Kalender und eigener Vorlage.",
@@ -2801,6 +2806,151 @@
       "more": "und {count} weitere",
       "tooMany": "Höchstens {max} Karten auf einmal, der Rest wird ausgelassen",
       "import": "{count, plural, =0 {Importieren} one {# Karte importieren} other {# Karten importieren}}"
+    }
+  },
+  "boards": {
+    "new": "Neues Whiteboard",
+    "untitled": "Ohne Titel",
+    "titleLabel": "Name des Whiteboards",
+    "emptyTitle": "Platz zum Denken",
+    "empty": "Skizzieren, Ideen sammeln, Zusammenhänge zeichnen: allein oder gleichzeitig mit anderen. Such dir einen Anfang aus.",
+    "yours": "Alle Whiteboards",
+    "start": "Neu beginnen mit",
+    "search": "Whiteboards durchsuchen",
+    "noMatch": "Kein Whiteboard mit diesem Namen",
+    "count": "{count, plural, =0 {Leer} one {# Element} other {# Elemente}}",
+    "edited": "Bearbeitet {time}",
+    "private": "Privat",
+    "menu": "Menü für {name}",
+    "openNewTab": "In neuem Tab öffnen",
+    "trash": "In den Papierkorb",
+    "emptyBoard": "Noch nichts gezeichnet",
+    "emptyHint": "Nimm unten einen Stift oder Zettel, doppelklicke für Text oder ziehe ein Bild hierher.",
+    "canvas": "Zeichenfläche",
+    "toolbar": "Werkzeugleiste",
+    "insert": "Einfügen",
+    "insertImage": "Bild hochladen",
+    "insertPage": "Jotion-Seite als Karte",
+    "tools": {
+      "select": "Auswählen",
+      "hand": "Verschieben",
+      "pen": "Stift",
+      "marker": "Textmarker",
+      "eraser": "Radierer",
+      "note": "Haftnotiz",
+      "text": "Text",
+      "shape": "Form",
+      "line": "Pfeil oder Linie",
+      "frame": "Rahmen"
+    },
+    "shapes": {
+      "rect": "Rechteck",
+      "round": "Abgerundet",
+      "ellipse": "Ellipse",
+      "diamond": "Raute"
+    },
+    "arrow": {
+      "none": "Linie ohne Spitze",
+      "end": "Pfeil",
+      "both": "Pfeil in beide Richtungen"
+    },
+    "curve": "Geschwungen",
+    "dash": "Gestrichelt",
+    "color": "Farbe",
+    "shape": "Form",
+    "fill": "Gefüllt",
+    "lineStyle": "Art der Linie",
+    "fontSize": "Schriftgröße",
+    "width": "Stärke",
+    "editText": "Text bearbeiten",
+    "typeText": "Text eingeben",
+    "align": {
+      "title": "Ausrichten",
+      "left": "Links",
+      "centerX": "Waagerecht mittig",
+      "right": "Rechts",
+      "top": "Oben",
+      "centerY": "Senkrecht mittig",
+      "bottom": "Unten",
+      "spreadX": "Waagerecht verteilen",
+      "spreadY": "Senkrecht verteilen"
+    },
+    "toFront": "Nach vorn",
+    "toBack": "Nach hinten",
+    "duplicate": "Duplizieren",
+    "delete": "Löschen",
+    "openPage": "Seite öffnen",
+    "pageCard": "Jotion-Seite",
+    "undo": "Rückgängig",
+    "redo": "Wiederherstellen",
+    "fit": "Alles zeigen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "zoomReset": "Auf 100 % setzen",
+    "minimap": "Übersichtskarte",
+    "export": "Exportieren",
+    "exportPng": "Als PNG-Bild",
+    "exportSvg": "Als SVG-Datei",
+    "exportFailed": "Der Export hat nicht geklappt",
+    "uploading": "Bild wird hochgeladen …",
+    "templates": {
+      "blank": {
+        "name": "Leer",
+        "hint": "Freie Fläche"
+      },
+      "mindmap": {
+        "name": "Mindmap",
+        "hint": "Ein Thema, viele Äste"
+      },
+      "proscons": {
+        "name": "Pro und Contra",
+        "hint": "Gut entscheiden"
+      },
+      "kanban": {
+        "name": "Kanban-Zettel",
+        "hint": "Offen, dran, fertig"
+      },
+      "poster": {
+        "name": "Lernplakat",
+        "hint": "Ein Thema auf einen Blick"
+      }
+    },
+    "content": {
+      "mindmap": {
+        "topic": "Thema",
+        "idea": "Idee",
+        "detail": "Detail"
+      },
+      "proscons": {
+        "question": "Worum geht es?",
+        "pro": "Pro",
+        "con": "Contra",
+        "proHint": "Was spricht dafür?",
+        "conHint": "Was spricht dagegen?"
+      },
+      "kanban": {
+        "todo": "Offen",
+        "doing": "In Arbeit",
+        "done": "Fertig",
+        "todoHint": "Was steht an?",
+        "doingHint": "Woran sitzt du gerade?",
+        "doneHint": "Geschafft!"
+      },
+      "poster": {
+        "name": "Lernplakat",
+        "title": "Mein Thema",
+        "what": "Worum geht es?",
+        "whatHint": "Das Wichtigste in zwei bis drei eigenen Sätzen.",
+        "terms": "Wichtige Begriffe",
+        "termsHint": "Begriff: kurze Erklärung",
+        "how": "So funktioniert es",
+        "howHint": "Platz für eine Skizze mit dem Stift, Pfeile oder ein Bild.",
+        "example": "Beispiel",
+        "exampleHint": "Eine typische Aufgabe mit Lösungsweg.",
+        "pitfalls": "Typische Fehler",
+        "pitfallsHint": "Worauf du in der Klausur achten musst.",
+        "footer": "Was kann ich jetzt erklären, ohne nachzusehen?"
+      }
     }
   },
   "study": {

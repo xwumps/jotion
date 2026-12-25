@@ -333,6 +333,8 @@ export const pageSettingsSchema = z
 export type PageSettings = z.infer<typeof pageSettingsSchema> & {
   /** Seite "KI-Gedächtnis" ihres Besitzers (setzt nur der Server) */
   aiMemory?: boolean;
+  /** Whiteboard statt Text (steht ab dem Anlegen fest, setzt nur der Server) */
+  board?: boolean;
 };
 
 /** Platzierung: unter parentId, zwischen afterId und beforeId (beide optional). */
