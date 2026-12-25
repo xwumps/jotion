@@ -1,4 +1,11 @@
-import { CalendarCheck2, GalleryVerticalEnd, ListChecks, Sun, Timer, type LucideIcon } from 'lucide-react';
+import {
+  CalendarCheck2,
+  GalleryVerticalEnd,
+  ListChecks,
+  Sun,
+  Timer,
+  type LucideIcon,
+} from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 
 /**
