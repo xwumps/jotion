@@ -18,6 +18,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { toast } from 'sonner';
 import type { PageDto as CreatedPage } from '@jotion/shared';
@@ -31,13 +32,14 @@ import { EditorBubbleMenu } from './bubble-menu';
 import { MobileToolbar } from './mobile-toolbar';
 import { BlockHandle } from './block-handle';
 import { openPageSession, type PageSession } from './collab-client';
-import type { CommandContext } from './commands';
+import { BLOCK_COMMANDS, type CommandContext } from './commands';
 import { nodeViewOverrides } from './node-views';
 import { TouchIslandGuard } from './touch-island-guard';
 import { createTaskCheckers, refreshTaskCheckers, type TaskCheckerState } from './task-checkers';
 import { useMembers } from '../database/use-database';
 import { useTrackSaveState } from './save-status';
 import { createSlashCommand, type SlashLabels } from './slash-menu';
+import { FindBar, FindReplace } from './find-replace';
 import { PasteHandler } from '@jotion/editor/paste';
 import { BlockSelectionLayer } from './block-selection-layer';
 import { formatMentionDate } from './content-views';
@@ -60,11 +62,13 @@ interface Props {
   onComment?: (blockId: string, quote: string) => void;
   /** Hinweis unter einem leeren Dokument (z. B. Zeilen-Vorlage anlegen) */
   emptyHint?: ReactNode;
+  /** Suchen und Ersetzen (nur in der Seitenansicht, nicht im Seitenfenster einer Zeile) */
+  findable?: boolean;
 }
 
 /** Bindet eine Seite an ihr Yjs-Dokument. Neue Sitzung je Seite (key = pageId). */
 export const PageEditor = forwardRef<PageEditorHandle, Props>(function PageEditor(
-  { page, editable, onComment, emptyHint },
+  { page, editable, onComment, emptyHint, findable },
   ref,
 ) {
   const [session, setSession] = useState<PageSession | null>(null);
@@ -92,13 +96,14 @@ export const PageEditor = forwardRef<PageEditorHandle, Props>(function PageEdito
       editable={editable}
       onComment={onComment}
       emptyHint={emptyHint}
+      findable={findable}
       session={session}
     />
   );
 });
 
 const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession }>(
-  function EditorInner({ page, editable, onComment, emptyHint, session }, ref) {
+  function EditorInner({ page, editable, onComment, emptyHint, findable, session }, ref) {
     const t = useTranslations('editor');
     const tm = useTranslations('contentBlocks.mention');
     const locale = useLocale();
@@ -139,6 +144,7 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
       },
       empty: t('noCommands'),
       heading: t('blocks'),
+      group: (g) => t(`commandGroups.${g}`),
     };
     const emojiLabelRef = useRef('');
     emojiLabelRef.current = t('emojiMenu');
@@ -279,6 +285,7 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
               provider: session.provider,
               user: { userId: me.user.id, name: me.user.name, color: userColor(me.user.id) },
             }),
+            FindReplace,
             createSlashCommand(
               () => labelsRef.current,
               () => ctxRef.current,
@@ -370,13 +377,45 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
           {editor && canWrite && <TableMenu editor={editor} />}
           {editor && canWrite && <MobileToolbar editor={editor} onComment={onComment} />}
           {editor && canWrite && <BlockSelectionLayer editor={editor} />}
+          {editor && findable && <FindBar editor={editor} editable={canWrite} />}
           <EditorContent editor={editor} />
-          {editor && canWrite && emptyHint && <EmptyHint editor={editor}>{emptyHint}</EmptyHint>}
+          {editor && canWrite && (emptyHint || page.kind === 'PAGE') && (
+            <EmptyHint editor={editor}>
+              {emptyHint ?? <Starter editor={editor} ctx={ctxRef} />}
+            </EmptyHint>
+          )}
         </div>
       </EditorPageContext.Provider>
     );
   },
 );
+
+/** Womit viele Seiten anfangen; alles andere steht im Slash-Menü */
+const STARTERS = ['todo', 'bullet', 'table', 'database', 'image'];
+
+function Starter({ editor, ctx }: { editor: Editor; ctx: RefObject<CommandContext> }) {
+  const t = useTranslations('editor');
+  const tdb = useTranslations('databaseCommands');
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-11 flex flex-wrap items-center gap-1.5">
+      {STARTERS.map((id) => {
+        const c = BLOCK_COMMANDS.find((x) => x.id === id)!;
+        return (
+          <button
+            key={id}
+            type="button"
+            onClick={() => void c.run(editor, null, ctx.current)}
+            className="pointer-events-auto flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-[13px] text-fg-muted hover:bg-hover touch:h-10 touch:px-4"
+            data-testid={`starter-${id}`}
+          >
+            <c.icon className="size-4" strokeWidth={1.75} aria-hidden />
+            {id === 'database' ? tdb('database.label') : t(`commands.${id}.label`)}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 /** Zeigt den Hinweis nur, solange das Dokument leer ist. */
 function EmptyHint({ editor, children }: { editor: Editor; children: ReactNode }) {

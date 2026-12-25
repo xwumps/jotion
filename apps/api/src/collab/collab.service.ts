@@ -10,9 +10,11 @@ import {
 import { HttpAdapterHost } from '@nestjs/core';
 import { Hocuspocus, type Document } from '@hocuspocus/server';
 import {
+  appendPmContent,
   appendSubpageBlock,
   appendTextParagraphs,
   removeSubpageBlocks,
+  type PmNode,
 } from '@jotion/editor/projection';
 import { DOC_FRAGMENT, pageDocName, pageIdFromDocName } from '@jotion/editor';
 import * as Y from 'yjs';
@@ -258,6 +260,22 @@ export class CollabService implements OnApplicationBootstrap, OnModuleDestroy {
       await conn.disconnect();
     }
     return found;
+  }
+
+  /**
+   * Hängt Blöcke als Änderung des Nutzers ans Ende der Seite, offene Editoren sehen sie sofort.
+   * Fehler werden weitergegeben.
+   */
+  async appendBlocks(pageId: string, nodes: PmNode[], userId: string): Promise<void> {
+    const conn = await this.hocuspocus.openDirectConnection(pageDocName(pageId), {
+      userId,
+      pageId,
+    } satisfies CollabContext);
+    try {
+      await conn.transact((doc) => appendPmContent(doc, nodes, randomUUID));
+    } finally {
+      await conn.disconnect();
+    }
   }
 
   /** Serverseitige Änderung am Dokument einer Seite (z. B. Unterseiten-Block). Fehler werden nur protokolliert. */

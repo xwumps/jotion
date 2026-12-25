@@ -5,7 +5,10 @@ import {
   Keyboard,
   LayoutTemplate,
   Moon,
+  Presentation,
   PanelLeft,
+  Printer,
+  Replace,
   Settings,
   SquarePen,
   Sun,
@@ -16,12 +19,13 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import type { Command } from '@/lib/match-commands';
 import { openNewPage } from '@/lib/new-page-store';
 import { openQuickCapture } from '@/lib/quick-capture-store';
 import { toggleSidebar } from '@/lib/sidebar-store';
 import { toolHref, TOOLS } from '@/lib/tools';
+import { OPEN_FIND_EVENT } from '../editor/find-replace';
 import { OPEN_SHORTCUTS_EVENT } from './shortcuts-dialog';
 
 export interface CommandActions {
@@ -35,6 +39,7 @@ export function useCommands(ws: string, actions: CommandActions): Command[] {
   const t = useTranslations('commands');
   const tt = useTranslations('tools');
   const router = useRouter();
+  const { pageId } = useParams<{ pageId?: string }>();
   const { resolvedTheme, setTheme } = useTheme();
   const dark = resolvedTheme === 'dark';
   const go = (path: string) => () => router.push(path);
@@ -49,6 +54,13 @@ export function useCommands(ws: string, actions: CommandActions): Command[] {
   return [
     c('newPage', SquarePen, () => openNewPage()),
     c('capture', ListPlus, () => openQuickCapture(), 'Mod+Shift+Space'),
+    ...(pageId
+      ? [
+          c('present', Presentation, go(`/present/${pageId}`), 'Mod+Alt+P'),
+          c('find', Replace, () => window.dispatchEvent(new Event(OPEN_FIND_EVENT)), 'Ctrl+H'),
+          c('print', Printer, go(`/print/${pageId}`), 'Mod+P'),
+        ]
+      : []),
     ...TOOLS.map((x) => ({
       id: `tool-${x.id}`,
       icon: x.icon,

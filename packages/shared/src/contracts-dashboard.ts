@@ -105,7 +105,7 @@ export interface AgendaDto {
   overdue: AgendaItemDto[];
 }
 
-/** Standard-Dashboard für neue Nutzer. */
+/** Standard-Dashboard für neue Nutzer. Zuletzt besuchte Seiten zeigt die Startseite ohnehin. */
 export function defaultWidgets(): Widget[] {
   const base = {
     title: '',
@@ -119,7 +119,5 @@ export function defaultWidgets(): Widget[] {
   return [
     { ...base, id: 'upcoming', type: 'upcoming', x: 0, y: 0, w: 6, h: 6 },
     { ...base, id: 'overdue', type: 'overdue', x: 6, y: 0, w: 6, h: 6 },
-    { ...base, id: 'recent', type: 'recent', x: 0, y: 6, w: 6, h: 6 },
-    { ...base, id: 'favorites', type: 'favorites', x: 6, y: 6, w: 6, h: 6 },
   ];
 }

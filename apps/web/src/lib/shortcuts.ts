@@ -46,6 +46,8 @@ export function useGlobalShortcuts(ws: string) {
       if (e.altKey && !e.shiftKey && e.code === 'KeyN')
         return run(() => !create.isPending && create.mutate({ scope: 'PRIVATE' }));
       if (e.shiftKey && !e.altKey && e.code === 'Space') return run(() => openQuickCapture());
+      if (e.altKey && !e.shiftKey && e.code === 'KeyP' && pageId)
+        return run(() => router.push(`/present/${pageId}`));
       if (e.shiftKey && !e.altKey && key === 'l')
         return run(() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark'));
       if (!e.shiftKey && !e.altKey && e.key === '[') return run(() => router.back());

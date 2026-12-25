@@ -7,6 +7,7 @@ import { runMaintenance } from './maintenance';
 import type { PushSender } from './push';
 import { runReminders } from './reminders';
 import { runSchoolNotices } from './school';
+import { runSchoolEvening } from './school-evening';
 
 /** Verarbeitet Jobs der System-Queue. Weitere Queues (Sync, Automations) folgen phasenweise. */
 export function createSystemProcessor(
@@ -28,7 +29,10 @@ export function createSystemProcessor(
         return runReminders(db, new Date(), push);
       case SYSTEM_JOBS.schoolNotices:
         if (!db) throw new Error('Datenbank nicht verfügbar');
-        return runSchoolNotices(db, new Date(), push, timeZone);
+        return {
+          ...(await runSchoolNotices(db, new Date(), push, timeZone)),
+          evening: push ? await runSchoolEvening(db, new Date(), push, timeZone) : null,
+        };
       default:
         throw new Error(`Unbekannter Job: ${job.name}`);
     }

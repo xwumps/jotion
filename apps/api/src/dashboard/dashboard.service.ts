@@ -76,7 +76,7 @@ export class DashboardService {
     return this.get(user, workspaceId, scope);
   }
 
-  /** Anstehend (heute bis heute + days) und überfällig (vor heute, nicht erledigt, letztes Jahr). */
+  /** Anstehend (heute bis heute + days) und überfällig (vor heute, letztes Jahr), ohne Erledigtes. */
   async agenda(
     user: AuthUser,
     workspaceId: string,
@@ -89,7 +89,7 @@ export class DashboardService {
     const until = addDays(today, Math.min(90, Math.max(1, days)));
     const range = { timeZone: tz, limit: 1000, without: ['lessons' as const] };
     const [next, late] = await Promise.all([
-      this.dates.find(user.id, workspaceId, { ...range, from: today, to: until }),
+      this.dates.find(user.id, workspaceId, { ...range, from: today, to: until, open: true }),
       this.dates.find(user.id, workspaceId, {
         ...range,
         from: addDays(today, -366),

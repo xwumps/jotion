@@ -30,6 +30,26 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   "Neue Seite".
 - Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
   Mit ">" am Anfang siehst du nur Befehle.
+- Schule: Vorschau auf morgen als Push am Abend. Wann es wirklich losgeht, was ausfällt, welche
+  Klausur ansteht und welche Hausaufgabe noch offen ist (Einstellungen, Integrationen, WebUntis).
+- Gewohnheiten (unter "Werkzeuge"): Was du regelmäßig tun willst, hakst du je Tag ab. Du siehst
+  deine Serie, die letzten 30 Tage und das ganze Jahr auf einen Blick. Nur du siehst deine Liste.
+- Präsentieren: Jede Seite lässt sich als Präsentation zeigen (Seitenmenü oder Strg+Alt+P). Neue
+  Folien beginnen bei Überschriften und Trennlinien. Ein zweites Fenster zeigt deine Notizen, die
+  nächste Folie und die Zeit.
+- Suchen und Ersetzen auf einer Seite (Strg+H oder Seitenmenü), auch alle Stellen auf einmal.
+- Werkzeuge: Größere Funktionen stehen ab jetzt gesammelt unter "Werkzeuge" im Profil-Menü. Was du
+  oft brauchst, heftest du an die Seitenleiste; ohne Anheften bleibt sie wie bisher.
+- Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.
+- Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
+  Mit ">" am Anfang siehst du nur Befehle.
+- Karteikarten: Jede Seite kann ein Stapel sein. Toggles und Zeilen mit "Frage :: Antwort" (":::" für
+  beide Richtungen) werden zu Karten, gelernt wird mit Wiederholung in wachsenden Abständen, mit
+  Tastatur oder am Handy. Dazu Import aus Quizlet und Anki, Tageslimit für neue Karten, Serie und
+  Statistik. Auf geteilten Seiten lernt jede Person mit eigenem Stand.
+- Lernplan: Klausur wählen (auch direkt aus dem Bereich Schule), Themen und Lerntage angeben, und
+  Jotion verteilt alles auf die Tage davor, mit Wiederholung am Schluss. Die Vorschau lässt sich
+  anpassen, danach stehen die Einträge im Kalender und auf der Startseite unter "Anstehend".
 - Stundenplan: Die Seite "Schule" beginnt jetzt mit einem richtigen Stundenplan als Wochenraster mit
   Uhrzeiten, Farben je Fach und Linie für die aktuelle Zeit. Doppelstunden sind zusammengefasst,
   Entfall ist durchgestrichen und steht neben seinem Ersatz, Vertretung, Raumänderung und Klausur
@@ -47,6 +67,17 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Verbessert
 
+- Leere Seiten: Unter der ersten Zeile stehen Knöpfe für To-do-Liste, Aufzählung, Tabelle, Datenbank
+  und Bild. Sobald etwas auf der Seite steht, sind sie weg.
+- Slash-Menü: Alle Blöcke sind nach Text, Medien, Aufbau, Daten und Farben gegliedert, die zuletzt
+  benutzten stehen oben. Bisher sah man ohne Suche nur die ersten 20.
+- Handy: Seiten haben nur noch eine Kopfzeile statt zwei übereinander, der Menü-Knopf sitzt links
+  darin. Bei tiefen Seiten bleibt der Titel lesbar.
+- Vorlagen: Karten in Board, Liste und Galerie zeigen gleich die wichtigsten Angaben wie Fälligkeit
+  und Priorität, nicht nur den Titel.
+- Startseite: "Anstehend" sagt "Heute" und "Morgen" statt nur das Datum. Neue Dashboards beginnen
+  ohne die Karten "Zuletzt besucht" und "Favoriten", die Startseite und Seitenleiste schon zeigen.
+- Tastenkürzel in Menüs erscheinen auf dem Mac als ⌘ und auf Englisch als Ctrl.
 - Bereich Schule: Fächer erscheinen im Stundenplan ohne Kursnummer ("Biologie" statt
   "Biologie 11.5"), Ferien ohne Namen heißen "Ferien" statt "21.12.2026-31.12.2026".
 
@@ -55,6 +86,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Behoben
 
+- "Anstehend" auf der Startseite zeigte auch schon Erledigtes.
+- Schnellsuche: Die Auswahl sprang beim Öffnen auf den Eintrag unter der ruhenden Maus.
+- Eine eingefügte Datenbank blieb blau markiert, und das nächste getippte Zeichen hätte sie ersetzt.
+  Jetzt geht es darunter weiter.
 - Hausaufgaben aus einer Stunde wurden auch auf Stunden fällig, die nicht mehr im Plan stehen.
 
 ## [1.3.13] - 2026-12-17
