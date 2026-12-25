@@ -119,7 +119,7 @@
     "rename": "Umbenennen",
     "openInNewTab": "In neuem Tab öffnen",
     "addNew": "Neu hinzufügen",
-    "tools": "Werkzeuge"
+    "tools": "Apps"
   },
   "trash": {
     "title": "Papierkorb",
@@ -253,6 +253,26 @@
       "database": "Datenbank",
       "redis": "Redis",
       "worker": "Hintergrund-Worker"
+    },
+    "more": "{count} weitere",
+    "noTasks": "Nichts offen für heute. Genieß den Tag!",
+    "noHabits": "Was willst du jeden Tag tun? Leg deine erste Gewohnheit an.",
+    "done": "{title} erledigt",
+    "cardsDue": "{count, plural, one {Karte fällig} other {Karten fällig}}",
+    "streak": "{count, plural, one {# Tag} other {# Tage}}",
+    "customize": "Startseite und Farben anpassen",
+    "act": {
+      "task": "Aufgabe",
+      "journal": "Tagesnotiz",
+      "focus": "Fokus"
+    },
+    "sum": {
+      "line": "Heute: {parts}.",
+      "free": "Heute steht nichts an.",
+      "tasks": "{count, plural, one {# Aufgabe} other {# Aufgaben}}",
+      "events": "{count, plural, one {# Termin} other {# Termine}}",
+      "overdue": "{count, plural, one {# überfällige} other {# überfällige}}",
+      "cards": "{count, plural, one {# Karteikarte} other {# Karteikarten}}"
     }
   },
   "settings": {
@@ -262,7 +282,8 @@
       "workspace": "Workspace",
       "members": "Mitglieder",
       "integrations": "Integrationen",
-      "server": "Server"
+      "server": "Server",
+      "appearance": "Darstellung"
     },
     "profile": "Profil",
     "name": "Name",
@@ -2307,8 +2328,8 @@
     "colorNumber": "Farbe {n}"
   },
   "tools": {
-    "title": "Werkzeuge",
-    "intro": "Größere Funktionen neben deinen Seiten. Mit der Nadel heftest du ein Werkzeug an die Seitenleiste.",
+    "title": "Apps",
+    "intro": "Alles, was Jotion neben deinen Seiten kann. Die Nadel legt eine App in die Seitenleiste.",
     "pin": "An die Seitenleiste heften",
     "unpin": "Von der Seitenleiste lösen",
     "groups": {
@@ -2372,6 +2393,14 @@
         "hint": "Dein Jahr in Jotion: Aktivität als Kacheln, Wochen und Monate im Vergleich, Serien und Abzeichen.",
         "words": "statistik jahr woche monat aktivität serie stufe level abzeichen auswertung insights"
       }
+    },
+    "all": "Alle Apps",
+    "stats": {
+      "today": "{tasks, plural, =0 {Heute nichts offen} one {# Aufgabe heute} other {# Aufgaben heute}}{late, plural, =0 {} other {, # überfällig}}",
+      "habits": "{done} von {total} heute geschafft",
+      "cards": "{count, plural, =0 {Alles gelernt} one {# Karte fällig} other {# Karten fällig}}",
+      "study": "Heute {minutes} Minuten geplant",
+      "focus": "Heute {minutes} Minuten"
     }
   },
   "focus": {
@@ -2448,8 +2477,8 @@
       "words": "anlegen erstellen datenbank"
     },
     "tools": {
-      "name": "Werkzeuge",
-      "words": "funktionen mehr"
+      "name": "Alle Apps",
+      "words": "funktionen mehr werkzeuge tools"
     },
     "home": {
       "name": "Startseite",
@@ -2518,6 +2547,10 @@
     "print": {
       "name": "Drucken oder als PDF",
       "words": "pdf export ausdrucken"
+    },
+    "appearance": {
+      "name": "Farben und Startseite",
+      "words": "akzent theme farbwelt banner darstellung accent appearance"
     }
   },
   "backlinks": {
@@ -2811,6 +2844,48 @@
       "more": "und {count} weitere",
       "tooMany": "Höchstens {max} Karten auf einmal, der Rest wird ausgelassen",
       "import": "{count, plural, =0 {Importieren} one {# Karte importieren} other {# Karten importieren}}"
+    },
+    "play": {
+      "title": "Lernspiele",
+      "deck": "Stapel zum Spielen",
+      "allDecks": "Alle Stapel",
+      "untitled": "Ohne Titel",
+      "close": "Zur Übersicht",
+      "progress": "Fortschritt",
+      "points": "{count} Punkte",
+      "typeHere": "Antwort tippen",
+      "right": "Richtig!",
+      "almost": "Fast richtig, genau heißt es:",
+      "wrong": "Leider nein, richtig ist:",
+      "next": "Weiter",
+      "dontKnow": "Weiß ich nicht",
+      "matchHint": "Tippe zusammengehörende Karten an. Ein Fehler kostet eine Sekunde.",
+      "perfect": "Perfekt!",
+      "good": "Stark!",
+      "keepGoing": "Dranbleiben!",
+      "result": "{right} von {total} richtig, {points} Punkte",
+      "time": "{seconds} Sekunden",
+      "record": "Neuer Rekord",
+      "missed": "Noch einmal ansehen",
+      "again": "Noch eine Runde",
+      "onlyMissed": "Nur die Fehler",
+      "tooFew": "Dafür braucht es mindestens {count} Karten mit kurzer Antwort als Text.",
+      "bestTime": "Bestzeit {seconds} s",
+      "bestPoints": "Rekord {count} Punkte",
+      "modes": {
+        "quiz": {
+          "name": "Quiz",
+          "hint": "Vier Antworten, eine stimmt. Serien geben mehr Punkte."
+        },
+        "type": {
+          "name": "Tippen",
+          "hint": "Antwort selbst schreiben. Kleine Tippfehler sind erlaubt."
+        },
+        "match": {
+          "name": "Zuordnen",
+          "hint": "Paare finden, gegen die Uhr."
+        }
+      }
     }
   },
   "study": {
@@ -3127,6 +3202,50 @@
         "name": "Tagebuch",
         "hint": "30 Tagesnotizen"
       }
+    }
+  },
+  "appearance": {
+    "mode": "Hell oder dunkel",
+    "look": "Farbwelt",
+    "lookHint": "Grundton der ganzen Oberfläche, passend für hell und dunkel.",
+    "looks": {
+      "classic": "Klassisch",
+      "paper": "Papier",
+      "ocean": "Meer",
+      "forest": "Wald",
+      "rose": "Rosé",
+      "contrast": "Kontrast"
+    },
+    "accent": "Akzentfarbe",
+    "accentHint": "Für Knöpfe, Links und Auswahl.",
+    "accents": {
+      "blue": "Blau",
+      "purple": "Lila",
+      "pink": "Pink",
+      "red": "Rot",
+      "orange": "Orange",
+      "green": "Grün",
+      "teal": "Türkis",
+      "graphite": "Graphit"
+    },
+    "banner": "Banner der Startseite",
+    "bannerHint": "Automatisch wechselt mit der Tageszeit.",
+    "banners": {
+      "auto": "Automatisch",
+      "aurora": "Polarlicht",
+      "sunset": "Morgenrot",
+      "ocean": "Meer",
+      "forest": "Wald",
+      "candy": "Bonbon",
+      "night": "Nacht",
+      "none": "Ohne"
+    },
+    "home": "Startseite",
+    "homeHint": "Was du auf der Startseite sehen willst.",
+    "parts": {
+      "today": "Heute (Aufgaben, Gewohnheiten, Karten)",
+      "recent": "Zuletzt besucht",
+      "dashboard": "Dashboard"
     }
   }
 }
