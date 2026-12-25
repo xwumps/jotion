@@ -10,6 +10,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Neu
 
+- Präsentieren: Jede Seite lässt sich als Präsentation zeigen (Seitenmenü oder Strg+Alt+P). Neue
+  Folien beginnen bei Überschriften und Trennlinien. Ein zweites Fenster zeigt deine Notizen, die
+  nächste Folie und die Zeit.
+- Suchen und Ersetzen auf einer Seite (Strg+H oder Seitenmenü), auch alle Stellen auf einmal.
 - Werkzeuge: Größere Funktionen stehen ab jetzt gesammelt unter "Werkzeuge" im Profil-Menü. Was du
   oft brauchst, heftest du an die Seitenleiste; ohne Anheften bleibt sie wie bisher.
 - Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.

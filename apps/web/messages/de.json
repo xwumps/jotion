@@ -426,10 +426,6 @@
         "label": "Toggle",
         "description": "Inhalt auf- und zuklappen"
       },
-      "flashcard": {
-        "label": "Karteikarte",
-        "description": "Frage als Titel, Antwort zum Aufklappen"
-      },
       "toggleH1": {
         "label": "Toggle-Überschrift 1",
         "description": "Überschrift zum Auf- und Zuklappen"
@@ -541,6 +537,10 @@
       "syncedBlock": {
         "label": "Synced Block",
         "description": "Inhalt, der an mehreren Stellen gleich bleibt"
+      },
+      "flashcard": {
+        "label": "Karteikarte",
+        "description": "Frage als Titel, Antwort zum Aufklappen"
       }
     },
     "chartViewName": "Diagramm",
@@ -630,7 +630,9 @@
       "general": "Allgemein",
       "sidebar": "Seitenleiste",
       "editor": "Editor"
-    }
+    },
+    "present": "Seite präsentieren",
+    "find": "Suchen und Ersetzen"
   },
   "contentBlocks": {
     "storedAsFile": "Als Datei gespeichert, das Format wird hier nicht angezeigt",
@@ -723,7 +725,9 @@
     "print": "Drucken / Als PDF",
     "exportMarkdown": "Exportieren als Markdown (ZIP)",
     "exportHtml": "Exportieren als HTML (ZIP)",
-    "exportCsv": "Datenbank als CSV exportieren"
+    "exportCsv": "Datenbank als CSV exportieren",
+    "present": "Präsentieren",
+    "find": "Suchen und Ersetzen"
   },
   "contentSearch": {
     "titleOnly": "Nur Titel",
@@ -2299,6 +2303,11 @@
       "learn": "Lernen und Konzentration"
     },
     "items": {
+      "focus": {
+        "name": "Fokus-Timer",
+        "hint": "Konzentriert arbeiten mit festen Pausen. Läuft weiter, während du in Jotion schreibst.",
+        "words": "pomodoro konzentration timer stoppuhr lernen"
+      },
       "cards": {
         "name": "Karteikarten",
         "hint": "Lernen mit Wiederholung im richtigen Moment. Karten entstehen auf deinen normalen Seiten.",
@@ -2308,11 +2317,6 @@
         "name": "Lernplan",
         "hint": "Themen einer Klausur auf die Tage davor verteilen und als Termine übernehmen.",
         "words": "lernen klausur test abi prüfung planen termine"
-      },
-      "focus": {
-        "name": "Fokus-Timer",
-        "hint": "Konzentriert arbeiten mit festen Pausen. Läuft weiter, während du in Jotion schreibst.",
-        "words": "pomodoro konzentration timer stoppuhr lernen"
       }
     }
   },
@@ -2384,7 +2388,43 @@
     "shortcuts": {
       "name": "Tastaturkürzel",
       "words": "hilfe tasten shortcuts"
+    },
+    "present": {
+      "name": "Seite präsentieren",
+      "words": "präsentation folien vortrag referat slides beamer"
+    },
+    "find": {
+      "name": "Suchen und Ersetzen",
+      "words": "finden replace text"
+    },
+    "print": {
+      "name": "Drucken oder als PDF",
+      "words": "pdf export ausdrucken"
     }
+  },
+  "present": {
+    "notFound": "Seite nicht gefunden oder kein Zugriff",
+    "prev": "Vorherige Folie",
+    "next": "Nächste Folie",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden",
+    "exit": "Präsentation beenden",
+    "notesWindow": "Notizen in eigenem Fenster",
+    "noNotes": "Keine Notizen. Lege auf der Folie einen Toggle mit dem Titel \"Notizen\" an, dann steht sein Inhalt nur hier.",
+    "upNext": "Danach: {title}",
+    "lastSlide": "Das ist die letzte Folie",
+    "resetClock": "Zeit zurücksetzen"
+  },
+  "find": {
+    "title": "Suchen und Ersetzen",
+    "find": "Suchen",
+    "replace": "Ersetzen durch",
+    "matchCase": "Groß- und Kleinschreibung beachten",
+    "prev": "Vorherige Fundstelle",
+    "next": "Nächste Fundstelle",
+    "replaceOne": "Ersetzen",
+    "replaceAll": "Alle",
+    "close": "Schließen"
   },
   "cards": {
     "learn": "Lernen",

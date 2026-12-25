@@ -19,7 +19,9 @@ import {
   Link2,
   Lock,
   MoreHorizontal,
+  Presentation,
   Printer,
+  Replace,
   Star,
   Trash2,
   Type,
@@ -62,6 +64,7 @@ import { PageIcon } from './page-icon';
 import { SharePopover } from './share-popover';
 import { HistoryDialog } from './history-dialog';
 import { PresenceAvatars } from './presence-avatars';
+import { OPEN_FIND_EVENT } from '../editor/find-replace';
 import { useMe } from '../app/providers';
 import { MobileMenuButton } from '../app/mobile-bar';
 import { CommentsToggle } from '../comments/comments-panel';
@@ -429,6 +432,25 @@ export function PageTopbar({ page }: { page: PageDto }) {
                   )}
                   {page.kind !== 'DATABASE' && (
                     <SheetItem
+                      icon={Presentation}
+                      onClick={() => router.push(`/present/${page.id}`)}
+                    >
+                      {tx('present')}
+                    </SheetItem>
+                  )}
+                  {page.kind !== 'DATABASE' && (
+                    <SheetItem
+                      icon={Replace}
+                      onClick={() => {
+                        setSheetOpen(false);
+                        window.dispatchEvent(new Event(OPEN_FIND_EVENT));
+                      }}
+                    >
+                      {tx('find')}
+                    </SheetItem>
+                  )}
+                  {page.kind !== 'DATABASE' && (
+                    <SheetItem
                       icon={History}
                       onClick={() => {
                         setSheetOpen(false);
@@ -562,6 +584,26 @@ export function PageTopbar({ page }: { page: PageDto }) {
                     >
                       {t('moveTo')}
                     </MenuItem>
+                  )}
+                  {page.kind !== 'DATABASE' && (
+                    <>
+                      <MenuItem
+                        icon={Presentation}
+                        shortcut={kbd('Mod+Alt+P')}
+                        onSelect={() => router.push(`/present/${page.id}`)}
+                        data-testid="page-present"
+                      >
+                        {tx('present')}
+                      </MenuItem>
+                      <MenuItem
+                        icon={Replace}
+                        shortcut={kbd('Ctrl+H')}
+                        onSelect={() => window.dispatchEvent(new Event(OPEN_FIND_EVENT))}
+                        data-testid="page-find"
+                      >
+                        {tx('find')}
+                      </MenuItem>
+                    </>
                   )}
                   {page.kind !== 'DATABASE' && (
                     <MenuItem icon={History} onSelect={() => setHistoryOpen(true)}>
