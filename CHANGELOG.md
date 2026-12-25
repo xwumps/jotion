@@ -8,6 +8,21 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Noten (Werkzeuge → Noten): persönlicher Notenmanager mit Schnitt je Fach und gesamt, Verlauf,
+  Verteilung und Zielen. Er sagt dir, welche Note du für dein Ziel brauchst, rechnet gedachte Noten
+  durch und schätzt mit dem Abi-Rechner deine Abiturnote. Noten 1 bis 6 oder 0 bis 15 Punkte, Fächer
+  auf Wunsch aus dem Bereich Schule. Nur du siehst deine Noten.
+- Rückblick (Werkzeuge → Rückblick): dein Jahr als Kachelkalender, Wochen und Monate im Vergleich,
+  Serien, aktivste Zeit, meistbesuchte Seiten sowie Stufen und Abzeichen, die du ausblenden kannst.
+  Eine Woche oder ein Monat wird mit einem Klick zur Seite.
+
+### Verbessert
+
+- Fokus-Timer: Deine Fokus-Minuten zählen jetzt über alle Geräte zusammen. Was schon im Browser
+  steht, wird einmalig übernommen.
+
 ## [1.3.16] - 2026-12-25
 
 ### Behoben

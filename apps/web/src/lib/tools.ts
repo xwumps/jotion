@@ -2,7 +2,9 @@ import {
   BrainCircuit,
   CalendarCheck,
   CalendarCheck2,
+  ChartNoAxesCombined,
   GalleryVerticalEnd,
+  GraduationCap,
   Hash,
   ListChecks,
   Sun,
@@ -35,8 +37,10 @@ export const TOOLS: Tool[] = [
   { id: 'tags', icon: Hash, group: 'knowledge' },
   { id: 'today', icon: Sun, group: 'plan' },
   { id: 'habits', icon: ListChecks, group: 'plan' },
+  { id: 'insights', icon: ChartNoAxesCombined, group: 'plan' },
   { id: 'cards', icon: GalleryVerticalEnd, group: 'learn' },
   { id: 'study', icon: CalendarCheck2, group: 'learn' },
+  { id: 'grades', icon: GraduationCap, group: 'learn' },
   { id: 'focus', icon: Timer, group: 'learn' },
 ];
 
