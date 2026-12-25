@@ -18,6 +18,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   entscheidest auch, welche Abschnitte die Startseite zeigt.
 - Lernspiele für Karteikarten: Quiz mit vier Antworten, Antworten selbst tippen und Zuordnen gegen die Uhr, mit
   Punkten, Serien und Rekorden. Falsche Antworten übst du gleich noch einmal.
+- Jede Seite als Mindmap: Überschriften, Listen und Toggles werden zu bunten Ästen, zum Zoomen, Zuklappen und als
+  Bild zum Speichern (Seitenmenü, "Als Mindmap zeigen").
 
 ## [1.3.16] - 2026-12-25
 

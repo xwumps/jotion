@@ -755,7 +755,8 @@
     "exportCsv": "Export database as CSV",
     "exportObsidian": "Export as Obsidian vault (ZIP)",
     "present": "Present",
-    "find": "Find and replace"
+    "find": "Find and replace",
+    "mindmap": "Show as mind map"
   },
   "contentSearch": {
     "titleOnly": "Titles only",
@@ -2541,6 +2542,10 @@
     "appearance": {
       "name": "Colors and home",
       "words": "akzent theme farbwelt banner darstellung accent appearance"
+    },
+    "mindmap": {
+      "name": "Page as mind map",
+      "words": "mindmap outline tree overview"
     }
   },
   "backlinks": {
@@ -2961,5 +2966,18 @@
       "recent": "Recently visited",
       "dashboard": "Dashboard"
     }
+  },
+  "mindmap": {
+    "close": "Back to page",
+    "fit": "Fit to screen",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "foldAll": "Collapse all branches",
+    "unfoldAll": "Expand all branches",
+    "fold": "Collapse {text}",
+    "unfold": "Expand {text}",
+    "texts": "Include plain text",
+    "save": "Save as image",
+    "empty": "Headings, lists and toggles on this page become branches."
   }
 }
