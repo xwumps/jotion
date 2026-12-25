@@ -10,7 +10,7 @@ import { pageHref } from '@/lib/format';
 import { useFavorites, useRecent } from '@/lib/hooks';
 import { PageIcon } from '../page/page-icon';
 import { RowPeek } from '../database/row-peek';
-import { formatDate } from '../database/property-meta';
+import { formatDate, relativeDay } from '../database/property-meta';
 import { useDatabase, useDatabaseActions, useMembers } from '../database/use-database';
 import { BoardView } from '../database/views/board-view';
 import { CalendarView } from '../database/views/calendar-view';
@@ -130,7 +130,8 @@ function AgendaWidget({ ws, widget }: { ws: string; widget: Widget }) {
                 widget.type === 'overdue' ? 'text-[var(--c-red)]' : 'text-fg-muted',
               )}
             >
-              {formatDate(i.date, locale, { dateFormat: 'short' })}
+              {(!i.date.hasTime && !i.date.end && relativeDay(i.day, locale)) ||
+                formatDate(i.date, locale, { dateFormat: 'short' })}
             </span>
           </Link>
         </li>

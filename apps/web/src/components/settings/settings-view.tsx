@@ -190,7 +190,22 @@ function AccountSettings() {
       <Section title={t('notifications')} description={t('notificationsHint')}>
         <PushSettings />
       </Section>
-      <Section title={t('apiTokens')} description={t('apiTokensHint')}>
+      <Section
+        title={t('apiTokens')}
+        description={
+          <>
+            {t('apiTokensHint')}{' '}
+            <a
+              href="https://github.com/xwumps/jotion/wiki/REST-API"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-fg"
+            >
+              {t('apiTokensGuide')}
+            </a>
+          </>
+        }
+      >
         <ApiTokens />
       </Section>
       <Section title={t('deletedWorkspaces')} description={t('deletedWorkspacesHint')}>

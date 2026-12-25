@@ -7,6 +7,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { toolHref, togglePinnedTool, usePinnedTools } from '@/lib/tools';
 import { useDocumentTitle } from '@/lib/use-document-title';
+import { MobileMenuButton } from '../app/mobile-bar';
 import { IconButton } from '../ui/icon-button';
 import { Tooltip } from '../ui/tooltip';
 
@@ -33,7 +34,8 @@ export function ToolPage({
       className={cn('mx-auto flex min-h-full w-full flex-col', !wide && 'max-w-[880px]')}
       data-testid={`tool-${id}`}
     >
-      <header className="flex h-12 shrink-0 items-center gap-1 px-4 text-[14px] sm:px-6 md:pl-14">
+      <header className="flex h-12 shrink-0 items-center gap-1 px-2 text-[14px] sm:px-6 md:pl-14">
+        <MobileMenuButton />
         <Link
           href={toolHref(ws)}
           className="rounded-md px-1.5 py-1 text-fg-muted hover:bg-hover"
