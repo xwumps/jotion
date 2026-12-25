@@ -71,6 +71,8 @@ function commonAttrs(): Attributes {
     },
     align: dataAttr('align', 'align', 'center'),
     caption: dataAttr('caption', 'caption', ''),
+    /** Kennung eines laufenden Uploads oder einer Aufnahme (kurzlebig, ohne Inhalt) */
+    uploadId: { default: null, rendered: false },
   };
 }
 
@@ -114,8 +116,6 @@ export const Image = mediaNode('image').extend({
       ...commonAttrs(),
       /** Nur beim Einfügen: Bild als data:-URL. Der Browser entfernt es vor dem Einfügen und lädt hoch. */
       pendingData: { default: null, rendered: false },
-      /** Kennung eines laufenden Uploads (kurzlebig, ohne Inhalt) */
-      uploadId: { default: null, rendered: false },
     };
   },
   addCommands() {
