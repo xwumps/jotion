@@ -107,6 +107,12 @@ test('Startseite: Woche und Weitermachen', async ({ page }) => {
   expect(task.ok()).toBe(true);
   await page.reload();
   await expect(page.getByTestId('home-library-item').filter({ hasText: title })).toBeVisible();
+  // Die Schnellsuche findet das Buch auch
+  await page.getByTestId('nav-search').click();
+  await page.getByTestId('quick-search-input').fill(title.split(' ')[1]!);
+  await page.getByRole('option', { name: title }).click();
+  await page.waitForURL(/\/tools\/library\//);
+  await page.goBack();
   const today = page.getByTestId('home-week-day').first();
   await expect(today).toContainText('Heute');
   await today.click();

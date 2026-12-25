@@ -18,7 +18,7 @@ Darunter kommen die nächsten sieben Tage aus dem Kalender (ein Tag führt zu se
 
 ## Befehle in der Schnellsuche
 
-Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name einer App. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle.
+Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name einer App. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle. Bücher und Artikel aus der Bibliothek, deine Fächer und Gewohnheiten stehen unter "In deinen Apps".
 
 ## Mein Tag
 

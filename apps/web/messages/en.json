@@ -606,7 +606,8 @@
     "empty": "No matching pages",
     "commands": "Commands",
     "tags": "Tags",
-    "deckPlaceholder": "Search for a page to turn into a deck …"
+    "deckPlaceholder": "Search for a page to turn into a deck …",
+    "apps": "In your apps"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",

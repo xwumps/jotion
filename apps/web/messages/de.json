@@ -606,7 +606,8 @@
     "empty": "Keine passenden Seiten",
     "commands": "Befehle",
     "tags": "Tags",
-    "deckPlaceholder": "Seite suchen, die ein Stapel werden soll …"
+    "deckPlaceholder": "Seite suchen, die ein Stapel werden soll …",
+    "apps": "In deinen Apps"
   },
   "shortcuts": {
     "title": "Tastaturkürzel",

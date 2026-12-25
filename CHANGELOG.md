@@ -46,6 +46,7 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   und mehrere auf einmal verschieben oder abhaken, jeweils mit "Rückgängig".
 - Startseite: Leiste mit den nächsten sieben Tagen und "Weitermachen" mit angefangenen Büchern und Artikeln,
   deinem Notenschnitt und dem letzten Whiteboard. Beides lässt sich ausblenden.
+- Schnellsuche (Strg+K): findet auch Bücher, Artikel, Fächer und Gewohnheiten aus deinen Apps.
 
 ### Verbessert
 
