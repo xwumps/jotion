@@ -75,6 +75,8 @@ export function nextRecurrence(r: Recurrence, after: number, timeZone: string): 
  * Anlegen aus Vorlage (Kopie mit Platzhaltern), Zeilen-Vorlagen je Datenbank mit Standard
  * und Wiederholung.
  */
+const CARD_TYPES = new Set(['date', 'select', 'multi_select', 'status', 'person', 'number']);
+
 @Injectable()
 export class TemplatesService {
   private readonly logger = new Logger('Templates');
@@ -349,6 +351,12 @@ export class TemplatesService {
       for (const [i, v] of d.views.entries()) {
         const config: Record<string, unknown> = {};
         if (v.groupBy) config.groupBy = { propertyId: ids.get(v.groupBy) };
+        // Karten zeigen die ersten kurzen Angaben (Datum, Auswahl …), sonst stünde nur der Titel da
+        if (v.type === 'board' || v.type === 'list' || v.type === 'gallery')
+          config.cardProperties = d.properties
+            .filter((p) => p.ref !== v.groupBy && CARD_TYPES.has(p.type))
+            .slice(0, 3)
+            .map((p) => ids.get(p.ref));
         if (v.sorts)
           config.sorts = v.sorts.map((s) => ({
             propertyId: ids.get(s.ref),

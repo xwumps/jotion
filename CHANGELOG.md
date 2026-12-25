@@ -34,11 +34,26 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Verbessert
 
+- Leere Seiten: Unter der ersten Zeile stehen Knöpfe für To-do-Liste, Aufzählung, Tabelle, Datenbank
+  und Bild. Sobald etwas auf der Seite steht, sind sie weg.
+- Slash-Menü: Alle Blöcke sind nach Text, Medien, Aufbau, Daten und Farben gegliedert, die zuletzt
+  benutzten stehen oben. Bisher sah man ohne Suche nur die ersten 20.
+- Handy: Seiten haben nur noch eine Kopfzeile statt zwei übereinander, der Menü-Knopf sitzt links
+  darin. Bei tiefen Seiten bleibt der Titel lesbar.
+- Vorlagen: Karten in Board, Liste und Galerie zeigen gleich die wichtigsten Angaben wie Fälligkeit
+  und Priorität, nicht nur den Titel.
+- Startseite: "Anstehend" sagt "Heute" und "Morgen" statt nur das Datum. Neue Dashboards beginnen
+  ohne die Karten "Zuletzt besucht" und "Favoriten", die Startseite und Seitenleiste schon zeigen.
+- Tastenkürzel in Menüs erscheinen auf dem Mac als ⌘ und auf Englisch als Ctrl.
 - Bereich Schule: Fächer erscheinen im Stundenplan ohne Kursnummer ("Biologie" statt
   "Biologie 11.5"), Ferien ohne Namen heißen "Ferien" statt "21.12.2026-31.12.2026".
 
 ### Behoben
 
+- "Anstehend" auf der Startseite zeigte auch schon Erledigtes.
+- Schnellsuche: Die Auswahl sprang beim Öffnen auf den Eintrag unter der ruhenden Maus.
+- Eine eingefügte Datenbank blieb blau markiert, und das nächste getippte Zeichen hätte sie ersetzt.
+  Jetzt geht es darunter weiter.
 - Hausaufgaben aus einer Stunde wurden auch auf Stunden fällig, die nicht mehr im Plan stehen.
 
 ## [1.3.13] - 2026-12-17

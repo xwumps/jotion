@@ -20,6 +20,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import type { WorkspaceSummaryDto } from '@jotion/shared';
 import { apiPost, errorMessage, logout } from '@/lib/api-client';
+import { useKbd } from '@/lib/keys';
 import { toolHref } from '@/lib/tools';
 import { LanguageSwitch } from '../language-switch';
 import { PageIcon } from '../page/page-icon';
@@ -80,6 +81,7 @@ export function AccountMenu({
   const t = useTranslations('sidebar');
   const me = useMe();
   const router = useRouter();
+  const kbd = useKbd();
   const current = me.workspaces.find((w) => w.id === ws);
   // 1.2: Admins sehen wartende Konten und offenes Feedback am Profil-Knopf und bei Einstellungen
   const adminBadge = (me.pendingApprovals ?? 0) + (me.openFeedback ?? 0) || undefined;
@@ -193,7 +195,7 @@ export function AccountMenu({
           <MenuItem
             icon={Keyboard}
             onSelect={() => window.dispatchEvent(new Event(OPEN_SHORTCUTS_EVENT))}
-            shortcut="Strg /"
+            shortcut={kbd('Mod+/')}
           >
             {t('shortcuts')}
           </MenuItem>

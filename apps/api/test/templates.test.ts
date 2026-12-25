@@ -106,6 +106,12 @@ describe('Galerie und mitgelieferte Vorlagen', () => {
     ]);
     const status = db.properties.find((p) => p.name === 'Status')!;
     expect(db.views[0]!.config.groupBy).toMatchObject({ propertyId: status.id });
+    // Karten zeigen Datum und Priorität, nicht die Spalte der Gruppierung
+    expect(db.views[0]!.config.cardProperties).toEqual(
+      ['Fällig', 'Priorität', 'Erledigt am'].map(
+        (n) => db.properties.find((p) => p.name === n)!.id,
+      ),
+    );
     expect(db.views[2]!.config.calendar).toMatchObject({
       datePropertyId: db.properties.find((p) => p.name === 'Fällig')!.id,
     });
