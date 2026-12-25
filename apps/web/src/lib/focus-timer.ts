@@ -1,3 +1,4 @@
+import type { FocusSessionInput } from '@jotion/shared';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 /**
@@ -15,8 +16,10 @@ export interface FocusState {
   rest: number;
   /** Woran gearbeitet wird */
   task: string;
-  /** Geschaffte Minuten je Tag (JJJJ-MM-TT) */
+  /** Geschaffte Minuten je Tag (JJJJ-MM-TT), die noch nicht beim Server sind */
   done: Record<string, number>;
+  /** Die Phasen dahinter, mit Uhrzeit; ältere Tagessummen haben keine */
+  log?: FocusSessionInput[];
 }
 
 const KEY = 'jotion:focus';
@@ -79,11 +82,19 @@ export const focusLeft = (s: FocusState, now: number) =>
 export function nextPhase(s: FocusState, now: number): FocusState {
   const day = focusDay(new Date(s.endsAt ?? now));
   const phase: FocusPhase = s.phase === 'work' ? 'break' : 'work';
+  const end = s.endsAt ?? now;
   return {
     ...s,
     phase,
     endsAt: null,
     left: length(s, phase),
+    log:
+      s.phase === 'work'
+        ? [
+            ...(s.log ?? []),
+            { key: `s:${end}`, day, endedAt: new Date(end).toISOString(), minutes: s.work },
+          ]
+        : s.log,
     // Nur die letzten 60 Tage aufheben
     done:
       s.phase === 'work'
@@ -94,6 +105,52 @@ export function nextPhase(s: FocusState, now: number): FocusState {
           )
         : s.done,
   };
+}
+
+/**
+ * Was der Server noch nicht hat: beendete Phasen und Tagessummen aus der Zeit, als alles nur im
+ * Browser lag. Deren Schlüssel enthält das Gerät, denn jedes hat eigene Minuten gezählt.
+ */
+export function unsentFocus(s: FocusState, device: string): FocusSessionInput[] {
+  const log = s.log ?? [];
+  const old = Object.entries(s.done).flatMap(([day, minutes]) => {
+    const rest = minutes - log.filter((e) => e.day === day).reduce((n, e) => n + e.minutes, 0);
+    return rest > 0
+      ? [{ key: `d:${device}:${day}`, day, endedAt: null, minutes: Math.min(1440, rest) }]
+      : [];
+  });
+  return [...old, ...log].slice(0, 200);
+}
+
+/** Gesendetes entfernen; was inzwischen dazukam (auch in anderen Tabs), bleibt */
+export function markFocusSent(s: FocusState, sent: readonly FocusSessionInput[]): FocusState {
+  const keys = new Set(sent.map((e) => e.key));
+  const log = (s.log ?? []).filter((e) => !keys.has(e.key));
+  const done: Record<string, number> = {};
+  for (const e of log) done[e.day] = (done[e.day] ?? 0) + e.minutes;
+  return { ...s, log, done };
+}
+
+function deviceId(): string {
+  const key = 'jotion:focus-device';
+  const id = window.localStorage.getItem(key) ?? Math.random().toString(36).slice(2, 12);
+  window.localStorage.setItem(key, id);
+  return id;
+}
+
+/** Offene Minuten senden. Schlägt es fehl, bleiben sie für den nächsten Versuch hier. */
+export async function syncFocus(
+  send: (sessions: FocusSessionInput[]) => Promise<void>,
+): Promise<void> {
+  try {
+    const sent = unsentFocus(parse(window.localStorage.getItem(KEY)), deviceId());
+    if (!sent.length) return;
+    await send(sent);
+    state = parse(window.localStorage.getItem(KEY));
+    set(markFocusSent(state, sent));
+  } catch {
+    /* offline oder ohne Speicher */
+  }
 }
 
 export const focus = {

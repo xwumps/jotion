@@ -2,7 +2,7 @@
 
 Jotion kann Wissensspeicher und Gedächtnis für KI-Programme sein. claude.ai, Claude Code, Claude Desktop und andere Programme mit MCP (Model Context Protocol) suchen und lesen darin, schreiben Seiten und Datenbankzeilen und merken sich Dinge über einzelne Gespräche hinweg.
 
-Zu finden unter **Werkzeuge → KI-Gedächtnis**.
+Zu finden unter **Apps → KI-Gedächtnis**.
 
 ## Verbinden
 

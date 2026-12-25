@@ -472,6 +472,11 @@ export function PageTopbar({ page }: { page: PageDto }) {
                     </SheetItem>
                   )}
                   {page.kind !== 'DATABASE' && !board && (
+                    <SheetItem icon={Waypoints} onClick={() => router.push(`/mindmap/${page.id}`)}>
+                      {tx('mindmap')}
+                    </SheetItem>
+                  )}
+                  {page.kind !== 'DATABASE' && !board && (
                     <SheetItem
                       icon={Replace}
                       onClick={() => {
@@ -662,6 +667,13 @@ export function PageTopbar({ page }: { page: PageDto }) {
                         data-testid="page-present"
                       >
                         {tx('present')}
+                      </MenuItem>
+                      <MenuItem
+                        icon={Waypoints}
+                        onSelect={() => router.push(`/mindmap/${page.id}`)}
+                        data-testid="page-mindmap"
+                      >
+                        {tx('mindmap')}
                       </MenuItem>
                       <MenuItem
                         icon={Replace}

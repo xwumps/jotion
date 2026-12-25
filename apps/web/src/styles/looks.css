@@ -1,0 +1,426 @@
+/*
+ * Akzentfarben und Farbwelten (Einstellungen, Darstellung). Die Attribute setzt lib/appearance.ts.
+ * Akzente sind dunkel genug für weiße Schrift, Farbwelten ändern nur Flächen und Linien.
+ */
+
+/* Für die Vorschau in den Einstellungen, wenn gerade etwas anderes gilt */
+[data-accent='blue'] {
+  --accent: #2383e2;
+  --accent-hover: #0077d4;
+  --accent-pressed: #0067b8;
+}
+[data-look='classic'] {
+  --bg: #ffffff;
+  --bg-sidebar: #f8f8f7;
+  --bg-elevated: #ffffff;
+  --fg: #37352f;
+  --fg-muted: #787774;
+  --fg-subtle: #9b9a97;
+  --border: #e9e9e7;
+}
+.dark[data-look='classic'],
+.dark [data-look='classic'] {
+  --bg: #191919;
+  --bg-sidebar: #202020;
+  --bg-elevated: #252525;
+  --fg: #d4d4d4;
+  --fg-muted: #9b9b9b;
+  --fg-subtle: #7f7f7f;
+  --border: #2f2f2f;
+}
+.dark[data-accent='blue'],
+.dark [data-accent='blue'] {
+  --accent: #2383e2;
+  --accent-hover: #3c91e6;
+  --accent-pressed: #1a74cc;
+}
+
+[data-accent='purple'] {
+  --accent: #7c5cdb;
+  --accent-hover: color-mix(in srgb, #7c5cdb 88%, black);
+  --accent-pressed: color-mix(in srgb, #7c5cdb 76%, black);
+}
+.dark[data-accent='purple'],
+.dark [data-accent='purple'] {
+  --accent: #8f73e6;
+  --accent-hover: color-mix(in srgb, #8f73e6 88%, white);
+  --accent-pressed: color-mix(in srgb, #8f73e6 85%, black);
+}
+
+[data-accent='pink'] {
+  --accent: #c93f86;
+  --accent-hover: color-mix(in srgb, #c93f86 88%, black);
+  --accent-pressed: color-mix(in srgb, #c93f86 76%, black);
+}
+.dark[data-accent='pink'],
+.dark [data-accent='pink'] {
+  --accent: #d85a9a;
+  --accent-hover: color-mix(in srgb, #d85a9a 88%, white);
+  --accent-pressed: color-mix(in srgb, #d85a9a 85%, black);
+}
+
+[data-accent='red'] {
+  --accent: #d1453b;
+  --accent-hover: color-mix(in srgb, #d1453b 88%, black);
+  --accent-pressed: color-mix(in srgb, #d1453b 76%, black);
+}
+.dark[data-accent='red'],
+.dark [data-accent='red'] {
+  --accent: #dd5b52;
+  --accent-hover: color-mix(in srgb, #dd5b52 88%, white);
+  --accent-pressed: color-mix(in srgb, #dd5b52 85%, black);
+}
+
+[data-accent='orange'] {
+  --accent: #c2590c;
+  --accent-hover: color-mix(in srgb, #c2590c 88%, black);
+  --accent-pressed: color-mix(in srgb, #c2590c 76%, black);
+}
+.dark[data-accent='orange'],
+.dark [data-accent='orange'] {
+  --accent: #d26d1f;
+  --accent-hover: color-mix(in srgb, #d26d1f 88%, white);
+  --accent-pressed: color-mix(in srgb, #d26d1f 85%, black);
+}
+
+[data-accent='green'] {
+  --accent: #2f8555;
+  --accent-hover: color-mix(in srgb, #2f8555 88%, black);
+  --accent-pressed: color-mix(in srgb, #2f8555 76%, black);
+}
+.dark[data-accent='green'],
+.dark [data-accent='green'] {
+  --accent: #3f9a68;
+  --accent-hover: color-mix(in srgb, #3f9a68 88%, white);
+  --accent-pressed: color-mix(in srgb, #3f9a68 85%, black);
+}
+
+[data-accent='teal'] {
+  --accent: #0f7f86;
+  --accent-hover: color-mix(in srgb, #0f7f86 88%, black);
+  --accent-pressed: color-mix(in srgb, #0f7f86 76%, black);
+}
+.dark[data-accent='teal'],
+.dark [data-accent='teal'] {
+  --accent: #1f959c;
+  --accent-hover: color-mix(in srgb, #1f959c 88%, white);
+  --accent-pressed: color-mix(in srgb, #1f959c 85%, black);
+}
+
+[data-accent='graphite'] {
+  --accent: #4b5160;
+  --accent-hover: color-mix(in srgb, #4b5160 88%, black);
+  --accent-pressed: color-mix(in srgb, #4b5160 76%, black);
+}
+.dark[data-accent='graphite'],
+.dark [data-accent='graphite'] {
+  --accent: #697083;
+  --accent-hover: color-mix(in srgb, #697083 88%, white);
+  --accent-pressed: color-mix(in srgb, #697083 85%, black);
+}
+
+[data-look='paper'] {
+  --bg: #fdfaf3;
+  --bg-sidebar: #f7f1e4;
+  --bg-elevated: #fffdf8;
+  --fg: #3d352a;
+  --fg-muted: #7b7060;
+  --fg-subtle: #9c917f;
+  --border: #e9e0cf;
+}
+
+.dark[data-look='paper'],
+.dark [data-look='paper'] {
+  --bg: #1d1a16;
+  --bg-sidebar: #24201b;
+  --bg-elevated: #2b2620;
+  --fg: #ddd3c4;
+  --fg-muted: #a39885;
+  --fg-subtle: #857b6b;
+  --border: #383128;
+}
+.dark[data-look='paper'],
+.dark [data-look='paper'] {
+  --glass-bg: rgba(43, 38, 32, 0.92);
+}
+
+[data-look='ocean'] {
+  --bg: #fbfdff;
+  --bg-sidebar: #f0f5fa;
+  --bg-elevated: #ffffff;
+  --fg: #22313f;
+  --fg-muted: #61758a;
+  --fg-subtle: #8697a8;
+  --border: #dfe8f0;
+}
+
+.dark[data-look='ocean'],
+.dark [data-look='ocean'] {
+  --bg: #111820;
+  --bg-sidebar: #17202a;
+  --bg-elevated: #1d2834;
+  --fg: #cfdae5;
+  --fg-muted: #8ea1b4;
+  --fg-subtle: #708396;
+  --border: #263442;
+}
+.dark[data-look='ocean'],
+.dark [data-look='ocean'] {
+  --glass-bg: rgba(29, 40, 52, 0.92);
+}
+
+[data-look='forest'] {
+  --bg: #fbfdfa;
+  --bg-sidebar: #eff5ee;
+  --bg-elevated: #ffffff;
+  --fg: #27352b;
+  --fg-muted: #63766a;
+  --fg-subtle: #87978c;
+  --border: #dde8de;
+}
+
+.dark[data-look='forest'],
+.dark [data-look='forest'] {
+  --bg: #121814;
+  --bg-sidebar: #18201a;
+  --bg-elevated: #1f2922;
+  --fg: #cfdbd2;
+  --fg-muted: #8fa396;
+  --fg-subtle: #70857a;
+  --border: #28352c;
+}
+.dark[data-look='forest'],
+.dark [data-look='forest'] {
+  --glass-bg: rgba(31, 41, 34, 0.92);
+}
+
+[data-look='rose'] {
+  --bg: #fffcfd;
+  --bg-sidebar: #fbf1f4;
+  --bg-elevated: #ffffff;
+  --fg: #3e2a33;
+  --fg-muted: #836a75;
+  --fg-subtle: #a28c96;
+  --border: #f0dfe5;
+}
+
+.dark[data-look='rose'],
+.dark [data-look='rose'] {
+  --bg: #1b1418;
+  --bg-sidebar: #231a1f;
+  --bg-elevated: #2b2127;
+  --fg: #e0d0d7;
+  --fg-muted: #a8919b;
+  --fg-subtle: #8a747e;
+  --border: #3a2b33;
+}
+.dark[data-look='rose'],
+.dark [data-look='rose'] {
+  --glass-bg: rgba(43, 33, 39, 0.92);
+}
+
+[data-look='contrast'] {
+  --bg: #ffffff;
+  --bg-sidebar: #f3f3f3;
+  --bg-elevated: #ffffff;
+  --fg: #111111;
+  --fg-muted: #4a4a4a;
+  --fg-subtle: #6b6b6b;
+  --border: #cfcfcf;
+}
+
+.dark[data-look='contrast'],
+.dark [data-look='contrast'] {
+  --bg: #000000;
+  --bg-sidebar: #0b0b0b;
+  --bg-elevated: #151515;
+  --fg: #f2f2f2;
+  --fg-muted: #b5b5b5;
+  --fg-subtle: #8f8f8f;
+  --border: #333333;
+}
+.dark[data-look='contrast'],
+.dark [data-look='contrast'] {
+  --glass-bg: rgba(21, 21, 21, 0.92);
+}
+
+/* ---------------------------------------------------------------- Apps */
+
+.jt-app-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--app) 82%, white),
+    color-mix(in srgb, var(--app) 92%, black)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 1px 2px color-mix(in srgb, var(--app) 35%, transparent);
+}
+
+.jt-app-card {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background:
+    radial-gradient(
+      120% 90% at 0% 0%,
+      color-mix(in srgb, var(--app) 13%, transparent),
+      transparent 62%
+    ),
+    var(--bg-elevated);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+@media (hover: hover) {
+  .jt-app-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--app) 40%, var(--border));
+    box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--app) 60%, transparent);
+  }
+}
+
+/* ---------------------------------------------------------------- Banner der Startseite */
+
+.jt-banner {
+  --b1: #7cc6fe;
+  --b2: #5d8bf4;
+  --b3: #8ed1c6;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(120deg, var(--b2), var(--b1));
+}
+.jt-banner::before,
+.jt-banner::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 70%;
+  aspect-ratio: 1.6;
+  border-radius: 50%;
+  filter: blur(46px);
+  opacity: 0.85;
+}
+.jt-banner::before {
+  top: -45%;
+  left: -8%;
+  background: var(--b3);
+  animation: jt-drift 26s ease-in-out infinite alternate;
+}
+.jt-banner::after {
+  right: -14%;
+  bottom: -65%;
+  background: var(--b1);
+  animation: jt-drift 32s ease-in-out infinite alternate-reverse;
+}
+/* Abdunkeln, damit weiße Schrift auf jedem Verlauf gut lesbar bleibt */
+.jt-banner > .jt-banner-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, rgba(10, 14, 30, 0.42), rgba(10, 14, 30, 0.12));
+}
+@keyframes jt-drift {
+  to {
+    transform: translate(18%, 14%) scale(1.15);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jt-banner::before,
+  .jt-banner::after {
+    animation: none;
+  }
+  .jt-app-card {
+    transition: none;
+  }
+}
+[data-banner='aurora'] {
+  --b1: #b06ab3;
+  --b2: #4568dc;
+  --b3: #38c9a7;
+}
+[data-banner='sunset'] {
+  --b1: #ff9a62;
+  --b2: #d8527a;
+  --b3: #f8c155;
+}
+[data-banner='ocean'] {
+  --b1: #4cc3e0;
+  --b2: #2667c9;
+  --b3: #6fd6c0;
+}
+[data-banner='forest'] {
+  --b1: #7fbf6a;
+  --b2: #2c6e54;
+  --b3: #c9d66b;
+}
+[data-banner='candy'] {
+  --b1: #ff8fb1;
+  --b2: #8a5cf0;
+  --b3: #ffc27a;
+}
+[data-banner='night'] {
+  --b1: #5a55c9;
+  --b2: #171f45;
+  --b3: #2f6d9c;
+}
+
+/* Farbpunkte und Vorschauen in den Einstellungen */
+.jt-swatch {
+  background: var(--accent);
+}
+
+/* ---------------------------------------------------------------- Spiele und Erfolge */
+
+.jt-confetti {
+  position: absolute;
+  top: -16px;
+  width: 8px;
+  height: 13px;
+  border-radius: 2px;
+  animation: jt-confetti linear forwards;
+}
+@keyframes jt-confetti {
+  to {
+    transform: translate(var(--drift), 105vh) rotate(var(--turn));
+    opacity: 0.7;
+  }
+}
+.jt-shake {
+  animation: jt-shake 320ms ease;
+}
+@keyframes jt-shake {
+  25% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+.jt-pop {
+  animation: jt-pop 260ms ease;
+}
+@keyframes jt-pop {
+  50% {
+    transform: scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jt-confetti {
+    display: none;
+  }
+  .jt-shake,
+  .jt-pop {
+    animation: none;
+  }
+}

@@ -206,7 +206,7 @@ export class PagesService {
       await this.prisma.client.pageVisit.upsert({
         where: { userId_pageId: { userId: user.id, pageId } },
         create: { userId: user.id, pageId },
-        update: { visitedAt: new Date() },
+        update: { visitedAt: new Date(), count: { increment: 1 } },
       });
     }
     return this.toDto(user, page);

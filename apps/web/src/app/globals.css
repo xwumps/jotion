@@ -8,6 +8,7 @@
 @import './../styles/content.css';
 @import './../styles/surfaces.css';
 @import './../styles/board.css';
+@import './../styles/looks.css';
 
 @source '../../../../packages/ui/src';
 
