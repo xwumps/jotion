@@ -132,6 +132,37 @@ describe('Update-Hinweis', () => {
     expect((await owner.get('/api/admin/status')).body.update).toBeNull();
   });
 
+  it('Nach Updates suchen: fragt sofort, Fehlschlag lässt das bekannte Release stehen', async () => {
+    const body = (v: string) => ({ tag_name: `v${v}`, html_url: `https://example.com/v${v}` });
+    release = { status: 200, body: body('0.0.1') };
+    expect((await owner.get('/api/admin/status')).body).toMatchObject({
+      updateCheck: true,
+      update: { available: false },
+    });
+    // Neues Release kurz nach der täglichen Prüfung
+    release = { status: 200, body: body('99.0.0') };
+    expect((await owner.get('/api/admin/status')).body.update.available).toBe(false);
+    const r = await owner.post('/api/admin/update/check');
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ latest: '99.0.0', available: true });
+    expect((await owner.get('/api/admin/status')).body.update.latest).toBe('99.0.0');
+    release = { status: 503 };
+    expect((await owner.post('/api/admin/update/check')).status).toBe(409);
+    expect((await owner.get('/api/admin/status')).body.update.latest).toBe('99.0.0');
+  });
+
+  it('Nach Updates suchen: nur Admins, begrenzt', async () => {
+    release = { status: 200, body: { tag_name: 'v99.0.0', html_url: 'https://example.com' } };
+    const m = await addMember(app, owner, ws, 'm@test.local');
+    githubCalls.length = 0;
+    expect((await m.client.post('/api/admin/update/check')).status).toBe(403);
+    expect(githubCalls).toEqual([]);
+    for (let i = 0; i < 20; i++)
+      expect((await owner.post('/api/admin/update/check')).status).toBe(200);
+    expect((await owner.post('/api/admin/update/check')).status).toBe(429);
+    expect(githubCalls).toHaveLength(20);
+  });
+
   it('Versionsvergleich', () => {
     expect(compareVersions('1.10.0', '1.9.3')).toBeGreaterThan(0);
     expect(compareVersions('1.0.0', '1.0.0')).toBe(0);

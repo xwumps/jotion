@@ -4,7 +4,7 @@ Jotion aktualisiert sich nie von selbst. Ein Update kann Änderungen an der Date
 
 ## Erfahren, dass es ein Update gibt
 
-- Der Admin-Bereich (Einstellungen → Server) zeigt "Jotion x.y.z ist verfügbar" mit Link zu den Änderungen. Dafür fragt der Server höchstens einmal am Tag die öffentliche Release-Liste auf GitHub ab, und nur, wenn ein Admin den Bereich öffnet. Abschalten mit `JOTION_UPDATE_CHECK=false`.
+- Der Admin-Bereich (Einstellungen → Server) zeigt "Jotion x.y.z ist verfügbar" mit Link zu den Änderungen. Dafür fragt der Server von selbst höchstens einmal am Tag die öffentliche Release-Liste auf GitHub ab, und nur, wenn ein Admin den Bereich öffnet. "Nach Updates suchen" fragt sofort. Abschalten mit `JOTION_UPDATE_CHECK=false`.
 - Auf GitHub: [Releases](https://github.com/xwumps/jotion/releases) (oben rechts "Watch" → "Custom" → "Releases" für E-Mails).
 - Was sich geändert hat und ob etwas zu beachten ist, steht im [CHANGELOG](https://github.com/xwumps/jotion/blob/main/CHANGELOG.md) unter "Update-Hinweise".
 

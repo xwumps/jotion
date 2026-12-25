@@ -1,8 +1,9 @@
 'use client';
 
 import { compareVersions, type AdminStatusDto } from '@jotion/shared';
+import { cn } from '@jotion/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Download, Loader2 } from 'lucide-react';
+import { Download, Loader2, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -147,6 +148,33 @@ export function AdminUpdate({
         />
       )}
     </>
+  );
+}
+
+/** "Nach Updates suchen": die tägliche Prüfung nicht abwarten, z. B. kurz nach einem Release */
+export function UpdateCheckButton() {
+  const t = useTranslations('admin');
+  const qc = useQueryClient();
+  const check = useMutation({
+    mutationFn: () => apiPost<NonNullable<AdminStatusDto['update']>>('/admin/update/check'),
+    onSuccess: (r) => {
+      if (r.available) toast.success(t('updateAvailable', { version: r.latest }));
+      else toast.success(t('updateNone'));
+      void qc.invalidateQueries({ queryKey: ['admin', 'status'] });
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  return (
+    <button
+      type="button"
+      onClick={() => check.mutate()}
+      disabled={check.isPending}
+      className="ml-auto flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-border px-2 hover:bg-hover disabled:opacity-50 touch:h-9"
+      data-testid="admin-update-check"
+    >
+      <RefreshCw className={cn('size-3.5', check.isPending && 'animate-spin')} />
+      {check.isPending ? t('updateChecking') : t('updateCheck')}
+    </button>
   );
 }
 

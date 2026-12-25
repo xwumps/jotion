@@ -22,6 +22,7 @@ import type { ServerEnv } from '@jotion/shared/env';
 import { AppError, forbidden, notFound } from '../common/errors';
 import { registrationMode, setRegistrationMode } from '../common/instance-settings';
 import type { AuthUser } from '../common/request-context';
+import { RateLimitService } from '../common/rate-limit.service';
 import { parse } from '../common/validation';
 import { SERVER_ENV } from '../config/config.module';
 import { generateToken, hashToken } from '../common/tokens';
@@ -39,6 +40,10 @@ const UPDATER_REASONS = ['disabled', 'source', 'docker'] as const;
 /** So viele Zeilen des Update-Protokolls zeigt der Admin-Bereich */
 const UPDATE_LOG_LINES = 40;
 
+type LatestRelease = { latest: string; url: string };
+const withAvailable = (info: LatestRelease | null) =>
+  info && { ...info, available: compareVersions(info.latest, API_VERSION) > 0 };
+
 /** Versionsvergleich liegt in @jotion/shared (auch für die Oberfläche) */
 export { compareVersions };
 
@@ -52,6 +57,7 @@ export class AdminService {
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly deletion: AccountDeletionService,
+    private readonly rateLimit: RateLimitService,
     @Inject(SERVER_ENV) private readonly env: ServerEnv,
   ) {}
 
@@ -82,6 +88,7 @@ export class AdminService {
       version: API_VERSION,
       deployment: this.env.JOTION_DEPLOYMENT,
       update: await this.updateInfo(),
+      updateCheck: this.env.JOTION_UPDATE_CHECK,
       uptimeSeconds: Math.round((Date.now() - started) / 1000),
       checks: { database, redis, worker },
       counts: { users, workspaces, pages, databases, files: files._count },
@@ -92,37 +99,57 @@ export class AdminService {
   }
 
   /**
-   * Phase 12.2: neuestes Release bei GitHub, höchstens einmal am Tag abgefragt (Ergebnis in Redis)
-   * und nur, wenn ein Admin den Bereich öffnet. Gesendet wird nur die Anfrage selbst.
+   * Phase 12.2: neuestes Release bei GitHub, von selbst höchstens einmal am Tag abgefragt (Ergebnis
+   * in Redis) und nur, wenn ein Admin den Bereich öffnet. Sofort geht es mit `checkUpdate`.
    */
   private async updateInfo(): Promise<AdminStatusDto['update']> {
     if (!this.env.JOTION_UPDATE_CHECK) return null;
-    let info: { latest: string; url: string } | null = null;
     const cached = await this.redis.client.get(UPDATE_KEY);
-    if (cached !== null) {
-      info = JSON.parse(cached) as typeof info;
-    } else {
-      try {
-        const res = await fetch(
-          `https://api.github.com/repos/${this.env.JOTION_UPDATE_REPO}/releases/latest`,
-          {
-            headers: { accept: 'application/vnd.github+json', 'user-agent': 'jotion-update-check' },
-            signal: AbortSignal.timeout(5000),
-          },
-        );
-        if (res.ok) {
-          const body = (await res.json()) as { tag_name?: string; html_url?: string };
-          const latest = String(body.tag_name ?? '').replace(/^v/, '');
-          if (/^\d+\.\d+\.\d+$/.test(latest)) info = { latest, url: String(body.html_url ?? '') };
-        }
-      } catch {
-        info = null;
-      }
-      // Fehlschläge nur 6 Stunden merken, damit ein neues Release bald auftaucht
-      await this.redis.client.set(UPDATE_KEY, JSON.stringify(info), 'EX', info ? 86_400 : 21_600);
+    if (cached !== null) return withAvailable(JSON.parse(cached) as LatestRelease | null);
+    const info = await this.fetchLatest();
+    await this.rememberLatest(info);
+    return withAvailable(info);
+  }
+
+  /** "Nach Updates suchen": fragt GitHub sofort, ohne auf die tägliche Prüfung zu warten. */
+  async checkUpdate(user: AuthUser): Promise<NonNullable<AdminStatusDto['update']>> {
+    this.requireAdmin(user);
+    if (!this.env.JOTION_UPDATE_CHECK) {
+      throw new AppError('conflict', 'Die Update-Prüfung ist abgeschaltet');
     }
-    if (!info) return null;
-    return { ...info, available: compareVersions(info.latest, API_VERSION) > 0 };
+    // GitHub erlaubt ohne Anmeldung 60 Abfragen je Stunde und Adresse
+    await this.rateLimit.hit('update-check', 20, 60 * 60);
+    const info = await this.fetchLatest();
+    // Fehlschlag nicht merken: Ein schon bekanntes Release soll stehen bleiben
+    if (!info) {
+      throw new AppError('conflict', 'GitHub ist gerade nicht erreichbar. Bitte später versuchen.');
+    }
+    await this.rememberLatest(info);
+    return withAvailable(info)!;
+  }
+
+  /** Neuestes Release bei GitHub. Gesendet wird nur die Anfrage selbst. */
+  private async fetchLatest(): Promise<LatestRelease | null> {
+    try {
+      const res = await fetch(
+        `https://api.github.com/repos/${this.env.JOTION_UPDATE_REPO}/releases/latest`,
+        {
+          headers: { accept: 'application/vnd.github+json', 'user-agent': 'jotion-update-check' },
+          signal: AbortSignal.timeout(5000),
+        },
+      );
+      if (!res.ok) return null;
+      const body = (await res.json()) as { tag_name?: string; html_url?: string };
+      const latest = String(body.tag_name ?? '').replace(/^v/, '');
+      return /^\d+\.\d+\.\d+$/.test(latest) ? { latest, url: String(body.html_url ?? '') } : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Fehlschläge nur 6 Stunden merken, damit ein neues Release bald auftaucht */
+  private async rememberLatest(info: LatestRelease | null): Promise<void> {
+    await this.redis.client.set(UPDATE_KEY, JSON.stringify(info), 'EX', info ? 86_400 : 21_600);
   }
 
   private async backups(): Promise<AdminStatusDto['backups']> {

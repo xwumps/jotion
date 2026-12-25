@@ -37,6 +37,13 @@ export class AdminController {
     return this.admin.startUpdate(u, body);
   }
 
+  /** Sofort bei GitHub nach einem neuen Release fragen, statt auf die tägliche Prüfung zu warten */
+  @Post('admin/update/check')
+  @HttpCode(200)
+  checkUpdate(@CurrentUser() u: AuthUser) {
+    return this.admin.checkUpdate(u);
+  }
+
   @Get('admin/users')
   users(@CurrentUser() u: AuthUser) {
     return this.admin.users(u);

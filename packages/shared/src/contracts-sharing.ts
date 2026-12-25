@@ -209,6 +209,8 @@ export interface AdminStatusDto {
   deployment: 'docker' | 'homeassistant';
   /** Phase 12.2: neuestes Release (null = Prüfung aus oder nicht erreichbar) */
   update: { latest: string; url: string; available: boolean } | null;
+  /** Update-Prüfung ist an (JOTION_UPDATE_CHECK), nur dann geht "Nach Updates suchen" */
+  updateCheck: boolean;
   uptimeSeconds: number;
   checks: Record<string, { status: 'ok' | 'error'; message?: string }>;
   counts: { users: number; workspaces: number; pages: number; databases: number; files: number };
