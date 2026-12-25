@@ -9,6 +9,7 @@ export interface MaintenanceResult {
   oldEvents: number;
   oldResetTokens: number;
   purgedWorkspaces: number;
+  oldCardStates: number;
 }
 
 export interface MaintenanceOptions {
@@ -44,12 +45,25 @@ export async function runMaintenance(
       where: { expiresAt: { lt: new Date(now.getTime() - 7 * day) } },
     })
   ).count;
+  // Lernstand gelöschter Karteikarten: erst nach Ablauf der Papierkorb-Frist ohne Wiederholung,
+  // damit Rückgängig, Ausschneiden und das Wiederherstellen einer Version ihn behalten
+  const oldCardStates = await db.$executeRaw`
+    DELETE FROM card_states s
+     WHERE s.last_review < ${trashCutoff}
+       AND NOT EXISTS (SELECT 1 FROM blocks b WHERE b.page_id = s.page_id AND b.id = s.block_id)`;
   const purgedWorkspaces = await purgeWorkspaces(
     db,
     new Date(now.getTime() - WORKSPACE_TRASH_DAYS * day),
     opts.filesDir,
   );
-  return { purgedPages, expiredSessions, oldEvents, oldResetTokens, purgedWorkspaces };
+  return {
+    purgedPages,
+    expiredSessions,
+    oldEvents,
+    oldResetTokens,
+    purgedWorkspaces,
+    oldCardStates,
+  };
 }
 
 /** Endgültig löschen: Datenbank per ON DELETE CASCADE, danach das Dateiverzeichnis. */

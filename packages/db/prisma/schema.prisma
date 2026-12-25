@@ -74,6 +74,8 @@ model User {
   reminders         DateReminder[]
   pushSubscriptions PushSubscription[]
   shareLinkGuests   ShareLinkGuest[]
+  cardStates        CardState[]
+  cardReviews       CardReview[]
 
   @@map("users")
 }
@@ -134,6 +136,7 @@ model Workspace {
   notifications          Notification[]
   reminders              DateReminder[]
   shareLinks             ShareLink[]
+  cardReviews            CardReview[]
 
   @@map("workspaces")
 }
@@ -143,6 +146,10 @@ model WorkspaceMember {
   userId      String        @map("user_id") @db.Uuid
   role        WorkspaceRole @default(MEMBER)
   joinedAt    DateTime      @default(now()) @map("joined_at") @db.Timestamptz(3)
+  /// Karteikarten: höchstens so viele neue Karten am Tag
+  newCards    Int           @default(20) @map("new_cards")
+  /// Lernplan: eigene Datenbank und Spalten-IDs (databaseId, date, exam, minutes, done)
+  studyPlan   Json?         @map("study_plan")
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -244,6 +251,8 @@ model Page {
   snapshots        PageSnapshot[]
   schoolArea       SchoolArea?
   schoolNotices    SchoolNotice[]
+  cardStates       CardState[]
+  cardReviews      CardReview[]
 
   @@index([workspaceId, parentId, position])
   @@index([databaseId, position])
@@ -1101,4 +1110,48 @@ model HabitCheck {
 
   @@id([habitId, day])
   @@map("habit_checks")
+}
+
+/// Karteikarten: Lernstand eines Nutzers für eine Karte. Die Karte selbst steht im Dokument der
+/// Seite; block_id ist die stabile Block-ID, ohne Fremdschlüssel, weil die Block-Projektion bei
+/// jedem Speichern neu geschrieben wird. Verwaiste Stände räumt der Worker auf.
+model CardState {
+  userId     String   @map("user_id") @db.Uuid
+  pageId     String   @map("page_id") @db.Uuid
+  blockId    String   @map("block_id")
+  /// Rückrichtung einer ":::"-Karte
+  reverse    Boolean  @default(false)
+  due        DateTime @db.Timestamptz(3)
+  lastReview DateTime @map("last_review") @db.Timestamptz(3)
+  /// Vollständiger FSRS-Zustand (Stabilität, Schwierigkeit, Schritte ...)
+  fsrs       Json
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@id([userId, pageId, blockId, reverse])
+  @@index([pageId])
+  @@map("card_states")
+}
+
+/// Jede Bewertung, für Statistik, Tageslimit und Rückgängig. Bleibt, wenn der Stapel gelöscht wird.
+model CardReview {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  pageId      String?  @map("page_id") @db.Uuid
+  blockId     String   @map("block_id")
+  reverse     Boolean  @default(false)
+  rating      Int      @db.SmallInt
+  /// Zustand vor der Bewertung; null = Karte war neu
+  previous    Json?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  page      Page?     @relation(fields: [pageId], references: [id], onDelete: SetNull)
+
+  @@index([userId, workspaceId, createdAt])
+  @@index([pageId])
+  @@map("card_reviews")
 }

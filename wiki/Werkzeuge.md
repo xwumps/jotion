@@ -9,6 +9,14 @@ Größere Funktionen neben Seiten und Datenbanken stehen gesammelt unter **Werkz
 
 Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name eines Werkzeugs. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle.
 
+## Karteikarten
+
+Lernen mit Wiederholung in wachsenden Abständen. Die Karten stehen auf deinen normalen Seiten, siehe [Lernen](Lernen).
+
+## Lernplan
+
+Themen einer Klausur auf die Tage davor verteilen und als Termine übernehmen, siehe [Lernen](Lernen).
+
 ## Fokus-Timer
 
 Konzentriert arbeiten mit festen Pausen (Pomodoro): 25/5, 45/10, 50/10 oder 90/20 Minuten. Oben kannst du eintragen, woran du arbeitest.

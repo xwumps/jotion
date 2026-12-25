@@ -55,6 +55,44 @@ describe('Wartung', () => {
     await db.user.delete({ where: { id: user.id } });
   });
 
+  it('räumt den Lernstand gelöschter Karteikarten auf, aber nicht sofort', async () => {
+    const s = Date.now();
+    const user = await db.user.create({
+      data: { email: `k-${s}@test.local`, name: 'K', passwordHash: 'x' },
+    });
+    const ws = await db.workspace.create({ data: { name: 'Karten' } });
+    const page = await db.page.create({
+      data: {
+        workspaceId: ws.id,
+        position: 'a0',
+        ownerId: user.id,
+        createdById: user.id,
+        lastEditedById: user.id,
+        blocks: { create: { id: 'da', type: 'details', position: 0 } },
+      },
+    });
+    const longAgo = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000);
+    const state = (blockId: string, lastReview: Date) => ({
+      userId: user.id,
+      pageId: page.id,
+      blockId,
+      lastReview,
+      due: new Date(),
+      fsrs: {},
+    });
+    await db.cardState.createMany({
+      data: [state('da', longAgo), state('weg-alt', longAgo), state('weg-neu', new Date())],
+    });
+    await runMaintenance(db);
+    const left = await db.cardState.findMany({
+      where: { userId: user.id },
+      orderBy: { blockId: 'asc' },
+    });
+    expect(left.map((c) => c.blockId)).toEqual(['da', 'weg-neu']);
+    await db.workspace.delete({ where: { id: ws.id } });
+    await db.user.delete({ where: { id: user.id } });
+  });
+
   it('löscht Workspaces 30 Tage nach dem Löschen endgültig, samt Dateien', async () => {
     const s = Date.now();
     const files = await mkdtemp(join(tmpdir(), 'jotion-files-'));

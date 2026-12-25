@@ -20,6 +20,7 @@
 - [Zusammenarbeit](Zusammenarbeit)
 - [Integrationen](Integrationen)
 - [Werkzeuge](Werkzeuge)
+- [Lernen](Lernen)
 - [WebUntis](WebUntis)
 - [Import und Export](Import-und-Export)
 - [REST-API](REST-API)

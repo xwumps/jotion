@@ -26,6 +26,8 @@ import { PushModule } from './push/push.module';
 import { HabitsModule } from './habits/habits.module';
 import { StockModule } from './stock/stock.module';
 import { AdminModule } from './admin/admin.module';
+import { CardsModule } from './cards/cards.module';
+import { StudyModule } from './study/study.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
 
@@ -59,6 +61,8 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     PushModule,
     StockModule,
     HabitsModule,
+    CardsModule,
+    StudyModule,
   ],
 })
 export class AppModule {}
