@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.15] - 2026-12-25
+
 ### Neu
 
 - "Nach Updates suchen" (Einstellungen → Server): Ein gerade erschienenes Release taucht sofort auf,
