@@ -18,6 +18,7 @@ import {
   Sun,
   Trash2,
   Users,
+  Waypoints,
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -63,6 +64,7 @@ export function useCommands(ws: string, actions: CommandActions): Command[] {
     ...(pageId
       ? [
           c('present', Presentation, go(`/present/${pageId}`), 'Mod+Alt+P'),
+          c('mindmap', Waypoints, go(`/mindmap/${pageId}`)),
           c('find', Replace, () => window.dispatchEvent(new Event(OPEN_FIND_EVENT)), 'Ctrl+H'),
           c('print', Printer, go(`/print/${pageId}`), 'Mod+P'),
         ]
