@@ -2,6 +2,13 @@
 
 Jotion aktualisiert sich nie von selbst. Ein Update kann Änderungen an der Datenbank enthalten, deshalb startet es immer ein Admin, wenn er Zeit hat nachzusehen. Das geht per Knopf im Admin-Bereich oder mit `scripts/update.sh` auf dem Server.
 
+| Jotion läuft …         | So aktualisieren                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| mit Docker             | "Jetzt aktualisieren" unter Einstellungen → Server, oder `scripts/update.sh` (siehe unten) |
+| als Home-Assistant-App | in Home Assistant: Einstellungen → Apps → Jotion → Aktualisieren                           |
+
+`install.sh` ist nur für die erste Installation und wird zum Aktualisieren nicht gebraucht.
+
 ## Erfahren, dass es ein Update gibt
 
 - Der Admin-Bereich (Einstellungen → Server) zeigt "Jotion x.y.z ist verfügbar" mit Link zu den Änderungen. Dafür fragt der Server von selbst höchstens einmal am Tag die öffentliche Release-Liste auf GitHub ab, und nur, wenn ein Admin den Bereich öffnet. "Nach Updates suchen" fragt sofort. Abschalten mit `JOTION_UPDATE_CHECK=false`.
@@ -28,10 +35,22 @@ So funktioniert es: Die API legt die gewünschte Versionsnummer in einem gemeins
 
 ## Update mit dem Skript
 
-Im Projektordner:
+Auf dem Server in den Jotion-Ordner wechseln, zum Beispiel:
 
 ```bash
-bash scripts/update.sh
+cd /opt/jotion
+```
+
+Dort das Update starten (als root oder wenn Docker kein `sudo` braucht, ohne `sudo`):
+
+```bash
+sudo bash scripts/update.sh
+```
+
+Ordner unbekannt? Dieser Befehl zeigt ihn in der Spalte "CONFIG FILES":
+
+```bash
+sudo docker compose ls
 ```
 
 Das Skript

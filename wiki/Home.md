@@ -4,11 +4,21 @@ Jotion ist ein selbst gehosteter Arbeitsbereich für Notizen, Wissen und Aufgabe
 
 ## Schnellstart
 
+Nur für die erste Installation:
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/xwumps/jotion/main/scripts/install.sh | bash
 ```
 
 Jotion läuft danach unter http://localhost:8080. Die erste Person, die sich dort einrichtet, wird Owner und Admin. Details unter [Installation](Installation).
+
+**Jotion läuft schon und soll aktualisiert werden?** Dann nicht noch einmal installieren, sondern im Jotion-Ordner (zum Beispiel `/opt/jotion`):
+
+```bash
+sudo bash scripts/update.sh
+```
+
+Daten und Einstellungen bleiben erhalten, vorher wird automatisch gesichert. In Home Assistant geht es über Einstellungen → Apps → Jotion → Aktualisieren. Alle Wege, auch per Knopf im Admin-Bereich: [Updates](Updates).
 
 ## Inhalt
 

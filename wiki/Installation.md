@@ -13,6 +13,8 @@
 
 > **Proxmox?** Docker kommt dort in eine VM oder einen LXC-Container, siehe [Proxmox](Proxmox).
 
+> **Jotion ist schon installiert?** `install.sh` ist nur für die erste Installation. Neue Versionen kommen mit `scripts/update.sh`, siehe [Updates](Updates).
+
 ## 1. Installieren mit einem Befehl (empfohlen)
 
 ```bash
