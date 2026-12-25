@@ -128,8 +128,16 @@ export class AdminService {
     return withAvailable(info)!;
   }
 
-  /** Neuestes Release bei GitHub. Gesendet wird nur die Anfrage selbst. */
+  /**
+   * Neuestes Release bei GitHub. Gesendet wird nur die Anfrage selbst. Die API erlaubt 60 Abfragen
+   * je Stunde für den ganzen Internetanschluss (andere Programme zählen mit). Ist das aufgebraucht,
+   * nennt die Weiterleitung der Release-Seite die Version, dort gilt dieses Limit nicht.
+   */
   private async fetchLatest(): Promise<LatestRelease | null> {
+    return (await this.latestFromApi()) ?? (await this.latestFromRedirect());
+  }
+
+  private async latestFromApi(): Promise<LatestRelease | null> {
     try {
       const res = await fetch(
         `https://api.github.com/repos/${this.env.JOTION_UPDATE_REPO}/releases/latest`,
@@ -142,6 +150,24 @@ export class AdminService {
       const body = (await res.json()) as { tag_name?: string; html_url?: string };
       const latest = String(body.tag_name ?? '').replace(/^v/, '');
       return /^\d+\.\d+\.\d+$/.test(latest) ? { latest, url: String(body.html_url ?? '') } : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private async latestFromRedirect(): Promise<LatestRelease | null> {
+    const page = `https://github.com/${this.env.JOTION_UPDATE_REPO}/releases`;
+    try {
+      const res = await fetch(`${page}/latest`, {
+        method: 'HEAD',
+        redirect: 'manual',
+        headers: { 'user-agent': 'jotion-update-check' },
+        signal: AbortSignal.timeout(5000),
+      });
+      const latest = /\/releases\/tag\/v?(\d+\.\d+\.\d+)$/.exec(
+        res.headers.get('location') ?? '',
+      )?.[1];
+      return latest ? { latest, url: `${page}/tag/v${latest}` } : null;
     } catch {
       return null;
     }

@@ -16,9 +16,17 @@ const UPDATES = mkdtempSync(join(tmpdir(), 'jotion-update-'));
 // Phase 12.2: GitHub-Abfrage der Update-Prüfung nachgestellt (kein Netz im Test)
 let release: { status: number; body?: unknown } = { status: 404 };
 const githubCalls: string[] = [];
+/** Weiterleitung von github.com/…/releases/latest (Ausweichweg, wenn die API nicht antwortet) */
+let redirect: string | null = null;
 const realFetch = globalThis.fetch;
 vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
   const url = String(input instanceof Request ? input.url : input);
+  if (url.startsWith('https://github.com/')) {
+    return new Response(null, {
+      status: redirect ? 302 : 404,
+      headers: redirect ? { location: redirect } : {},
+    });
+  }
   if (!url.startsWith('https://api.github.com/')) return realFetch(input, init);
   githubCalls.push(url);
   return new Response(JSON.stringify(release.body ?? {}), { status: release.status });
@@ -34,6 +42,7 @@ afterAll(async () => {
   await app?.close();
 });
 beforeEach(async () => {
+  redirect = null;
   await resetState(app);
   const o = await setupOwner(app);
   owner = o.client;
@@ -149,6 +158,17 @@ describe('Update-Hinweis', () => {
     release = { status: 503 };
     expect((await owner.post('/api/admin/update/check')).status).toBe(409);
     expect((await owner.get('/api/admin/status')).body.update.latest).toBe('99.0.0');
+  });
+
+  it('GitHub-API gebremst (403): Version aus der Weiterleitung der Release-Seite', async () => {
+    release = { status: 403, body: { message: 'API rate limit exceeded' } };
+    redirect = 'https://github.com/xwumps/jotion/releases/tag/v99.0.0';
+    const r = await owner.post('/api/admin/update/check');
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ latest: '99.0.0', url: redirect, available: true });
+    // Ohne Release leitet GitHub auf die leere Liste weiter
+    redirect = 'https://github.com/xwumps/jotion/releases';
+    expect((await owner.post('/api/admin/update/check')).status).toBe(409);
   });
 
   it('Nach Updates suchen: nur Admins, begrenzt', async () => {

@@ -27,6 +27,18 @@ fetch_release() {
   fi
   tar -xzf "$dest/.paket.tar.gz" -C "$dest" && rm -f "$dest/.paket.tar.gz"
 }
+
+# Neueste Version. Die GitHub-API erlaubt nur 60 Abfragen je Stunde und Internetanschluss; ist das
+# aufgebraucht, nennt die Weiterleitung der Release-Seite die Version (ohne dieses Limit).
+latest_release() {
+  local v
+  v="$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" 2>/dev/null |
+    sed -n 's/.*"tag_name": *"v\{0,1\}\([0-9][^"]*\)".*/\1/p' | head -1 || true)"
+  [[ -n "$v" ]] || v="$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest" |
+    sed -n 's#.*/releases/tag/v\{0,1\}\([0-9][0-9.]*\)$#\1#p' || true)"
+  echo "$v"
+}
+
 CURRENT="$(env_value JOTION_VERSION)"
 TARGET=""
 
@@ -39,8 +51,7 @@ if [[ -n "$PREFIX" ]]; then
       TARGET="$(git ls-remote --tags --refs origin 'v*' | sed 's#.*refs/tags/v##' |
         grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1 || true)"
     else
-      TARGET="$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" |
-        sed -n 's/.*"tag_name": *"v\{0,1\}\([0-9][^"]*\)".*/\1/p' | head -1 || true)"
+      TARGET="$(latest_release)"
     fi
   fi
   [[ -n "$TARGET" ]] || { echo "Kein Release gefunden." >&2; exit 1; }
