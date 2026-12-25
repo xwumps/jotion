@@ -61,6 +61,7 @@ model User {
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  habits            Habit[]
   sessions          Session[]
   memberships       WorkspaceMember[]
   favorites         Favorite[]
@@ -73,6 +74,8 @@ model User {
   reminders         DateReminder[]
   pushSubscriptions PushSubscription[]
   shareLinkGuests   ShareLinkGuest[]
+  cardStates        CardState[]
+  cardReviews       CardReview[]
 
   @@map("users")
 }
@@ -124,6 +127,7 @@ model Workspace {
   pages                  Page[]
   files                  File[]
   dashboards             Dashboard[]
+  habits                 Habit[]
   integrationConnections IntegrationConnection[]
   schoolAreas            SchoolArea[]
   automations            Automation[]
@@ -132,6 +136,7 @@ model Workspace {
   notifications          Notification[]
   reminders              DateReminder[]
   shareLinks             ShareLink[]
+  cardReviews            CardReview[]
 
   @@map("workspaces")
 }
@@ -141,6 +146,10 @@ model WorkspaceMember {
   userId      String        @map("user_id") @db.Uuid
   role        WorkspaceRole @default(MEMBER)
   joinedAt    DateTime      @default(now()) @map("joined_at") @db.Timestamptz(3)
+  /// Karteikarten: höchstens so viele neue Karten am Tag
+  newCards    Int           @default(20) @map("new_cards")
+  /// Lernplan: eigene Datenbank und Spalten-IDs (databaseId, date, exam, minutes, done)
+  studyPlan   Json?         @map("study_plan")
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -242,6 +251,8 @@ model Page {
   snapshots        PageSnapshot[]
   schoolArea       SchoolArea?
   schoolNotices    SchoolNotice[]
+  cardStates       CardState[]
+  cardReviews      CardReview[]
 
   @@index([workspaceId, parentId, position])
   @@index([databaseId, position])
@@ -1024,28 +1035,28 @@ model Feedback {
 /// Bereich "Schule" (aus einer WebUntis-Verbindung angelegt): merkt sich Datenbanken und Spalten,
 /// damit Knöpfe wie "Hausaufgabe" in einer Stunde wissen, wohin sie schreiben.
 model SchoolArea {
-  id           String    @id @default(uuid(7)) @db.Uuid
-  workspaceId  String    @map("workspace_id") @db.Uuid
+  id            String    @id @default(uuid(7)) @db.Uuid
+  workspaceId   String    @map("workspace_id") @db.Uuid
   /// Wurzelseite "Schule"
-  pageId       String    @unique @map("page_id") @db.Uuid
-  connectionId String?   @map("connection_id") @db.Uuid
+  pageId        String    @unique @map("page_id") @db.Uuid
+  connectionId  String?   @map("connection_id") @db.Uuid
   /// Datenbank-IDs je Rolle (subjects, lessons, holidays, homework, exams, grades)
-  databases    Json
+  databases     Json
   /// Spalten-IDs je Rolle und Ref, z. B. { lessons: { subject: "…", date: "…" } }
-  properties   Json
+  properties    Json
   /// "1-6" (kleiner ist besser) oder "0-15" (Punkte, größer ist besser)
-  gradeScale   String    @default("1-6") @map("grade_scale")
+  gradeScale    String    @default("1-6") @map("grade_scale")
   /// Hinweise bei Entfall, Vertretung und Raumänderung an die Person, die den Bereich angelegt hat
-  notify       Boolean   @default(true)
+  notify        Boolean   @default(true)
   /// Erster Lauf der Hinweise (null: noch keiner, dann wird still erfasst)
-  noticesSince DateTime? @map("notices_since") @db.Timestamptz(3)
+  noticesSince  DateTime? @map("notices_since") @db.Timestamptz(3)
   /// Vorschau auf morgen als Push: Stunde (Server-Zeitzone), null: aus
-  eveningHour  Int?      @map("evening_hour")
+  eveningHour   Int?      @map("evening_hour")
   /// Tag, an dem die Vorschau zuletzt bearbeitet wurde
-  eveningDay   DateTime? @map("evening_day") @db.Date
+  eveningDay    DateTime? @map("evening_day") @db.Date
   /// Eigene Farben der Fächer im Stundenplan: { "<Zeilen-ID des Fachs>": "blue" }
-  subjectColors Json     @default("{}") @map("subject_colors")
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  subjectColors Json      @default("{}") @map("subject_colors")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
   workspace Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   page      Page           @relation(fields: [pageId], references: [id], onDelete: Cascade)
@@ -1069,4 +1080,82 @@ model SchoolNotice {
   @@unique([areaId, rowId, status])
   @@index([rowId])
   @@map("school_notices")
+}
+
+/// Gewohnheit eines Nutzers; niemand sonst sieht sie
+model Habit {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  name        String
+  icon        Json?
+  color       String    @default("green")
+  /// Geplante Wochentage, 1 (Montag) bis 7 (Sonntag)
+  weekdays    Int[]
+  position    Int       @default(0)
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  checks    HabitCheck[]
+
+  @@index([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("habits")
+}
+
+/// Haken einer Gewohnheit an einem Kalendertag
+model HabitCheck {
+  habitId String   @map("habit_id") @db.Uuid
+  day     DateTime @db.Date
+
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@id([habitId, day])
+  @@map("habit_checks")
+}
+
+/// Karteikarten: Lernstand eines Nutzers für eine Karte. Die Karte selbst steht im Dokument der
+/// Seite; block_id ist die stabile Block-ID, ohne Fremdschlüssel, weil die Block-Projektion bei
+/// jedem Speichern neu geschrieben wird. Verwaiste Stände räumt der Worker auf.
+model CardState {
+  userId     String   @map("user_id") @db.Uuid
+  pageId     String   @map("page_id") @db.Uuid
+  blockId    String   @map("block_id")
+  /// Rückrichtung einer ":::"-Karte
+  reverse    Boolean  @default(false)
+  due        DateTime @db.Timestamptz(3)
+  lastReview DateTime @map("last_review") @db.Timestamptz(3)
+  /// Vollständiger FSRS-Zustand (Stabilität, Schwierigkeit, Schritte ...)
+  fsrs       Json
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@id([userId, pageId, blockId, reverse])
+  @@index([pageId])
+  @@map("card_states")
+}
+
+/// Jede Bewertung, für Statistik, Tageslimit und Rückgängig. Bleibt, wenn der Stapel gelöscht wird.
+model CardReview {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  pageId      String?  @map("page_id") @db.Uuid
+  blockId     String   @map("block_id")
+  reverse     Boolean  @default(false)
+  rating      Int      @db.SmallInt
+  /// Zustand vor der Bewertung; null = Karte war neu
+  previous    Json?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  page      Page?     @relation(fields: [pageId], references: [id], onDelete: SetNull)
+
+  @@index([userId, workspaceId, createdAt])
+  @@index([pageId])
+  @@map("card_reviews")
 }

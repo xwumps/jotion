@@ -13,7 +13,7 @@ type State =
       resolve: (id: string | null) => void;
     };
 
-export type PickPurpose = 'link' | 'move';
+export type PickPurpose = 'link' | 'move' | 'deck';
 
 let state: State = { open: false };
 const listeners = new Set<() => void>();
