@@ -105,6 +105,7 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Behoben
 
+- Export aus dem Menü eines Datenbank-Eintrags: Der Eintrag selbst fehlte in der ZIP-Datei.
 - Markdown-Import: Listen, die Aufgaben und normale Punkte mischen, behalten ihre Haken.
 - Anmeldung: Ein präparierter Link konnte nach dem Anmelden auf eine fremde Seite weiterleiten.
 - "Anstehend" auf der Startseite zeigte auch schon Erledigtes.
