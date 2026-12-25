@@ -42,6 +42,16 @@ Erst antwortest du im Kopf, dann zeigst du die Antwort und bewertest dich ehrlic
 
 Dein Lernstand gehört nur dir. Wer eine geteilte Stapel-Seite lesen darf, lernt dieselben Karten mit eigenem Stand. Wenn du den Text einer Karte änderst, bleibt der Stand erhalten.
 
+## Lernspiele
+
+Unter **Apps → Karteikarten** gibt es drei Spiele, für einen Stapel oder alle zusammen:
+
+- **Quiz**: vier Antworten, eine stimmt. Tasten `1` bis `4` gehen auch.
+- **Tippen**: Antwort selbst schreiben. Groß- und Kleinschreibung, Satzzeichen und Zusätze in Klammern zählen nicht, kleine Tippfehler gelten als fast richtig. Bei `laufen / rennen` genügt eines von beiden.
+- **Zuordnen**: Paare antippen, gegen die Uhr.
+
+Mitspielen können Karten mit kurzer Antwort als Text (keine Bilder). Die Spiele ändern nichts daran, wann eine Karte wieder dran ist. Rekorde merkt sich der Browser.
+
 # Lernplan
 
 Der Lernplan verteilt die Themen einer Klausur auf die Tage davor.

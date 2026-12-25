@@ -4,6 +4,7 @@ import {
   queryRowsSchema,
   schoolAreaPatchSchema,
   schoolLessonActionSchema,
+  schoolTerm,
   ROW_PAGE_MAX,
   type DateValue,
   type GradeScale,
@@ -49,15 +50,6 @@ function stats(list: { grade: number; weight: number }[]): SchoolGradeStats {
     weightSum,
     count: list.length,
   };
-}
-
-/** Halbjahr eines Tages: August bis Januar das erste, Februar bis Juli das zweite */
-export function schoolTerm(day: string): { schoolYear: string; term: 1 | 2 } {
-  const year = Number(day.slice(0, 4));
-  const month = Number(day.slice(5, 7));
-  const start = month >= 8 ? year : year - 1;
-  const schoolYear = `${start}/${String((start + 1) % 100).padStart(2, '0')}`;
-  return { schoolYear, term: month >= 2 && month <= 7 ? 2 : 1 };
 }
 
 /**

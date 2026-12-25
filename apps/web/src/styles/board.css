@@ -1,0 +1,58 @@
+/* Whiteboard: Farben der Zettel und Linien, Punktraster, kleine Bewegungen */
+:root {
+  --bn-default: #ffffff;
+  --bn-gray: #e4e2dd;
+  --bn-brown: #ead3c1;
+  --bn-orange: #ffd0a1;
+  --bn-yellow: #ffe78f;
+  --bn-green: #c2ebbd;
+  --bn-blue: #bcdffc;
+  --bn-purple: #ddcbfb;
+  --bn-pink: #ffc9de;
+  --bn-red: #ffc0b8;
+  --bn-text: #2f2c26;
+  --board-bg: #fbfbfa;
+  --board-dot: #d9d8d4;
+}
+.dark {
+  --bn-default: #3a3a3a;
+  --bn-gray: #a8a6a1;
+  --bn-brown: #bf9f8a;
+  --bn-orange: #dfa36c;
+  --bn-yellow: #dcc163;
+  --bn-green: #8fc48b;
+  --bn-blue: #86b6dc;
+  --bn-purple: #ae97d8;
+  --bn-pink: #d795b0;
+  --bn-red: #d98d85;
+  --bn-text: #1f1d19;
+  --board-bg: #191919;
+  --board-dot: #333333;
+}
+
+.jt-board {
+  background-color: var(--board-bg);
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.jt-board textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+@keyframes jt-board-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+.jt-board-pop {
+  animation: jt-board-pop 0.16s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jt-board-pop {
+    animation: none;
+  }
+}

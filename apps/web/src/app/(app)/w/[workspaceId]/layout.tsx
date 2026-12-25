@@ -5,6 +5,7 @@ import { MobileBar } from '@/components/app/mobile-bar';
 import { RememberWorkspace } from '@/components/app/remember-workspace';
 import { Sidebar, SidebarReopen } from '@/components/app/sidebar';
 import { GuestSidebar } from '@/components/app/guest-sidebar';
+import { TabBar } from '@/components/app/tab-bar';
 import { getMe } from '@/lib/server-api';
 
 export const dynamic = 'force-dynamic';
@@ -35,6 +36,7 @@ export default async function WorkspaceLayout({
           <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]">
             {children}
           </main>
+          {!guest && <TabBar ws={workspaceId} />}
         </div>
       </div>
     </AppProviders>

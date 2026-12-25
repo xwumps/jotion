@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { apiGet } from '@/lib/api-client';
 import { coverStyle } from '@/lib/covers';
 import { pageHref } from '@/lib/format';
+import { BoardSnapshot } from '../boards/board-view';
 import { EditorPageContext } from '../editor/editor-context';
 import { nodeViewOverrides } from '../editor/node-views';
 import { PageIcon } from './page-icon';
@@ -215,7 +216,14 @@ export function PrintView({ pageId }: { pageId: string }) {
               {p.title || tc('untitled')}
             </h1>
           )}
-          <EditorContent editor={editor} />
+          {p?.settings.board ? (
+            <BoardSnapshot
+              elements={content.data?.board ?? []}
+              className="max-h-[80vh] w-full print:max-h-[22cm]"
+            />
+          ) : (
+            <EditorContent editor={editor} />
+          )}
         </article>
       </div>
     </EditorPageContext.Provider>

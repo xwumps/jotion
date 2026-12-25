@@ -453,7 +453,7 @@ function EmptyHint({ editor, children }: { editor: Editor; children: ReactNode }
 }
 
 /** Phase 10: Personen auf der Seite aus dem Awareness-Zustand (ohne doppelte Tabs). */
-function usePresenceSync(pageId: string, session: PageSession) {
+export function usePresenceSync(pageId: string, session: PageSession) {
   useEffect(() => {
     const awareness = session.provider.awareness;
     if (!awareness) return;
@@ -508,7 +508,10 @@ const OFFLINE_START_TIMEOUT_MS = 4000;
  * Wartet auf den ersten Inhalt: Server synchronisiert, oder lokale Kopie mit Inhalt geladen
  * (sofort offline arbeitsfähig). Ohne beides (offline und noch nie geöffnet) nach kurzer Zeit.
  */
-export function waitForInitialContent(s: PageSession): Promise<void> {
+export function waitForInitialContent(
+  s: PageSession,
+  hasContent = () => s.doc.getXmlFragment(DOC_FRAGMENT).length > 0,
+): Promise<void> {
   return new Promise((resolve) => {
     let done = false;
     const finish = () => {
@@ -522,7 +525,7 @@ export function waitForInitialContent(s: PageSession): Promise<void> {
     if (s.provider.synced) return finish();
     s.provider.on('synced', finish);
     void s.localReady.then(() => {
-      if (s.doc.getXmlFragment(DOC_FRAGMENT).length > 0) finish();
+      if (hasContent()) finish();
     });
   });
 }

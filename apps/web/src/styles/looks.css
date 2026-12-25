@@ -376,3 +376,51 @@
 .jt-swatch {
   background: var(--accent);
 }
+
+/* ---------------------------------------------------------------- Spiele und Erfolge */
+
+.jt-confetti {
+  position: absolute;
+  top: -16px;
+  width: 8px;
+  height: 13px;
+  border-radius: 2px;
+  animation: jt-confetti linear forwards;
+}
+@keyframes jt-confetti {
+  to {
+    transform: translate(var(--drift), 105vh) rotate(var(--turn));
+    opacity: 0.7;
+  }
+}
+.jt-shake {
+  animation: jt-shake 320ms ease;
+}
+@keyframes jt-shake {
+  25% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+.jt-pop {
+  animation: jt-pop 260ms ease;
+}
+@keyframes jt-pop {
+  50% {
+    transform: scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jt-confetti {
+    display: none;
+  }
+  .jt-shake,
+  .jt-pop {
+    animation: none;
+  }
+}

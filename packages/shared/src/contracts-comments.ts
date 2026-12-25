@@ -124,6 +124,8 @@ export interface PageVersionDetailDto {
   version: PageVersionDto;
   /** Inhalt der Version als ProseMirror-JSON */
   doc: { type: string; content?: unknown[] };
+  /** Elemente eines Whiteboards (BoardElement aus @jotion/editor/board) */
+  board: unknown[];
   /** Vergleich mit der vorherigen Version (älteste: mit leerem Dokument) */
   diff: BlockDiffDto[];
 }

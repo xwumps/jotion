@@ -8,6 +8,7 @@
 @import './../styles/content.css';
 @import './../styles/widgets.css';
 @import './../styles/surfaces.css';
+@import './../styles/board.css';
 @import './../styles/looks.css';
 
 @source '../../../../packages/ui/src';
@@ -96,4 +97,20 @@ fieldset {
 }
 .jt-tag[data-open]:hover {
   text-decoration: underline;
+}
+
+/* Leiste unten am Handy (tab-bar.tsx): Schwebendes weicht aus, beim Tippen macht sie der Tastatur Platz */
+@media (max-width: 767px) {
+  body:has(.jt-tabbar) {
+    --jt-tabbar: 56px;
+  }
+  main:has(+ .jt-tabbar) {
+    padding-bottom: 0;
+  }
+  body:has(main :is(input[type='text'], input[type='search'], input:not([type]), textarea):focus) {
+    --jt-tabbar: 0px;
+    & .jt-tabbar {
+      display: none;
+    }
+  }
 }

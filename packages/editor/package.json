@@ -15,6 +15,11 @@
       "import": "./dist/esm/projection.js",
       "require": "./dist/cjs/projection.js"
     },
+    "./board": {
+      "types": "./dist/cjs/board.d.ts",
+      "import": "./dist/esm/board.js",
+      "require": "./dist/cjs/board.js"
+    },
     "./cards": {
       "types": "./dist/cjs/cards.d.ts",
       "import": "./dist/esm/cards.js",
@@ -40,6 +45,9 @@
     "*": {
       "projection": [
         "./dist/cjs/projection.d.ts"
+      ],
+      "board": [
+        "./dist/cjs/board.d.ts"
       ],
       "cards": [
         "./dist/cjs/cards.d.ts"
