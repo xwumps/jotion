@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 import { apiDelete, apiGet, apiPatch, apiPost, errorMessage } from '@/lib/api-client';
 import { useMe } from '../app/providers';
 import { AdminFeedback } from './admin-feedback';
-import { AdminUpdate } from './admin-update';
+import { AdminUpdate, UpdateCheckButton } from './admin-update';
 import { ConfirmDialog } from './account-delete';
 import { ServerInvites } from './server-invites';
 import { Select } from '@/components/ui/select';
@@ -100,7 +100,13 @@ export function AdminSettings() {
         {s && (
           <div className="mt-3 grid grid-cols-1 gap-3 text-[13px] sm:grid-cols-2">
             <div className="rounded-md border border-border p-3">
-              <div className="text-fg-muted">{t('version', { version: s.version })}</div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-fg-muted">{t('version', { version: s.version })}</span>
+                {s.updateCheck &&
+                  !updatingTo &&
+                  !s.updater.requested &&
+                  s.updater.job?.state !== 'running' && <UpdateCheckButton />}
+              </div>
               <AdminUpdate
                 status={s}
                 offline={status.isError || status.failureCount > 0}

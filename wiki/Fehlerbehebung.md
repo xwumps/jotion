@@ -68,7 +68,7 @@ Für den Bot ist vermutlich ein Webhook gesetzt. Jotion fragt Nachrichten selbst
 
 ## Kein Knopf "Jetzt aktualisieren" im Admin-Bereich
 
-Der Knopf erscheint nur, wenn eine neue Version bekannt ist und der Update-Dienst bereit ist. Statt des Knopfs steht dann ein Hinweis, woran es liegt:
+Der Knopf erscheint nur, wenn eine neue Version bekannt ist und der Update-Dienst bereit ist. Ist ein Release gerade erst erschienen, zuerst "Nach Updates suchen" wählen: Von selbst fragt Jotion nur einmal am Tag. Statt des Knopfs steht dann ein Hinweis, woran es liegt:
 
 - **"Aktualisieren auf dem Server mit scripts/update.sh …"**: Der Dienst `updater` läuft nicht oder antwortet nicht. Er gehört ab Version 1.3.13 dazu; das Update auf 1.3.13 selbst geht deshalb noch einmal über `bash scripts/update.sh`. Danach prüfen: `docker compose ps updater` und `docker compose logs --tail 50 updater`.
 - **"Diese Installation baut die Images selbst"**: In der `.env` ist `JOTION_IMAGE_PREFIX` leer. Das Update per Knopf geht nur mit fertigen Images, siehe [Updates](Updates#von-eigenem-build-auf-fertige-images-wechseln).

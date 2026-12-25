@@ -100,6 +100,28 @@ test('Server-Bereich: Zustand und Sicherung auf Knopfdruck', async () => {
   await expect(page.getByTestId('admin-backup').first()).toContainText('manuell');
 });
 
+test('Server-Bereich: nach Updates suchen', async () => {
+  // GitHub nachgestellt: Die Antwort soll nicht vom Netz oder vom echten Release abhängen
+  let latest = '0.0.1';
+  await page.route('**/api/admin/update/check', (r) =>
+    r.fulfill({ json: { latest, url: 'https://example.com', available: latest !== '0.0.1' } }),
+  );
+  await page.route('**/api/admin/status', async (r) => {
+    const res = await r.fetch();
+    const update = { latest, url: 'https://example.com', available: latest !== '0.0.1' };
+    await r.fulfill({ response: res, json: { ...(await res.json()), update } });
+  });
+  await page.goto(`/w/${ws}/settings/server`);
+  await page.getByTestId('admin-update-check').click();
+  await expect(page.getByText('Jotion ist auf dem neuesten Stand')).toBeVisible();
+  await expect(page.getByTestId('admin-update')).toHaveCount(0);
+  latest = '99.0.0';
+  await page.getByTestId('admin-update-check').click();
+  await expect(page.getByTestId('admin-update')).toContainText('99.0.0');
+  await page.unroute('**/api/admin/update/check');
+  await page.unroute('**/api/admin/status');
+});
+
 test('Mobile Ansicht: Seitenleiste über das Menü', async ({ browser }) => {
   const phone = await browser.newPage({ locale: 'de-DE', viewport: { width: 390, height: 844 } });
   await login(phone);
