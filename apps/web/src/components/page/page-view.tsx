@@ -236,6 +236,7 @@ function PageBody({ page }: { page: PageDto }) {
                 <DatabaseView databaseId={page.id} mode="page" editable={!page.deletedAt} />
               ) : (
                 <PageEditor
+                  findable
                   ref={editorRef}
                   page={page}
                   editable={editable}

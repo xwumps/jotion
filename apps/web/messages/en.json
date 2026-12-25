@@ -624,7 +624,9 @@
       "general": "General",
       "sidebar": "Sidebar",
       "editor": "Editor"
-    }
+    },
+    "present": "Present page",
+    "find": "Find and replace"
   },
   "contentBlocks": {
     "storedAsFile": "Saved as a file, this format cannot be shown here",
@@ -717,7 +719,9 @@
     "print": "Print / Save as PDF",
     "exportMarkdown": "Export as Markdown (ZIP)",
     "exportHtml": "Export as HTML (ZIP)",
-    "exportCsv": "Export database as CSV"
+    "exportCsv": "Export database as CSV",
+    "present": "Present",
+    "find": "Find and replace"
   },
   "contentSearch": {
     "titleOnly": "Titles only",
@@ -2368,6 +2372,42 @@
     "shortcuts": {
       "name": "Keyboard shortcuts",
       "words": "help keys"
+    },
+    "present": {
+      "name": "Present page",
+      "words": "presentation slides talk beamer"
+    },
+    "find": {
+      "name": "Find and replace",
+      "words": "search text substitute"
+    },
+    "print": {
+      "name": "Print or save as PDF",
+      "words": "pdf export"
     }
+  },
+  "present": {
+    "notFound": "Page not found or no access",
+    "prev": "Previous slide",
+    "next": "Next slide",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "exit": "End presentation",
+    "notesWindow": "Notes in a separate window",
+    "noNotes": "No notes. Add a toggle titled \"Notes\" to the slide and its content shows up only here.",
+    "upNext": "Up next: {title}",
+    "lastSlide": "This is the last slide",
+    "resetClock": "Reset clock"
+  },
+  "find": {
+    "title": "Find and replace",
+    "find": "Find",
+    "replace": "Replace with",
+    "matchCase": "Match case",
+    "prev": "Previous match",
+    "next": "Next match",
+    "replaceOne": "Replace",
+    "replaceAll": "All",
+    "close": "Close"
   }
 }

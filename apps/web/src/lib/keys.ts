@@ -37,6 +37,7 @@ export function useKbd(): (keys: string) => string {
       .split('+')
       .map((k) => {
         if (k === 'Mod') return mac ? '⌘' : locale === 'de' ? 'Strg' : 'Ctrl';
+        if (k === 'Ctrl') return locale === 'de' ? 'Strg' : 'Ctrl';
         if (k === 'Shift') return mac ? '⇧' : 'Shift';
         if (k === 'Alt') return mac ? '⌥' : 'Alt';
         if (k === 'Del') return locale === 'de' ? 'Entf' : 'Del';

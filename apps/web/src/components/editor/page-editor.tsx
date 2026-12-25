@@ -39,6 +39,7 @@ import { createTaskCheckers, refreshTaskCheckers, type TaskCheckerState } from '
 import { useMembers } from '../database/use-database';
 import { useTrackSaveState } from './save-status';
 import { createSlashCommand, type SlashLabels } from './slash-menu';
+import { FindBar, FindReplace } from './find-replace';
 import { PasteHandler } from '@jotion/editor/paste';
 import { BlockSelectionLayer } from './block-selection-layer';
 import { formatMentionDate } from './content-views';
@@ -61,11 +62,13 @@ interface Props {
   onComment?: (blockId: string, quote: string) => void;
   /** Hinweis unter einem leeren Dokument (z. B. Zeilen-Vorlage anlegen) */
   emptyHint?: ReactNode;
+  /** Suchen und Ersetzen (nur in der Seitenansicht, nicht im Seitenfenster einer Zeile) */
+  findable?: boolean;
 }
 
 /** Bindet eine Seite an ihr Yjs-Dokument. Neue Sitzung je Seite (key = pageId). */
 export const PageEditor = forwardRef<PageEditorHandle, Props>(function PageEditor(
-  { page, editable, onComment, emptyHint },
+  { page, editable, onComment, emptyHint, findable },
   ref,
 ) {
   const [session, setSession] = useState<PageSession | null>(null);
@@ -93,13 +96,14 @@ export const PageEditor = forwardRef<PageEditorHandle, Props>(function PageEdito
       editable={editable}
       onComment={onComment}
       emptyHint={emptyHint}
+      findable={findable}
       session={session}
     />
   );
 });
 
 const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession }>(
-  function EditorInner({ page, editable, onComment, emptyHint, session }, ref) {
+  function EditorInner({ page, editable, onComment, emptyHint, findable, session }, ref) {
     const t = useTranslations('editor');
     const tm = useTranslations('contentBlocks.mention');
     const locale = useLocale();
@@ -281,6 +285,7 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
               provider: session.provider,
               user: { userId: me.user.id, name: me.user.name, color: userColor(me.user.id) },
             }),
+            FindReplace,
             createSlashCommand(
               () => labelsRef.current,
               () => ctxRef.current,
@@ -372,6 +377,7 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
           {editor && canWrite && <TableMenu editor={editor} />}
           {editor && canWrite && <MobileToolbar editor={editor} onComment={onComment} />}
           {editor && canWrite && <BlockSelectionLayer editor={editor} />}
+          {editor && findable && <FindBar editor={editor} editable={canWrite} />}
           <EditorContent editor={editor} />
           {editor && canWrite && (emptyHint || page.kind === 'PAGE') && (
             <EmptyHint editor={editor}>

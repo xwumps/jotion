@@ -50,3 +50,16 @@ Mehrere Personen bearbeiten eine Seite gleichzeitig, Cursor und Avatare zeigen, 
 ## Drucken und PDF
 
 Strg+P oder Seitenoptionen → Drucken öffnet eine Druckansicht (A4, hell). Optionen: Toggles aufklappen, Hintergrundfarben, Kopfzeile. Im Druckdialog des Browsers "Als PDF speichern" wählen.
+
+## Suchen und Ersetzen
+
+**Strg+H** oder das Seitenmenü öffnet eine Leiste oben rechts. Enter springt zur nächsten Fundstelle, Umschalt+Enter zurück. "Ersetzen" ändert nur die markierte Stelle, "Alle" jede. Fett, Links und Farben bleiben erhalten, und mit **Strg+Z** machst du alles auf einmal rückgängig.
+
+## Präsentieren
+
+Das Seitenmenü zeigt mit **Präsentieren** (Strg+Alt+P) die Seite als Folien, zum Beispiel für ein Referat:
+
+- Die erste Folie ist der Seitentitel. Danach beginnt eine neue Folie bei jeder Überschrift 1 oder 2 und bei jeder Trennlinie (`---`).
+- Weiter geht es mit Pfeiltasten, Leertaste, Klick, Wischen oder einem Presenter. **F** schaltet auf Vollbild, **Esc** beendet.
+- **Notizen:** Lege auf der Folie einen Toggle mit dem Titel "Notizen" an. Sein Inhalt erscheint nicht auf der Folie, sondern im Notizfenster (Taste **N**), zusammen mit der nächsten Folie und der Zeit. Beide Fenster blättern gemeinsam.
+- Passt der Inhalt nicht auf eine Folie, wird er kleiner gezeigt.
