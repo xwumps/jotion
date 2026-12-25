@@ -111,4 +111,4 @@ Jotion sichert sich täglich selbst (siehe [Sicherungen](Sicherungen)). Zusätzl
 
 ## Updates
 
-Wie überall: im Admin-Bereich mit "Jetzt aktualisieren" oder in der VM mit `cd /opt/jotion && sudo bash scripts/update.sh`. Details unter [Updates](Updates).
+Wie überall: im Admin-Bereich mit "Jetzt aktualisieren" oder in der VM mit `cd /opt/jotion && sudo bash scripts/update.sh` (im LXC-Container als root ohne `sudo`). `install.sh` wird dafür nicht noch einmal ausgeführt. Details unter [Updates](Updates).
