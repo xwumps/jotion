@@ -103,6 +103,18 @@ describe('Konto löschen durch Admins', () => {
       title: 'Privates Buch',
     });
     expect(book.status).toBe(201);
+    const training = `/api/workspaces/${ws}/training`;
+    const exercise = await m.client.post(`${training}/exercises`, {
+      name: 'Eigene Übung',
+      muscle: 'core',
+      kind: 'reps',
+    });
+    const items = [{ exercise: exercise.body.id, sets: 1, target: 5, rest: 0 }];
+    const plan = await m.client.post(`${training}/plans`, { name: 'Plan', items });
+    expect(plan.status).toBe(201);
+    const start = { name: 'Plan', planId: plan.body.id, day: '2026-01-05' };
+    expect((await m.client.post(`${training}/start`, start)).status).toBe(201);
+    expect((await m.client.put(`${training}/goal`, { perWeek: 2 })).status).toBe(204);
     await db.cardReview.create({
       data: { userId: m.userId, workspaceId: ws, blockId: 'b1', rating: 3 },
     });
@@ -113,6 +125,10 @@ describe('Konto löschen durch Admins', () => {
     const mine = { where: { userId: m.userId } };
     expect(await db.habit.count(mine)).toBe(0);
     expect(await db.libraryItem.count(mine)).toBe(0);
+    expect(await db.trainingWorkout.count(mine)).toBe(0);
+    expect(await db.trainingPlan.count(mine)).toBe(0);
+    expect(await db.trainingExercise.count(mine)).toBe(0);
+    expect(await db.trainingGoal.count(mine)).toBe(0);
     expect(await db.cardReview.count(mine)).toBe(0);
 
     const u = await db.user.findUniqueOrThrow({ where: { id: m.userId } });
