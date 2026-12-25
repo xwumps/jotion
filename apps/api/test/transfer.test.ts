@@ -673,6 +673,23 @@ describe('Import', () => {
 });
 
 describe('Export', () => {
+  it('Zeile einer Datenbank: die Zeile selbst mit ihren Eigenschaften', async () => {
+    const zip = zipSync({ 'Liste.csv': strToU8('Name,Menge\nÄpfel,3\nBirnen,5\n') });
+    const imp = await importFile(owner, Buffer.from(zip), 'liste.zip');
+    const rows = await owner.post(`/api/databases/${imp.body.rootIds[0]}/query`, {});
+    const row = (rows.body.rows as { id: string; title: string }[]).find(
+      (r) => r.title === 'Äpfel',
+    )!;
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/pages/${row.id}/export?format=markdown`,
+      headers: { cookie: owner.cookie! },
+    });
+    const files = unzipSync(new Uint8Array(res.rawPayload));
+    expect(Object.keys(files)).toEqual(['Äpfel.md']);
+    expect(strFromU8(files['Äpfel.md']!)).toMatch(/^# Äpfel\n[\s\S]*Menge: 3/);
+  });
+
   it('Seite mit Unterseite, Bild und Datenbank als Markdown-ZIP, Datenbank als CSV, HTML', async () => {
     const zip = zipSync({
       'Wiki.md': strToU8('# Wiki\n\nStart **hier**.\n\n![Bild](bild.png)'),

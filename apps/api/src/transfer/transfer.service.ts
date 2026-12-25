@@ -1303,7 +1303,8 @@ export class TransferService {
     const subtree = await this.prisma.client.$queryRaw<Pick<Page, 'id' | 'title' | 'kind'>[]>`
       SELECT p.id::text AS id, p.title, p.kind FROM pages p
        WHERE p.path <@ (SELECT path FROM pages WHERE id = ${root.id}::uuid)
-         AND p.deleted_at IS NULL AND p.kind IN ('PAGE', 'DATABASE')
+         AND p.deleted_at IS NULL
+         AND (p.kind IN ('PAGE', 'DATABASE') OR p.id = ${root.id}::uuid)
          AND ${PermissionService.visibleSql(user.id)}
        ORDER BY nlevel(p.path), p.position LIMIT ${MAX_EXPORT_PAGES}`;
     const byId = new Map(subtree.map((p) => [p.id, p]));
@@ -1336,7 +1337,11 @@ export class TransferService {
     for (const p of subtree) {
       const path = paths.get(p.id)!;
       if (p.kind !== 'DATABASE') {
-        pages.push({ id: p.id, title: p.title, content: await this.docContent(p.id) });
+        const props =
+          p.kind === 'DATABASE_ROW' && root.databaseId
+            ? await this.rowProps(user, root.databaseId, p.id)
+            : [];
+        pages.push({ id: p.id, title: p.title, content: await this.docContent(p.id), props });
         continue;
       }
       const table = await this.databaseTable(user, p.id);
@@ -1515,6 +1520,19 @@ export class TransferService {
   async databaseCsv(user: AuthUser, databaseId: string): Promise<string> {
     const t = await this.databaseTable(user, databaseId);
     return toCsv([t.header, ...t.rows.map((r) => r.cells)]);
+  }
+
+  /** Eigenschaften einer Zeile; ohne Zugriff auf die Datenbank (nur Zeile geteilt) keine */
+  private async rowProps(user: AuthUser, databaseId: string, rowId: string) {
+    const table = await this.databaseTable(user, databaseId).catch((e: unknown) => {
+      if (e instanceof AppError) return null;
+      throw e;
+    });
+    const cells = table?.rows.find((r) => r.row.id === rowId)?.cells ?? [];
+    return cells
+      .map((v, i) => [table!.header[i]!, v] as [string, string])
+      .slice(1)
+      .filter(([, v]) => v !== '');
   }
 
   /** Kopfzeile und Zellen (als Text wie in der Tabelle) aller Zeilen einer Datenbank. */
