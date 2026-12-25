@@ -13,6 +13,7 @@ import {
   CornerDownRight,
   Copy,
   Download,
+  GalleryVerticalEnd,
   History,
   LayoutTemplate,
   Link2,
@@ -40,6 +41,8 @@ import { pageHref, relativeTime } from '@/lib/format';
 import { usePageActions } from '@/lib/hooks';
 import { historyState, redoInPage, undoInPage, wordCount } from '@/lib/editor-registry';
 import { useKbd } from '@/lib/keys';
+import { qk } from '@/lib/query-keys';
+import { toolHref } from '@/lib/tools';
 import { pickPage } from '@/lib/quick-search-store';
 import { toggleSidebar } from '@/lib/sidebar-store';
 import { useIsTouch } from '@/lib/touch';
@@ -188,6 +191,20 @@ export function PageTopbar({ page }: { page: PageDto }) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const crumbs = [...page.breadcrumbs, { id: page.id, title: page.title, icon: page.icon }];
 
+  // Karteikarten: die Seite ist ein Stapel, gelernt wird unter Werkzeuge
+  const tk = useTranslations('cards');
+  const canDeck = page.canEdit && (page.kind === 'PAGE' || page.kind === 'DATABASE_ROW');
+  const setDeck = (deck: boolean) =>
+    update.mutate(
+      { id: page.id, settings: { deck } },
+      {
+        onSuccess: () => {
+          void qc.invalidateQueries({ queryKey: qk.cards(ws) });
+          if (deck) toast.success(tk('deckOn'), { description: tk('deckHint') });
+        },
+      },
+    );
+
   const copyLink = async () => {
     await navigator.clipboard.writeText(
       new URL(pageHref(ws, page.id), window.location.origin).toString(),
@@ -269,6 +286,18 @@ export function PageTopbar({ page }: { page: PageDto }) {
           {/* 1.3.8: Gäste über Freigabelinks bekommen weder Teilen, Favoriten noch das Seitenmenü */}
           {!guest && (
             <>
+              {page.settings.deck && (
+                <Tooltip label={tk('learnPage')}>
+                  <IconButton
+                    aria-label={tk('learnPage')}
+                    className="size-7"
+                    onClick={() => router.push(`${toolHref(ws, 'cards')}/learn?deck=${page.id}`)}
+                    data-testid="page-learn"
+                  >
+                    <GalleryVerticalEnd />
+                  </IconButton>
+                </Tooltip>
+              )}
               {(page.kind === 'PAGE' || page.kind === 'DATABASE') && <SharePopover page={page} />}
               <Tooltip label={page.isFavorite ? t('unfavorite') : t('favorite')}>
                 <IconButton
@@ -354,9 +383,10 @@ export function PageTopbar({ page }: { page: PageDto }) {
                         !page.settings.hideBacklinks,
                         (v: boolean) => setSetting({ hideBacklinks: !v }),
                       ],
+                      ['deck', GalleryVerticalEnd, !!page.settings.deck, setDeck],
                     ] as const
                   )
-                    .filter(([key]) => key !== 'lock' || canLock)
+                    .filter(([key]) => (key !== 'lock' || canLock) && (key !== 'deck' || canDeck))
                     .map(([key, Icon, on, set]) => (
                       <label key={key} className="flex h-12 items-center gap-3 px-4 text-[16px]">
                         <Icon className="size-5 shrink-0 opacity-80" />
@@ -532,6 +562,16 @@ export function PageTopbar({ page }: { page: PageDto }) {
                   >
                     {t('showBacklinks')}
                   </MenuCheckboxItem>
+                  {canDeck && (
+                    <MenuCheckboxItem
+                      icon={GalleryVerticalEnd}
+                      checked={!!page.settings.deck}
+                      onCheckedChange={setDeck}
+                      data-testid="page-deck"
+                    >
+                      {t('deck')}
+                    </MenuCheckboxItem>
+                  )}
                   <MenuSeparator />
                   <MenuItem icon={Link2} onSelect={() => void copyLink()}>
                     {t('copyLink')}

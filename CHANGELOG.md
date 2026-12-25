@@ -19,6 +19,13 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.
 - Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
   Mit ">" am Anfang siehst du nur Befehle.
+- Karteikarten: Jede Seite kann ein Stapel sein. Toggles und Zeilen mit "Frage :: Antwort" (":::" für
+  beide Richtungen) werden zu Karten, gelernt wird mit Wiederholung in wachsenden Abständen, mit
+  Tastatur oder am Handy. Dazu Import aus Quizlet und Anki, Tageslimit für neue Karten, Serie und
+  Statistik. Auf geteilten Seiten lernt jede Person mit eigenem Stand.
+- Lernplan: Klausur wählen (auch direkt aus dem Bereich Schule), Themen und Lerntage angeben, und
+  Jotion verteilt alles auf die Tage davor, mit Wiederholung am Schluss. Die Vorschau lässt sich
+  anpassen, danach stehen die Einträge im Kalender und auf der Startseite unter "Anstehend".
 - Stundenplan: Die Seite "Schule" beginnt jetzt mit einem richtigen Stundenplan als Wochenraster mit
   Uhrzeiten, Farben je Fach und Linie für die aktuelle Zeit. Doppelstunden sind zusammengefasst,
   Entfall ist durchgestrichen und steht neben seinem Ersatz, Vertretung, Raumänderung und Klausur
