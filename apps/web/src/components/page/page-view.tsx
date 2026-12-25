@@ -21,6 +21,7 @@ import { DatabaseView } from '../database/database-view';
 import { RowEmptyHint, RowProperties } from '../database/row-properties';
 import { SchoolOverview } from '../school/school-overview';
 import { SchoolRowPanel } from '../school/school-row-panel';
+import { DayNav } from './day-nav';
 import { Backlinks } from './backlinks';
 import { MobileMenuButton } from '../app/mobile-bar';
 import { useDocumentTitle } from '@/lib/use-document-title';
@@ -216,6 +217,7 @@ function PageBody({ page }: { page: PageDto }) {
               />
             </div>
 
+            {page.journal && !page.deletedAt && <DayNav ws={ws} nav={page.journal} />}
             {page.kind !== 'DATABASE' && !page.settings.hideBacklinks && (
               <Backlinks pageId={page.id} workspaceId={ws} />
             )}

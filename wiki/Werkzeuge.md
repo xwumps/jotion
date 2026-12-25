@@ -58,6 +58,18 @@ Konzentriert arbeiten mit festen Pausen (Pomodoro): 25/5, 45/10, 50/10 oder 90/2
 
 Der Timer läuft weiter, während du in Jotion blätterst oder neu lädst; unten rechts steht dann die Restzeit. Am Ende einer Phase kommt ein Hinweis mit Ton, die nächste Phase startest du selbst. Darunter siehst du die Fokus-Minuten der letzten sieben Tage. Alles bleibt in diesem Browser.
 
+## Graph
+
+Alle Seiten als Netz ihrer Verweise, siehe [Jotion wie Obsidian benutzen](Vault#graph).
+
+## Tagesnotizen
+
+Jeden Tag eine private Notiz, siehe [Jotion wie Obsidian benutzen](Vault#tagesnotizen).
+
+## Tags
+
+Alle Seiten mit einem `#tag` im Text, siehe [Jotion wie Obsidian benutzen](Vault#tags).
+
 ## Gewohnheiten
 
 Für alles, was du regelmäßig tun willst, etwa lesen oder Vokabeln üben. Je Gewohnheit wählst du Symbol, Farbe und die Wochentage, an denen sie dran ist.

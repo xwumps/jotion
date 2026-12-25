@@ -1,5 +1,16 @@
 import { Marked, type Token, type TokenizerExtension, type Tokens } from 'marked';
-import type { PmNode } from './projection';
+import {
+  calloutIcon,
+  calloutType,
+  type HighlightToken,
+  obsidianExtensions,
+  parseCallout,
+  type WikiLink,
+  type WikiToken,
+} from './obsidian';
+import { pageIdFromHref, type PmNode } from './projection';
+
+export * from './obsidian';
 
 /**
  * Phase 12: Markdown ↔ ProseMirror-JSON und HTML-Export, ohne DOM (läuft im Server).
@@ -14,6 +25,11 @@ export interface MarkdownImportOptions {
   resolveImage?: (src: string) => string | null;
   /** Linkziel umschreiben (z. B. relative Links auf andere Dateien des Imports) */
   resolveLink?: (href: string) => string | null;
+  /** Obsidian-Vault: [[Wikilinks]], ==Hervorhebungen==, Callouts, einfache Umbrüche */
+  obsidian?: {
+    /** Knoten für einen Wikilink (Text, Erwähnung oder Block); null: Text bleibt stehen */
+    wiki: (link: WikiLink) => PmNode | null;
+  };
 }
 
 const SAFE_URL = /^(https?:|mailto:|tel:|\/)/i;
@@ -100,6 +116,12 @@ const mathInlineExt: TokenizerExtension = {
 
 const parser = new Marked({ gfm: true });
 parser.use({ extensions: [asideExt, detailsExt, mathBlockExt, mathInlineExt] });
+const obsidianParser = new Marked({ gfm: true, breaks: true });
+obsidianParser.use({
+  extensions: [asideExt, detailsExt, mathBlockExt, mathInlineExt, ...obsidianExtensions],
+});
+
+const isInline = (n: PmNode) => n.type === 'text' || n.type === 'mention';
 
 function inline(tokens: Token[] | undefined, marks: Mark[], o: MarkdownImportOptions): PmNode[] {
   const out: PmNode[] = [];
@@ -144,6 +166,33 @@ function inline(tokens: Token[] | undefined, marks: Mark[], o: MarkdownImportOpt
       case 'jtMathInline':
         out.push({ type: 'mathInline', attrs: { latex: (tok as JtToken).latex ?? '' } });
         break;
+      case 'obsWiki': {
+        const node = o.obsidian?.wiki((tok as WikiToken).link);
+        if (!node) text(tok.raw, marks);
+        else if (node.type === 'text')
+          out.push({ ...node, marks: [...marks, ...(node.marks ?? [])] });
+        else if (isInline(node)) out.push(node);
+        // Block mitten im Fließtext (z. B. Bild in einer Tabelle): als Link
+        else if (typeof node.attrs?.src === 'string')
+          text(String(node.attrs.caption || node.attrs.name || tok.raw), [
+            ...marks,
+            { type: 'link', attrs: { href: node.attrs.src } },
+          ]);
+        else {
+          const id = node.attrs?.pageId ?? node.attrs?.databaseId;
+          out.push({ type: 'mention', attrs: { kind: 'page', targetId: id } });
+        }
+        break;
+      }
+      case 'obsHighlight':
+        out.push(
+          ...inline(
+            (tok as HighlightToken).inner,
+            [...marks, { type: 'backgroundColor', attrs: { color: 'yellow' } }],
+            o,
+          ),
+        );
+        break;
       case 'image':
         // Bilder im Fließtext: als Text (Bilder sind Blöcke, siehe paragraph)
         text(tok.text || tok.href, marks);
@@ -185,18 +234,121 @@ const decode = (s: string) =>
 const paragraph = (content: PmNode[]): PmNode =>
   content.length ? { type: 'paragraph', content } : { type: 'paragraph' };
 
+/** Bild als Block, sofern die Quelle auflösbar ist */
+function imageBlock(img: Tokens.Image, o: MarkdownImportOptions): PmNode | null {
+  const src = o.resolveImage ? o.resolveImage(img.href) : SAFE_URL.test(img.href) ? img.href : null;
+  return src ? { type: 'image', attrs: { src, caption: img.text || '' } } : null;
+}
+
+/**
+ * Obsidian: ein Absatz kann Bilder und Einbettungen zwischen dem Text enthalten. Sie werden eigene
+ * Blöcke, der Text davor und dahinter eigene Absätze.
+ */
+function obsidianParagraph(tokens: Token[], o: MarkdownImportOptions): PmNode[] {
+  const out: PmNode[] = [];
+  let run: Token[] = [];
+  const flush = () => {
+    const nodes = inline(run, [], o);
+    run = [];
+    while (nodes[0]?.type === 'hardBreak') nodes.shift();
+    while (nodes.at(-1)?.type === 'hardBreak') nodes.pop();
+    if (nodes.some((n) => n.type !== 'text' || n.text?.trim())) out.push(paragraph(nodes));
+  };
+  for (const tok of tokens) {
+    const node =
+      tok.type === 'image'
+        ? imageBlock(tok as Tokens.Image, o)
+        : tok.type === 'obsWiki'
+          ? o.obsidian!.wiki((tok as WikiToken).link)
+          : null;
+    if (!node || isInline(node)) {
+      run.push(tok);
+      continue;
+    }
+    flush();
+    out.push(node);
+  }
+  flush();
+  return out;
+}
+
+/** "Text ^kennung" am Blockende: Kennung abtrennen, der Import macht daraus eine Block-ID */
+function takeBlockRef(node: PmNode): PmNode {
+  const last = node.content?.at(-1);
+  const m = last?.type === 'text' && !last.marks?.length ? BLOCK_REF.exec(last.text ?? '') : null;
+  if (!m) return node;
+  const text = last!.text!.slice(0, m.index);
+  const content = [...node.content!.slice(0, -1), ...(text ? [{ ...last!, text }] : [])];
+  while (content.at(-1)?.type === 'hardBreak') content.pop();
+  return { ...node, attrs: { ...node.attrs, blockRef: m[1]! }, content };
+}
+const BLOCK_REF = /(?:^|\s+)\^([A-Za-z0-9-]+)\s*$/;
+
+function obsidianCallout(quote: string, o: MarkdownImportOptions): PmNode | null {
+  const c = parseCallout(quote);
+  if (!c) return null;
+  const body = blocks(obsidianParser.lexer(c.body), o);
+  const title = inline(obsidianParser.Lexer.lexInline(c.title, obsidianParser.defaults), [], o);
+  const known = calloutIcon(c.type);
+  if (c.foldable) {
+    const level = /^h([1-3])$/.exec(c.type)?.[1];
+    const prefix = c.type === 'note' || level ? '' : `${known} `;
+    return {
+      type: 'details',
+      content: [
+        {
+          type: 'detailsSummary',
+          ...(level ? { attrs: { level: Number(level) } } : {}),
+          content: mergeText([...(prefix ? [{ type: 'text', text: prefix }] : []), ...title]),
+        },
+        { type: 'detailsContent', content: nonEmpty(body) },
+      ],
+    };
+  }
+  // Eigenes Symbol am Anfang des Titels (so schreibt es unser Export)
+  const first = title[0];
+  const icon = first?.type === 'text' ? ICON.exec(first.text ?? '')?.[1] : undefined;
+  if (icon) {
+    const rest = first!.text!.slice(ICON.exec(first!.text!)![0].length);
+    if (rest) title[0] = { ...first!, text: rest };
+    else title.shift();
+  }
+  const bold = title.map((n) =>
+    n.type === 'text' ? { ...n, marks: [{ type: 'bold' }, ...(n.marks ?? [])] } : n,
+  );
+  return {
+    type: 'callout',
+    attrs: { icon: icon ?? known },
+    content: nonEmpty([...(bold.length ? [paragraph(bold)] : []), ...body]),
+  };
+}
+
 function blocks(tokens: Token[], o: MarkdownImportOptions): PmNode[] {
   const out: PmNode[] = [];
+  /** Obsidian: Kennung am Ende übernehmen; steht sie allein, gehört sie zum Block davor */
+  const push = (...nodes: PmNode[]) => {
+    for (const n of nodes) {
+      const node = o.obsidian ? takeBlockRef(n) : n;
+      const prev = out.at(-1);
+      if (node !== n && !node.content?.length && prev)
+        out[out.length - 1] = { ...prev, attrs: { ...prev.attrs, ...node.attrs } };
+      else out.push(node);
+    }
+  };
   for (const tok of tokens) {
     switch (tok.type) {
       case 'heading':
-        out.push({
+        push({
           type: 'heading',
           attrs: { level: Math.min(3, tok.depth) },
           content: inline(tok.tokens, [], o),
         });
         break;
       case 'paragraph': {
+        if (o.obsidian) {
+          push(...obsidianParagraph(tok.tokens ?? [], o));
+          break;
+        }
         // Absatz nur aus Bildern: Bildblöcke
         const imgs = (tok.tokens ?? []).filter((t) => t.type === 'image') as Tokens.Image[];
         const rest = (tok.tokens ?? []).filter(
@@ -204,12 +356,8 @@ function blocks(tokens: Token[], o: MarkdownImportOptions): PmNode[] {
         );
         if (imgs.length && !rest.length) {
           for (const img of imgs) {
-            const src = o.resolveImage
-              ? o.resolveImage(img.href)
-              : SAFE_URL.test(img.href)
-                ? img.href
-                : null;
-            if (src) out.push({ type: 'image', attrs: { src, caption: img.text || '' } });
+            const node = imageBlock(img, o);
+            if (node) out.push(node);
           }
           break;
         }
@@ -217,15 +365,25 @@ function blocks(tokens: Token[], o: MarkdownImportOptions): PmNode[] {
         break;
       }
       case 'text':
+        if (o.obsidian && tok.tokens) {
+          push(...obsidianParagraph(tok.tokens, o));
+          break;
+        }
         out.push(
           paragraph(
             inline(tok.tokens ?? [{ type: 'text', raw: tok.raw, text: tok.text } as Token], [], o),
           ),
         );
         break;
-      case 'blockquote':
+      case 'blockquote': {
+        const callout = o.obsidian ? obsidianCallout(tok.text, o) : null;
+        if (callout) {
+          out.push(callout);
+          break;
+        }
         out.push({ type: 'blockquote', content: nonEmpty(blocks(tok.tokens ?? [], o)) });
         break;
+      }
       case 'code':
         out.push({
           type: 'codeBlock',
@@ -245,6 +403,8 @@ function blocks(tokens: Token[], o: MarkdownImportOptions): PmNode[] {
               o,
             ),
           );
+          // Ein Eintrag beginnt immer mit einem Absatz (Bild als Erstes: leerer davor)
+          if (content[0]!.type !== 'paragraph') content.unshift({ type: 'paragraph' });
           return isTask
             ? { type: 'taskItem', attrs: { checked: !!i.checked }, content }
             : { type: 'listItem', content };
@@ -322,7 +482,7 @@ export function markdownToPm(
   text: string,
   o: MarkdownImportOptions & { titleFromHeading?: boolean } = {},
 ): { title: string | null; content: PmNode[] } {
-  const tokens = parser.lexer(text.replace(/\r\n?/g, '\n'));
+  const tokens = (o.obsidian ? obsidianParser : parser).lexer(text.replace(/\r\n?/g, '\n'));
   let title: string | null = null;
   if (o.titleFromHeading) {
     const i = tokens.findIndex((t) => t.type !== 'space');
@@ -342,20 +502,62 @@ export interface ExportOptions {
   pageLink?: (pageId: string) => { title: string; href: string } | null;
   /** Bild- und Dateiquellen umschreiben (z. B. auf Dateien im ZIP) */
   mediaSrc?: (src: string) => string;
+  /** Obsidian-Vault statt GFM: Wikilinks, Hervorhebungen, Callouts, Tags unverändert */
+  obsidian?: {
+    /** Fertiger Wikilink auf eine Seite; null, wenn sie nicht mit exportiert wird */
+    page: (
+      id: string,
+      link: { alias?: string; blockId?: string | null; embed?: boolean },
+    ) => string | null;
+    /** Fertige Einbettung einer eigenen Datei; null bei externen Adressen */
+    media: (src: string, media: { type: string; label: string }) => string | null;
+  };
 }
 
 const textOf = (n: PmNode): string =>
   n.type === 'text' ? (n.text ?? '') : (n.content ?? []).map(textOf).join('');
 
+/** Marks dürfen nicht an Leerzeichen grenzen ("**fett **" bliebe Text) */
+const wrap = (t: string, mark: string) => {
+  const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(t)!;
+  return m[2] ? `${m[1]}${mark}${m[2]}${mark}${m[3]}` : t;
+};
+
+/** Nur maskieren, was Obsidian sonst auswertet: #tags, [[Links]] und a_b bleiben lesbar */
+const escObsidian = (text: string) =>
+  text
+    .split(/(!?\[\[[^[\]\n]+\]\])/)
+    .map((part, i) =>
+      i % 2
+        ? part
+        : part
+            .replace(/[\\`*$]/g, '\\$&')
+            .replace(/(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])/gu, '\\_')
+            .replace(/==|~~|%%/g, (m) => `\\${m[0]}\\${m[1]}`)
+            .replace(/<(?=[a-z/!])/gi, '\\<')
+            .replace(/\[(?=[^\]\n]*\]\()/g, '\\['),
+    )
+    .join('');
+
+/** Zeilen, die sonst als Überschrift, Zitat, Liste oder Trennlinie gelesen würden */
+const escLineStart = (text: string) =>
+  text
+    .replace(/^(\s*)(#{1,6}(?=\s|$)|>|[-+](?=\s|$)|-{3,}$|={3,}$|\|)/gm, '$1\\$2')
+    .replace(/^(\s*\d{1,9})([.)])(?=\s|$)/gm, '$1\\$2');
+
 function mdInline(nodes: PmNode[] | undefined, o: ExportOptions): string {
   let out = '';
   for (const n of nodes ?? []) {
     if (n.type === 'hardBreak') {
-      out += '  \n';
+      out += o.obsidian ? '\n' : '  \n';
       continue;
     }
     if (n.type === 'mention') {
       const a = n.attrs ?? {};
+      if (o.obsidian && a.kind === 'page' && typeof a.targetId === 'string') {
+        out += o.obsidian.page(a.targetId, {}) ?? '@';
+        continue;
+      }
       const ref =
         a.kind === 'page' && typeof a.targetId === 'string' ? o.pageLink?.(a.targetId) : null;
       out += ref ? `[${ref.title}](${ref.href})` : `@${String(a.label ?? a.date ?? '')}`;
@@ -369,14 +571,26 @@ function mdInline(nodes: PmNode[] | undefined, o: ExportOptions): string {
       out += mdInline(n.content, o);
       continue;
     }
-    let t = (n.text ?? '').replace(/([\\`*_[\]#<>|$])/g, '\\$1');
+    let t = o.obsidian
+      ? escObsidian(n.text ?? '')
+      : (n.text ?? '').replace(/([\\`*_[\]#<>|$])/g, '\\$1');
     const marks = n.marks ?? [];
     if (marks.some((m) => m.type === 'code')) t = `\`${n.text ?? ''}\``;
-    if (marks.some((m) => m.type === 'bold')) t = `**${t}**`;
-    if (marks.some((m) => m.type === 'italic')) t = `*${t}*`;
-    if (marks.some((m) => m.type === 'strike')) t = `~~${t}~~`;
+    if (marks.some((m) => m.type === 'bold')) t = wrap(t, '**');
+    if (marks.some((m) => m.type === 'italic')) t = wrap(t, '*');
+    if (marks.some((m) => m.type === 'strike')) t = wrap(t, '~~');
+    if (o.obsidian && marks.some((m) => m.type === 'backgroundColor')) t = wrap(t, '==');
     const link = marks.find((m) => m.type === 'link');
-    if (link) t = `[${t}](${String(link.attrs?.href ?? '')})`;
+    const href = String(link?.attrs?.href ?? '');
+    const target = o.obsidian ? pageIdFromHref(href) : null;
+    const wiki =
+      target &&
+      o.obsidian!.page(target, {
+        alias: t,
+        blockId: href.includes('#') ? decodeURIComponent(href.split('#')[1]!) : null,
+      });
+    if (wiki) t = wiki;
+    else if (link) t = `[${t}](${String(link.attrs?.href ?? '')})`;
     out += t;
   }
   return out;
@@ -388,7 +602,9 @@ function mdBlocks(nodes: PmNode[], o: ExportOptions, indent = ''): string[] {
     const a = n.attrs ?? {};
     switch (n.type) {
       case 'paragraph':
-        out.push(indent + mdInline(n.content, o));
+        out.push(
+          indent + (o.obsidian ? escLineStart(mdInline(n.content, o)) : mdInline(n.content, o)),
+        );
         break;
       case 'heading':
         out.push(`${indent}${'#'.repeat(Number(a.level) || 1)} ${mdInline(n.content, o)}`);
@@ -424,6 +640,10 @@ function mdBlocks(nodes: PmNode[], o: ExportOptions, indent = ''): string[] {
         break;
       }
       case 'callout': {
+        if (o.obsidian) {
+          out.push(...obsidianBox(n, o, indent));
+          break;
+        }
         // Wie Notion: <aside> mit Icon am Anfang, Inhalt als Markdown
         const body = mdBlocks(n.content ?? [], o)
           .join('\n')
@@ -445,6 +665,13 @@ function mdBlocks(nodes: PmNode[], o: ExportOptions, indent = ''): string[] {
       case 'audio':
       case 'file':
       case 'pdf': {
+        const own =
+          typeof a.src === 'string' &&
+          o.obsidian?.media(a.src, { type: n.type, label: String(a.caption || '') });
+        if (own) {
+          out.push(indent + own);
+          break;
+        }
         const src = typeof a.src === 'string' ? (o.mediaSrc?.(a.src) ?? a.src) : '';
         if (!src) break;
         const label = String(a.caption || a.name || n.type);
@@ -462,6 +689,11 @@ function mdBlocks(nodes: PmNode[], o: ExportOptions, indent = ''): string[] {
       case 'database': {
         // Eingebettete Datenbank wie in Notion als Link auf ihre CSV-Datei
         const target = n.type === 'database' ? a.databaseId : a.pageId;
+        if (o.obsidian && typeof target === 'string') {
+          const link = o.obsidian.page(target, { embed: n.type === 'database' });
+          if (link) out.push(indent + link);
+          break;
+        }
         const ref = typeof target === 'string' ? o.pageLink?.(target) : null;
         if (ref) out.push(`${indent}[${ref.title}](${ref.href})`);
         break;
@@ -470,6 +702,10 @@ function mdBlocks(nodes: PmNode[], o: ExportOptions, indent = ''): string[] {
         out.push(`${indent}$$\n${String(a.latex ?? '')}\n$$`);
         break;
       case 'details': {
+        if (o.obsidian) {
+          out.push(...obsidianBox(n, o, indent));
+          break;
+        }
         const summary = n.content?.find((c) => c.type === 'detailsSummary');
         const body = n.content?.find((c) => c.type === 'detailsContent');
         out.push(`${indent}<details>`);
@@ -489,7 +725,10 @@ function mdBlocks(nodes: PmNode[], o: ExportOptions, indent = ''): string[] {
             mdInline(
               (c.content ?? []).flatMap((p) => p.content ?? []),
               o,
-            ).replace(/\n/g, ' '),
+            )
+              .replace(/\n/g, ' ')
+              // Auch der Strich in [[Seite|Text]] würde sonst die Zelle teilen
+              .replace(/(?<!\\)\|/g, o.obsidian ? '\\|' : '|'),
           ),
         );
         if (!rows.length) break;
@@ -510,6 +749,51 @@ function mdBlocks(nodes: PmNode[], o: ExportOptions, indent = ''): string[] {
   }
   // Leere Zeilen zwischen Blöcken, aber nicht doppelt
   return out.filter((l, i, arr) => !(l === '' && arr[i - 1] === ''));
+}
+
+/** Callout und Toggle als Obsidian-Callout; Toggles sind einklappbar ("[!note]-") */
+function obsidianBox(n: PmNode, o: ExportOptions, indent: string): string[] {
+  let body = n.content ?? [];
+  let head: string;
+  if (n.type === 'details') {
+    const summary = body.find((c) => c.type === 'detailsSummary');
+    const level = Number(summary?.attrs?.level) || 0;
+    head = `[!${level ? `h${level}` : 'note'}]- ${mdInline(summary?.content, o)}`;
+    body = body.find((c) => c.type === 'detailsContent')?.content ?? [];
+  } else {
+    const icon = String(n.attrs?.icon ?? '');
+    const type = calloutType(icon);
+    // Ganz fette erste Zeile ist der Titel
+    const first = body[0];
+    const isTitle =
+      first?.type === 'paragraph' &&
+      !!first.content?.length &&
+      first.content.every((c) => c.type === 'text' && c.marks?.some((m) => m.type === 'bold'));
+    const title = isTitle
+      ? mdInline(
+          first.content!.map((c) => ({ ...c, marks: c.marks!.filter((m) => m.type !== 'bold') })),
+          o,
+        )
+      : '';
+    if (isTitle) body = body.slice(1);
+    head = [`[!${type ?? 'note'}]`, type ? '' : icon, title].filter(Boolean).join(' ');
+  }
+  const text = mdBlocks(body, o)
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return [head.replace(/\n/g, ' '), ...(text ? text.split('\n') : [])].map((l) =>
+    `${indent}> ${l}`.trimEnd(),
+  );
+}
+
+/** Seiteninhalt für einen Obsidian-Vault, ohne Überschrift (der Dateiname ist der Titel) */
+export function pmToObsidian(content: PmNode[], o: ExportOptions): string {
+  const body = mdBlocks(content, o)
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return body ? `${body}\n` : '';
 }
 
 export function pmToMarkdown(title: string, content: PmNode[], o: ExportOptions = {}): string {

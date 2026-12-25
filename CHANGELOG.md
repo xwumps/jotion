@@ -30,6 +30,26 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   "Neue Seite".
 - Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
   Mit ">" am Anfang siehst du nur Befehle.
+- Graph (Werkzeuge → Graph): alle sichtbaren Seiten als Netz mit ihren Verweisen, zum Ziehen,
+  Zoomen, Suchen und Filtern. "Im Graph zeigen" im Seitenmenü zeigt nur die Umgebung einer Seite.
+- Tagesnotizen (Werkzeuge → Tagesnotizen oder "Tagesnotiz" in der Schnellsuche): ein Klick öffnet die
+  private Notiz für heute und legt sie bei Bedarf an. Mit Kalender, eigener Vorlage und Pfeilen zur
+  Notiz davor und danach.
+- Import eines Obsidian-Vaults (ZIP): Ordner, Wikilinks, eingebettete Bilder und Dateien,
+  Frontmatter, Callouts und Markierungen kommen an.
+- Export als Obsidian-Vault, für eine Seite oder den ganzen Workspace, mit Wikilinks, Eigenschaften
+  im Frontmatter und Anhängen. Lässt sich wieder importieren.
+- Tags: `#schule` oder `#schule/mathe` im Text wird erkannt. Ein Klick zeigt alle Seiten damit,
+  Werkzeuge → Tags listet alle mit Anzahl, `#` in der Schnellsuche sucht nach Tags.
+- Nicht verlinkte Erwähnungen: Unter den Rückverweisen (oder über das Seitenmenü "Erwähnungen
+  suchen") siehst du Seiten, die den Titel nennen, ohne die Seite zu verlinken.
+
+### Verbessert
+
+- Rückverweise zeigen aufgeklappt die Textstelle, ein Klick springt zum Block. Auch Text, der auf
+  eine Seite verlinkt, zählt jetzt als Rückverweis.
+- `[[` schlägt eine Seite mit genau diesem Titel zuerst vor und legt sie sonst direkt an. Wer
+  `[[Titel]]` ausschreibt, verlinkt ohne Enter.
 - Schule: Vorschau auf morgen als Push am Abend. Wann es wirklich losgeht, was ausfällt, welche
   Klausur ansteht und welche Hausaufgabe noch offen ist (Einstellungen, Integrationen, WebUntis).
 - Gewohnheiten (unter "Werkzeuge"): Was du regelmäßig tun willst, hakst du je Tag ab. Du siehst

@@ -30,6 +30,7 @@ import { AdminModule } from './admin/admin.module';
 import { CardsModule } from './cards/cards.module';
 import { StudyModule } from './study/study.module';
 import { PermissionsModule } from './permissions/permissions.module';
+import { VaultModule } from './vault/vault.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
 
 @Module({
@@ -62,6 +63,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     FeedbackModule,
     PushModule,
     StockModule,
+    VaultModule,
     HabitsModule,
     CardsModule,
     StudyModule,

@@ -15,6 +15,7 @@ export * from './contracts-templates';
 export * from './contracts-automations';
 export * from './contracts-sharing';
 export * from './contracts-comments';
+export * from './contracts-vault';
 export * from './contracts-cards';
 export * from './school';
 export * from './contracts-study';

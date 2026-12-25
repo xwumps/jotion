@@ -36,6 +36,8 @@ export interface MentionLabels {
   newPage: string;
   newSubpage: (title: string) => string;
   newPrivatePage: (title: string) => string;
+  /** Eintrag im "[["-Menü, legt die Seite unter der aktuellen an */
+  createLinked: (title: string) => string;
   privateHint: string;
   formatDate: (iso: string) => string;
   /** Legt die Seite an und gibt ihre ID zurück (null bei Fehler) */
@@ -97,14 +99,14 @@ function dateItems(query: string, labels: MentionLabels): MentionItem[] {
 }
 
 /** "Neue Seite": Unterseite der aktuellen Seite oder private Seite mit dem eingegebenen Titel */
-function newPageItems(query: string, labels: MentionLabels): MentionItem[] {
+function newPageItems(query: string, labels: MentionLabels, linking = false): MentionItem[] {
   const title = query.trim();
   if (!title) return [];
   return [
     {
       key: 'new-child',
       group: 'newPage',
-      label: labels.newSubpage(title),
+      label: linking ? labels.createLinked(title) : labels.newSubpage(title),
       attrs: { kind: 'page', targetId: '' },
       create: { where: 'child', title },
     },
@@ -212,6 +214,10 @@ const MentionList = forwardRef<ListHandle, ListProps>(function MentionList(
   );
 });
 
+/** Selbst geschlossene Klammern am Ende der Eingabe */
+const CLOSED = /\]\]?$/;
+const sameTitle = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
 export const mentionPluginKey = new PluginKey('jotion-mention');
 
 /** @-Menü: Personen, Seiten (nur sichtbare, vom Server gefiltert) und Datumsangaben. */
@@ -237,8 +243,10 @@ export function createMentionSuggestion(
           allowedPrefixes: pagesOnly ? null : undefined,
           allow: ({ state, range }) =>
             state.doc.resolve(range.from).parent.type.name !== 'codeBlock',
-          items: async ({ query }) => {
+          items: async ({ query: raw }) => {
             const labels = getLabels();
+            // Wer die Klammern selbst schließt ("[[Titel]]"), meint genau diesen Titel
+            const query = pagesOnly ? raw.replace(CLOSED, '') : raw;
             let data: MentionCandidatesDto = { users: [], pages: [] };
             try {
               data = await apiGet<MentionCandidatesDto>(
@@ -255,7 +263,12 @@ export function createMentionSuggestion(
               icon: p.icon,
               attrs: { kind: 'page', targetId: p.id },
             }));
-            if (pagesOnly) return [...pages, ...newPageItems(query, labels)];
+            if (pagesOnly) {
+              const same = (p: MentionItem) => sameTitle(p.label, query);
+              const exact = pages.filter(same);
+              if (exact.length) return [...exact, ...pages.filter((p) => !same(p))];
+              return [...pages, ...newPageItems(query, labels, true)];
+            }
             return [
               ...data.users.map<MentionItem>((u) => ({
                 key: `u-${u.id}`,
@@ -325,6 +338,18 @@ export function createMentionSuggestion(
                 place(props);
               },
               onUpdate: (props) => {
+                const first = props.items[0];
+                if (
+                  pagesOnly &&
+                  !props.loading &&
+                  props.query.endsWith(']]') &&
+                  first?.group === 'pages' &&
+                  sameTitle(first.label, props.query.replace(CLOSED, ''))
+                ) {
+                  // Titel ausgeschrieben und Klammern geschlossen: ohne Enter verlinken
+                  props.command(first);
+                  return;
+                }
                 if (!props.loading)
                   renderer?.updateProps({
                     items: props.items,

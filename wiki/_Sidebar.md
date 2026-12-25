@@ -20,6 +20,7 @@
 - [Zusammenarbeit](Zusammenarbeit)
 - [Integrationen](Integrationen)
 - [Werkzeuge](Werkzeuge)
+- [Wie Obsidian](Vault)
 - [Lernen](Lernen)
 - [WebUntis](WebUntis)
 - [Import und Export](Import-und-Export)

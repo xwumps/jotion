@@ -27,7 +27,7 @@ interface Row {
 
 const SNIPPET_RADIUS = 80;
 
-const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+export const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /** Suchbegriffe ohne Operatoren (für Hervorhebung und Ausschnitt). */
 export function searchTerms(q: string): string[] {

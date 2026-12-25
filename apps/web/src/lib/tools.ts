@@ -1,9 +1,12 @@
 import {
+  CalendarCheck,
   CalendarCheck2,
   GalleryVerticalEnd,
+  Hash,
   ListChecks,
   Sun,
   Timer,
+  Waypoints,
   type LucideIcon,
 } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
@@ -25,6 +28,9 @@ export const TOOL_GROUPS = ['plan', 'knowledge', 'learn'] as const;
 export type ToolGroup = (typeof TOOL_GROUPS)[number];
 
 export const TOOLS: Tool[] = [
+  { id: 'graph', icon: Waypoints, group: 'knowledge' },
+  { id: 'journal', icon: CalendarCheck, group: 'knowledge' },
+  { id: 'tags', icon: Hash, group: 'knowledge' },
   { id: 'today', icon: Sun, group: 'plan' },
   { id: 'habits', icon: ListChecks, group: 'plan' },
   { id: 'cards', icon: GalleryVerticalEnd, group: 'learn' },
@@ -72,3 +78,7 @@ export function usePinnedTools(): string[] {
     () => NONE,
   );
 }
+
+/** Seiten mit einem Tag (ohne Raute) */
+export const tagHref = (ws: string, tag: string) =>
+  `${toolHref(ws, 'tags')}?tag=${encodeURIComponent(tag)}`;

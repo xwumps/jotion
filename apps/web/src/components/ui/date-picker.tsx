@@ -60,20 +60,30 @@ export function Calendar({
   value,
   rangeEnd,
   onSelect,
+  marked,
+  onMonth,
   className,
 }: {
   value: string | null;
   rangeEnd?: string | null;
   onSelect: (day: string) => void;
+  /** Tage mit einem Punkt darunter (z. B. mit Tagesnotiz) */
+  marked?: ReadonlySet<string>;
+  /** Gezeigter Monat (YYYY-MM) hat gewechselt */
+  onMonth?: (month: string) => void;
   className?: string;
 }) {
   const locale = useLocale();
   const t = useTranslations('datePicker');
   const today = dayKey(new Date());
-  const [month, setMonth] = useState(() => (value ?? today).slice(0, 7));
+  const [month, setMonthState] = useState(() => (value ?? today).slice(0, 7));
+  const setMonth = (m: string) => {
+    setMonthState(m);
+    onMonth?.(m);
+  };
   // Getipptes Datum: Kalender springt in den Monat
   useEffect(() => {
-    if (value) setMonth(value.slice(0, 7));
+    if (value) setMonthState(value.slice(0, 7));
   }, [value]);
   const first = parseDay(`${month}-01`);
   const weekStart = locale.startsWith('en') ? 0 : 1;
@@ -146,7 +156,7 @@ export function Calendar({
               type="button"
               onClick={() => onSelect(d)}
               className={cn(
-                'mx-auto flex size-8 items-center justify-center rounded-lg tabular-nums transition-colors',
+                'relative mx-auto flex size-8 items-center justify-center rounded-lg tabular-nums transition-colors',
                 outside && !selected && 'text-fg-subtle',
                 selected
                   ? 'bg-accent font-medium text-white'
@@ -161,6 +171,15 @@ export function Calendar({
               data-day={d}
             >
               {Number(d.slice(8))}
+              {marked?.has(d) && (
+                <span
+                  className={cn(
+                    'absolute bottom-[3px] size-1 rounded-full',
+                    d === today || selected ? 'bg-white' : 'bg-accent',
+                  )}
+                  data-testid="calendar-mark"
+                />
+              )}
             </button>
           );
         })}

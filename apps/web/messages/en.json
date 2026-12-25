@@ -232,6 +232,8 @@
       "dragHint": "Drag to reposition",
       "source": "Source"
     },
+    "findMentions": "Find mentions",
+    "showInGraph": "Show in graph",
     "calendarFeed": "Subscribe to calendar",
     "deck": "Flashcard deck"
   },
@@ -577,6 +579,7 @@
     "recent": "Recently edited",
     "empty": "No matching pages",
     "commands": "Commands",
+    "tags": "Tags",
     "deckPlaceholder": "Search for a page to turn into a deck …"
   },
   "shortcuts": {
@@ -701,7 +704,8 @@
       "newPage": "New page",
       "newSubpage": "New sub-page “{title}”",
       "newPrivatePage": "New page “{title}” in Private",
-      "privateHint": "Private"
+      "privateHint": "Private",
+      "createLinked": "Create page “{title}”"
     },
     "embedExpand": "Expand",
     "embedOpen": "Open in browser",
@@ -728,6 +732,7 @@
     "exportMarkdown": "Export as Markdown (ZIP)",
     "exportHtml": "Export as HTML (ZIP)",
     "exportCsv": "Export database as CSV",
+    "exportObsidian": "Export as Obsidian vault (ZIP)",
     "present": "Present",
     "find": "Find and replace"
   },
@@ -2057,7 +2062,7 @@
     "title": "Import",
     "description": "Bring in pages and databases from files.",
     "choose": "Choose a file or drop it here",
-    "formats": "Markdown (.md), CSV (.csv) or ZIP (Notion export, Markdown folder)",
+    "formats": "Markdown (.md), CSV (.csv) or ZIP (Notion export, Obsidian vault, Markdown folder)",
     "scope": "Place under",
     "team": "Shared",
     "private": "Private",
@@ -2309,15 +2314,30 @@
       "learn": "Learning and focus"
     },
     "items": {
-      "today": {
-        "name": "My day",
-        "hint": "Tasks, events and school at a glance. Check off, move and schedule on the timeline.",
-        "words": "today planner calendar agenda events tasks week"
-      },
       "focus": {
         "name": "Focus timer",
         "hint": "Work in focused blocks with fixed breaks. Keeps running while you write in Jotion.",
         "words": "pomodoro concentration timer stopwatch study"
+      },
+      "graph": {
+        "name": "Graph",
+        "hint": "Your pages as a network: links as lines, well-connected pages larger.",
+        "words": "network links obsidian connections map"
+      },
+      "journal": {
+        "name": "Daily notes",
+        "hint": "One private note a day, with a calendar and your own template.",
+        "words": "diary journal calendar obsidian"
+      },
+      "tags": {
+        "name": "Tags",
+        "hint": "Write #tag in your text and find every page with it here.",
+        "words": "keywords hashtag topics obsidian"
+      },
+      "today": {
+        "name": "My day",
+        "hint": "Tasks, events and school at a glance. Check off, move and schedule on the timeline.",
+        "words": "today planner calendar agenda events tasks week"
       },
       "habits": {
         "name": "Habits",
@@ -2335,6 +2355,163 @@
         "words": "learn study exam test plan schedule revision"
       }
     }
+  },
+  "focus": {
+    "task": "What are you working on?",
+    "work": "Focus",
+    "break": "Break",
+    "start": "Start",
+    "pause": "Pause",
+    "reset": "Reset",
+    "skip": "Skip phase",
+    "lengths": "Focus and break in minutes",
+    "week": "Last 7 days",
+    "today": "Today {count} min",
+    "minutes": "{count} min",
+    "workDone": "Done! Time for a break.",
+    "breakDone": "Break is over. Back to it.",
+    "open": "Open focus timer"
+  },
+  "commands": {
+    "newPage": {
+      "name": "New page",
+      "words": "create add database"
+    },
+    "tools": {
+      "name": "Tools",
+      "words": "features more"
+    },
+    "home": {
+      "name": "Home",
+      "words": "dashboard overview"
+    },
+    "templates": {
+      "name": "Templates",
+      "words": "gallery"
+    },
+    "import": {
+      "name": "Import",
+      "words": "notion obsidian markdown csv file"
+    },
+    "trash": {
+      "name": "Trash",
+      "words": "deleted archive restore"
+    },
+    "light": {
+      "name": "Light appearance",
+      "words": "light mode theme"
+    },
+    "dark": {
+      "name": "Dark appearance",
+      "words": "dark mode theme"
+    },
+    "sidebar": {
+      "name": "Toggle sidebar",
+      "words": "menu"
+    },
+    "settings": {
+      "name": "Settings",
+      "words": "account password profile"
+    },
+    "members": {
+      "name": "Members",
+      "words": "invite people team"
+    },
+    "integrations": {
+      "name": "Integrations",
+      "words": "webuntis calendar nextcloud google connect"
+    },
+    "shortcuts": {
+      "name": "Keyboard shortcuts",
+      "words": "help keys"
+    },
+    "today": {
+      "name": "Today's daily note",
+      "words": "diary journal"
+    },
+    "exportVault": {
+      "name": "Export workspace as Obsidian vault",
+      "words": "download backup markdown zip"
+    },
+    "capture": {
+      "name": "Capture a task",
+      "words": "quick add new task todo capture event"
+    },
+    "present": {
+      "name": "Present page",
+      "words": "presentation slides talk beamer"
+    },
+    "find": {
+      "name": "Find and replace",
+      "words": "search text substitute"
+    },
+    "print": {
+      "name": "Print or save as PDF",
+      "words": "pdf export"
+    }
+  },
+  "backlinks": {
+    "none": "No backlinks",
+    "unlinked": "Unlinked mentions",
+    "noUnlinked": "No other pages mention this title."
+  },
+  "graph": {
+    "search": "Search the graph …",
+    "noMatch": "No matching page",
+    "filter": "Filters",
+    "depth": "Steps away",
+    "scope": "Area",
+    "scopes": {
+      "all": "All",
+      "TEAM": "Shared",
+      "PRIVATE": "Private"
+    },
+    "tree": "Connect subpages",
+    "orphans": "Orphaned pages",
+    "rows": "Database rows",
+    "legend": {
+      "team": "Shared",
+      "private": "Private",
+      "database": "Database",
+      "row": "Row"
+    },
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Show everything",
+    "around": "Around “{title}”",
+    "showAll": "Show the whole graph",
+    "surroundings": "Surroundings",
+    "open": "Open",
+    "degree": "{count, plural, =0 {No connections} one {# connection} other {# connections}}",
+    "summary": "Graph with {nodes} pages and {links} connections",
+    "truncated": "{shown} of {total} pages, the most connected ones",
+    "empty": "No pages yet. Link pages with [[ and your network appears here.",
+    "close": "Close"
+  },
+  "journal": {
+    "openToday": "Open today",
+    "recent": "Recent notes",
+    "empty": "No daily notes yet. Start with “Open today”, or pick any other day in the calendar.",
+    "noText": "Empty",
+    "template": "Template",
+    "templateHint": "New daily notes start with the content of this page. @today becomes the date.",
+    "templatePick": "Choose a page",
+    "templateRemove": "No template",
+    "nav": "Browse daily notes",
+    "calendar": "Calendar",
+    "today": "Today",
+    "prev": "Previous note: {day}",
+    "next": "Next note: {day}"
+  },
+  "tagsTool": {
+    "search": "Filter tags …",
+    "list": "All tags",
+    "empty": "No tags yet. Write #school or #school/maths anywhere in a page, for example.",
+    "noMatch": "No matching tag",
+    "choose": "Choose a tag to see its pages.",
+    "pages": "{count, plural, =0 {No pages} one {# page} other {# pages}}",
+    "more": "Showing the {max} most recently edited pages.",
+    "back": "All tags"
   },
   "today": {
     "untitled": "Untitled",
@@ -2426,92 +2603,6 @@
     "confirm": "Really revoke",
     "revoked": "Subscription revoked",
     "untitled": "Untitled"
-  },
-  "focus": {
-    "task": "What are you working on?",
-    "work": "Focus",
-    "break": "Break",
-    "start": "Start",
-    "pause": "Pause",
-    "reset": "Reset",
-    "skip": "Skip phase",
-    "lengths": "Focus and break in minutes",
-    "week": "Last 7 days",
-    "today": "Today {count} min",
-    "minutes": "{count} min",
-    "workDone": "Done! Time for a break.",
-    "breakDone": "Break is over. Back to it.",
-    "open": "Open focus timer"
-  },
-  "commands": {
-    "newPage": {
-      "name": "New page",
-      "words": "create add database"
-    },
-    "capture": {
-      "name": "Capture a task",
-      "words": "quick add new task todo capture event"
-    },
-    "tools": {
-      "name": "Tools",
-      "words": "features more"
-    },
-    "home": {
-      "name": "Home",
-      "words": "dashboard overview"
-    },
-    "templates": {
-      "name": "Templates",
-      "words": "gallery"
-    },
-    "import": {
-      "name": "Import",
-      "words": "notion obsidian markdown csv file"
-    },
-    "trash": {
-      "name": "Trash",
-      "words": "deleted archive restore"
-    },
-    "light": {
-      "name": "Light appearance",
-      "words": "light mode theme"
-    },
-    "dark": {
-      "name": "Dark appearance",
-      "words": "dark mode theme"
-    },
-    "sidebar": {
-      "name": "Toggle sidebar",
-      "words": "menu"
-    },
-    "settings": {
-      "name": "Settings",
-      "words": "account password profile"
-    },
-    "members": {
-      "name": "Members",
-      "words": "invite people team"
-    },
-    "integrations": {
-      "name": "Integrations",
-      "words": "webuntis calendar nextcloud google connect"
-    },
-    "shortcuts": {
-      "name": "Keyboard shortcuts",
-      "words": "help keys"
-    },
-    "present": {
-      "name": "Present page",
-      "words": "presentation slides talk beamer"
-    },
-    "find": {
-      "name": "Find and replace",
-      "words": "search text substitute"
-    },
-    "print": {
-      "name": "Print or save as PDF",
-      "words": "pdf export"
-    }
   },
   "habits": {
     "empty": "What do you want to do regularly? Reading, vocabulary, sports: one check a day shows how long you have kept it up.",

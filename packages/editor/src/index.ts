@@ -14,3 +14,4 @@ export * from './block-selection';
 export * from './nodes/media';
 export * from './nodes/layout';
 export * from './nodes/inline';
+export * from './tags';

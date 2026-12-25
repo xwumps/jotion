@@ -232,6 +232,8 @@
       "dragHint": "Zum Verschieben ziehen",
       "source": "Quelle"
     },
+    "findMentions": "Erwähnungen suchen",
+    "showInGraph": "Im Graph zeigen",
     "calendarFeed": "Kalender abonnieren",
     "deck": "Karteikarten-Stapel"
   },
@@ -577,6 +579,7 @@
     "recent": "Zuletzt bearbeitet",
     "empty": "Keine passenden Seiten",
     "commands": "Befehle",
+    "tags": "Tags",
     "deckPlaceholder": "Seite suchen, die ein Stapel werden soll …"
   },
   "shortcuts": {
@@ -701,7 +704,8 @@
       "newPage": "Neue Seite",
       "newSubpage": "Neue Unterseite „{title}“",
       "newPrivatePage": "Neue Seite „{title}“ in Privat",
-      "privateHint": "Privat"
+      "privateHint": "Privat",
+      "createLinked": "Seite „{title}“ anlegen"
     },
     "embedExpand": "Vergrößern",
     "embedOpen": "Im Browser öffnen",
@@ -728,6 +732,7 @@
     "exportMarkdown": "Exportieren als Markdown (ZIP)",
     "exportHtml": "Exportieren als HTML (ZIP)",
     "exportCsv": "Datenbank als CSV exportieren",
+    "exportObsidian": "Exportieren als Obsidian-Vault (ZIP)",
     "present": "Präsentieren",
     "find": "Suchen und Ersetzen"
   },
@@ -2057,7 +2062,7 @@
     "title": "Importieren",
     "description": "Seiten und Datenbanken aus Dateien übernehmen.",
     "choose": "Datei wählen oder hierher ziehen",
-    "formats": "Markdown (.md), CSV (.csv) oder ZIP (Notion-Export, Markdown-Ordner)",
+    "formats": "Markdown (.md), CSV (.csv) oder ZIP (Notion-Export, Obsidian-Vault, Markdown-Ordner)",
     "scope": "Ablegen unter",
     "team": "Geteilt",
     "private": "Privat",
@@ -2309,15 +2314,30 @@
       "learn": "Lernen und Konzentration"
     },
     "items": {
-      "today": {
-        "name": "Mein Tag",
-        "hint": "Aufgaben, Termine und Schule auf einen Blick. Abhaken, verschieben und auf der Zeitleiste einplanen.",
-        "words": "heute tagesplan kalender agenda termine aufgaben woche today"
-      },
       "focus": {
         "name": "Fokus-Timer",
         "hint": "Konzentriert arbeiten mit festen Pausen. Läuft weiter, während du in Jotion schreibst.",
         "words": "pomodoro konzentration timer stoppuhr lernen"
+      },
+      "graph": {
+        "name": "Graph",
+        "hint": "Deine Seiten als Netz: Verweise als Linien, viel Verknüpftes größer.",
+        "words": "netz verweise obsidian verknüpfungen karte"
+      },
+      "journal": {
+        "name": "Tagesnotizen",
+        "hint": "Jeden Tag eine private Notiz, mit Kalender und eigener Vorlage.",
+        "words": "daily notes tagebuch journal kalender obsidian"
+      },
+      "tags": {
+        "name": "Tags",
+        "hint": "Schreibe #tag in den Text und finde hier alle Seiten damit.",
+        "words": "schlagwörter hashtag themen obsidian"
+      },
+      "today": {
+        "name": "Mein Tag",
+        "hint": "Aufgaben, Termine und Schule auf einen Blick. Abhaken, verschieben und auf der Zeitleiste einplanen.",
+        "words": "heute tagesplan kalender agenda termine aufgaben woche today"
       },
       "habits": {
         "name": "Gewohnheiten",
@@ -2335,6 +2355,163 @@
         "words": "lernen klausur test abi prüfung planen termine"
       }
     }
+  },
+  "focus": {
+    "task": "Woran arbeitest du?",
+    "work": "Fokus",
+    "break": "Pause",
+    "start": "Start",
+    "pause": "Anhalten",
+    "reset": "Zurücksetzen",
+    "skip": "Phase überspringen",
+    "lengths": "Fokus und Pause in Minuten",
+    "week": "Letzte 7 Tage",
+    "today": "Heute {count} min",
+    "minutes": "{count} min",
+    "workDone": "Geschafft! Zeit für eine Pause.",
+    "breakDone": "Pause vorbei. Weiter geht es.",
+    "open": "Fokus-Timer öffnen"
+  },
+  "commands": {
+    "newPage": {
+      "name": "Neue Seite",
+      "words": "anlegen erstellen datenbank"
+    },
+    "tools": {
+      "name": "Werkzeuge",
+      "words": "funktionen mehr"
+    },
+    "home": {
+      "name": "Startseite",
+      "words": "dashboard übersicht"
+    },
+    "templates": {
+      "name": "Vorlagen",
+      "words": "galerie"
+    },
+    "import": {
+      "name": "Importieren",
+      "words": "notion obsidian markdown csv datei"
+    },
+    "trash": {
+      "name": "Papierkorb",
+      "words": "gelöscht archiv wiederherstellen"
+    },
+    "light": {
+      "name": "Helles Design",
+      "words": "light mode theme darstellung"
+    },
+    "dark": {
+      "name": "Dunkles Design",
+      "words": "dark mode theme darstellung"
+    },
+    "sidebar": {
+      "name": "Seitenleiste ein- oder ausblenden",
+      "words": "sidebar menü"
+    },
+    "settings": {
+      "name": "Einstellungen",
+      "words": "konto passwort profil"
+    },
+    "members": {
+      "name": "Mitglieder",
+      "words": "einladen personen team"
+    },
+    "integrations": {
+      "name": "Integrationen",
+      "words": "webuntis kalender nextcloud google verbinden"
+    },
+    "shortcuts": {
+      "name": "Tastaturkürzel",
+      "words": "hilfe tasten shortcuts"
+    },
+    "today": {
+      "name": "Tagesnotiz von heute",
+      "words": "daily note tagebuch journal notiz"
+    },
+    "exportVault": {
+      "name": "Workspace als Obsidian-Vault exportieren",
+      "words": "herunterladen backup markdown zip"
+    },
+    "capture": {
+      "name": "Aufgabe erfassen",
+      "words": "schnellerfassung neue aufgabe todo notieren quick capture termin"
+    },
+    "present": {
+      "name": "Seite präsentieren",
+      "words": "präsentation folien vortrag referat slides beamer"
+    },
+    "find": {
+      "name": "Suchen und Ersetzen",
+      "words": "finden replace text"
+    },
+    "print": {
+      "name": "Drucken oder als PDF",
+      "words": "pdf export ausdrucken"
+    }
+  },
+  "backlinks": {
+    "none": "Keine Rückverweise",
+    "unlinked": "Nicht verlinkte Erwähnungen",
+    "noUnlinked": "Keine weiteren Seiten nennen diesen Titel."
+  },
+  "graph": {
+    "search": "Im Graph suchen …",
+    "noMatch": "Keine passende Seite",
+    "filter": "Filter",
+    "depth": "Schritte entfernt",
+    "scope": "Bereich",
+    "scopes": {
+      "all": "Alle",
+      "TEAM": "Geteilt",
+      "PRIVATE": "Privat"
+    },
+    "tree": "Unterseiten verbinden",
+    "orphans": "Verwaiste Seiten",
+    "rows": "Datenbankzeilen",
+    "legend": {
+      "team": "Geteilt",
+      "private": "Privat",
+      "database": "Datenbank",
+      "row": "Zeile"
+    },
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "fit": "Alles zeigen",
+    "around": "Rund um „{title}“",
+    "showAll": "Ganzen Graph zeigen",
+    "surroundings": "Umgebung",
+    "open": "Öffnen",
+    "degree": "{count, plural, =0 {Keine Verbindungen} one {# Verbindung} other {# Verbindungen}}",
+    "summary": "Graph mit {nodes} Seiten und {links} Verbindungen",
+    "truncated": "{shown} von {total} Seiten, die am stärksten verknüpften",
+    "empty": "Noch keine Seiten. Verknüpfe Seiten mit [[, dann entsteht hier dein Netz.",
+    "close": "Schließen"
+  },
+  "journal": {
+    "openToday": "Heute öffnen",
+    "recent": "Letzte Notizen",
+    "empty": "Noch keine Tagesnotizen. Mit „Heute öffnen“ fängst du an, im Kalender geht auch jeder andere Tag.",
+    "noText": "Leer",
+    "template": "Vorlage",
+    "templateHint": "Neue Tagesnotizen starten mit dem Inhalt dieser Seite. @heute wird zum Datum.",
+    "templatePick": "Seite wählen",
+    "templateRemove": "Ohne Vorlage",
+    "nav": "Tagesnotizen blättern",
+    "calendar": "Kalender",
+    "today": "Heute",
+    "prev": "Vorherige Notiz: {day}",
+    "next": "Nächste Notiz: {day}"
+  },
+  "tagsTool": {
+    "search": "Tags filtern …",
+    "list": "Alle Tags",
+    "empty": "Noch keine Tags. Schreibe zum Beispiel #schule oder #schule/mathe irgendwo in eine Seite.",
+    "noMatch": "Kein passender Tag",
+    "choose": "Wähle einen Tag, um seine Seiten zu sehen.",
+    "pages": "{count, plural, =0 {Keine Seiten} one {# Seite} other {# Seiten}}",
+    "more": "Es werden die {max} zuletzt bearbeiteten Seiten gezeigt.",
+    "back": "Alle Tags"
   },
   "today": {
     "untitled": "Ohne Titel",
@@ -2426,92 +2603,6 @@
     "confirm": "Wirklich widerrufen",
     "revoked": "Abo widerrufen",
     "untitled": "Ohne Titel"
-  },
-  "focus": {
-    "task": "Woran arbeitest du?",
-    "work": "Fokus",
-    "break": "Pause",
-    "start": "Start",
-    "pause": "Anhalten",
-    "reset": "Zurücksetzen",
-    "skip": "Phase überspringen",
-    "lengths": "Fokus und Pause in Minuten",
-    "week": "Letzte 7 Tage",
-    "today": "Heute {count} min",
-    "minutes": "{count} min",
-    "workDone": "Geschafft! Zeit für eine Pause.",
-    "breakDone": "Pause vorbei. Weiter geht es.",
-    "open": "Fokus-Timer öffnen"
-  },
-  "commands": {
-    "newPage": {
-      "name": "Neue Seite",
-      "words": "anlegen erstellen datenbank"
-    },
-    "capture": {
-      "name": "Aufgabe erfassen",
-      "words": "schnellerfassung neue aufgabe todo notieren quick capture termin"
-    },
-    "tools": {
-      "name": "Werkzeuge",
-      "words": "funktionen mehr"
-    },
-    "home": {
-      "name": "Startseite",
-      "words": "dashboard übersicht"
-    },
-    "templates": {
-      "name": "Vorlagen",
-      "words": "galerie"
-    },
-    "import": {
-      "name": "Importieren",
-      "words": "notion obsidian markdown csv datei"
-    },
-    "trash": {
-      "name": "Papierkorb",
-      "words": "gelöscht archiv wiederherstellen"
-    },
-    "light": {
-      "name": "Helles Design",
-      "words": "light mode theme darstellung"
-    },
-    "dark": {
-      "name": "Dunkles Design",
-      "words": "dark mode theme darstellung"
-    },
-    "sidebar": {
-      "name": "Seitenleiste ein- oder ausblenden",
-      "words": "sidebar menü"
-    },
-    "settings": {
-      "name": "Einstellungen",
-      "words": "konto passwort profil"
-    },
-    "members": {
-      "name": "Mitglieder",
-      "words": "einladen personen team"
-    },
-    "integrations": {
-      "name": "Integrationen",
-      "words": "webuntis kalender nextcloud google verbinden"
-    },
-    "shortcuts": {
-      "name": "Tastaturkürzel",
-      "words": "hilfe tasten shortcuts"
-    },
-    "present": {
-      "name": "Seite präsentieren",
-      "words": "präsentation folien vortrag referat slides beamer"
-    },
-    "find": {
-      "name": "Suchen und Ersetzen",
-      "words": "finden replace text"
-    },
-    "print": {
-      "name": "Drucken oder als PDF",
-      "words": "pdf export ausdrucken"
-    }
   },
   "habits": {
     "empty": "Was möchtest du regelmäßig tun? Lesen, Vokabeln, Sport: jeden Tag ein Haken, und du siehst, wie lange du schon dranbleibst.",

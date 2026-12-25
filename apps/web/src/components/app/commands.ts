@@ -1,4 +1,6 @@
 import {
+  CalendarCheck,
+  Download,
   FileUp,
   ListPlus,
   Home,
@@ -21,6 +23,7 @@ import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { useParams, useRouter } from 'next/navigation';
 import type { Command } from '@/lib/match-commands';
+import { useOpenDay } from '@/lib/journal';
 import { openNewPage } from '@/lib/new-page-store';
 import { openQuickCapture } from '@/lib/quick-capture-store';
 import { toggleSidebar } from '@/lib/sidebar-store';
@@ -42,6 +45,7 @@ export function useCommands(ws: string, actions: CommandActions): Command[] {
   const { pageId } = useParams<{ pageId?: string }>();
   const { resolvedTheme, setTheme } = useTheme();
   const dark = resolvedTheme === 'dark';
+  const openDay = useOpenDay(ws);
   const go = (path: string) => () => router.push(path);
   const c = (id: string, icon: LucideIcon, run: () => void, keys?: string): Command => ({
     id,
@@ -53,6 +57,7 @@ export function useCommands(ws: string, actions: CommandActions): Command[] {
   });
   return [
     c('newPage', SquarePen, () => openNewPage()),
+    c('today', CalendarCheck, () => void openDay()),
     c('capture', ListPlus, () => openQuickCapture(), 'Mod+Shift+Space'),
     ...(pageId
       ? [
@@ -72,6 +77,7 @@ export function useCommands(ws: string, actions: CommandActions): Command[] {
     c('home', Home, go(`/w/${ws}`)),
     c('templates', LayoutTemplate, actions.onTemplates),
     c('import', FileUp, actions.onImport),
+    c('exportVault', Download, () => window.location.assign(`/api/workspaces/${ws}/export`)),
     c('trash', Trash2, actions.onTrash),
     c(
       dark ? 'light' : 'dark',
