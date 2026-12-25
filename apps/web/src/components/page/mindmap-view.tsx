@@ -27,6 +27,7 @@ import {
   type Placed,
 } from '@/lib/mindmap';
 import type { DocJson } from '@/lib/slides';
+import { useIsNarrow } from '@/lib/touch';
 import { useDocumentTitle } from '@/lib/use-document-title';
 import { IconButton } from '../ui/icon-button';
 import { Spinner } from '../ui/pending';
@@ -66,7 +67,11 @@ export function MindmapView({ pageId }: { pageId: string }) {
     () => (content.data ? toMindmap(content.data.doc as DocJson, title, texts) : null),
     [content.data, title, texts],
   );
-  const map = useMemo(() => (root ? layoutMindmap(root, folded) : null), [root, folded]);
+  const narrow = useIsNarrow();
+  const map = useMemo(
+    () => (root ? layoutMindmap(root, folded, narrow) : null),
+    [root, folded, narrow],
+  );
 
   const [view, setView] = useState<View | null>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -75,19 +80,24 @@ export function MindmapView({ pageId }: { pageId: string }) {
     if (!el || !map) return;
     const { width, height } = el.getBoundingClientRect();
     const pad = 32;
-    const k = clampZoom(
+    const all = clampZoom(
       Math.min((width - pad * 2) / map.box.w, (height - pad * 2 - 56) / map.box.h, 1.4),
     );
+    // Auf dem Handy bleibt der Text lesbar: Anfang der Karte zeigen, der Rest liegt zum Schieben rechts
+    const k = narrow ? Math.max(all, 0.75) : all;
     setView({
       k,
-      x: width / 2 - (map.box.x + map.box.w / 2) * k,
+      x: k > all ? 16 - map.box.x * k : width / 2 - (map.box.x + map.box.w / 2) * k,
       y: (height + 40) / 2 - (map.box.y + map.box.h / 2) * k,
     });
-  }, [map]);
+  }, [map, narrow]);
   // Beim Öffnen einmal einpassen, danach gehört der Ausschnitt der Person
+  const fitted = useRef<boolean | null>(null);
   useEffect(() => {
-    if (!view) fit();
-  }, [view, fit]);
+    if (!map || !svg.current || fitted.current === narrow) return;
+    fitted.current = narrow;
+    fit();
+  }, [map, narrow, fit]);
 
   const zoom = useCallback((factor: number, cx?: number, cy?: number) => {
     const r = svg.current!.getBoundingClientRect();

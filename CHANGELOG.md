@@ -44,6 +44,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Aufgaben: Alle offenen Aufgaben aus allen Datenbanken in den Listen Eingang, Heute, Demnächst,
   Überfällig und Erledigt. Schnell anlegen, suchen, filtern, gruppieren, auf einen anderen Tag ziehen
   und mehrere auf einmal verschieben oder abhaken, jeweils mit "Rückgängig".
+- Startseite: Leiste mit den nächsten sieben Tagen und "Weitermachen" mit angefangenen Büchern und Artikeln,
+  deinem Notenschnitt und dem letzten Whiteboard. Beides lässt sich ausblenden.
 
 ### Verbessert
 
@@ -54,6 +56,7 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 - "Mein Tag" bietet Abhaken und Verschieben nur noch an, wenn das Recht dafür auf der Datenbank
   vorhanden ist. Ist nur ein einzelner Eintrag geteilt, bleibt der Name der Datenbank verborgen.
+- Wer sein Konto löscht, nimmt jetzt auch Gewohnheiten, Lernstand, Bibliothek und Kalender-Abos mit.
 
 ## [1.3.16] - 2026-12-25
 

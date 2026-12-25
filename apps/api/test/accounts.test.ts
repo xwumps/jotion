@@ -96,7 +96,24 @@ describe('Konto löschen durch Admins', () => {
       await m.client.post(`/api/workspaces/${ws}/pages`, { title: 'Kind', parentId: priv.id })
     ).body;
 
+    const habit = await m.client.post(`/api/workspaces/${ws}/habits`, { name: 'Lesen' });
+    expect(habit.status).toBe(201);
+    const book = await m.client.post(`/api/workspaces/${ws}/library`, {
+      kind: 'book',
+      title: 'Privates Buch',
+    });
+    expect(book.status).toBe(201);
+    await db.cardReview.create({
+      data: { userId: m.userId, workspaceId: ws, blockId: 'b1', rating: 3 },
+    });
+
     expect((await admin.del(`/api/admin/users/${m.userId}`)).status).toBe(204);
+
+    // Persönliche Daten der Apps gehen mit
+    const mine = { where: { userId: m.userId } };
+    expect(await db.habit.count(mine)).toBe(0);
+    expect(await db.libraryItem.count(mine)).toBe(0);
+    expect(await db.cardReview.count(mine)).toBe(0);
 
     const u = await db.user.findUniqueOrThrow({ where: { id: m.userId } });
     expect(u.deletedAt).not.toBeNull();

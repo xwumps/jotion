@@ -273,7 +273,12 @@
       "events": "{count, plural, one {# Termin} other {# Termine}}",
       "overdue": "{count, plural, one {# überfällige} other {# überfällige}}",
       "cards": "{count, plural, one {# Karteikarte} other {# Karteikarten}}"
-    }
+    },
+    "week": "Die nächsten sieben Tage",
+    "today": "Heute",
+    "entries": "{count, plural, =0 {nichts geplant} one {# Eintrag} other {# Einträge}}",
+    "resume": "Weitermachen",
+    "average": "{count, plural, one {Schnitt aus # Fach} other {Schnitt aus # Fächern}}"
   },
   "settings": {
     "title": "Einstellungen",
@@ -3169,6 +3174,8 @@
     "homeHint": "Was du auf der Startseite sehen willst.",
     "parts": {
       "today": "Heute (Aufgaben, Gewohnheiten, Karten)",
+      "week": "Die nächsten sieben Tage",
+      "resume": "Weitermachen (Bibliothek, Noten, Whiteboard)",
       "recent": "Zuletzt besucht",
       "dashboard": "Dashboard"
     }
