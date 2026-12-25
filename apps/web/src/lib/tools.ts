@@ -1,4 +1,15 @@
-import { BrainCircuit, CalendarCheck, CalendarCheck2, GalleryVerticalEnd, Hash, ListChecks, Sun, Timer, Waypoints, type LucideIcon } from 'lucide-react';
+import {
+  BrainCircuit,
+  CalendarCheck,
+  CalendarCheck2,
+  GalleryVerticalEnd,
+  Hash,
+  ListChecks,
+  Sun,
+  Timer,
+  Waypoints,
+  type LucideIcon,
+} from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 
 /**

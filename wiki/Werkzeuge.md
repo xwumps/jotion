@@ -61,6 +61,7 @@ Der Timer läuft weiter, während du in Jotion blätterst oder neu lädst; unten
 ## KI-Gedächtnis
 
 Claude und andere KI-Programme mit Jotion verbinden: Sie lesen deine Seiten, schreiben mit und merken sich Dinge über Gespräche hinweg, als ganz normale Seiten. Einrichtung und was du beachten solltest: [KI-Gedächtnis](KI-Gedaechtnis).
+
 ## Graph
 
 Alle Seiten als Netz ihrer Verweise, siehe [Jotion wie Obsidian benutzen](Vault#graph).
