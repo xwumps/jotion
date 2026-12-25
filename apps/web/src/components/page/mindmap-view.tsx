@@ -94,10 +94,10 @@ export function MindmapView({ pageId }: { pageId: string }) {
   // Beim Öffnen einmal einpassen, danach gehört der Ausschnitt der Person
   const fitted = useRef<boolean | null>(null);
   useEffect(() => {
-    if (!map || !svg.current || fitted.current === narrow) return;
+    if (!map || !svg.current || (view && fitted.current === narrow)) return;
     fitted.current = narrow;
     fit();
-  }, [map, narrow, fit]);
+  }, [map, view, narrow, fit]);
 
   const zoom = useCallback((factor: number, cx?: number, cy?: number) => {
     const r = svg.current!.getBoundingClientRect();
