@@ -82,7 +82,7 @@ export function HomeNews({ ws }: { ws: string }) {
           <li key={id}>
             <Link
               href={toolHref(ws, id)}
-              className="flex w-[84px] flex-col items-center gap-1.5 rounded-xl p-2 text-center hover:bg-hover"
+              className="flex w-[92px] flex-col items-center gap-1.5 rounded-xl px-1 py-2 text-center hover:bg-hover"
             >
               <AppIcon id={id} size={40} />
               <span className="w-full truncate text-[12px]">{tt(`${id}.name`)}</span>
@@ -92,7 +92,7 @@ export function HomeNews({ ws }: { ws: string }) {
         <li>
           <Link
             href={toolHref(ws)}
-            className="flex h-full w-[84px] flex-col items-center justify-center gap-1 rounded-xl p-2 text-center text-[12px] text-fg-muted hover:bg-hover"
+            className="flex h-full w-[92px] flex-col items-center justify-center gap-1 rounded-xl p-2 text-center text-[12px] text-fg-muted hover:bg-hover"
           >
             <ArrowRight className="size-5" />
             {t('all')}

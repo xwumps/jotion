@@ -272,7 +272,7 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
                 </button>
               </Fragment>
             ))}
-            {!onlyCommands && (
+            {!onlyCommands && items.length > 0 && (
               <div className="px-3 pb-1 pt-2 text-[12px] font-medium text-fg-subtle">
                 {q ? t('results') : t('recent')}
               </div>
