@@ -2834,6 +2834,48 @@
       "more": "und {count} weitere",
       "tooMany": "Höchstens {max} Karten auf einmal, der Rest wird ausgelassen",
       "import": "{count, plural, =0 {Importieren} one {# Karte importieren} other {# Karten importieren}}"
+    },
+    "play": {
+      "title": "Lernspiele",
+      "deck": "Stapel zum Spielen",
+      "allDecks": "Alle Stapel",
+      "untitled": "Ohne Titel",
+      "close": "Zur Übersicht",
+      "progress": "Fortschritt",
+      "points": "{count} Punkte",
+      "typeHere": "Antwort tippen",
+      "right": "Richtig!",
+      "almost": "Fast richtig, genau heißt es:",
+      "wrong": "Leider nein, richtig ist:",
+      "next": "Weiter",
+      "dontKnow": "Weiß ich nicht",
+      "matchHint": "Tippe zusammengehörende Karten an. Ein Fehler kostet eine Sekunde.",
+      "perfect": "Perfekt!",
+      "good": "Stark!",
+      "keepGoing": "Dranbleiben!",
+      "result": "{right} von {total} richtig, {points} Punkte",
+      "time": "{seconds} Sekunden",
+      "record": "Neuer Rekord",
+      "missed": "Noch einmal ansehen",
+      "again": "Noch eine Runde",
+      "onlyMissed": "Nur die Fehler",
+      "tooFew": "Dafür braucht es mindestens {count} Karten mit kurzer Antwort als Text.",
+      "bestTime": "Bestzeit {seconds} s",
+      "bestPoints": "Rekord {count} Punkte",
+      "modes": {
+        "quiz": {
+          "name": "Quiz",
+          "hint": "Vier Antworten, eine stimmt. Serien geben mehr Punkte."
+        },
+        "type": {
+          "name": "Tippen",
+          "hint": "Antwort selbst schreiben. Kleine Tippfehler sind erlaubt."
+        },
+        "match": {
+          "name": "Zuordnen",
+          "hint": "Paare finden, gegen die Uhr."
+        }
+      }
     }
   },
   "study": {

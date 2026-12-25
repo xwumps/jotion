@@ -161,3 +161,56 @@ test('Lernplan: Klausur eintragen, Vorschau anpassen, übernehmen', async ({ pag
   await page.getByTestId('study-replace').uncheck();
   await expect(entries).toHaveCount(1);
 });
+
+test('Lernspiele: Quiz, Tippen und Zuordnen', async ({ page }) => {
+  const ws = await loginOwner(page);
+  const deck = await page.request.post(`/api/workspaces/${ws}/pages`, {
+    data: { title: `Spiele ${RUN}`, scope: 'PRIVATE' },
+  });
+  const { id } = (await deck.json()) as { id: string };
+  await page.request.patch(`/api/pages/${id}`, { data: { settings: { deck: true } } });
+  const words = { dog: 'Hund', cat: 'Katze', bird: 'Vogel', fish: 'Fisch', horse: 'Pferd' };
+  await page.request.post(`/api/pages/${id}/cards`, {
+    data: { lines: true, cards: Object.entries(words).map(([front, back]) => ({ front, back })) },
+  });
+  const answer = async () =>
+    words[(await page.getByTestId('play-question').textContent()) as keyof typeof words];
+
+  await page.goto(`/w/${ws}/tools/cards/play?mode=quiz&deck=${id}`);
+  await expect(page.getByTestId('play-option')).toHaveCount(4);
+  // Erste Frage absichtlich falsch: die Lösung wird gezeigt, weiter geht es von Hand
+  const first = await answer();
+  await page.getByTestId('play-option').filter({ hasNotText: first }).first().click();
+  await expect(page.getByTestId('play-feedback')).toContainText(first);
+  await page.getByTestId('play-next').click();
+  for (let i = 1; i < 5; i++) {
+    const right = await answer();
+    await page.getByTestId('play-option').filter({ hasText: right }).click();
+    if (i < 4) await expect.poll(answer).not.toBe(right);
+  }
+  await expect(page.getByTestId('play-summary')).toContainText('4 von 5 richtig');
+  await expect(page.getByTestId('play-summary')).toContainText('Neuer Rekord');
+
+  // Nur die Fehler: genau die eine Karte
+  await page.getByTestId('play-missed').click();
+  await page.getByTestId('play-option').filter({ hasText: first }).click();
+  await expect(page.getByTestId('play-summary')).toContainText('1 von 1 richtig');
+  await page.getByTestId('play-done').click();
+  await expect(page.getByTestId('play-quiz')).toBeVisible();
+
+  await page.goto(`/w/${ws}/tools/cards/play?mode=type&deck=${id}`);
+  const typed = await answer();
+  await page.getByTestId('play-input').fill(typed.toUpperCase());
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('play-feedback')).toHaveAttribute('data-ok', 'true');
+  await expect.poll(answer).not.toBe(typed);
+  await page.getByTestId('play-skip').click();
+  await expect(page.getByTestId('play-feedback')).toHaveAttribute('data-ok', 'false');
+
+  await page.goto(`/w/${ws}/tools/cards/play?mode=match&deck=${id}`);
+  await expect(page.getByTestId('play-tile')).toHaveCount(10);
+  for (let i = 0; i < 5; i++)
+    for (const n of [0, 1])
+      await page.locator(`[data-testid="play-tile"][data-pair="${i}"]`).nth(n).click();
+  await expect(page.getByTestId('play-summary')).toContainText('Sekunden');
+});

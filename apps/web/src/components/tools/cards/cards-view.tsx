@@ -38,6 +38,7 @@ import { IconButton } from '../../ui/icon-button';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '../../ui/menu';
 import { ToolPage } from '../tool-page';
 import { AddCardsDialog } from './add-dialog';
+import { Games } from './games';
 
 const primary =
   'flex h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 text-[14px] font-medium text-white hover:bg-accent-hover';
@@ -180,6 +181,8 @@ function Overview({
           </Link>
         )}
       </section>
+
+      <Games ws={ws} decks={data.decks} />
 
       <section className="mt-8">
         <h2 className="mb-1 text-[13px] font-medium text-fg-subtle">{t('decks')}</h2>
