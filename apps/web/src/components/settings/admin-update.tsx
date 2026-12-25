@@ -169,7 +169,7 @@ export function UpdateCheckButton() {
       type="button"
       onClick={() => check.mutate()}
       disabled={check.isPending}
-      className="ml-auto flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-border px-2 hover:bg-hover disabled:opacity-50 touch:h-9"
+      className="ml-auto flex h-7 shrink-0 items-center gap-1 rounded-md border border-border px-1.5 text-[12px] hover:bg-hover disabled:opacity-50 touch:h-9"
       data-testid="admin-update-check"
     >
       <RefreshCw className={cn('size-3.5', check.isPending && 'animate-spin')} />
