@@ -12,7 +12,27 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 - Werkzeuge: Größere Funktionen stehen ab jetzt gesammelt unter "Werkzeuge" im Profil-Menü. Was du
   oft brauchst, heftest du an die Seitenleiste; ohne Anheften bleibt sie wie bisher.
-- Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.
+- KI-Gedächtnis: Claude Code, Claude Desktop und andere KI-Programme (MCP) lassen sich mit Jotion
+  verbinden. Sie suchen, lesen und schreiben mit deinen Rechten und merken sich Dinge auf einer
+  privaten Seite, die du jederzeit lesen und ändern kannst. Einrichtung unter Werkzeuge.
+- KI-Gedächtnis mit claude.ai: Als eigener Connector ohne Token verbinden. Du meldest dich in Jotion
+  an, siehst, wohin der Zugang geht, wählst Lesen oder Lesen und Schreiben und kannst ihn jederzeit
+  widerrufen. Abschaltbar mit `JOTION_MCP_OAUTH=false`.
+- REST-API: Seiten als Markdown lesen, Text anhängen und gezielt ersetzen, auch während jemand die
+  Seite offen hat.
+- Graph (Werkzeuge → Graph): alle sichtbaren Seiten als Netz mit ihren Verweisen, zum Ziehen,
+  Zoomen, Suchen und Filtern. "Im Graph zeigen" im Seitenmenü zeigt nur die Umgebung einer Seite.
+- Tagesnotizen (Werkzeuge → Tagesnotizen oder "Tagesnotiz" in der Schnellsuche): ein Klick öffnet die
+  private Notiz für heute und legt sie bei Bedarf an. Mit Kalender, eigener Vorlage und Pfeilen zur
+  Notiz davor und danach.
+- Tags: `#schule` oder `#schule/mathe` im Text wird erkannt. Ein Klick zeigt alle Seiten damit,
+  Werkzeuge → Tags listet alle mit Anzahl, `#` in der Schnellsuche sucht nach Tags.
+- Nicht verlinkte Erwähnungen: Unter den Rückverweisen (oder über das Seitenmenü "Erwähnungen
+  suchen") siehst du Seiten, die den Titel nennen, ohne die Seite zu verlinken.
+- Import eines Obsidian-Vaults (ZIP): Ordner, Wikilinks, eingebettete Bilder und Dateien,
+  Frontmatter, Callouts und Markierungen kommen an.
+- Export als Obsidian-Vault, für eine Seite oder den ganzen Workspace, mit Wikilinks, Eigenschaften
+  im Frontmatter und Anhängen. Lässt sich wieder importieren.
 - Mein Tag: Neues Werkzeug mit allem, was heute ansteht: Aufgaben und Termine aus allen Datenbanken,
   To-dos mit erwähntem Datum, Überfälliges und der Schultag, daneben eine Zeitleiste. Du hakst direkt
   ab, verschiebst auf morgen oder nächste Woche und ziehst Aufgaben auf eine Uhrzeit. Dazu ein
@@ -25,57 +45,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Google Kalender, Thunderbird und Home Assistant abonnieren können, für alle deine Termine samt
   Stundenplan oder für eine Datenbank. Jede Adresse lässt sich einzeln widerrufen und zeigt immer
   nur, was du gerade selbst sehen darfst.
-- App auf dem Handy: Text und Links aus anderen Apps lassen sich unter Android an Jotion teilen und
-  werden zur Aufgabe. Langes Drücken auf das App-Symbol bietet "Mein Tag", "Schnellerfassung" und
-  "Neue Seite".
-- Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
-  Mit ">" am Anfang siehst du nur Befehle.
-- KI-Gedächtnis: Claude Code, Claude Desktop und andere KI-Programme (MCP) lassen sich mit Jotion
-  verbinden. Sie suchen, lesen und schreiben mit deinen Rechten und merken sich Dinge auf einer
-  privaten Seite, die du jederzeit lesen und ändern kannst. Einrichtung unter Werkzeuge.
-- KI-Gedächtnis mit claude.ai: Als eigener Connector ohne Token verbinden. Du meldest dich in Jotion
-  an, siehst, wohin der Zugang geht, wählst Lesen oder Lesen und Schreiben und kannst ihn jederzeit
-  widerrufen. Abschaltbar mit `JOTION_MCP_OAUTH=false`.
-- REST-API: Seiten als Markdown lesen, Text anhängen und gezielt ersetzen, auch während jemand die
-  Seite offen hat.
-
-### Behoben
-
-- Markdown-Import: Listen, die Aufgaben und normale Punkte mischen, behalten ihre Haken.
-- Anmeldung: Ein präparierter Link konnte nach dem Anmelden auf eine fremde Seite weiterleiten.
-- Graph (Werkzeuge → Graph): alle sichtbaren Seiten als Netz mit ihren Verweisen, zum Ziehen,
-  Zoomen, Suchen und Filtern. "Im Graph zeigen" im Seitenmenü zeigt nur die Umgebung einer Seite.
-- Tagesnotizen (Werkzeuge → Tagesnotizen oder "Tagesnotiz" in der Schnellsuche): ein Klick öffnet die
-  private Notiz für heute und legt sie bei Bedarf an. Mit Kalender, eigener Vorlage und Pfeilen zur
-  Notiz davor und danach.
-- Import eines Obsidian-Vaults (ZIP): Ordner, Wikilinks, eingebettete Bilder und Dateien,
-  Frontmatter, Callouts und Markierungen kommen an.
-- Export als Obsidian-Vault, für eine Seite oder den ganzen Workspace, mit Wikilinks, Eigenschaften
-  im Frontmatter und Anhängen. Lässt sich wieder importieren.
-- Tags: `#schule` oder `#schule/mathe` im Text wird erkannt. Ein Klick zeigt alle Seiten damit,
-  Werkzeuge → Tags listet alle mit Anzahl, `#` in der Schnellsuche sucht nach Tags.
-- Nicht verlinkte Erwähnungen: Unter den Rückverweisen (oder über das Seitenmenü "Erwähnungen
-  suchen") siehst du Seiten, die den Titel nennen, ohne die Seite zu verlinken.
-
-### Verbessert
-
-- Rückverweise zeigen aufgeklappt die Textstelle, ein Klick springt zum Block. Auch Text, der auf
-  eine Seite verlinkt, zählt jetzt als Rückverweis.
-- `[[` schlägt eine Seite mit genau diesem Titel zuerst vor und legt sie sonst direkt an. Wer
-  `[[Titel]]` ausschreibt, verlinkt ohne Enter.
-- Schule: Vorschau auf morgen als Push am Abend. Wann es wirklich losgeht, was ausfällt, welche
-  Klausur ansteht und welche Hausaufgabe noch offen ist (Einstellungen, Integrationen, WebUntis).
 - Gewohnheiten (unter "Werkzeuge"): Was du regelmäßig tun willst, hakst du je Tag ab. Du siehst
   deine Serie, die letzten 30 Tage und das ganze Jahr auf einen Blick. Nur du siehst deine Liste.
-- Präsentieren: Jede Seite lässt sich als Präsentation zeigen (Seitenmenü oder Strg+Alt+P). Neue
-  Folien beginnen bei Überschriften und Trennlinien. Ein zweites Fenster zeigt deine Notizen, die
-  nächste Folie und die Zeit.
-- Suchen und Ersetzen auf einer Seite (Strg+H oder Seitenmenü), auch alle Stellen auf einmal.
-- Werkzeuge: Größere Funktionen stehen ab jetzt gesammelt unter "Werkzeuge" im Profil-Menü. Was du
-  oft brauchst, heftest du an die Seitenleiste; ohne Anheften bleibt sie wie bisher.
-- Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.
-- Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
-  Mit ">" am Anfang siehst du nur Befehle.
 - Karteikarten: Jede Seite kann ein Stapel sein. Toggles und Zeilen mit "Frage :: Antwort" (":::" für
   beide Richtungen) werden zu Karten, gelernt wird mit Wiederholung in wachsenden Abständen, mit
   Tastatur oder am Handy. Dazu Import aus Quizlet und Anki, Tageslimit für neue Karten, Serie und
@@ -83,6 +54,7 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Lernplan: Klausur wählen (auch direkt aus dem Bereich Schule), Themen und Lerntage angeben, und
   Jotion verteilt alles auf die Tage davor, mit Wiederholung am Schluss. Die Vorschau lässt sich
   anpassen, danach stehen die Einträge im Kalender und auf der Startseite unter "Anstehend".
+- Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.
 - Stundenplan: Die Seite "Schule" beginnt jetzt mit einem richtigen Stundenplan als Wochenraster mit
   Uhrzeiten, Farben je Fach und Linie für die aktuelle Zeit. Doppelstunden sind zusammengefasst,
   Entfall ist durchgestrichen und steht neben seinem Ersatz, Vertretung, Raumänderung und Klausur
@@ -97,9 +69,24 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   sie mit einem Klick an.
 - Klausuren, die eine Schule nur in den Vertretungstext schreibt, erkennt Jotion und zeigt sie im
   Stundenplan und bei den Klausuren.
+- Schule: Vorschau auf morgen als Push am Abend. Wann es wirklich losgeht, was ausfällt, welche
+  Klausur ansteht und welche Hausaufgabe noch offen ist (Einstellungen, Integrationen, WebUntis).
+- Präsentieren: Jede Seite lässt sich als Präsentation zeigen (Seitenmenü oder Strg+Alt+P). Neue
+  Folien beginnen bei Überschriften und Trennlinien. Ein zweites Fenster zeigt deine Notizen, die
+  nächste Folie und die Zeit.
+- Suchen und Ersetzen auf einer Seite (Strg+H oder Seitenmenü), auch alle Stellen auf einmal.
+- Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
+  Mit ">" am Anfang siehst du nur Befehle.
+- App auf dem Handy: Text und Links aus anderen Apps lassen sich unter Android an Jotion teilen und
+  werden zur Aufgabe. Langes Drücken auf das App-Symbol bietet "Mein Tag", "Schnellerfassung" und
+  "Neue Seite".
 
 ### Verbessert
 
+- Rückverweise zeigen aufgeklappt die Textstelle, ein Klick springt zum Block. Auch Text, der auf
+  eine Seite verlinkt, zählt jetzt als Rückverweis.
+- `[[` schlägt eine Seite mit genau diesem Titel zuerst vor und legt sie sonst direkt an. Wer
+  `[[Titel]]` ausschreibt, verlinkt ohne Enter.
 - Leere Seiten: Unter der ersten Zeile stehen Knöpfe für To-do-Liste, Aufzählung, Tabelle, Datenbank
   und Bild. Sobald etwas auf der Seite steht, sind sie weg.
 - Slash-Menü: Alle Blöcke sind nach Text, Medien, Aufbau, Daten und Farben gegliedert, die zuletzt
@@ -113,12 +100,13 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Tastenkürzel in Menüs erscheinen auf dem Mac als ⌘ und auf Englisch als Ctrl.
 - Bereich Schule: Fächer erscheinen im Stundenplan ohne Kursnummer ("Biologie" statt
   "Biologie 11.5"), Ferien ohne Namen heißen "Ferien" statt "21.12.2026-31.12.2026".
-
 - Startseite: Die Karten "Anstehend" und "Überfällig" zeigen keine einzelnen Schulstunden mehr, dafür
   gibt es den Stundenplan.
 
 ### Behoben
 
+- Markdown-Import: Listen, die Aufgaben und normale Punkte mischen, behalten ihre Haken.
+- Anmeldung: Ein präparierter Link konnte nach dem Anmelden auf eine fremde Seite weiterleiten.
 - "Anstehend" auf der Startseite zeigte auch schon Erledigtes.
 - Schnellsuche: Die Auswahl sprang beim Öffnen auf den Eintrag unter der ruhenden Maus.
 - Eine eingefügte Datenbank blieb blau markiert, und das nächste getippte Zeichen hätte sie ersetzt.
