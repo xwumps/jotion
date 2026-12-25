@@ -10,11 +10,6 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Neu
 
-- Zuhause (Apps → Zuhause): dein Home Assistant in Jotion. Licht mit Helligkeit, Schalter, Szenen, Skripte,
-  Rollläden, Heizung und Musik bedienen, dazu Sensoren mit Verlauf, Wetter und wer zu Hause ist, nach Räumen
-  sortiert. Favoriten gibt es als Karte auf der Startseite, und der Fokus-Timer kann zu Beginn und Ende einer
-  Phase eine Szene auslösen. Jede Person verbindet ihr eigenes Zuhause; bedienen lässt sich nur, was du
-  ausgewählt hast, Schlösser und Alarmanlagen zeigt Jotion nur an.
 - Aus den versteckten "Werkzeugen" sind richtige Apps geworden: mit eigener Farbe, direkt in der Seitenleiste
   und mit der Zahl der Dinge, die heute noch offen sind. "Alle Apps" zeigt zu jeder den Stand von heute.
 - Neue Startseite: großes Banner mit deinem Tag in einem Satz, Knöpfe für die häufigsten Handgriffe und Kacheln
@@ -37,11 +32,50 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   die zu Jotion-Seiten führen. Mehrere Personen zeichnen gleichzeitig und sehen sich dabei zu. Als
   Anfang gibt es Vorlagen für Mindmap, Pro und Contra, Kanban-Zettel und Lernplakat, zum Mitnehmen den
   Export als PNG und SVG. Texte auf dem Board findet auch die Suche.
+- Neue App "Bibliothek": Artikel, Bücher, Filme, Serien und Podcasts an einem Ort. Ein eingefügter Link bringt
+  Titel, Bild und Artikeltext mit und lässt sich im Lesemodus in Ruhe lesen und markieren, auch wenn die Seite
+  später verschwindet. Dazu Regale, Fortschritt, Bewertung, Schlagworte, Notizen und ein Jahresziel für Bücher.
+  Aus jedem Eintrag wird auf Wunsch eine Seite. Nur du siehst deine Bibliothek.
+- Geteilte Links aus anderen Apps kommen mit einem Tipp auf "In die Bibliothek" zum späteren Lesen.
+- Kalender: Alle Einträge mit Datum aus allen Datenbanken in einem Kalender, dazu Stundenplan, Ferien
+  und To-dos mit erwähntem Datum. Monat, Woche, Tag und Liste, Mini-Monat und Kalender mit eigener
+  Farbe zum Ausblenden. Ziehen verschiebt, die untere Kante ändert die Dauer, ein Klick oder Ziehen
+  ins Freie legt einen Termin an. Mit Tastenkürzeln und auf dem Handy mit Wischen.
+- Aufgaben: Alle offenen Aufgaben aus allen Datenbanken in den Listen Eingang, Heute, Demnächst,
+  Überfällig und Erledigt. Schnell anlegen, suchen, filtern, gruppieren, auf einen anderen Tag ziehen
+  und mehrere auf einmal verschieben oder abhaken, jeweils mit "Rückgängig".
+- Startseite: Leiste mit den nächsten sieben Tagen und "Weitermachen" mit angefangenen Büchern und Artikeln,
+  deinem Notenschnitt und dem letzten Whiteboard. Beides lässt sich ausblenden.
+- Schnellsuche (Strg+K): findet auch Bücher, Artikel, Fächer und Gewohnheiten aus deinen Apps.
+- Handy: Leiste am unteren Rand mit Start, Kalender, Schnellerfassung, Aufgaben und Apps. Auf Seiten bleibt der
+  Platz dem Text.
+- Neue Blöcke im `/`-Menü unter "Extras":
+  - Reiter: mehrere Inhalte an einer Stelle, mit umbenennen, sortieren und löschen. Welcher Reiter offen ist,
+    entscheidet jeder für sich.
+  - Countdown: Tage bis zu einem Datum, mit Uhrzeit am letzten Tag sogar Stunden, Minuten und Sekunden.
+  - Fortschritt: Balken oder Ring, von Hand eingestellt oder live aus den To-dos der Seite.
+  - Quiz: Frage mit einer oder mehreren richtigen Antworten und Erklärung, direkt auf der Seite zu beantworten.
+  - Sprachnotiz: mit dem Mikrofon aufnehmen, danach steht ein normaler Audio-Block auf der Seite (braucht HTTPS).
+- Zuhause (Apps → Zuhause): dein Home Assistant in Jotion. Licht mit Helligkeit, Schalter, Szenen, Skripte,
+  Rollläden, Heizung und Musik bedienen, dazu Sensoren mit Verlauf, Wetter und wer zu Hause ist, nach Räumen
+  sortiert. Favoriten stehen von selbst auf der Startseite und als Karte im Dashboard, und der Fokus-Timer kann zu Beginn und Ende einer
+  Phase eine Szene auslösen. Jede Person verbindet ihr eigenes Zuhause; bedienen lässt sich nur, was du
+  ausgewählt hast, Schlösser und Alarmanlagen zeigt Jotion nur an.
 
 ### Verbessert
 
 - Fokus-Timer: Deine Fokus-Minuten zählen jetzt über alle Geräte zusammen. Was schon im Browser
   steht, wird einmalig übernommen.
+
+### Behoben
+
+- "Mein Tag" bietet Abhaken und Verschieben nur noch an, wenn das Recht dafür auf der Datenbank
+  vorhanden ist. Ist nur ein einzelner Eintrag geteilt, bleibt der Name der Datenbank verborgen.
+- Wer sein Konto löscht, nimmt jetzt auch Gewohnheiten, Lernstand, Bibliothek und Kalender-Abos mit.
+- Blöcke lassen sich wieder mit der Maus am Griff verschieben. Bisher öffnete schon das Drücken das Blockmenü.
+- PDFs, Audios, Videos und andere Dateien, die du in eine Seite ziehst oder einfügst, erscheinen nach dem
+  Hochladen wieder als fertiger Block. Bisher blieb ein leerer Platzhalter stehen (nur Bilder gingen).
+- Die Suche findet jetzt auch die Titel von Toggles, auf älteren Seiten nach der nächsten Änderung.
 
 ## [1.3.16] - 2026-12-25
 

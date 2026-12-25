@@ -34,29 +34,29 @@ const DATE_NAME = /fällig|abgabe|termin|datum|wann|due|deadline|date|when/i;
 const PRIORITY_NAME = /priorit|wichtig|dringlich|importance|urgency/i;
 const TAG_NAME = /tag|thema|themen|fach|kategorie|bereich|label|topic|subject|category/i;
 /** Optionen einer Spalte "Priorität", je Stufe mögliche Namen */
-const PRIORITY_OPTIONS: Record<QuickPriority, RegExp> = {
+export const PRIORITY_OPTIONS: Record<QuickPriority, RegExp> = {
   high: /^(hoch|high|wichtig|dringend|urgent|1|a|p1)$/i,
   medium: /^(mittel|normal|medium|2|b|p2)$/i,
   low: /^(niedrig|gering|low|3|c|p3)$/i,
 };
 const OPTION_TYPES = ['select', 'multi_select'];
 
-interface Columns {
-  date: LoadedProperty | null;
-  priority: LoadedProperty | null;
+type Column = Pick<LoadedProperty, 'id' | 'name' | 'type' | 'config'>;
+export interface Columns<P extends Column = LoadedProperty> {
+  date: P | null;
+  priority: P | null;
   /** Spalten, deren Optionen zu Tags passen dürfen, bevorzugte zuerst */
-  tags: LoadedProperty[];
+  tags: P[];
 }
-const optionsOf = (p: LoadedProperty) =>
+export const optionsOf = (p: Column) =>
   ((p.config as { options?: SelectOption[] }).options ?? []) as SelectOption[];
 
 /** Wohin welche Angabe kommt: nach Typ, bei mehreren Spalten nach Name */
-function columns(props: LoadedProperty[]): Columns {
+export function columns<P extends Column>(props: P[]): Columns<P> {
   const dates = props.filter((p) => p.type === 'date');
   const selects = props.filter((p) => OPTION_TYPES.includes(p.type));
   const priority = selects.find((p) => PRIORITY_NAME.test(p.name)) ?? null;
-  const rank = (p: LoadedProperty) =>
-    (TAG_NAME.test(p.name) ? 0 : 2) + (p.type === 'multi_select' ? 0 : 1);
+  const rank = (p: P) => (TAG_NAME.test(p.name) ? 0 : 2) + (p.type === 'multi_select' ? 0 : 1);
   return {
     date: dates.find((p) => DATE_NAME.test(p.name)) ?? dates[0] ?? null,
     priority,

@@ -19,6 +19,8 @@ export const qk = {
   aiMemory: (ws: string) => ['ai-memory', ws] as const,
   boards: (ws: string) => ['boards', ws] as const,
   cards: (ws: string) => ['cards', ws] as const,
+  /** Alles aus der Bibliothek liegt darunter (Liste, Einträge, Markierungen, Zählung) */
+  library: (ws: string) => ['library', ws] as const,
   studyPlan: (ws: string) => ['studyPlan', ws] as const,
   smartHome: ['smart-home'] as const,
   smartCatalog: ['smart-catalog'] as const,

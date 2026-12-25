@@ -89,7 +89,7 @@ Möglichst nur die eine Adresse eintragen, nicht das ganze Netz: Die Freigabe gi
 | Schloss, Alarmanlage, Tore | nur ansehen, mit Absicht: Dafür Home Assistant öffnen |
 
 - **Anpassen** ordnet Geräte und Räume. Der Stern macht ein Gerät zum Favoriten.
-- **Startseite**: Im Dashboard "Bearbeiten → Widget hinzufügen → Zuhause". Die Karte zeigt deine Favoriten, in einem geteilten Dashboard sieht jede Person ihre eigenen.
+- **Startseite**: Deine Favoriten (ohne Favoriten die ersten sechs Geräte) erscheinen von selbst, ausblenden unter Einstellungen → Darstellung. Dazu gibt es eine Karte: im Dashboard "Bearbeiten → Widget hinzufügen → Zuhause". Die Karte zeigt deine Favoriten, in einem geteilten Dashboard sieht jede Person ihre eigenen.
 - **Fokus-Timer**: Unten auf der Seite (und beim [Fokus-Timer](Apps)) wählst du eine Szene oder ein Skript für Beginn und Ende einer Fokus-Phase. Jotion löst sie im Browser aus, in dem der Timer läuft; ist er beim Ende geschlossen, passiert nichts.
 - Der Stand wird alle zehn Sekunden aktualisiert, solange der Tab sichtbar ist.
 

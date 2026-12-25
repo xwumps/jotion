@@ -39,6 +39,14 @@ export const BLOCK_NODE_TYPES = [
   'chart',
   'buttonBlock',
   'syncedBlock',
+  'tabs',
+  'tab',
+  'countdown',
+  'progress',
+  'quiz',
+  'quizQuestion',
+  'quizAnswer',
+  'quizExplanation',
 ] as const;
 
 /** Knoten mit Hintergrund-/Textfarbe auf Blockebene. */

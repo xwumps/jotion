@@ -68,7 +68,7 @@ export function FocusPill({ ws }: { ws: string }) {
   if (!endsAt || pathname === toolHref(ws, 'focus')) return null;
   return (
     <div
-      className="fixed bottom-[calc(16px+env(safe-area-inset-bottom))] right-4 z-20 flex items-center rounded-full border border-border bg-bg-elevated text-[13px] shadow-popover print:hidden"
+      className="fixed bottom-[calc(16px+var(--jt-tabbar,0px)+env(safe-area-inset-bottom))] right-4 z-20 flex items-center rounded-full border border-border bg-bg-elevated text-[13px] shadow-popover print:hidden"
       data-testid="focus-pill"
     >
       <Link

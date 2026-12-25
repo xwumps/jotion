@@ -20,7 +20,7 @@ export interface CheckColumn {
   on: string | boolean;
   off: string | boolean | null;
 }
-interface DoneColumns {
+export interface DoneColumns {
   /** Spalte zum Abhaken je Datenbank */
   byDatabase: Map<string, CheckColumn>;
   checkboxes: string[];
@@ -41,6 +41,39 @@ export interface DateRow {
   done: boolean;
   check: CheckColumn | null;
   editedAt: Date;
+}
+
+/** Bedingung "Zeile p ist erledigt" */
+export const doneSql = (cols: DoneColumns): Prisma.Sql => Prisma.sql`EXISTS (
+  SELECT 1 FROM property_values dv WHERE dv.row_id = p.id
+     AND ((dv.property_id = ANY(${cols.checkboxes}::uuid[]) AND dv.v_bool)
+          OR dv.v_option_ids && ${cols.options}::uuid[]))`;
+
+/** Ist nur die Zeile geteilt, verrät sie den Namen ihrer Datenbank d nicht */
+export const databaseTitleSql = (userId: string): Prisma.Sql =>
+  Prisma.sql`CASE WHEN ${PermissionService.visibleSql(userId, 'd')} THEN d.title ELSE '' END`;
+
+/** Datenbanken d aus dem Bereich Schule weglassen */
+export const withoutSchoolSql = (parts: ('lessons' | 'holidays')[]): Prisma.Sql =>
+  Prisma.sql`AND NOT EXISTS (
+    SELECT 1 FROM school_areas s, unnest(${parts}::text[]) r
+     WHERE s.workspace_id = d.workspace_id AND s.databases->>r = d.id::text)`;
+
+/** Gespeicherte Werte einer Datumsspalte als Datum mit den Kalendertagen in der Zeitzone */
+export function storedDate(
+  v: { start: Date; end: Date | null; has_time: boolean | null },
+  timeZone: string,
+): { date: DateValue; day: string; endDay: string } {
+  const hasTime = Boolean(v.has_time);
+  const fmt = (d: Date) => (hasTime ? d.toISOString() : d.toISOString().slice(0, 10));
+  const date: DateValue = {
+    start: fmt(v.start),
+    end: v.end ? fmt(v.end) : null,
+    hasTime,
+    timeZone: null,
+  };
+  const dayOf = (s: string) => valueDay(dateValueMs(s, hasTime), hasTime, timeZone);
+  return { date, day: dayOf(date.start), endDay: dayOf(date.end ?? date.start) };
 }
 
 /**
@@ -116,10 +149,7 @@ export class DateRowsService {
     const from = new Date(Date.parse(`${opts.from}T00:00:00Z`) - DAY_MS);
     const to = new Date(Date.parse(`${opts.to}T00:00:00Z`) + 2 * DAY_MS);
     const cols = await this.doneColumns(workspaceId);
-    const done = Prisma.sql`EXISTS (
-      SELECT 1 FROM property_values dv WHERE dv.row_id = p.id
-         AND ((dv.property_id = ANY(${cols.checkboxes}::uuid[]) AND dv.v_bool)
-              OR dv.v_option_ids && ${cols.options}::uuid[]))`;
+    const done = doneSql(cols);
     const rows = await this.prisma.client.$queryRaw<
       {
         row_id: string;
@@ -137,7 +167,7 @@ export class DateRowsService {
       }[]
     >`
       SELECT p.id::text AS row_id, p.title, p.icon, p.last_edited_at AS edited_at,
-             d.id::text AS database_id, d.title AS database_title,
+             d.id::text AS database_id, ${databaseTitleSql(userId)} AS database_title,
              dp.id::text AS property_id, dp.name AS property_name,
              v.v_date_start AS start, v.v_date_end AS "end", v.v_date_has_time AS has_time,
              ${done} AS done
@@ -151,42 +181,23 @@ export class DateRowsService {
          ${opts.open ? Prisma.sql`AND NOT ${done}` : Prisma.empty}
          ${opts.databaseId ? Prisma.sql`AND d.id = ${opts.databaseId}::uuid` : Prisma.empty}
          ${opts.tasksOnly ? Prisma.sql`AND d.id = ANY(${[...cols.byDatabase.keys()]}::uuid[])` : Prisma.empty}
-         ${
-           opts.without?.length
-             ? Prisma.sql`AND NOT EXISTS (
-                 SELECT 1 FROM school_areas s, unnest(${opts.without}::text[]) r
-                  WHERE s.workspace_id = p.workspace_id AND s.databases->>r = d.id::text)`
-             : Prisma.empty
-         }
+         ${opts.without?.length ? withoutSchoolSql(opts.without) : Prisma.empty}
        ORDER BY v.v_date_start ${opts.newestFirst ? Prisma.sql`DESC` : Prisma.sql`ASC`}, p.id
        LIMIT ${opts.limit}`;
     return rows
-      .map((r) => {
-        const hasTime = Boolean(r.has_time);
-        const fmt = (d: Date) => (hasTime ? d.toISOString() : d.toISOString().slice(0, 10));
-        const date: DateValue = {
-          start: fmt(r.start),
-          end: r.end ? fmt(r.end) : null,
-          hasTime,
-          timeZone: null,
-        };
-        const dayOf = (s: string) => valueDay(dateValueMs(s, hasTime), hasTime, opts.timeZone);
-        return {
-          rowId: r.row_id,
-          title: r.title,
-          icon: r.icon,
-          databaseId: r.database_id,
-          databaseTitle: r.database_title,
-          propertyId: r.property_id,
-          propertyName: r.property_name,
-          date,
-          day: dayOf(date.start),
-          endDay: dayOf(date.end ?? date.start),
-          done: r.done,
-          check: cols.byDatabase.get(r.database_id) ?? null,
-          editedAt: r.edited_at,
-        };
-      })
+      .map((r) => ({
+        rowId: r.row_id,
+        title: r.title,
+        icon: r.icon,
+        databaseId: r.database_id,
+        databaseTitle: r.database_title,
+        propertyId: r.property_id,
+        propertyName: r.property_name,
+        ...storedDate(r, opts.timeZone),
+        done: r.done,
+        check: cols.byDatabase.get(r.database_id) ?? null,
+        editedAt: r.edited_at,
+      }))
       .filter((r) => r.endDay >= opts.from && r.day <= opts.to);
   }
 }

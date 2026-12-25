@@ -1,0 +1,421 @@
+/* Extra-Blöcke im Editor: Reiter, Countdown, Fortschritt, Quiz. --w ist die Farbe des Blocks. */
+
+/* Reiter: im Editor steht nur der offene, im Seitenverlauf und im Druck stehen alle untereinander */
+.jt-tabs-view {
+  margin: 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.jt-tabbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 8px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--border);
+  user-select: none;
+}
+.jt-tabbar::-webkit-scrollbar {
+  display: none;
+}
+.jt-tab-item {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding-bottom: 5px;
+}
+.jt-tab-item > [role='tab'] {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  transition:
+    color 120ms ease,
+    background-color 120ms ease;
+}
+.jt-tab-item > [role='tab']:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.jt-tab-item.is-active > [role='tab'] {
+  color: var(--fg);
+}
+.jt-tab-item.is-active::after {
+  content: '';
+  position: absolute;
+  inset: auto 8px -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: jt-fade-in 160ms ease-out;
+}
+.jt-tab-item[data-drop]::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 7px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.jt-tab-item[data-drop='before']::before {
+  left: -2px;
+}
+.jt-tab-item[data-drop='after']::before {
+  right: -2px;
+}
+.jt-tab-menu,
+.jt-tab-add {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--fg-subtle);
+}
+.jt-tab-menu {
+  margin-left: -6px;
+}
+.jt-tab-add {
+  width: 28px;
+  margin-bottom: 5px;
+}
+.jt-tab-menu:hover,
+.jt-tab-add:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.jt-tabs-content {
+  padding: 6px 16px 10px;
+}
+.jt-tabs-view .jt-tab {
+  display: none;
+  min-height: 34px;
+}
+.jt-tabs-view .jt-tab.is-active {
+  display: block;
+  animation: jt-fade-in 140ms ease-out;
+}
+/* Seitenverlauf ohne Reiterleiste und Druck: Titel über dem Inhalt */
+.jt-tab::before {
+  content: attr(data-title);
+  display: block;
+  margin-top: 10px;
+  font-weight: 600;
+}
+.jt-tabs-view .jt-tab::before {
+  display: none;
+}
+.jt-print .jt-tabbar {
+  display: none;
+}
+.jt-print .jt-tabs-view .jt-tab,
+.jt-print .jt-tabs-view .jt-tab::before {
+  display: block;
+}
+
+/* Countdown und Fortschritt */
+.jt-widget {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--w) 22%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--w) 6%, var(--bg));
+  break-inside: avoid;
+}
+.jt-widget.is-selected {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.jt-countdown-value {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 92px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--w) 13%, var(--bg));
+}
+.jt-countdown-number {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--w);
+}
+.jt-countdown[data-phase='today'] .jt-countdown-number {
+  font-size: 24px;
+  animation: jt-widget-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.jt-countdown:is([data-phase='past'], [data-phase='open']) .jt-countdown-number {
+  color: var(--fg-muted);
+}
+
+.jt-bar {
+  position: relative;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--w) 16%, var(--bg));
+}
+.jt-bar-value {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--w);
+  transition: width 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.jt-bar:has(input:active) .jt-bar-value {
+  transition: none;
+}
+.jt-bar input {
+  position: absolute;
+  inset: -8px 0;
+  width: 100%;
+  margin: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+.jt-bar:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.jt-ring-track,
+.jt-ring-value {
+  fill: none;
+  stroke-width: 8;
+}
+.jt-ring-track {
+  stroke: color-mix(in srgb, var(--w) 16%, var(--bg));
+}
+.jt-ring-value {
+  stroke: var(--w);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-done] > .relative {
+  animation: jt-widget-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+/* Quiz */
+.jt-quiz {
+  margin: 8px 0;
+  padding: 10px 16px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  break-inside: avoid;
+}
+.jt-quiz-head,
+.jt-quiz-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  font-size: 13px;
+  color: var(--fg-muted);
+  user-select: none;
+}
+.jt-quiz-foot {
+  margin-top: 6px;
+}
+.jt-quiz-part {
+  position: relative;
+}
+.jt-quiz-text {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+}
+.jt-quiz-text[data-hint]::before {
+  content: attr(data-hint);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--fg-subtle);
+  font-weight: 400;
+  pointer-events: none;
+}
+.jt-quiz-part[data-type='quizQuestion'] {
+  padding: 4px 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.jt-quiz-part[data-type='quizExplanation'] {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--hover);
+  font-size: 14px;
+}
+.jt-quiz-part[hidden] {
+  display: none;
+}
+.jt-quiz[data-mode='answer'] .jt-quiz-part[data-type='quizExplanation'] {
+  animation: jt-fade-in 240ms ease-out;
+}
+.jt-quiz-answer {
+  --q: var(--accent);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 7px 12px 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+.jt-quiz-badge {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--fg-subtle);
+  border-radius: 999px;
+  color: #fff;
+  transition: background-color 140ms ease;
+}
+.jt-quiz-badge > svg {
+  pointer-events: none;
+}
+.jt-quiz[data-mode='edit'] .jt-quiz-answer {
+  --q: var(--c-green);
+}
+.jt-quiz[data-mode='edit'] .jt-quiz-badge:hover {
+  border-color: var(--c-green);
+}
+.jt-quiz-answer[data-marked] .jt-quiz-badge {
+  border-color: var(--q);
+  background: var(--q);
+}
+/* Gewählt, aber noch nicht geprüft: Punkt statt Haken */
+.jt-quiz-answer[data-picked]:not([data-result]) .jt-quiz-badge > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #fff;
+}
+.jt-quiz[data-mode='answer'] .jt-quiz-answer {
+  cursor: pointer;
+  user-select: none;
+}
+.jt-quiz[data-mode='answer'] .jt-quiz-badge {
+  pointer-events: none;
+}
+.jt-quiz[data-mode='answer']:not([data-result]) .jt-quiz-answer:hover {
+  background: var(--hover);
+}
+.jt-quiz[data-result] .jt-quiz-answer {
+  cursor: default;
+}
+.jt-quiz-answer[data-picked] {
+  border-color: var(--q);
+}
+.jt-quiz-answer[data-result] {
+  border-color: var(--q);
+  background: color-mix(in srgb, var(--q) 10%, var(--bg));
+}
+.jt-quiz-answer[data-result='right'] {
+  --q: var(--c-green);
+}
+.jt-quiz-answer[data-result='wrong'] {
+  --q: var(--c-red);
+  animation: jt-quiz-shake 320ms ease-in-out;
+}
+.jt-quiz-answer[data-result='right'] .jt-quiz-badge {
+  animation: jt-widget-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.jt-quiz-result {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-red);
+  animation: jt-widget-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.jt-quiz[data-result='right'] .jt-quiz-result {
+  color: var(--c-green);
+}
+/* Auf Papier ein Aufgabenblatt: ohne Lösung und Knöpfe */
+.jt-print .jt-quiz-foot {
+  display: none;
+}
+@media (hover: none) {
+  .jt-quiz-badge {
+    width: 28px;
+    height: 28px;
+  }
+  .jt-tab-item > [role='tab'],
+  .jt-tab-menu,
+  .jt-tab-add {
+    height: 38px;
+    min-width: 36px;
+  }
+}
+@media (max-width: 640px) {
+  .jt-widget {
+    gap: 12px;
+    padding: 12px;
+  }
+  .jt-countdown-value {
+    min-width: 80px;
+  }
+  .jt-tabs-content {
+    padding-inline: 12px;
+  }
+}
+
+@keyframes jt-widget-pop {
+  0% {
+    scale: 0.7;
+  }
+  60% {
+    scale: 1.08;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes jt-quiz-shake {
+  25% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jt-tab,
+  .jt-tab-item::after,
+  .jt-countdown-number,
+  .jt-quiz-part,
+  .jt-quiz-badge,
+  .jt-quiz-result,
+  [data-done] > .relative {
+    animation: none !important;
+  }
+  .jt-bar-value,
+  .jt-ring-value {
+    transition: none;
+  }
+}

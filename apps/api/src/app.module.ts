@@ -26,6 +26,7 @@ import { FeedbackModule } from './feedback/feedback.module';
 import { PushModule } from './push/push.module';
 import { GradesModule } from './grades/grades.module';
 import { HabitsModule } from './habits/habits.module';
+import { LibraryModule } from './library/library.module';
 import { InsightsModule } from './insights/insights.module';
 import { StockModule } from './stock/stock.module';
 import { AiModule } from './ai/ai.module';
@@ -73,6 +74,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     OAuthModule,
     VaultModule,
     HabitsModule,
+    LibraryModule,
     BoardsModule,
     GradesModule,
     InsightsModule,

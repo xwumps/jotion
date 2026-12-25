@@ -137,8 +137,11 @@ test('Verbinden, bedienen, ordnen, Karte und Fokus-Timer', async ({ page }) => {
     await page.getByRole('button', { name: 'Zurücksetzen' }).click();
     await expect.poll(called).toEqual(['scene.turn_on', 'script.turn_on']);
 
-    // Karte auf der Startseite zeigt nur Favoriten
+    // Startseite zeigt die Favoriten von selbst
     await page.goto(`/w/${ws}`);
+    await expect(page.getByTestId('home-smart').getByTestId('smart-tile')).toHaveCount(1);
+
+    // Karte im Dashboard zeigt nur Favoriten
     await page.getByTestId('edit-dashboard').click();
     await page.getByTestId('add-widget').click();
     await page.locator('[data-testid="add-widget-type"][data-type="smarthome"]').click();

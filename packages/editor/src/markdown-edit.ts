@@ -112,10 +112,23 @@ const MANAGED: Record<string, string[]> = {
   image: ['src', 'caption'],
   detailsSummary: ['level'],
   mathBlock: ['latex'],
+  tab: ['title'],
+  countdown: ['title', 'date', 'time', 'color'],
+  progress: ['title', 'value', 'mode', 'shape', 'color'],
+  quizAnswer: ['correct'],
 };
-const TEXTBLOCKS = new Set(['paragraph', 'heading', 'codeBlock', 'detailsSummary']);
+const QUIZ_PARTS = ['quizQuestion', 'quizAnswer', 'quizExplanation'];
+const TEXTBLOCKS = new Set(['paragraph', 'heading', 'codeBlock', 'detailsSummary', ...QUIZ_PARTS]);
 /** Teile größerer Blöcke: zählen beim Vergleich immer mit, auch wenn sie leer sind */
-const PARTS = new Set(['tableRow', 'tableCell', 'tableHeader', 'detailsSummary', 'detailsContent']);
+const PARTS = new Set([
+  'tableRow',
+  'tableCell',
+  'tableHeader',
+  'detailsSummary',
+  'detailsContent',
+  'tab',
+  ...QUIZ_PARTS,
+]);
 /** Blöcke, von denen in Markdown nur ein Link übrig bleibt */
 const REDUCED = new Set([
   'subpage',
@@ -146,6 +159,12 @@ function keyOf(n: PmNode, parentType: string, o: ExportOptions): string {
     case 'detailsSummary':
     case 'detailsContent':
       return pmBlocksToMarkdown([{ type: 'details', content: [n] }], o);
+    case 'tab':
+      return pmBlocksToMarkdown([{ type: 'tabs', content: [n] }], o);
+    case 'quizQuestion':
+    case 'quizAnswer':
+    case 'quizExplanation':
+      return pmBlocksToMarkdown([{ type: 'quiz', content: [n] }], o);
     default:
       return pmBlocksToMarkdown([n], o);
   }

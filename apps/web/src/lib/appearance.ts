@@ -27,7 +27,7 @@ export const BANNERS = [
   'night',
   'none',
 ] as const;
-export const HOME_PARTS = ['today', 'recent', 'dashboard'] as const;
+export const HOME_PARTS = ['today', 'smarthome', 'week', 'resume', 'recent', 'dashboard'] as const;
 
 export interface Appearance {
   accent: (typeof ACCENTS)[number];

@@ -21,7 +21,7 @@ function guessType(file: File): 'image' | 'video' | 'audio' | 'pdf' | 'file' {
   return 'file';
 }
 
-function findUpload(doc: PMNode, uploadId: string): { node: PMNode; pos: number } | null {
+export function findUpload(doc: PMNode, uploadId: string): { node: PMNode; pos: number } | null {
   let found: { node: PMNode; pos: number } | null = null;
   doc.descendants((node, pos) => {
     if (found) return false;

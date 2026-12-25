@@ -10,13 +10,17 @@ Größere Funktionen neben Seiten und Datenbanken sind eigene **Apps**, jede mit
 
 Oben stehen Datum, Begrüßung und dein Tag in einem Satz, darunter Knöpfe für Aufgabe, neue Seite, Tagesnotiz und Fokus. Die Kacheln zeigen offene Aufgaben, Gewohnheiten und fällige Karteikarten. Abhaken geht direkt dort.
 
+Darunter kommen die nächsten sieben Tage aus dem Kalender (ein Tag führt zu seiner Tagesansicht) und "Weitermachen": angefangene Bücher und Artikel, dein Notenschnitt und das letzte Whiteboard. Beides erscheint erst, wenn es etwas zu zeigen gibt.
+
+Am Handy führt eine Leiste am unteren Rand zu Start, Kalender, Schnellerfassung (Plus), Aufgaben und allen Apps. Auf Seiten fehlt sie, dort gehört der Platz dem Text.
+
 ## Farben und Aufbau
 
 **Einstellungen → Darstellung**: hell oder dunkel, sechs Farbwelten, acht Akzentfarben, das Banner der Startseite und welche Abschnitte sie zeigt. Die Wahl gilt je Browser, so kann das Handy anders aussehen als der Laptop.
 
 ## Befehle in der Schnellsuche
 
-Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name eines Werkzeugs. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle.
+Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name einer App. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle. Bücher und Artikel aus der Bibliothek, deine Fächer und Gewohnheiten stehen unter "In deinen Apps".
 
 ## Mein Tag
 
@@ -28,6 +32,37 @@ Alles, was heute ansteht, auf einer Seite: Einträge mit Datum aus allen Datenba
 - **Einplanen**: Ziehe eine Aufgabe auf die Zeitleiste, dann bekommt sie diese Uhrzeit (in Viertelstunden). To-dos in Seiten haben nur ein Datum.
 - **Öffnen**: Ein Klick zeigt den Eintrag in der Seitenvorschau, bei To-dos die Stelle in der Seite.
 - **Woche**: Der Streifen oben zeigt, wie viel je Tag offen ist; "Woche" listet alle sieben Tage auf.
+
+## Kalender
+
+Alle Einträge mit Datum aus allen Datenbanken, die du sehen darfst, in einem Kalender. Dazu kommen Stundenplan und Ferien aus dem Bereich Schule und To-dos mit einem erwähnten Datum.
+
+- **Ansichten**: Monat, Woche, Tag und Liste. Auf dem Handy zeigt die Woche drei Tage, seitliches Wischen blättert.
+- **Kalender**: Jede Datenbank mit einer Datumsspalte ist ein Kalender. Links (auf dem Handy über das Filter-Symbol) blendest du sie ein und aus, über "…" änderst du die Farbe oder zeigst nur diesen einen. Das merkt sich der Browser.
+- **Anlegen**: In freie Zeit klicken oder einen Zeitraum aufziehen, Titel eintippen, Kalender wählen. Ein Klick in die ganztägige Zeile oder in den Monat legt einen ganzen Tag an. Gibt es noch keinen Kalender, erstellt Jotion die private Datenbank "Termine".
+- **Verschieben**: Einträge ziehen, auch auf andere Tage. In die ganztägige Zeile gezogen, verliert ein Eintrag seine Uhrzeit. An der unteren Kante ziehst du die Dauer länger oder kürzer, bei ganztägigen Balken an der rechten. Auf dem Handy erst kurz halten. Escape bricht ab.
+- **Ansehen und ändern**: Ein Klick öffnet ein kleines Fenster mit Titel, Zeit, Haken, Löschen und dem Weg zur Seite.
+
+| Taste    | Wirkung             |
+| -------- | ------------------- |
+| M, W, L  | Monat, Woche, Liste |
+| T oder D | Tag                 |
+| ← →      | Blättern            |
+| H        | Heute               |
+| N        | Neuer Termin        |
+
+Termine in der Kalender-App auf dem Handy: siehe Kalender-Abo unter [Integrationen](Integrationen).
+
+## Aufgaben
+
+Alle offenen Aufgaben an einem Ort, egal in welcher Datenbank sie stehen. Als Aufgabe zählt jeder Eintrag einer Datenbank mit Status-Spalte oder einer Checkbox "Erledigt" (wie in "Mein Tag"), dazu To-dos in Seiten mit einem erwähnten Datum.
+
+- **Listen**: Eingang (ohne Datum), Heute, Demnächst (nach Tagen), Überfällig und Erledigt, mit Zählern.
+- **Anlegen**: Oben eine Zeile tippen, sie versteht dasselbe wie die [Schnellerfassung](#schnellerfassung) und speichert in deren Zieldatenbank.
+- **Einplanen**: Auf einen Tag in "Demnächst" oder links auf "Heute" ziehen; auf "Eingang" gezogen verliert die Aufgabe ihr Datum. Oder über das Kalender-Symbol an der Zeile.
+- **Mehrere auf einmal**: Über den Kreis rechts an der Zeile, mit Strg+Klick oder Umschalt+Klick auswählen, dann unten Datum setzen oder abhaken.
+- **Finden**: Suche über Titel, Datenbank und Tags. Links filterst du nach Datenbank, über das Regler-Symbol nach Priorität und Tag; dort stellst du auch die Gruppierung ein.
+- **Tasten**: ↑ ↓ bewegen, Leertaste abhaken, D Datum, X auswählen, Enter öffnen, N neue Aufgabe, / suchen.
 
 ## Schnellerfassung
 
@@ -110,6 +145,29 @@ Für alles, was du regelmäßig tun willst, etwa lesen oder Vokabeln üben. Je G
 - **Pausieren** nimmt eine Gewohnheit aus der Liste, ihre Haken bleiben erhalten.
 
 Deine Liste siehst nur du, auch in einem geteilten Workspace.
+
+## Bibliothek
+
+Alles, was du lesen, schauen und hören willst, an einem Ort. Deine Bibliothek siehst nur du, auch in einem geteilten Workspace.
+
+- **Link speichern**: Adresse oben einfügen, Titel, Beschreibung, Bild und Artikeltext holt Jotion selbst. Auf der Seite genügt auch `Strg/⌘ V`. Derselbe Link liegt nur einmal in der Bibliothek.
+- **Von Hand**: Bücher, Filme, Serien und Podcasts mit Titel, Person, Bildadresse und Seitenzahl oder Folgen. Ohne Bild bekommt der Eintrag einen farbigen Umschlag.
+- **Regale**: "Gerade dabei", "Später" und "Fertig". Trägst du Fortschritt ein, wandert der Eintrag von selbst weiter. Filter, Suche, Schlagworte und Favoriten gelten für alle Regale.
+- **Jahresziel**: Der Ring zählt die Bücher, die du in diesem Jahr beendet hast. Ein Klick darauf setzt ein Ziel. Das Datum "Fertig am" kannst du beim Eintrag ändern.
+
+### Lesemodus
+
+Der Artikeltext wird ohne Werbung und Menüs gespeichert und bleibt lesbar, auch wenn die Seite später verschwindet. Bilder lädt der Browser weiterhin von der fremden Seite.
+
+- Schriftgröße und Buchschrift stellst du über dem Text ein. Jotion merkt sich, wie weit du gelesen hast.
+- **Markieren**: Text auswählen und auf "Markieren" tippen. Ein Klick auf die Stelle entfernt die Markierung wieder. Alle Markierungen stehen gesammelt unter "Markierungen". Aus Büchern tippst du Zitate beim Eintrag ein.
+- Fehlt der Text, zeigt die Seite ihn nur im Browser oder nach einer Anmeldung. "Artikel neu laden" im Menü versucht es noch einmal.
+
+### Mehr daraus machen
+
+- **Als Seite** legt eine private Seite mit Link, Notiz und Markierungen an, zum Beispiel für ein Referat. Spätere Markierungen kommen nicht automatisch dazu.
+- **Teilen vom Handy**: Einen Link mit Jotion teilen (siehe [Aus anderen Apps](#aus-anderen-apps)) und "In die Bibliothek" antippen. Der Knopf erscheint in der Schnellerfassung bei jedem Text mit Adresse.
+- **Kurzbefehl oder Skript**: `POST /api/workspaces/<ID>/library` mit `{"kind": "link", "url": "https://…"}` und einem API-Token, siehe [REST-API](REST-API).
 
 ## Noten
 

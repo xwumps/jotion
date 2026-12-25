@@ -4,6 +4,7 @@ import {
   isoWeekday,
   type CardOverviewDto,
   type HabitDto,
+  type LibrarySummaryDto,
   type PlannerItemDto,
   type StudyPlanDto,
 } from '@jotion/shared';
@@ -94,6 +95,11 @@ export interface ToolStat {
 export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
   const t = useTranslations('tools.stats');
   const d = useDaySummary(ws);
+  const library = useQuery({
+    queryKey: [...qk.library(ws), 'summary'],
+    queryFn: () => apiGet<LibrarySummaryDto>(`/workspaces/${ws}/library/summary`),
+    staleTime: 60_000,
+  }).data;
   const grades = useGrades(ws).query.data;
   const average = grades ? gradeStats(grades, startTerm(grades.grades, d.today)).average : null;
   const { average: format } = useGradeFormat(grades?.scale ?? '1-6');
@@ -101,7 +107,9 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
   const open = d.tasks + d.overdue.length;
   const left = d.habits.length - d.habitsDone;
   return {
-    today: { badge: open || null, text: t('today', { tasks: d.tasks, late: d.overdue.length }) },
+    today: { badge: null, text: t('day', { tasks: d.tasks, events: d.events }) },
+    calendar: { badge: d.events || null, text: t('calendar', { events: d.events }) },
+    tasks: { badge: open || null, text: t('today', { tasks: d.tasks, late: d.overdue.length }) },
     ...(d.habits.length && {
       habits: {
         badge: left || null,
@@ -113,6 +121,13 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
       grades: { badge: null, text: t('grades', { average: format(average) }) },
     }),
     cards: { badge: d.cards || null, text: t('cards', { count: d.cards }) },
+    ...(library &&
+      library.active + library.later > 0 && {
+        library: {
+          badge: library.active || null,
+          text: t('library', { active: library.active, later: library.later }),
+        },
+      }),
     ...(d.studyMinutes && {
       study: { badge: null, text: t('study', { minutes: d.studyMinutes }) },
     }),
