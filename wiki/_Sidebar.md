@@ -20,6 +20,7 @@
 - [Zusammenarbeit](Zusammenarbeit)
 - [Integrationen](Integrationen)
 - [Werkzeuge](Werkzeuge)
+- [KI-Gedächtnis](KI-Gedaechtnis)
 - [Wie Obsidian](Vault)
 - [Lernen](Lernen)
 - [WebUntis](WebUntis)

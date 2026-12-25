@@ -185,6 +185,8 @@ export interface ApiTokenDto {
   expiresAt: string | null;
   lastUsedAt: string | null;
   createdAt: string;
+  /** Host des Programms, das sich über OAuth angemeldet hat; null bei selbst angelegten Tokens */
+  app: string | null;
 }
 
 /** Nur direkt nach dem Anlegen: das vollständige Token */

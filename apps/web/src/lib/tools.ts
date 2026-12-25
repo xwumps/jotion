@@ -1,4 +1,5 @@
 import {
+  BrainCircuit,
   CalendarCheck,
   CalendarCheck2,
   GalleryVerticalEnd,
@@ -28,6 +29,7 @@ export const TOOL_GROUPS = ['plan', 'knowledge', 'learn'] as const;
 export type ToolGroup = (typeof TOOL_GROUPS)[number];
 
 export const TOOLS: Tool[] = [
+  { id: 'ai', icon: BrainCircuit, group: 'knowledge' },
   { id: 'graph', icon: Waypoints, group: 'knowledge' },
   { id: 'journal', icon: CalendarCheck, group: 'knowledge' },
   { id: 'tags', icon: Hash, group: 'knowledge' },

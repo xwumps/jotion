@@ -21,6 +21,7 @@
     "@jotion/integrations": "workspace:*",
     "@jotion/query": "workspace:*",
     "@jotion/shared": "workspace:*",
+    "@modelcontextprotocol/server": "2.6.0",
     "@nestjs/common": "11.2.8",
     "@nestjs/core": "11.2.8",
     "@nestjs/platform-fastify": "11.2.8",

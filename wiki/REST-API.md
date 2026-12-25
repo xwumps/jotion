@@ -48,6 +48,25 @@ curl -H "Authorization: Bearer $JOTION_TOKEN" \
   "https://jotion.example.org/api/pages/<id>/export?format=markdown" -o seite.zip
 ```
 
+Eine Seite als Markdown lesen, etwas anhängen, einen Text ersetzen:
+
+```bash
+curl -H "Authorization: Bearer $JOTION_TOKEN" -H "Accept: text/markdown" \
+  https://jotion.example.org/api/pages/<id>/markdown
+
+curl -X POST https://jotion.example.org/api/pages/<id>/markdown \
+  -H "Authorization: Bearer $JOTION_TOKEN" -H "Content-Type: application/json" \
+  -d '{"markdown": "- [ ] Reifen wechseln"}'
+
+curl -X PATCH https://jotion.example.org/api/pages/<id>/markdown \
+  -H "Authorization: Bearer $JOTION_TOKEN" -H "Content-Type: application/json" \
+  -d '{"oldText": "Termin offen", "newText": "Termin am Montag"}'
+```
+
+Der alte Text muss genau einmal auf der Seite stehen. Wer die Seite gerade offen hat, sieht die Änderung sofort, und nichts Getipptes geht verloren.
+
+KI-Programme wie Claude verbindest du ohne eigene Skripte: [KI-Gedächtnis](KI-Gedaechtnis).
+
 Die ID einer Seite oder Datenbank steht in der Adresszeile: `…/w/<workspace-id>/p/<seiten-id>`.
 
 Aufgabe aus einer Zeile Text anlegen, wie in der [Schnellerfassung](Werkzeuge) (mehrere Zeilen legen mehrere an):

@@ -1032,10 +1032,33 @@ model ApiToken {
   lastUsedAt DateTime? @map("last_used_at") @db.Timestamptz(3)
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Nur bei Anmeldung über OAuth: Das Token gilt dann nur für den MCP-Endpunkt und wechselt mit
+  /// jeder Erneuerung. expiresAt gehört zum Zugriffs-Token, refreshExpiresAt zum ganzen Zugang.
+  clientId          String?   @map("client_id") @db.Uuid
+  refreshHash       String?   @unique @map("refresh_hash")
+  /// Bereits eingelöste Refresh-Tokens: taucht eines wieder auf, wird der Zugang widerrufen
+  usedRefreshHashes String[]  @default([]) @map("used_refresh_hashes")
+  refreshExpiresAt  DateTime? @map("refresh_expires_at") @db.Timestamptz(3)
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  client OAuthClient? @relation(fields: [clientId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([clientId])
   @@map("api_tokens")
+}
+
+/// Programm, das sich selbst registriert hat (RFC 7591). Öffentlich, ohne Geheimnis; PKCE schützt.
+model OAuthClient {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  name         String
+  redirectUris String[] @map("redirect_uris")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt   DateTime @default(now()) @map("last_used_at") @db.Timestamptz(3)
+
+  tokens ApiToken[]
+
+  @@map("oauth_clients")
 }
 
 enum FeedbackKind {

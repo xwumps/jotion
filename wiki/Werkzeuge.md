@@ -58,6 +58,10 @@ Konzentriert arbeiten mit festen Pausen (Pomodoro): 25/5, 45/10, 50/10 oder 90/2
 
 Der Timer läuft weiter, während du in Jotion blätterst oder neu lädst; unten rechts steht dann die Restzeit. Am Ende einer Phase kommt ein Hinweis mit Ton, die nächste Phase startest du selbst. Darunter siehst du die Fokus-Minuten der letzten sieben Tage. Alles bleibt in diesem Browser.
 
+## KI-Gedächtnis
+
+Claude und andere KI-Programme mit Jotion verbinden: Sie lesen deine Seiten, schreiben mit und merken sich Dinge über Gespräche hinweg, als ganz normale Seiten. Einrichtung und was du beachten solltest: [KI-Gedächtnis](KI-Gedaechtnis).
+
 ## Graph
 
 Alle Seiten als Netz ihrer Verweise, siehe [Jotion wie Obsidian benutzen](Vault#graph).

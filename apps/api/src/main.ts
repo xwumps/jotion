@@ -17,7 +17,14 @@ export async function createApp(): Promise<NestFastifyApplication> {
     { bufferLogs: true },
   );
   app.useLogger(app.get(Logger));
-  app.setGlobalPrefix('api');
+  // Metadaten für OAuth haben feste Adressen direkt unter der Domain (RFC 8414, RFC 9728)
+  app.setGlobalPrefix('api', {
+    exclude: [
+      '.well-known/oauth-protected-resource',
+      '.well-known/oauth-protected-resource/api/mcp',
+      '.well-known/oauth-authorization-server',
+    ],
+  });
   app.useGlobalFilters(new AllExceptionsFilter());
 
   const env = parseEnv(serverEnvSchema);

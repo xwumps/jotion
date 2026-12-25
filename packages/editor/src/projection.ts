@@ -233,48 +233,45 @@ export interface PMJson {
 /** Markennamen von y-prosemirror tragen bei überlappenden Marken ein Suffix ("bold--a1b2c3d4"). */
 const markName = (key: string) => key.replace(/--[A-Za-z0-9+/=]{8}$/, '');
 
+/** Kinder eines Knotens, die zum Inhalt gehören (Elemente und Texte). */
+const contentChildren = (parent: Y.XmlFragment | Y.XmlElement) =>
+  parent
+    .toArray()
+    .filter(
+      (c): c is Y.XmlElement | Y.XmlText => c instanceof Y.XmlElement || c instanceof Y.XmlText,
+    );
+
+/** Ein Element oder Text aus dem Yjs-Dokument als ProseMirror-JSON. */
+export function yNodeToJson(item: Y.XmlElement | Y.XmlText): PMJson[] {
+  if (item instanceof Y.XmlText) {
+    return (item.toDelta() as { insert: unknown; attributes?: Record<string, unknown> }[])
+      .filter((d) => typeof d.insert === 'string' && d.insert.length > 0)
+      .map((d) => {
+        const node: PMJson = { type: 'text', text: d.insert as string };
+        if (d.attributes && Object.keys(d.attributes).length) {
+          node.marks = Object.entries(d.attributes).map(([k, v]) => {
+            const attrs = v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
+            return Object.keys(attrs).length ? { type: markName(k), attrs } : { type: markName(k) };
+          });
+        }
+        return node;
+      });
+  }
+  const node: PMJson = { type: item.nodeName };
+  const attrs = item.getAttributes() as Record<string, unknown>;
+  if (Object.keys(attrs).length) node.attrs = attrs;
+  const children = contentChildren(item).flatMap(yNodeToJson);
+  if (children.length) node.content = children;
+  return [node];
+}
+
 /**
  * Dokument als ProseMirror-JSON (wie y-prosemirror), ohne Schema. Für Druckansicht und Export.
  */
 export function docToJson(doc: Y.Doc): PMJson {
-  const serialize = (item: Y.XmlElement | Y.XmlText): PMJson[] => {
-    if (item instanceof Y.XmlText) {
-      return (item.toDelta() as { insert: unknown; attributes?: Record<string, unknown> }[])
-        .filter((d) => typeof d.insert === 'string' && d.insert.length > 0)
-        .map((d) => {
-          const node: PMJson = { type: 'text', text: d.insert as string };
-          if (d.attributes && Object.keys(d.attributes).length) {
-            node.marks = Object.entries(d.attributes).map(([k, v]) => {
-              const attrs = v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
-              return Object.keys(attrs).length
-                ? { type: markName(k), attrs }
-                : { type: markName(k) };
-            });
-          }
-          return node;
-        });
-    }
-    const node: PMJson = { type: item.nodeName };
-    const attrs = item.getAttributes() as Record<string, unknown>;
-    if (Object.keys(attrs).length) node.attrs = attrs;
-    const children = item
-      .toArray()
-      .filter(
-        (c): c is Y.XmlElement | Y.XmlText => c instanceof Y.XmlElement || c instanceof Y.XmlText,
-      )
-      .flatMap(serialize);
-    if (children.length) node.content = children;
-    return [node];
-  };
-  const fragment = doc.getXmlFragment(DOC_FRAGMENT);
   return {
     type: 'doc',
-    content: fragment
-      .toArray()
-      .filter(
-        (c): c is Y.XmlElement | Y.XmlText => c instanceof Y.XmlElement || c instanceof Y.XmlText,
-      )
-      .flatMap(serialize),
+    content: contentChildren(doc.getXmlFragment(DOC_FRAGMENT)).flatMap(yNodeToJson),
   };
 }
 
@@ -464,40 +461,41 @@ export interface PmNode {
 
 const BLOCK_TYPES = new Set<string>(BLOCK_NODE_TYPES);
 
+/** Yjs-Element aus ProseMirror-JSON (Text mit Marks als Formatierung). Blöcke ohne id bekommen eine neue. */
+export function buildYNode(n: PmNode, newId: () => string): Y.XmlElement {
+  const el = new Y.XmlElement(n.type);
+  for (const [k, v] of Object.entries(n.attrs ?? {}))
+    if (v !== null && v !== undefined) el.setAttribute(k, v as string);
+  if (BLOCK_TYPES.has(n.type) && !n.attrs?.id) el.setAttribute('id', newId());
+  const children: (Y.XmlElement | Y.XmlText)[] = [];
+  let text: Y.XmlText | null = null;
+  // Länge selbst zählen: ein noch nicht eingehängter Text meldet immer 0
+  let textLength = 0;
+  for (const c of n.content ?? []) {
+    if (c.type === 'text') {
+      if (!text) {
+        text = new Y.XmlText();
+        textLength = 0;
+        children.push(text);
+      }
+      const attrs: Record<string, unknown> = {};
+      for (const m of c.marks ?? []) attrs[m.type] = m.attrs ?? {};
+      text.insert(textLength, c.text ?? '', attrs);
+      textLength += (c.text ?? '').length;
+    } else {
+      text = null;
+      children.push(buildYNode(c, newId));
+    }
+  }
+  if (children.length) el.insert(0, children);
+  return el;
+}
+
 /**
- * Phase 9: Inhalt aus ProseMirror-JSON ans Dokument hängen (wie y-prosemirror: Element je Knoten,
- * Text mit Marks als Formatierung). Blöcke ohne id bekommen eine neue.
+ * Phase 9: Inhalt aus ProseMirror-JSON ans Dokument hängen (wie y-prosemirror: Element je Knoten).
  */
 export function appendPmContent(doc: Y.Doc, nodes: PmNode[], newId: () => string): void {
-  const build = (n: PmNode): Y.XmlElement => {
-    const el = new Y.XmlElement(n.type);
-    for (const [k, v] of Object.entries(n.attrs ?? {}))
-      if (v !== null && v !== undefined) el.setAttribute(k, v as string);
-    if (BLOCK_TYPES.has(n.type) && !n.attrs?.id) el.setAttribute('id', newId());
-    const children: (Y.XmlElement | Y.XmlText)[] = [];
-    let text: Y.XmlText | null = null;
-    // Länge selbst zählen: ein noch nicht eingehängter Text meldet immer 0
-    let textLength = 0;
-    for (const c of n.content ?? []) {
-      if (c.type === 'text') {
-        if (!text) {
-          text = new Y.XmlText();
-          textLength = 0;
-          children.push(text);
-        }
-        const attrs: Record<string, unknown> = {};
-        for (const m of c.marks ?? []) attrs[m.type] = m.attrs ?? {};
-        text.insert(textLength, c.text ?? '', attrs);
-        textLength += (c.text ?? '').length;
-      } else {
-        text = null;
-        children.push(build(c));
-      }
-    }
-    if (children.length) el.insert(0, children);
-    return el;
-  };
   doc.transact(() => {
-    doc.getXmlFragment(DOC_FRAGMENT).push(nodes.map(build));
+    doc.getXmlFragment(DOC_FRAGMENT).push(nodes.map((n) => buildYNode(n, newId)));
   }, 'jotion-server');
 }

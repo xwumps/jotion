@@ -263,19 +263,35 @@ export class CollabService implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   /**
-   * Hängt Blöcke als Änderung des Nutzers ans Ende der Seite, offene Editoren sehen sie sofort.
-   * Fehler werden weitergegeben.
+   * Inhalt im Namen eines Nutzers ändern (Markdown über API und KI-Programme). Läuft auf demselben
+   * Dokument wie offene Editoren: Sie übernehmen die Änderung live, gleichzeitige Eingaben bleiben.
+   * Lesen und Ändern in fn ist ein Schritt (fn ist synchron). Kehrt erst zurück, wenn gespeichert ist.
    */
-  async appendBlocks(pageId: string, nodes: PmNode[], userId: string): Promise<void> {
+  async edit<T>(
+    pageId: string,
+    userId: string,
+    fn: (doc: Y.Doc) => T,
+    opts: { forceSnapshot?: boolean } = {},
+  ): Promise<T> {
     const conn = await this.hocuspocus.openDirectConnection(pageDocName(pageId), {
       userId,
       pageId,
     } satisfies CollabContext);
     try {
-      await conn.transact((doc) => appendPmContent(doc, nodes, randomUUID));
+      if (conn.document) await this.store.snapshotBefore(pageId, conn.document, opts.forceSnapshot);
+      let result!: T;
+      await conn.transact((doc) => {
+        result = fn(doc);
+      });
+      return result;
     } finally {
       await conn.disconnect();
     }
+  }
+
+  /** Hängt Blöcke als Änderung des Nutzers ans Ende der Seite. Fehler werden weitergegeben. */
+  async appendBlocks(pageId: string, nodes: PmNode[], userId: string): Promise<void> {
+    await this.edit(pageId, userId, (doc) => appendPmContent(doc, nodes, randomUUID));
   }
 
   /** Serverseitige Änderung am Dokument einer Seite (z. B. Unterseiten-Block). Fehler werden nur protokolliert. */

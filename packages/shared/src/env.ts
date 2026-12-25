@@ -67,6 +67,14 @@ export const serverEnvSchema = z.object({
     .enum(['true', 'false'])
     .default('true')
     .transform((v) => v === 'true'),
+  /**
+   * Anmeldung für KI-Programme über OAuth (claude.ai als Connector). false schaltet Registrierung,
+   * Anmeldung und so erteilte Zugänge ab; API-Tokens gehen weiter.
+   */
+  JOTION_MCP_OAUTH: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
   /** Phase 3: Höchstgröße für allgemeine Datei-Uploads in MB (Bilder bleiben bei 10 MB) */
   JOTION_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(2048).default(100),
   /**

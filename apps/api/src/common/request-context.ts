@@ -11,6 +11,8 @@ export interface AuthUser {
   isAdmin?: boolean;
   /** Phase 12: Anmeldung über ein API-Token (read: nur lesend) */
   tokenScope?: 'read' | 'write';
+  /** Zugang über OAuth: gilt nur für den MCP-Endpunkt */
+  mcpOnly?: boolean;
   /** 1.3.8: Gast über einen Freigabelink (kein Konto, sieht nur geteilte Seiten) */
   isGuest?: boolean;
 }

@@ -65,12 +65,22 @@ IDs sind UUIDs. Zeitpunkte sind ISO 8601 in UTC.
 | GET | `/api/pages/{id}/children` | Unterseiten |
 | GET | `/api/pages/{id}/content` | Inhalt als ProseMirror-JSON |
 | GET | `/api/pages/{id}/export?format=markdown\|html` | Export (Phase 12) |
+| GET | `/api/pages/{id}/markdown` | Inhalt als Markdown (JSON; mit `Accept: text/markdown` nur der Text) |
+| POST | `/api/pages/{id}/markdown` | Markdown am Ende anhängen (`markdown`) |
+| PATCH | `/api/pages/{id}/markdown` | Text ersetzen (`oldText`, `newText`) |
 | POST | `/api/pages/{id}/move` | verschieben |
 | DELETE | `/api/pages/{id}` | in den Papierkorb |
 | GET | `/api/pages/{id}/comments` | Kommentare |
 | POST | `/api/pages/{id}/comments` | kommentieren (`body`, optional `blockId`, `threadId`) |
 | PUT | `/api/pages/{id}/tasks/{blockId}` | To-do abhaken (`checked`), ab Stufe interagieren |
 | GET | `/api/pages/{id}/history` | Versionen |
+
+**Markdown schreiben:** Änderungen gehen über denselben Weg wie der Editor. Sie erscheinen in offenen
+Fenstern sofort und überschreiben keine gleichzeitigen Eingaben. `oldText` muss genau einmal im
+Markdown der Seite vorkommen, wie `GET` es liefert (sonst 422 `not_found` oder 409 `ambiguous`);
+alles darum herum bleibt unverändert, ein leerer `newText` löscht. `[[Seitentitel]]` und Links auf
+Seiten (`/w/<ws>/p/<id>`) werden zu Seiten-Erwähnungen mit Rückverweis, wenn der Titel eindeutig ist.
+Gesperrte Seiten liefern 403, Datenbanken 400.
 
 ### Datenbanken
 
@@ -114,3 +124,43 @@ Seite als Markdown sichern:
 curl -H "Authorization: Bearer $JOTION_TOKEN" \
   "https://jotion.example.de/api/pages/<id>/export?format=markdown" -o seite.zip
 ```
+
+## KI-Programme (MCP)
+
+`POST /api/mcp` ist ein Server für das Model Context Protocol (Streamable HTTP, zustandslos, eine
+Antwort je Anfrage; `GET` und `DELETE` liefern 405). Angemeldet wird mit einem API-Token im Header
+`Authorization: Bearer jtn_…`, Cookies gelten hier nicht. Lesende Tokens sehen nur lesende Werkzeuge.
+
+| Bereich | Werkzeuge |
+|---|---|
+| Finden und lesen | `list_workspaces`, `search`, `list_pages`, `get_page` |
+| Seiten schreiben | `create_page`, `append_to_page`, `replace_in_page`, `update_page`, `trash_page` |
+| Datenbanken | `list_databases`, `get_database_schema`, `query_database`, `create_database_row`, `update_database_row` |
+| Gedächtnis | `recall`, `remember`, `forget` |
+
+Datenbanken werden über Spalten- und Optionsnamen angesprochen, nicht über IDs. Fehler eines
+Werkzeugs kommen als Ergebnis mit `isError` und einer Meldung, die sagt, was erlaubt wäre. Endgültig
+löschen kann kein Werkzeug. Einrichtung und Sicherheitshinweise: `wiki/KI-Gedaechtnis.md`.
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/api/workspaces/{ws}/ai-memory` | Seite "KI-Gedächtnis" und Themen (`pageId` null, solange es sie nicht gibt) |
+| POST | `/api/workspaces/{ws}/ai-memory` | Seite anlegen, falls sie fehlt |
+
+### Anmeldung über OAuth 2.1
+
+Programme ohne Token-Eingabe (claude.ai) finden den Weg über den Header `WWW-Authenticate` der
+401-Antwort. Abschaltbar mit `JOTION_MCP_OAUTH=false`.
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/.well-known/oauth-protected-resource[/api/mcp]` | Beschreibung des Endpunkts (RFC 9728) |
+| GET | `/.well-known/oauth-authorization-server` | Beschreibung der Anmeldung (RFC 8414) |
+| POST | `/api/oauth/register` | Programm registrieren (RFC 7591), nur öffentliche Clients, `redirect_uris` mit https oder localhost |
+| GET | `/oauth/authorize` | Zustimmungsseite (Code mit PKCE `S256`) |
+| POST | `/api/oauth/token` | `authorization_code` und `refresh_token` |
+| POST | `/api/oauth/revoke` | Zugang beenden (RFC 7009) |
+
+Codes gelten 60 Sekunden und einmal, Zugriffs-Tokens eine Stunde und nur für `/api/mcp`,
+Refresh-Tokens 90 Tage und wechseln bei jeder Benutzung. Taucht ein schon benutztes wieder auf, endet
+der Zugang. Umfang: `read` oder `read write`, entscheidet der Nutzer auf der Zustimmungsseite.

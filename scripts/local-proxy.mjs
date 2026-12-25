@@ -1,9 +1,9 @@
-// Ersatz für Caddy bei scripts/local-ci.sh: Port 8080 leitet /api und /collab (auch WebSocket)
+// Ersatz für Caddy bei scripts/local-ci.sh: Port 8080 leitet /api, /.well-known/oauth-* und /collab (auch WebSocket)
 // an die API (4000) und alles andere an die Web-App (3000) weiter.
 import http from 'node:http';
 import net from 'node:net';
 
-const target = (url) => (url.startsWith('/api') || url.startsWith('/collab') ? 4000 : 3000);
+const target = (url) => (/^\/(api|collab|\.well-known\/oauth-)/.test(url) ? 4000 : 3000);
 
 const server = http.createServer((req, res) => {
   const upstream = http.request(

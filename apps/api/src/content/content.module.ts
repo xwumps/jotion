@@ -10,5 +10,6 @@ import { SearchService } from './search.service';
   imports: [DatabasesModule],
   controllers: [ContentController],
   providers: [SearchService, LinkPreviewService, DuplicateService],
+  exports: [SearchService],
 })
 export class ContentModule {}

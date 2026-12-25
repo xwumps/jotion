@@ -29,6 +29,11 @@
       "types": "./dist/cjs/markdown.d.ts",
       "import": "./dist/esm/markdown.js",
       "require": "./dist/cjs/markdown.js"
+    },
+    "./markdown-edit": {
+      "types": "./dist/cjs/markdown-edit.d.ts",
+      "import": "./dist/esm/markdown-edit.js",
+      "require": "./dist/cjs/markdown-edit.js"
     }
   },
   "typesVersions": {
@@ -44,6 +49,9 @@
       ],
       "markdown": [
         "./dist/cjs/markdown.d.ts"
+      ],
+      "markdown-edit": [
+        "./dist/cjs/markdown-edit.d.ts"
       ]
     }
   },

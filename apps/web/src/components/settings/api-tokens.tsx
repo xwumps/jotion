@@ -7,21 +7,18 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { apiDelete, apiGet, apiPost, errorMessage } from '@/lib/api-client';
+import { qk } from '@/lib/query-keys';
 import { Field, inputClass } from '../ui/field';
 import { Select } from '@/components/ui/select';
-
-const KEY = ['apiTokens'] as const;
 
 /** Phase 12: persönliche API-Tokens (Konto → API-Tokens). */
 export function ApiTokens() {
   const t = useTranslations('apiTokens');
-  const f = useFormatter();
   const qc = useQueryClient();
   const [name, setName] = useState('');
   const [scope, setScope] = useState<'read' | 'write'>('read');
   const [days, setDays] = useState('');
   const [created, setCreated] = useState<CreatedApiTokenDto | null>(null);
-  const list = useQuery({ queryKey: KEY, queryFn: () => apiGet<ApiTokenDto[]>('/me/tokens') });
   const create = useMutation({
     mutationFn: () =>
       apiPost<CreatedApiTokenDto>('/me/tokens', {
@@ -33,15 +30,7 @@ export function ApiTokens() {
       setCreated(tok);
       setName('');
       setDays('');
-      void qc.invalidateQueries({ queryKey: KEY });
-    },
-    onError: (e) => toast.error(errorMessage(e)),
-  });
-  const remove = useMutation({
-    mutationFn: (id: string) => apiDelete(`/me/tokens/${id}`),
-    onSuccess: () => {
-      toast.success(t('revoked'));
-      void qc.invalidateQueries({ queryKey: KEY });
+      void qc.invalidateQueries({ queryKey: qk.apiTokens });
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
@@ -129,47 +118,74 @@ export function ApiTokens() {
           </div>
         </div>
       )}
-      <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
-        {list.data?.length === 0 && (
-          <li className="px-3 py-3 text-[13px] text-fg-muted">{t('empty')}</li>
-        )}
-        {list.data?.map((tok) => (
-          <li
-            key={tok.id}
-            className="flex items-center gap-3 px-3 py-2 text-[13px]"
-            data-testid="api-token"
-            data-name={tok.name}
-          >
-            <KeyRound className="size-4 shrink-0 text-fg-muted" />
-            <div className="min-w-0 flex-1">
-              <div className="truncate font-medium">
-                {tok.name}{' '}
-                <span className="font-mono text-[12px] text-fg-subtle">{tok.prefix}…</span>
-              </div>
-              <div className="text-[12px] text-fg-muted">
-                {t(`scopes.${tok.scope}`)}
-                {' · '}
-                {tok.lastUsedAt
-                  ? t('lastUsed', {
-                      date: f.dateTime(new Date(tok.lastUsedAt), { dateStyle: 'medium' }),
-                    })
-                  : t('neverUsed')}
-                {tok.expiresAt &&
-                  ` · ${t('expires', { date: f.dateTime(new Date(tok.expiresAt), { dateStyle: 'medium' }) })}`}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => remove.mutate(tok.id)}
-              aria-label={t('revoke')}
-              className="rounded p-1.5 text-fg-muted hover:bg-hover hover:text-[var(--c-red)]"
-              data-testid="api-token-revoke"
-            >
-              <Trash2 className="size-4" />
-            </button>
-          </li>
-        ))}
-      </ul>
+      <ApiTokenList />
     </div>
+  );
+}
+
+/** Bestehende Tokens mit letztem Zugriff und Widerruf */
+export function ApiTokenList() {
+  const t = useTranslations('apiTokens');
+  const f = useFormatter();
+  const qc = useQueryClient();
+  const list = useQuery({
+    queryKey: qk.apiTokens,
+    queryFn: () => apiGet<ApiTokenDto[]>('/me/tokens'),
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => apiDelete(`/me/tokens/${id}`),
+    onSuccess: () => {
+      toast.success(t('revoked'));
+      void qc.invalidateQueries({ queryKey: qk.apiTokens });
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+
+  return (
+    <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
+      {list.data?.length === 0 && (
+        <li className="px-3 py-3 text-[13px] text-fg-muted">{t('empty')}</li>
+      )}
+      {list.data?.map((tok) => (
+        <li
+          key={tok.id}
+          className="flex items-center gap-3 px-3 py-2 text-[13px]"
+          data-testid="api-token"
+          data-name={tok.name}
+        >
+          <KeyRound className="size-4 shrink-0 text-fg-muted" />
+          <div className="min-w-0 flex-1">
+            <div className="truncate font-medium">
+              {tok.name}{' '}
+              {tok.app ? (
+                <span className="text-[12px] font-normal text-fg-subtle">{tok.app}</span>
+              ) : (
+                <span className="font-mono text-[12px] text-fg-subtle">{tok.prefix}…</span>
+              )}
+            </div>
+            <div className="text-[12px] text-fg-muted">
+              {t(`scopes.${tok.scope}`)}
+              {' · '}
+              {tok.lastUsedAt
+                ? t('lastUsed', {
+                    date: f.dateTime(new Date(tok.lastUsedAt), { dateStyle: 'medium' }),
+                  })
+                : t('neverUsed')}
+              {tok.expiresAt &&
+                ` · ${t('expires', { date: f.dateTime(new Date(tok.expiresAt), { dateStyle: 'medium' }) })}`}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => remove.mutate(tok.id)}
+            aria-label={t('revoke')}
+            className="rounded p-1.5 text-fg-muted hover:bg-hover hover:text-[var(--c-red)]"
+            data-testid="api-token-revoke"
+          >
+            <Trash2 className="size-4" />
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
