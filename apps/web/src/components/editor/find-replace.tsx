@@ -4,6 +4,7 @@ import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import type { Editor } from '@tiptap/react';
+import { yUndoPluginKey } from '@tiptap/y-tiptap';
 import { cn } from '@jotion/ui';
 import { CaseSensitive, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -158,6 +159,8 @@ export function FindBar({ editor, editable }: { editor: Editor; editable: boolea
     const s = key.getState(editor.state);
     if (!editable || !s?.matches.length) return;
     const targets = all ? s.matches : [s.matches[s.current]!];
+    // Eigener Schritt für Rückgängig, sonst nähme es auch gerade Getipptes mit zurück
+    yUndoPluginKey.getState(editor.state)?.undoManager.stopCapturing();
     const tr = editor.state.tr;
     // Von hinten nach vorn, damit die Positionen davor gültig bleiben
     for (const m of [...targets].reverse())
