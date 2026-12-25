@@ -3735,5 +3735,13 @@
     "texts": "Fließtext mitzeigen",
     "save": "Als Bild speichern",
     "empty": "Überschriften, Listen und Toggles dieser Seite werden zu Ästen."
+  },
+  "tabBar": {
+    "label": "Schnellzugriff",
+    "home": "Start",
+    "calendar": "Kalender",
+    "add": "Schnell erfassen",
+    "tasks": "Aufgaben",
+    "apps": "Apps"
   }
 }

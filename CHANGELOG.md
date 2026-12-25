@@ -47,6 +47,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Startseite: Leiste mit den nächsten sieben Tagen und "Weitermachen" mit angefangenen Büchern und Artikeln,
   deinem Notenschnitt und dem letzten Whiteboard. Beides lässt sich ausblenden.
 - Schnellsuche (Strg+K): findet auch Bücher, Artikel, Fächer und Gewohnheiten aus deinen Apps.
+- Handy: Leiste am unteren Rand mit Start, Kalender, Schnellerfassung, Aufgaben und Apps. Auf Seiten bleibt der
+  Platz dem Text.
 
 ### Verbessert
 

@@ -84,3 +84,25 @@ test('Handy: Seiten haben nur eine Kopfzeile mit dem Menü-Knopf', async ({ page
   await page.waitForURL(/\/w\/[0-9a-f-]+$/);
   await expect(page.getByTestId('mobile-menu')).toHaveCount(1);
 });
+
+test('Handy: Leiste unten führt zu den wichtigsten Orten, auf Seiten fehlt sie', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const ws = await loginOwner(page);
+  await page.getByTestId('tab-calendar').click();
+  await page.waitForURL(/\/tools\/calendar$/);
+  await expect(page.getByTestId('tab-calendar')).toHaveAttribute('aria-current', 'page');
+  await page.getByTestId('tab-add').click();
+  await expect(page.getByTestId('quick-capture')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByTestId('tab-apps').click();
+  await page.waitForURL(/\/tools$/);
+  const id = await createPage(page, ws, `Ohne Leiste ${RUN}`);
+  await page.goto(`/w/${ws}/p/${id}`);
+  await expect(page.locator('header').getByTestId('mobile-menu')).toBeVisible();
+  await expect(page.getByTestId('tab-bar')).toHaveCount(0);
+  await page.goto(`/w/${ws}`);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.getByTestId('tab-bar')).toBeHidden();
+});

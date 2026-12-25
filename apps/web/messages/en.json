@@ -3735,5 +3735,13 @@
     "texts": "Include plain text",
     "save": "Save as image",
     "empty": "Headings, lists and toggles on this page become branches."
+  },
+  "tabBar": {
+    "label": "Quick access",
+    "home": "Home",
+    "calendar": "Calendar",
+    "add": "Quick capture",
+    "tasks": "Tasks",
+    "apps": "Apps"
   }
 }

@@ -12,6 +12,8 @@ Oben stehen Datum, Begrüßung und dein Tag in einem Satz, darunter Knöpfe für
 
 Darunter kommen die nächsten sieben Tage aus dem Kalender (ein Tag führt zu seiner Tagesansicht) und "Weitermachen": angefangene Bücher und Artikel, dein Notenschnitt und das letzte Whiteboard. Beides erscheint erst, wenn es etwas zu zeigen gibt.
 
+Am Handy führt eine Leiste am unteren Rand zu Start, Kalender, Schnellerfassung (Plus), Aufgaben und allen Apps. Auf Seiten fehlt sie, dort gehört der Platz dem Text.
+
 ## Farben und Aufbau
 
 **Einstellungen → Darstellung**: hell oder dunkel, sechs Farbwelten, acht Akzentfarben, das Banner der Startseite und welche Abschnitte sie zeigt. Die Wahl gilt je Browser, so kann das Handy anders aussehen als der Laptop.
