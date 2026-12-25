@@ -30,6 +30,7 @@ Auf iPhone und iPad hat die Home-Bildschirm-App eigene Cookies. Du meldest dich 
 - Block-Editor mit Echtzeit-Bearbeitung durch mehrere Personen und Live-Cursorn, Slash-Menü, Markdown-Kürzel, Ziehen von Blöcken.
 - **Präsentieren**: jede Seite als Folien zeigen, mit Notizfenster. **Suchen und Ersetzen** auf der Seite (Strg+H).
 - Text, Überschriften, Listen, To-dos, Toggles, Zitate, Callouts, Code, Tabellen, Spalten, Inhaltsverzeichnis, mathematische Formeln, Bilder, Videos, Audio, Dateien, PDFs, Lesezeichen und Einbettungen (YouTube, Figma, Google Maps und andere).
+- Extra-Blöcke: Reiter, Countdown, Fortschritt (auch live aus den To-dos), Quiz und Sprachnotizen.
 - Erwähnungen von Personen, Seiten und Daten, Synced Blocks, Volltextsuche (Strg+K), Druck als PDF.
 
 ## [Datenbanken](Datenbanken)
@@ -39,6 +40,7 @@ Auf iPhone und iPad hat die Home-Bildschirm-App eigene Cookies. Du meldest dich 
 - Filter mit UND/ODER-Gruppen, Sortierung, Gruppierung, Spaltenberechnungen.
 - Relationen, Rollups und Formeln (kompatibel zu Notion Formulas 2.0).
 - Diagramme und ein Dashboard mit Widgets auf der Startseite.
+- Geräte aus Home Assistant sehen und bedienen, nach Räumen, mit Karte für die Startseite und Szenen zum Fokus-Timer.
 
 ## [Vorlagen und Automatisierungen](Vorlagen-und-Automatisierungen)
 

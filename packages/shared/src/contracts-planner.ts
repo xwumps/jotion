@@ -4,7 +4,7 @@
  */
 import { z } from 'zod';
 import type { PageIcon } from './contracts';
-import type { DateValue } from './contracts-database';
+import type { DateValue, OptionColor } from './contracts-database';
 import { QUICK_TASK_PARTS } from './quick-task';
 
 const timeZone = z.string().max(100);
@@ -55,6 +55,66 @@ export interface PlannerDto {
   items: PlannerItemDto[];
   /** Offene Aufgaben (mit Spalte zum Abhaken) und To-dos vor heute, neueste zuerst */
   overdue: PlannerItemDto[];
+}
+
+/** Kalender: Monatsansicht mit Rand (6 Wochen) und etwas Luft */
+export const CALENDAR_MAX_DAYS = 62;
+
+export const calendarQuerySchema = z
+  .object({ from: z.iso.date(), to: z.iso.date(), tz: timeZone.optional() })
+  .strict()
+  .refine((v) => v.from <= v.to, 'Zeitraum ist ungültig')
+  .refine(
+    (v) => Date.parse(v.to) - Date.parse(v.from) < CALENDAR_MAX_DAYS * 86_400_000,
+    `Höchstens ${CALENDAR_MAX_DAYS} Tage auf einmal`,
+  );
+
+/** Datenbank mit einer Spalte für ein Datum, im Kalender ein eigener "Kalender" */
+export interface CalendarSourceDto {
+  id: string;
+  title: string;
+  icon: PageIcon | null;
+  /** Spalte, in die neue Einträge ihr Datum bekommen */
+  propertyId: string;
+  /** Hat eine Spalte zum Abhaken: neue Termine kommen eher in eine Datenbank ohne */
+  tasks: boolean;
+  /** Darf Einträge anlegen und löschen */
+  canEdit: boolean;
+}
+
+export interface CalendarDto {
+  calendars: CalendarSourceDto[];
+  items: PlannerItemDto[];
+  /** Es gibt mehr Einträge, als auf einmal geladen werden */
+  truncated: boolean;
+}
+
+/** Aufgaben: alles Offene auf einmal (Listen und Zähler rechnet der Browser) oder das Erledigte */
+export const tasksQuerySchema = z
+  .object({ view: z.enum(['open', 'done']).default('open'), tz: timeZone.optional() })
+  .strict();
+
+export interface TaskTagDto {
+  name: string;
+  color: OptionColor | string;
+}
+
+export interface TaskDto extends Omit<PlannerItemDto, 'date' | 'day' | 'endDay'> {
+  /** null: ohne Datum (Eingang) */
+  date: DateValue | null;
+  day: string | null;
+  endDay: string | null;
+  /** rank: hoch 0, mittel 1, niedrig 2, andere Werte dahinter */
+  priority: (TaskTagDto & { rank: number }) | null;
+  tags: TaskTagDto[];
+  editedAt: string;
+}
+
+export interface TasksDto {
+  today: string;
+  tasks: TaskDto[];
+  /** Es gibt mehr Aufgaben, als auf einmal geladen werden */
+  truncated: boolean;
 }
 
 /** To-do mit Datumserwähnung auf einen anderen Tag legen */

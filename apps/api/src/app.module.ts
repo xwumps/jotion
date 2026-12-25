@@ -27,6 +27,7 @@ import { FeedbackModule } from './feedback/feedback.module';
 import { PushModule } from './push/push.module';
 import { GradesModule } from './grades/grades.module';
 import { HabitsModule } from './habits/habits.module';
+import { LibraryModule } from './library/library.module';
 import { InsightsModule } from './insights/insights.module';
 import { StockModule } from './stock/stock.module';
 import { AiModule } from './ai/ai.module';
@@ -34,6 +35,7 @@ import { OAuthModule } from './oauth/oauth.module';
 import { AdminModule } from './admin/admin.module';
 import { BoardsModule } from './boards/boards.module';
 import { CardsModule } from './cards/cards.module';
+import { SmartHomeModule } from './smart-home/smart-home.module';
 import { StudyModule } from './study/study.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { VaultModule } from './vault/vault.module';
@@ -74,11 +76,13 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     VaultModule,
     HabitsModule,
     ShelfModule,
+    LibraryModule,
     BoardsModule,
     GradesModule,
     InsightsModule,
     CardsModule,
     StudyModule,
+    SmartHomeModule,
   ],
 })
 export class AppModule {}

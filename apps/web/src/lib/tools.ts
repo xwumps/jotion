@@ -2,11 +2,15 @@ import {
   BrainCircuit,
   CalendarCheck,
   CalendarCheck2,
+  CalendarDays,
+  CircleCheckBig,
   ChartNoAxesCombined,
   FolderOpen,
   GalleryVerticalEnd,
   GraduationCap,
   Hash,
+  House,
+  LibraryBig,
   ListChecks,
   PenTool,
   Sun,
@@ -37,16 +41,20 @@ export type ToolGroup = (typeof TOOL_GROUPS)[number];
 
 export const TOOLS: Tool[] = [
   { id: 'today', icon: Sun, group: 'plan', color: 'orange' },
+  { id: 'calendar', icon: CalendarDays, group: 'plan', color: 'blue' },
+  { id: 'tasks', icon: CircleCheckBig, group: 'plan', color: 'red' },
   { id: 'habits', icon: ListChecks, group: 'plan', color: 'green' },
   { id: 'insights', icon: ChartNoAxesCombined, group: 'plan', color: 'purple' },
+  { id: 'smarthome', icon: House, group: 'plan', color: 'blue' },
   { id: 'cards', icon: GalleryVerticalEnd, group: 'learn', color: 'pink' },
   { id: 'grades', icon: GraduationCap, group: 'learn', color: 'green' },
   { id: 'study', icon: CalendarCheck2, group: 'learn', color: 'blue' },
   { id: 'focus', icon: Timer, group: 'learn', color: 'red' },
   { id: 'boards', icon: PenTool, group: 'knowledge', color: 'orange' },
   { id: 'journal', icon: CalendarCheck, group: 'knowledge', color: 'red' },
-  { id: 'ai', icon: BrainCircuit, group: 'knowledge', color: 'purple' },
+  { id: 'library', icon: LibraryBig, group: 'knowledge', color: 'yellow' },
   { id: 'files', icon: FolderOpen, group: 'knowledge', color: 'brown' },
+  { id: 'ai', icon: BrainCircuit, group: 'knowledge', color: 'purple' },
   { id: 'graph', icon: Waypoints, group: 'knowledge', color: 'blue' },
   { id: 'tags', icon: Hash, group: 'knowledge', color: 'brown' },
 ];
@@ -57,7 +65,7 @@ export const toolHref = (ws: string, id?: string) => `/w/${ws}/tools${id ? `/${i
 const KEY = 'jotion:apps';
 /** Bis 1.3.16: selbst angeheftete Werkzeuge, ohne Vorauswahl */
 const OLD_KEY = 'jotion:pinned-tools';
-const START = ['today', 'habits', 'cards', 'journal'];
+const START = ['today', 'calendar', 'tasks', 'habits', 'cards', 'journal'];
 const known = (ids: unknown): string[] =>
   Array.isArray(ids) ? TOOLS.map((t) => t.id).filter((id) => ids.includes(id)) : [];
 let pinned: string[] | null = null;

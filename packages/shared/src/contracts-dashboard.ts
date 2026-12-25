@@ -23,6 +23,7 @@ export const WIDGET_TYPES = [
   'school_day',
   'homework',
   'exams',
+  'smarthome',
 ] as const;
 export type WidgetType = (typeof WIDGET_TYPES)[number];
 

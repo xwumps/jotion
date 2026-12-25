@@ -25,6 +25,10 @@ import { ChartNode } from '../database/chart-node-view';
 import { DatabaseNode } from '../database/database-node-view';
 import { SyncedNode } from './synced-block-view';
 import { CodeBlockWithView } from './code-block-view';
+import { CountdownNode } from './widgets/countdown-view';
+import { ProgressNode } from './widgets/progress-view';
+import { quizNodes } from './widgets/quiz-view';
+import { TabsNode } from './widgets/tabs-view';
 
 function PageRefView({ node, selected, kind }: NodeViewProps & { kind: 'subpage' | 'pageLink' }) {
   const t = useTranslations('editor');
@@ -139,4 +143,8 @@ export const nodeViewOverrides = [
   ButtonNode,
   SyncedNode,
   CodeBlockWithView,
+  TabsNode,
+  CountdownNode,
+  ProgressNode,
+  ...quizNodes,
 ];

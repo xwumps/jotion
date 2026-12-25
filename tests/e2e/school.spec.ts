@@ -151,6 +151,17 @@ test('WebUntis: Bereich Schule anlegen', async () => {
     await expect(page.getByTestId('timetable-day')).toHaveCount(1);
     await page.setViewportSize({ width: 1280, height: 900 });
 
+    // Kalender: die Stunde von übermorgen steht zwischen den Terminen und lässt sich ausblenden
+    await page.goto(`/w/${ws}/tools/calendar`);
+    await page.getByTestId('cal-view-day').click();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    const inCalendar = page.getByTestId('cal-time-grid').getByTestId('timetable-lesson');
+    await expect(inCalendar).toHaveCount(1);
+    await page.locator('[data-testid="cal-source-toggle"][data-title="Stundenplan"]').click();
+    await expect(inCalendar).toHaveCount(0);
+    await page.locator('[data-testid="cal-source-toggle"][data-title="Stundenplan"]').click();
+
     // Quellen sind verbunden: der Hinweis verschwindet
     await page.goto(`/w/${ws}/settings/integrations`);
     await expect(page.getByTestId('integration-card').first()).toBeVisible();

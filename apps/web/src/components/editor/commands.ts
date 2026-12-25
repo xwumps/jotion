@@ -6,6 +6,7 @@ import {
   MousePointerClick,
   CheckSquare,
   ChevronRight,
+  CircleHelp,
   Code,
   Columns2,
   Columns3,
@@ -15,12 +16,16 @@ import {
   FileText,
   Film,
   GalleryVerticalEnd,
+  Gauge,
   Globe,
+  Hourglass,
   ImageIcon,
   ListTree,
   Bookmark,
   Music,
+  Mic,
   Navigation,
+  PanelsTopLeft,
   Radical,
   RefreshCw,
   Sigma,
@@ -50,6 +55,10 @@ export interface CommandContext {
   createChart?: (databaseId: string) => Promise<string | null>;
   /** Phase 10: Inhaltsseite eines Synced Blocks anlegen */
   createSyncedBlock?: () => Promise<string | null>;
+  /** Sprachnotiz einfügen und aufnehmen */
+  recordVoice?: (editor: Editor, range: Range | null) => void;
+  /** Namen der ersten Reiter in der Sprache der Oberfläche */
+  tabTitles?: () => string[];
 }
 
 export interface BlockCommand {
@@ -69,14 +78,21 @@ export interface BlockCommand {
 const chainAt = (editor: Editor, range: Range | null) =>
   range ? editor.chain().focus().deleteRange(range) : editor.chain().focus();
 
-/** Datenbank einfügen und dahinter weiterschreiben, statt sie blau markiert stehen zu lassen */
-function insertDatabaseBlock(editor: Editor, id: string) {
-  editor.chain().focus().insertDatabase(id).run();
+/**
+ * Nach dem Einfügen dahinter weiterschreiben, statt den Block blau markiert stehen zu lassen (die
+ * nächste Eingabe würde ihn ersetzen).
+ */
+export function continueAfterBlock(editor: Editor) {
   const { selection } = editor.state;
   if (!(selection instanceof NodeSelection)) return;
   const after = selection.$to.nodeAfter;
   if (after?.isTextblock) editor.commands.setTextSelection(selection.to + 1);
   else editor.commands.createParagraphNear();
+}
+
+function insertDatabaseBlock(editor: Editor, id: string) {
+  editor.chain().focus().insertDatabase(id).run();
+  continueAfterBlock(editor);
 }
 
 /** Alle Blocktypen für Slash-Menü und "Umwandeln in". */
@@ -148,7 +164,7 @@ export const BLOCK_COMMANDS: BlockCommand[] = [
   {
     id: 'flashcard',
     icon: GalleryVerticalEnd,
-    aliases: ['karteikarte', 'lernkarte', 'flashcard', 'frage', 'quiz', 'lernen'],
+    aliases: ['karteikarte', 'lernkarte', 'flashcard', 'frage', 'lernen'],
     run: (e, r) =>
       void chainAt(e, r).setDetails().updateAttributes('details', { open: true }).run(),
   },
@@ -354,6 +370,48 @@ export const BLOCK_COMMANDS: BlockCommand[] = [
       if (viewId) e.chain().focus().insertChart(db, viewId).run();
     },
   },
+  {
+    id: 'tabs',
+    icon: PanelsTopLeft,
+    aliases: ['reiter', 'tabs', 'registerkarten', 'karteireiter'],
+    run: (e, r, ctx) =>
+      void chainAt(e, r)
+        .insertTabs(ctx.tabTitles?.() ?? ['1', '2'])
+        .run(),
+  },
+  {
+    id: 'countdown',
+    icon: Hourglass,
+    aliases: ['countdown', 'tage bis', 'frist', 'deadline', 'stichtag', 'noch tage'],
+    run: (e, r) => {
+      chainAt(e, r).insertCountdown().run();
+      continueAfterBlock(e);
+    },
+  },
+  {
+    id: 'progress',
+    icon: Gauge,
+    aliases: ['fortschritt', 'fortschrittsbalken', 'progress', 'prozent', 'ring', 'ziel'],
+    run: (e, r) => {
+      chainAt(e, r).insertProgress().run();
+      continueAfterBlock(e);
+    },
+  },
+  {
+    id: 'quiz',
+    icon: CircleHelp,
+    aliases: ['quiz', 'frage', 'multiple choice', 'question', 'test', 'abfrage'],
+    run: (e, r) => void chainAt(e, r).insertQuiz().run(),
+  },
+  {
+    id: 'voice',
+    icon: Mic,
+    aliases: ['sprachnotiz', 'aufnahme', 'mikrofon', 'diktat', 'voice note', 'record'],
+    run: (e, r, ctx) => {
+      ctx.recordVoice?.(e, r);
+      continueAfterBlock(e);
+    },
+  },
   // Farben wie in Notion: "/rot", "/blau hintergrund" färben den Block
   ...CONTENT_COLOR_NAMES.map<BlockCommand>((c) => ({
     id: `color-${c}`,
@@ -383,9 +441,10 @@ const GROUP_STARTS: Record<string, CommandGroup> = {
   image: 'media',
   table: 'layout',
   database: 'data',
+  tabs: 'extras',
   'color-default': 'colors',
 };
-export type CommandGroup = 'recent' | 'basic' | 'media' | 'layout' | 'data' | 'colors';
+export type CommandGroup = 'recent' | 'basic' | 'media' | 'layout' | 'data' | 'extras' | 'colors';
 export interface MenuCommand extends BlockCommand {
   group?: CommandGroup;
 }

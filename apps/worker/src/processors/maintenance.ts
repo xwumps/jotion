@@ -1,5 +1,5 @@
-import { rm } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { readdir, rm } from 'node:fs/promises';
+import { join, relative, resolve, sep } from 'node:path';
 import type { PrismaClient } from '@jotion/db';
 import { EVENT_RETENTION_DAYS, TRASH_RETENTION_DAYS, WORKSPACE_TRASH_DAYS } from '@jotion/shared';
 
@@ -88,12 +88,15 @@ async function purgeShelves(
   if (filesDir)
     for (const { key } of gone) {
       await rm(join(resolve(filesDir), key), { force: true });
-      await rm(join(resolve(filesDir), key.replace(/([^/]+)\.[^./]+$/, 'thumbs/$1.webp')), {
+      await rm(join(resolve(filesDir), thumbKey(key)), {
         force: true,
       });
     }
   return gone.length;
 }
+
+/** Vorschaubild neben der Datei, wie in der API */
+const thumbKey = (key: string) => key.replace(/([^/]+)\.[^./]+$/, 'thumbs/$1.webp');
 
 /** Endgültig löschen: Datenbank per ON DELETE CASCADE, danach das Dateiverzeichnis. */
 async function purgeWorkspaces(
@@ -108,8 +111,24 @@ async function purgeWorkspaces(
   });
   for (const { id } of due) {
     await db.workspace.delete({ where: { id } });
-    if (filesDir && UUID_RE.test(id))
-      await rm(join(resolve(filesDir), id), { recursive: true, force: true });
+    if (!filesDir || !UUID_RE.test(id)) continue;
+    const dir = join(resolve(filesDir), id);
+    // Mit einer Seite umgezogene Dateien gehören einem anderen Workspace, liegen aber noch hier
+    const moved = await db.file.findMany({
+      where: { storageKey: { startsWith: `${id}/` } },
+      select: { storageKey: true },
+    });
+    if (!moved.length) {
+      await rm(dir, { recursive: true, force: true });
+      continue;
+    }
+    const keep = new Set(moved.flatMap((f) => [f.storageKey, thumbKey(f.storageKey)]));
+    const entries = await readdir(dir, { recursive: true, withFileTypes: true }).catch(() => []);
+    for (const e of entries) {
+      const path = join(e.parentPath, e.name);
+      if (e.isFile() && !keep.has(relative(resolve(filesDir), path).split(sep).join('/')))
+        await rm(path, { force: true });
+    }
   }
   return due.length;
 }

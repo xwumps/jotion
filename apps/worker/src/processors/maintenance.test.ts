@@ -120,8 +120,28 @@ describe('Wartung', () => {
       await mkdir(join(files, ws.id), { recursive: true });
       await writeFile(join(files, ws.id, 'a.png'), 'x');
     }
+    // Datei einer Seite, die vorher in einen anderen Workspace umgezogen ist
+    const left = await db.workspace.create({
+      data: { name: 'verlassen', deletedAt: longAgo, members: { create: { userId: user.id } } },
+    });
+    const movedKey = `${left.id}/umgezogen.png`;
+    await mkdir(join(files, left.id), { recursive: true });
+    await writeFile(join(files, movedKey), 'x');
+    await writeFile(join(files, left.id, 'rest.png'), 'x');
+    await db.file.create({
+      data: {
+        workspaceId: alive.id,
+        uploadedById: user.id,
+        storageKey: movedKey,
+        mime: 'image/png',
+        size: 1,
+        sha256: 'x',
+      },
+    });
 
     const result = await runMaintenance(db, new Date(), { filesDir: files });
+    expect((await stat(join(files, movedKey))).isFile()).toBe(true);
+    await expect(stat(join(files, left.id, 'rest.png'))).rejects.toThrow();
     expect(result.purgedWorkspaces).toBeGreaterThanOrEqual(1);
     expect(await db.workspace.findUnique({ where: { id: old.id } })).toBeNull();
     expect(await db.page.count({ where: { workspaceId: old.id } })).toBe(0);

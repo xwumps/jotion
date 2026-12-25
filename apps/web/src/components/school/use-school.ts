@@ -67,6 +67,25 @@ export function useSchoolWeek(ws: string, monday: string) {
   });
 }
 
+/** Beliebiger Zeitraum aus allen sichtbaren Bereichen Schule, in Abrufen zu höchstens 31 Tagen */
+export function useSchoolRange(ws: string, from: string, to: string, enabled = true) {
+  const areas = useSchoolAreas(ws).data ?? [];
+  const parts: [string, string][] = [];
+  for (let day = from; day <= to; day = addDays(day, 31)) {
+    const end = addDays(day, 30);
+    parts.push([day, end < to ? end : to]);
+  }
+  return useQueries({
+    queries: areas.flatMap((a) =>
+      parts.map(([start, end]) => ({ ...timetableQuery(a.id, start, end), enabled })),
+    ),
+    combine: (results) => ({
+      hasSchool: areas.length > 0,
+      plans: results.flatMap((r) => (r.data && enabled ? [r.data] : [])),
+    }),
+  });
+}
+
 export const useSchoolAgenda = (areaId: string | undefined) =>
   useQuery({
     queryKey: schoolKeys.agenda(areaId ?? ''),
@@ -171,6 +190,12 @@ export function useSchoolFormat() {
     );
   return {
     day,
+    /** Zeitraum ohne Wiederholungen, z. B. "21.–27. Dez." */
+    range: (from: string, to: string, opts: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat(locale, { ...opts, timeZone: 'UTC' }).formatRange(
+        new Date(`${from}T12:00:00Z`),
+        new Date(`${to}T12:00:00Z`),
+      ),
     /** Ferien ohne Namen bekommen einen: "Ferien" oder "Schulfrei" */
     holiday: (h: SchoolHolidayDto) => {
       if (!isDateOnlyTitle(h.title)) return h.title.replace(/^\((.*)\)$/, '$1');

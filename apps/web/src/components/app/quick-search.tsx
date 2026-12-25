@@ -7,7 +7,7 @@ import { cn } from '@jotion/ui';
 import { Hash, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { apiGet } from '@/lib/api-client';
 import { pageHref, relativeTime } from '@/lib/format';
 import { useHoverSelect } from '@/lib/use-hover-select';
@@ -23,6 +23,7 @@ import { matchTags, useTags } from '@/lib/tags';
 import { tagHref } from '@/lib/tools';
 import { autoFocusSearch } from '@/lib/touch';
 import { PageIcon } from '../page/page-icon';
+import { useAppHits } from './app-hits';
 import { useMe } from './providers';
 import { useCommands, type CommandActions } from './commands';
 import { Select as UiSelect } from '@/components/ui/select';
@@ -66,7 +67,8 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
   const tagSearch = !picking && query.startsWith('#');
   const tags = useTags(ws, state.open && tagSearch);
   const onlyCommands = !picking && (query.startsWith('>') || tagSearch);
-  const commands: Command[] = picking
+  const appHits = useAppHits(ws, query, state.open && !picking);
+  const matched: Command[] = picking
     ? []
     : tagSearch
       ? matchTags(tags.data ?? [], query).map((x) => ({
@@ -77,6 +79,8 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
           run: () => router.push(tagHref(ws, x.tag)),
         }))
       : matchCommands(all, query);
+  // Eine Liste für Pfeiltasten und Enter: erst Befehle, dann Treffer aus den Apps
+  const commands = [...matched, ...appHits];
   // Seitenauswahl: nur Titel; Suche: Volltext über Titel und Inhalt mit Filtern
   const params = new URLSearchParams({ q });
   if (filters.scope !== 'all') params.set('scope', filters.scope);
@@ -234,36 +238,42 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
             role="listbox"
             className="max-h-[50vh] overflow-y-auto p-1"
           >
-            {commands.length > 0 && (
+            {matched.length > 0 && (
               <div className="px-3 pb-1 pt-2 text-[12px] font-medium text-fg-subtle">
                 {t(tagSearch ? 'tags' : 'commands')}
               </div>
             )}
             {commands.map((c, i) => (
-              <button
-                key={c.id}
-                type="button"
-                role="option"
-                aria-selected={i === index}
-                onMouseMove={hover(i)}
-                onClick={() => runCommand(i)}
-                className={cn(
-                  'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-[14px]',
-                  i === index && 'bg-hover',
+              <Fragment key={c.id}>
+                {i === matched.length && (
+                  <div className="px-3 pb-1 pt-2 text-[12px] font-medium text-fg-subtle">
+                    {t('apps')}
+                  </div>
                 )}
-                data-testid={`quick-command-${c.id}`}
-              >
-                <c.icon className="size-[18px] shrink-0 text-fg-muted" aria-hidden />
-                <span className="min-w-0 flex-1 truncate">{c.label}</span>
-                {c.note && <span className="text-[12px] text-fg-subtle">{c.note}</span>}
-                {c.keys && (
-                  <kbd className="font-sans text-[12px] text-fg-subtle touch:hidden">
-                    {kbd(c.keys)}
-                  </kbd>
-                )}
-              </button>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={i === index}
+                  onMouseMove={hover(i)}
+                  onClick={() => runCommand(i)}
+                  className={cn(
+                    'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-[14px]',
+                    i === index && 'bg-hover',
+                  )}
+                  data-testid={`quick-command-${c.id}`}
+                >
+                  <c.icon className="size-[18px] shrink-0 text-fg-muted" aria-hidden />
+                  <span className="min-w-0 flex-1 truncate">{c.label}</span>
+                  {c.note && <span className="text-[12px] text-fg-subtle">{c.note}</span>}
+                  {c.keys && (
+                    <kbd className="font-sans text-[12px] text-fg-subtle touch:hidden">
+                      {kbd(c.keys)}
+                    </kbd>
+                  )}
+                </button>
+              </Fragment>
             ))}
-            {!onlyCommands && (
+            {!onlyCommands && items.length > 0 && (
               <div className="px-3 pb-1 pt-2 text-[12px] font-medium text-fg-subtle">
                 {q ? t('results') : t('recent')}
               </div>
@@ -306,7 +316,7 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
               ))}
             {(onlyCommands
               ? !commands.length && !tags.isFetching
-              : results.isSuccess && items.length === 0) && (
+              : results.isSuccess && count === 0) && (
               <p className="px-3 py-6 text-center text-[14px] text-fg-subtle">{t('empty')}</p>
             )}
           </div>
