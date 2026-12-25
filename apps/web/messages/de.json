@@ -2303,6 +2303,11 @@
       "learn": "Lernen und Konzentration"
     },
     "items": {
+      "habits": {
+        "name": "Gewohnheiten",
+        "hint": "Jeden Tag abhaken, was dir wichtig ist. Mit Serien und Jahresübersicht, nur für dich sichtbar.",
+        "words": "habit tracker routine serie streak täglich"
+      },
       "focus": {
         "name": "Fokus-Timer",
         "hint": "Konzentriert arbeiten mit festen Pausen. Läuft weiter, während du in Jotion schreibst.",
@@ -2400,6 +2405,45 @@
     "print": {
       "name": "Drucken oder als PDF",
       "words": "pdf export ausdrucken"
+    }
+  },
+  "habits": {
+    "empty": "Was möchtest du regelmäßig tun? Lesen, Vokabeln, Sport: jeden Tag ein Haken, und du siehst, wie lange du schon dranbleibst.",
+    "first": "Erste Gewohnheit anlegen",
+    "new": "Neu",
+    "newTitle": "Neue Gewohnheit",
+    "edit": "Bearbeiten",
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "pause": "Pausieren",
+    "resume": "Fortsetzen",
+    "remove": "Löschen",
+    "removeConfirm": "\"{name}\" mit allen Haken löschen?",
+    "menu": "Aktionen für {name}",
+    "actions": "Aktionen",
+    "progress": "{done, plural, =0 {Heute noch nichts von {total} geschafft} other {{done} von {total} heute geschafft}}",
+    "nothingDue": "Heute ist nichts geplant",
+    "name": "Name",
+    "namePlaceholder": "z. B. 20 Minuten lesen",
+    "icon": "Symbol wählen",
+    "weekdays": "An diesen Tagen",
+    "color": "Farbe",
+    "save": "Speichern",
+    "streak": "Serie",
+    "best": "Beste Serie",
+    "rate": "Letzte 30 Tage",
+    "days": "{days, plural, one {# Tag} other {# Tage}}",
+    "streakDays": "{days} Tage in Folge",
+    "paused": "Pausiert ({count})",
+    "colors": {
+      "green": "Grün",
+      "blue": "Blau",
+      "purple": "Lila",
+      "pink": "Rosa",
+      "red": "Rot",
+      "orange": "Orange",
+      "yellow": "Gelb",
+      "gray": "Grau"
     }
   },
   "present": {
