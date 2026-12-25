@@ -2,6 +2,7 @@ import {
   CalendarCheck2,
   GalleryVerticalEnd,
   ListChecks,
+  Sun,
   Timer,
   type LucideIcon,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ export const TOOL_GROUPS = ['plan', 'knowledge', 'learn'] as const;
 export type ToolGroup = (typeof TOOL_GROUPS)[number];
 
 export const TOOLS: Tool[] = [
+  { id: 'today', icon: Sun, group: 'plan' },
   { id: 'habits', icon: ListChecks, group: 'plan' },
   { id: 'cards', icon: GalleryVerticalEnd, group: 'learn' },
   { id: 'study', icon: CalendarCheck2, group: 'learn' },

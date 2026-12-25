@@ -1,5 +1,6 @@
 import {
   FileUp,
+  ListPlus,
   Home,
   Keyboard,
   LayoutTemplate,
@@ -21,6 +22,7 @@ import { useTheme } from 'next-themes';
 import { useParams, useRouter } from 'next/navigation';
 import type { Command } from '@/lib/match-commands';
 import { openNewPage } from '@/lib/new-page-store';
+import { openQuickCapture } from '@/lib/quick-capture-store';
 import { toggleSidebar } from '@/lib/sidebar-store';
 import { toolHref, TOOLS } from '@/lib/tools';
 import { OPEN_FIND_EVENT } from '../editor/find-replace';
@@ -51,6 +53,7 @@ export function useCommands(ws: string, actions: CommandActions): Command[] {
   });
   return [
     c('newPage', SquarePen, () => openNewPage()),
+    c('capture', ListPlus, () => openQuickCapture(), 'Mod+Shift+Space'),
     ...(pageId
       ? [
           c('present', Presentation, go(`/present/${pageId}`), 'Mod+Alt+P'),

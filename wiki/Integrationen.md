@@ -37,6 +37,25 @@ Integrationen holen Termine, Aufgaben, Mails, Dateien und Nachrichten aus andere
 
 Wiederholte Termine werden als Einzeltermine oder als eine Zeile übernommen (einstellbar), Zeitzonen und ganztägige Termine bleiben korrekt.
 
+### Jotion in deiner Kalender-App (Abo)
+
+Umgekehrt geht es auch: Kalender-Apps können Termine aus Jotion lesen, zusammen mit dem Stundenplan.
+
+1. Einstellungen → **Integrationen** → "Kalender-Abo", oder im Menü "…" einer Datenbank "Kalender abonnieren".
+2. "Alle meine Termine" oder eine Datenbank mit Datumsspalte wählen, einen Namen vergeben (am besten je Gerät ein Abo) und "Adresse erstellen".
+3. Die Adresse kopieren, sie wird **nur einmal** angezeigt.
+
+| App                 | So geht es                                                                                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **iPhone, Mac**     | "In Kalender öffnen" antippen, oder Kalender → Kalender → Hinzufügen → Kalenderabonnement hinzufügen                                                                      |
+| **Google Kalender** | Am Computer: Weitere Kalender → "+" → Per URL. Der Server muss aus dem Internet erreichbar sein; Google bestimmt selbst, wie oft es nachsieht (oft nur alle paar Stunden) |
+| **Thunderbird**     | Kalender → Neuer Kalender → Im Netzwerk → Adresse einfügen                                                                                                                |
+| **Home Assistant**  | Einstellungen → Geräte & Dienste → Integration hinzufügen → "Remote Calendar" ([mehr](Home-Assistant))                                                                    |
+
+- Das Abo ist nur lesend und reicht von 180 Tagen zurück bis zwei Jahre voraus. Apps fragen etwa alle 15 Minuten nach, viele seltener.
+- Erledigtes steht mit "✓" davor, entfallene Stunden heißen "Entfällt: …" und gelten als abgesagt. To-dos in Seiten sind nicht dabei.
+- **Wer die Adresse kennt, sieht die Termine.** Sie zeigt immer nur, was du selbst gerade sehen darfst, und lässt sich in der Liste jederzeit widerrufen. Neue Adresse nötig? Einfach eine neue erstellen und die alte widerrufen.
+
 ### Schule
 
 | Dienst       | Anmeldung                                                  | Hinweise                                                                                                                                     |

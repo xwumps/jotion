@@ -53,6 +53,15 @@ Alle Einstellungen der Docker-Installation gibt es auch in der App, im Reiter **
 
 Die Zeitzone übernimmt die App aus Home Assistant.
 
+## Termine in Home Assistant
+
+Mit einem [Kalender-Abo](Integrationen) erscheinen Termine und Stundenplan aus Jotion als Kalender in Home Assistant, zum Beispiel für eine Karte oder eine Automation ("Wecker eine Stunde vor der ersten Stunde").
+
+1. In Jotion: Einstellungen → Integrationen → "Kalender-Abo" → Adresse erstellen und kopieren.
+2. In Home Assistant: Einstellungen → Geräte & Dienste → Integration hinzufügen → **Remote Calendar**, Namen vergeben und die Adresse einfügen.
+
+Home Assistant muss die Adresse aus "Öffentliche Adresse" erreichen können. Aufgaben anlegen geht mit einem `rest_command` an die [REST-API](REST-API).
+
 ## Sicherungen
 
 - Täglich zur eingestellten Uhrzeit, verschlüsselt mit dem Master Key, in `/share/jotion/backups`. Dieser Ordner ist über die Apps **File editor**, **Samba** oder **Studio Code Server** erreichbar.

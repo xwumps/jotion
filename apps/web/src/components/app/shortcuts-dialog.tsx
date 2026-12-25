@@ -12,6 +12,7 @@ const SECTIONS: { id: string; items: { keys: string; id: string }[] }[] = [
     items: [
       { keys: 'Mod+K', id: 'search' },
       { keys: 'Mod+Alt+N', id: 'newPage' },
+      { keys: 'Mod+Shift+Space', id: 'capture' },
       { keys: 'Mod+\\', id: 'toggleSidebar' },
       { keys: 'Mod+Shift+L', id: 'theme' },
       { keys: 'Mod+L', id: 'copyLink' },

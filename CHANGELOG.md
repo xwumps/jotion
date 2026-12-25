@@ -10,6 +10,26 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Neu
 
+- Werkzeuge: Größere Funktionen stehen ab jetzt gesammelt unter "Werkzeuge" im Profil-Menü. Was du
+  oft brauchst, heftest du an die Seitenleiste; ohne Anheften bleibt sie wie bisher.
+- Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.
+- Mein Tag: Neues Werkzeug mit allem, was heute ansteht: Aufgaben und Termine aus allen Datenbanken,
+  To-dos mit erwähntem Datum, Überfälliges und der Schultag, daneben eine Zeitleiste. Du hakst direkt
+  ab, verschiebst auf morgen oder nächste Woche und ziehst Aufgaben auf eine Uhrzeit. Dazu ein
+  Überblick über die Woche.
+- Schnellerfassung: Strg+Umschalt+Leertaste öffnet auf jeder Seite eine Zeile. "Mathe S. 12 lernen
+  morgen 18 Uhr #schule !hoch" wird zu Titel, Datum, Tag und Priorität, auf Deutsch und Englisch und
+  mit Vorschau. Die Aufgaben landen in deiner Liste "Aufgaben" oder in einer Datenbank deiner Wahl;
+  mehrere Zeilen legen mehrere Aufgaben an.
+- Kalender-Abo: Unter Einstellungen → Integrationen bekommst du eine geheime Adresse, die iPhone,
+  Google Kalender, Thunderbird und Home Assistant abonnieren können, für alle deine Termine samt
+  Stundenplan oder für eine Datenbank. Jede Adresse lässt sich einzeln widerrufen und zeigt immer
+  nur, was du gerade selbst sehen darfst.
+- App auf dem Handy: Text und Links aus anderen Apps lassen sich unter Android an Jotion teilen und
+  werden zur Aufgabe. Langes Drücken auf das App-Symbol bietet "Mein Tag", "Schnellerfassung" und
+  "Neue Seite".
+- Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
+  Mit ">" am Anfang siehst du nur Befehle.
 - Schule: Vorschau auf morgen als Push am Abend. Wann es wirklich losgeht, was ausfällt, welche
   Klausur ansteht und welche Hausaufgabe noch offen ist (Einstellungen, Integrationen, WebUntis).
 - Gewohnheiten (unter "Werkzeuge"): Was du regelmäßig tun willst, hakst du je Tag ab. Du siehst
@@ -60,6 +80,9 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Tastenkürzel in Menüs erscheinen auf dem Mac als ⌘ und auf Englisch als Ctrl.
 - Bereich Schule: Fächer erscheinen im Stundenplan ohne Kursnummer ("Biologie" statt
   "Biologie 11.5"), Ferien ohne Namen heißen "Ferien" statt "21.12.2026-31.12.2026".
+
+- Startseite: Die Karten "Anstehend" und "Überfällig" zeigen keine einzelnen Schulstunden mehr, dafür
+  gibt es den Stundenplan.
 
 ### Behoben
 

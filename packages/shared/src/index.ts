@@ -7,6 +7,8 @@ export * from './contracts';
 export * from './contracts-content';
 export * from './contracts-database';
 export * from './contracts-dashboard';
+export * from './contracts-planner';
+export * from './quick-task';
 export * from './contracts-habits';
 export * from './contracts-integrations';
 export * from './contracts-templates';

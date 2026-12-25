@@ -11,13 +11,14 @@ import {
   type SchoolSubjectDto,
   type TimetableDto,
 } from '@jotion/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState, type RefObject } from 'react';
 import { toast } from 'sonner';
 import { apiGet, apiPatch, apiPost, errorMessage } from '@/lib/api-client';
 import type { LessonBlock } from '@/lib/timetable';
 import { timeZone } from '../database/use-database';
+import { addDays } from '../database/views/dates';
 
 /** Alles unter ['school'] lädt bei Änderungen an Datenbanken neu (handleDatabaseEvent) */
 export const schoolKeys = {
@@ -37,18 +38,34 @@ export const useSchoolAreas = (ws: string) =>
     retry: false,
   });
 
+const timetableQuery = (areaId: string, from: string, to: string) => ({
+  queryKey: schoolKeys.timetable(areaId, from, to),
+  queryFn: () =>
+    apiGet<TimetableDto>(
+      `/school-areas/${areaId}/timetable?from=${from}&to=${to}&tz=${encodeURIComponent(timeZone())}`,
+    ),
+  staleTime: 60_000,
+});
+
 export const useTimetable = (areaId: string | undefined, from: string, to: string) =>
   useQuery({
-    queryKey: schoolKeys.timetable(areaId ?? '', from, to),
-    queryFn: () =>
-      apiGet<TimetableDto>(
-        `/school-areas/${areaId}/timetable?from=${from}&to=${to}&tz=${encodeURIComponent(timeZone())}`,
-      ),
+    ...timetableQuery(areaId ?? '', from, to),
     enabled: Boolean(areaId),
-    staleTime: 60_000,
     // Beim Blättern bleibt die Kopfzeile stehen
     placeholderData: (prev, q) => (q?.queryKey[2] === areaId ? prev : undefined),
   });
+
+/** Eine Woche aus allen sichtbaren Bereichen Schule (meist genau einer) */
+export function useSchoolWeek(ws: string, monday: string) {
+  const areas = useSchoolAreas(ws).data ?? [];
+  const plans = useQueries({
+    queries: areas.map((a) => timetableQuery(a.id, monday, addDays(monday, 6))),
+  });
+  return areas.flatMap((a, i) => {
+    const data = plans[i]?.data;
+    return data ? [{ areaId: a.id, data }] : [];
+  });
+}
 
 export const useSchoolAgenda = (areaId: string | undefined) =>
   useQuery({

@@ -26,6 +26,7 @@ import { useGlobalShortcuts } from '@/lib/shortcuts';
 import { NewPageDialog } from './new-page-dialog';
 import { openNewPage } from '@/lib/new-page-store';
 import { TemplateGallery } from './template-gallery';
+import { QuickCapture } from '../tools/quick-capture';
 import { FeedbackDialog } from './feedback-dialog';
 import { ImportDialog } from './import-dialog';
 import { TrashDialog } from './trash-dialog';
@@ -362,6 +363,7 @@ export function Sidebar({ ws }: { ws: string }) {
         <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
         <TemplateGallery ws={ws} open={gallery} onOpenChange={setGallery} />
         <NewPageDialog ws={ws} />
+        <QuickCapture ws={ws} />
         <QuickSearch
           ws={ws}
           onTrash={() => setTrashOpen(true)}

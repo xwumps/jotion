@@ -19,6 +19,6 @@ import { TimetableService } from './timetable.service';
     TimetableService,
     SyncRunnerService,
   ],
-  exports: [SyncRunnerService],
+  exports: [SyncRunnerService, TimetableService],
 })
 export class IntegrationsModule {}

@@ -19,11 +19,12 @@ export interface LessonBlock {
   end: number;
 }
 
-export interface PlacedBlock extends LessonBlock {
-  /** Lage im Tag in Prozent */
+/** Lage im Tag in Prozent */
+export interface Placement {
   left: number;
   width: number;
 }
+export type PlacedBlock = LessonBlock & Placement;
 
 export function minuteOf(iso: string): number {
   const d = new Date(iso);
@@ -69,13 +70,15 @@ export function mergeLessons(lessons: TimetableLessonDto[]): LessonBlock[] {
 const CANCELLED_WEIGHT = 0.4;
 
 /** Blöcke eines Tages nebeneinander legen, wo sie sich überschneiden */
-export function placeBlocks(blocks: LessonBlock[]): PlacedBlock[] {
+export function placeBlocks<T extends { start: number; end: number; state?: LessonState }>(
+  blocks: T[],
+): (T & Placement)[] {
   const sorted = [...blocks].sort((a, b) => a.start - b.start || b.end - a.end);
-  const out: PlacedBlock[] = [];
-  let cluster: LessonBlock[] = [];
+  const out: (T & Placement)[] = [];
+  let cluster: T[] = [];
   let clusterEnd = -1;
   const flush = () => {
-    const lanes: LessonBlock[][] = [];
+    const lanes: T[][] = [];
     // Was stattfindet zuerst (links), Entfall danach
     const order = [...cluster].sort(
       (a, b) =>

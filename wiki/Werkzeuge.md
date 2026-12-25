@@ -9,6 +9,41 @@ Größere Funktionen neben Seiten und Datenbanken stehen gesammelt unter **Werkz
 
 Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name eines Werkzeugs. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle.
 
+## Mein Tag
+
+Alles, was heute ansteht, auf einer Seite: Einträge mit Datum aus allen Datenbanken, die du sehen darfst, To-dos mit einem erwähnten Datum (`@24.12.`) und dein Schultag aus dem [Stundenplan](Integrationen).
+
+- **Abhaken**: Der Kreis setzt die Spalte "Erledigt" oder den Status der Datenbank. Als erledigt zählt eine angehakte Checkbox namens "Erledigt", "Fertig", "Abgeschlossen" oder "Done" oder ein Status aus der Gruppe "Erledigt". Einträge ohne solche Spalte sind Termine und haben einen Punkt.
+- **Überfällig**: Offene Aufgaben von früher stehen oben. "Alle auf heute" holt sie auf den heutigen Tag. Vergangene Termine erscheinen dort nicht.
+- **Verschieben**: Über "…" auf heute, morgen, nächste Woche oder ein genaues Datum mit Uhrzeit. Am Computer kannst du Einträge auch auf einen Wochentag ziehen, auf dem Handy kurz halten und dann ziehen. "Rückgängig" steht kurz im Hinweis.
+- **Einplanen**: Ziehe eine Aufgabe auf die Zeitleiste, dann bekommt sie diese Uhrzeit (in Viertelstunden). To-dos in Seiten haben nur ein Datum.
+- **Öffnen**: Ein Klick zeigt den Eintrag in der Seitenvorschau, bei To-dos die Stelle in der Seite.
+- **Woche**: Der Streifen oben zeigt, wie viel je Tag offen ist; "Woche" listet alle sieben Tage auf.
+
+## Schnellerfassung
+
+**Strg+Umschalt+Leertaste** (Mac: ⌘⇧ Leertaste) öffnet auf jeder Seite ein kleines Fenster, genauso der Befehl "Aufgabe erfassen" in der Schnellsuche und "+ Aufgabe" in "Mein Tag". Eine Zeile genügt:
+
+> Mathe S. 12 lernen morgen 18 Uhr #schule !hoch
+
+Darunter siehst du, was Jotion verstanden hat. Klickst du auf eine Angabe, bleibt sie stattdessen im Titel.
+
+| Angabe    | Beispiele                                                                                                                                                      |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Datum     | heute, morgen, übermorgen, Montag, nächsten Freitag, nächste Woche, am Wochenende, in 3 Tagen, 24.12., 3. Januar, tomorrow, next monday, in 2 weeks, March 3rd |
+| Uhrzeit   | 18 Uhr, 18:30, um 7, halb 8, heute Abend, 18-20 Uhr, von 14 bis 16 Uhr, 7pm, in 2 Stunden                                                                      |
+| Tag       | `#schule`. Passt auf vorhandene Auswahl-Werte, sonst kommt ein neuer dazu                                                                                      |
+| Priorität | `!hoch`, `!mittel`, `!niedrig`, `!!`, `!1` bis `!3`                                                                                                            |
+
+- "Freitag" ist der nächste Freitag, "nächsten Freitag" der in der Kalenderwoche danach. Eine Uhrzeit ohne Tag gilt für heute, oder für morgen, wenn sie schon vorbei ist.
+- **Enter** speichert, **Strg+Enter** speichert und lässt das Fenster offen, **Umschalt+Enter** beginnt eine neue Zeile. Mehrere Zeilen (auch eingefügt) werden mehrere Aufgaben.
+- **Ziel**: Beim ersten Mal legt Jotion die private Datenbank "Aufgaben" an (Name, Fällig, Erledigt, Priorität, Tags). Unten im Fenster wählst du eine andere Datenbank. Angaben, für die dort keine Spalte da ist, bleiben im Titel.
+
+### Aus anderen Apps
+
+- **Android** (Jotion zum Startbildschirm hinzugefügt): "Teilen" → Jotion legt den Text als Aufgabe vor, Links und längere Texte landen in der Seite der Aufgabe. Langes Drücken auf das Symbol zeigt "Mein Tag", "Schnellerfassung" und "Neue Seite".
+- **iPhone**: Safari-Apps können keine geteilten Inhalte empfangen. Dafür geht ein Kurzbefehl mit der Aktion "Inhalte von URL abrufen": `POST https://jotion.example.com/api/workspaces/<ID>/quick-tasks`, Kopfzeile `Authorization: Bearer <API-Token>`, JSON-Inhalt `{"text": "…", "timeZone": "Europe/Berlin"}`. Das Token (Lesen und Schreiben) erstellst du in den Einstellungen, die ID steht in der Adresszeile hinter `/w/`. Mehr dazu unter [REST-API](REST-API).
+
 ## Karteikarten
 
 Lernen mit Wiederholung in wachsenden Abständen. Die Karten stehen auf deinen normalen Seiten, siehe [Lernen](Lernen).

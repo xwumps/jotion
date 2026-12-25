@@ -410,7 +410,8 @@ function Grid({
   );
 }
 
-function Block({
+/** Stunde als Kästchen, ein Klick zeigt alles dazu */
+export function Block({
   ws,
   data,
   block: b,

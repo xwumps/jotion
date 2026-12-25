@@ -9,6 +9,7 @@ import { pageHref } from './format';
 import { usePageActions } from './hooks';
 import { isMod, isTyping } from './keys';
 import { usePageCommands } from './page-commands';
+import { openQuickCapture } from './quick-capture-store';
 import { qk } from './query-keys';
 import { toggleSidebar } from './sidebar-store';
 
@@ -44,6 +45,7 @@ export function useGlobalShortcuts(ws: string) {
       if (!e.shiftKey && !e.altKey && e.key === '\\') return run(toggleSidebar);
       if (e.altKey && !e.shiftKey && e.code === 'KeyN')
         return run(() => !create.isPending && create.mutate({ scope: 'PRIVATE' }));
+      if (e.shiftKey && !e.altKey && e.code === 'Space') return run(() => openQuickCapture());
       if (e.altKey && !e.shiftKey && e.code === 'KeyP' && pageId)
         return run(() => router.push(`/present/${pageId}`));
       if (e.shiftKey && !e.altKey && key === 'l')

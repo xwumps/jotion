@@ -232,6 +232,7 @@
       "dragHint": "Drag to reposition",
       "source": "Source"
     },
+    "calendarFeed": "Subscribe to calendar",
     "deck": "Flashcard deck"
   },
   "home": {
@@ -631,6 +632,7 @@
       "sidebar": "Sidebar",
       "editor": "Editor"
     },
+    "capture": "Capture a task",
     "present": "Present page",
     "find": "Find and replace"
   },
@@ -2307,6 +2309,11 @@
       "learn": "Learning and focus"
     },
     "items": {
+      "today": {
+        "name": "My day",
+        "hint": "Tasks, events and school at a glance. Check off, move and schedule on the timeline.",
+        "words": "today planner calendar agenda events tasks week"
+      },
       "focus": {
         "name": "Focus timer",
         "hint": "Work in focused blocks with fixed breaks. Keeps running while you write in Jotion.",
@@ -2329,6 +2336,97 @@
       }
     }
   },
+  "today": {
+    "untitled": "Untitled",
+    "done": "Mark “{title}” as done",
+    "menu": "Actions for “{title}”",
+    "moveToday": "Move to today",
+    "moveTomorrow": "Move to tomorrow",
+    "moveNextWeek": "Move to next week",
+    "editDate": "Change date…",
+    "editDateTime": "Date and time…",
+    "removeTime": "Remove time",
+    "timelineEmpty": "Nothing with a time yet. Drag a task here to schedule it.",
+    "date": "Date",
+    "from": "From",
+    "to": "To",
+    "save": "Save",
+    "moved": "{count, plural, one {Moved: {day}} other {# entries moved: {day}}}",
+    "undo": "Undo",
+    "week": "Week {number}",
+    "mode": "View",
+    "modes": {
+      "day": "Day",
+      "week": "Week"
+    },
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "today": "Today",
+    "overdue": "Overdue",
+    "allToday": "Move all to today",
+    "entries": "Tasks and events",
+    "empty": "Nothing planned.",
+    "allDone": "All done.",
+    "doneCount": "{count} done",
+    "count": "{count, plural, =0 {nothing open} one {# entry open} other {# entries open}}",
+    "school": "School {from} to {to}",
+    "add": "Task"
+  },
+  "capture": {
+    "title": "Capture a task",
+    "placeholder": "Study maths p. 12 tomorrow 6pm #school !high",
+    "label": "Task",
+    "target": "Save to",
+    "ownList": "Tasks (will be created)",
+    "untitled": "Untitled",
+    "save": "Save",
+    "saved": "{count, plural, one {Task saved} other {# tasks saved}}",
+    "open": "Open",
+    "keep": "{value}: keep in the title",
+    "restore": {
+      "date": "Detect date",
+      "tags": "Detect tags",
+      "priority": "Detect priority"
+    },
+    "priority": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "more": "and {count} more",
+    "tooMany": "At most {max} tasks at once",
+    "note": "Added to the page: {text}",
+    "hint": "New line: {newline} · Save and continue: {again}",
+    "noField": "This database has no column for it. {list} stays in the title.",
+    "fields": {
+      "date": "Date",
+      "tags": "Tags",
+      "priority": "Priority"
+    }
+  },
+  "calendarFeeds": {
+    "title": "Calendar subscription",
+    "intro": "See events from Jotion in the calendar app on your phone or computer, including your timetable. Jotion creates a secret address that apps subscribe to (read only). Best create one per device.",
+    "what": "Events",
+    "all": "All my events",
+    "name": "What for?",
+    "namePlaceholder": "e.g. iPhone",
+    "create": "Create address",
+    "once": "Copy the address now, it is shown only once.",
+    "address": "Subscription address",
+    "copy": "Copy",
+    "copied": "Address copied",
+    "open": "Open in calendar",
+    "hint": "Anyone who knows the address can see these events. Google Calendar needs a server that is reachable from the internet.",
+    "lastUsed": "last fetched {when}",
+    "neverUsed": "never fetched",
+    "revoke": "Revoke “{name}”",
+    "confirm": "Really revoke",
+    "revoked": "Subscription revoked",
+    "untitled": "Untitled"
+  },
   "focus": {
     "task": "What are you working on?",
     "work": "Focus",
@@ -2349,6 +2447,10 @@
     "newPage": {
       "name": "New page",
       "words": "create add database"
+    },
+    "capture": {
+      "name": "Capture a task",
+      "words": "quick add new task todo capture event"
     },
     "tools": {
       "name": "Tools",
