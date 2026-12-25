@@ -46,7 +46,7 @@ export function HomeWeek({ ws, today }: { ws: string; today: string }) {
         <CalendarDays className="size-3.5" />
         {t('week')}
       </h2>
-      <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-7">
+      <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-7">
         {Array.from({ length: DAYS }, (_, n) => addDays(today, n)).map((day, n) => {
           const list = items.filter((i) => i.day <= day && i.endDay >= day);
           return (
