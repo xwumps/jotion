@@ -278,7 +278,13 @@
     "today": "Heute",
     "entries": "{count, plural, =0 {nichts geplant} one {# Eintrag} other {# Einträge}}",
     "resume": "Weitermachen",
-    "average": "{count, plural, one {Schnitt aus # Fach} other {Schnitt aus # Fächern}}"
+    "average": "{count, plural, one {Schnitt aus # Fach} other {Schnitt aus # Fächern}}",
+    "news": {
+      "title": "{count} neue Apps in Jotion",
+      "text": "Probier sie aus. Was du oft brauchst, heftest du mit der Nadel an die Seitenleiste.",
+      "all": "Alle Apps",
+      "close": "Hinweis schließen"
+    }
   },
   "settings": {
     "title": "Einstellungen",

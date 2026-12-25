@@ -278,7 +278,13 @@
     "today": "Today",
     "entries": "{count, plural, =0 {nothing planned} one {# entry} other {# entries}}",
     "resume": "Pick up where you left off",
-    "average": "{count, plural, one {Average of # subject} other {Average of # subjects}}"
+    "average": "{count, plural, one {Average of # subject} other {Average of # subjects}}",
+    "news": {
+      "title": "{count} new apps in Jotion",
+      "text": "Give them a try. Pin the ones you use often to the sidebar.",
+      "all": "All apps",
+      "close": "Dismiss"
+    }
   },
   "settings": {
     "title": "Settings",

@@ -69,6 +69,11 @@ test('Startseite: Tag, Schnellzugriff und eigene Farben', async ({ page }) => {
   await loginOwner(page);
   await expect(page.getByTestId('home-summary')).toContainText('Heute');
   await expect(page.getByTestId('home-tile-today')).toBeVisible();
+  // Hinweis auf neue Apps: einmal geschlossen, bleibt er weg
+  await page.getByTestId('home-news-close').click();
+  await page.reload();
+  await expect(page.getByTestId('home-tile-today')).toBeVisible();
+  await expect(page.getByTestId('home-news')).toHaveCount(0);
   await page.getByTestId('home-task').click();
   await expect(page.getByTestId('quick-capture')).toBeVisible();
   await page.keyboard.press('Escape');
