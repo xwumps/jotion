@@ -2284,6 +2284,11 @@
       "learn": "Learning and focus"
     },
     "items": {
+      "habits": {
+        "name": "Habits",
+        "hint": "Check off what matters to you every day. With streaks and a yearly overview, visible only to you.",
+        "words": "habit tracker routine streak daily"
+      },
       "focus": {
         "name": "Focus timer",
         "hint": "Work in focused blocks with fixed breaks. Keeps running while you write in Jotion.",
@@ -2359,6 +2364,45 @@
     "shortcuts": {
       "name": "Keyboard shortcuts",
       "words": "help keys"
+    }
+  },
+  "habits": {
+    "empty": "What do you want to do regularly? Reading, vocabulary, sports: one check a day shows how long you have kept it up.",
+    "first": "Add your first habit",
+    "new": "New",
+    "newTitle": "New habit",
+    "edit": "Edit",
+    "up": "Move up",
+    "down": "Move down",
+    "pause": "Pause",
+    "resume": "Resume",
+    "remove": "Delete",
+    "removeConfirm": "Delete \"{name}\" and all its checks?",
+    "menu": "Actions for {name}",
+    "actions": "Actions",
+    "progress": "{done, plural, =0 {None of {total} done yet today} other {{done} of {total} done today}}",
+    "nothingDue": "Nothing planned today",
+    "name": "Name",
+    "namePlaceholder": "e.g. read for 20 minutes",
+    "icon": "Choose icon",
+    "weekdays": "On these days",
+    "color": "Color",
+    "save": "Save",
+    "streak": "Streak",
+    "best": "Best streak",
+    "rate": "Last 30 days",
+    "days": "{days, plural, one {# day} other {# days}}",
+    "streakDays": "{days} days in a row",
+    "paused": "Paused ({count})",
+    "colors": {
+      "green": "Green",
+      "blue": "Blue",
+      "purple": "Purple",
+      "pink": "Pink",
+      "red": "Red",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "gray": "Gray"
     }
   }
 }

@@ -10,6 +10,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Neu
 
+- Gewohnheiten (unter "Werkzeuge"): Was du regelmäßig tun willst, hakst du je Tag ab. Du siehst
+  deine Serie, die letzten 30 Tage und das ganze Jahr auf einen Blick. Nur du siehst deine Liste.
 - Werkzeuge: Größere Funktionen stehen ab jetzt gesammelt unter "Werkzeuge" im Profil-Menü. Was du
   oft brauchst, heftest du an die Seitenleiste; ohne Anheften bleibt sie wie bisher.
 - Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.
