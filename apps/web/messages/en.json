@@ -2361,6 +2361,16 @@
         "name": "Study plan",
         "hint": "Spread the topics of an exam over the days before it and add them as dates.",
         "words": "learn study exam test plan schedule revision"
+      },
+      "calendar": {
+        "name": "Calendar",
+        "hint": "Every date from every database in one calendar: month, week, day and list, with your timetable.",
+        "words": "events calendar month week agenda schedule kalender termine"
+      },
+      "tasks": {
+        "name": "Tasks",
+        "hint": "All open tasks from every database: inbox, today, upcoming and overdue.",
+        "words": "todo to-do tasks inbox today done aufgaben"
       }
     }
   },
@@ -2842,5 +2852,175 @@
     "saveHint": "The entries go to your private database \"Study plan\", with a calendar and checkboxes, and show up under \"Upcoming\" on the home page.",
     "saved": "{count, plural, one {# entry} other {# entries}} in your study plan",
     "open": "Open study plan"
+  },
+  "calendarTool": {
+    "entry": "Event",
+    "add": "Event",
+    "today": "Today",
+    "previous": "Back",
+    "next": "Forward",
+    "view": "View",
+    "views": {
+      "month": "Month",
+      "week": "Week",
+      "day": "Day",
+      "list": "List"
+    },
+    "viewHints": {
+      "month": "Month (M)",
+      "week": "Week (W)",
+      "day": "Day (D)",
+      "list": "List (L)"
+    },
+    "threeDays": "3 days",
+    "week": "Week {number}",
+    "allDay": "all day",
+    "untitled": "Untitled",
+    "newEntry": "New event",
+    "isDone": "done",
+    "more": "{count} more",
+    "calendars": "Calendars",
+    "calendar": "Calendar",
+    "timetable": "Timetable",
+    "todos": "To-dos in pages",
+    "shared": "Shared individually",
+    "calendarMenu": "Options for “{title}”",
+    "only": "Show only this one",
+    "openDatabase": "Open database",
+    "color": "Color",
+    "colors": {
+      "blue": "Blue",
+      "red": "Red",
+      "green": "Green",
+      "purple": "Purple",
+      "orange": "Orange",
+      "pink": "Pink",
+      "yellow": "Yellow",
+      "brown": "Brown",
+      "gray": "Gray"
+    },
+    "noCalendars": "Every database with a date column becomes a calendar here.",
+    "ownCalendar": "Events",
+    "dateColumn": "Date",
+    "title": "Title",
+    "titlePlaceholder": "Add title",
+    "from": "From",
+    "to": "To",
+    "on": "On",
+    "startDay": "First day",
+    "endDay": "Last day",
+    "startTime": "Start",
+    "endTime": "End",
+    "endBeforeStart": "The end is before the start.",
+    "save": "Save",
+    "delete": "Delete",
+    "deleted": "Deleted “{title}”",
+    "close": "Close",
+    "peek": "Side preview",
+    "openPage": "Open page",
+    "done": "Check off “{title}”",
+    "moved": "Moved: {day}",
+    "undo": "Undo",
+    "school": "School {from} to {to}",
+    "emptyTitle": "Nothing planned",
+    "emptyHint": "Nothing is coming up in this period. Use “Event” in the top right to add something.",
+    "startHint": "Click or drag in the calendar to create your first event. Jotion will create the private database “Events” for it.",
+    "truncated": "There are a lot of entries in this period, not all of them are shown."
+  },
+  "tasksTool": {
+    "lists": "Lists",
+    "list": {
+      "inbox": "Inbox",
+      "today": "Today",
+      "upcoming": "Upcoming",
+      "overdue": "Overdue",
+      "done": "Done"
+    },
+    "about": {
+      "inbox": "Tasks without a date",
+      "upcoming": "Everything from tomorrow, by day",
+      "overdue": "Open and past their date",
+      "done": "Recently checked off"
+    },
+    "databases": "Databases",
+    "database": "Database",
+    "allDatabases": "All databases",
+    "todos": "To-dos in pages",
+    "untitled": "Untitled",
+    "add": "Add task",
+    "addPlaceholder": "New task, e.g. learn vocabulary tomorrow 5pm !high",
+    "addTo": "in “{title}”",
+    "ownList": "Tasks",
+    "search": "Search",
+    "options": "Group and filter",
+    "groupBy": "Group by",
+    "group": {
+      "day": "Day",
+      "database": "Database",
+      "priority": "Priority",
+      "tag": "Tag",
+      "none": "No grouping"
+    },
+    "priority": "Priority",
+    "tag": "Tags",
+    "without": {
+      "priority": "No priority",
+      "tag": "No tag"
+    },
+    "found": "{count, plural, =0 {Nothing found} one {# task} other {# tasks}}",
+    "reset": "Reset",
+    "late": "{count, plural, one {# task is overdue} other {# tasks are overdue}}",
+    "allToday": "Move all to today",
+    "done": "Check off “{title}”",
+    "select": "Select “{title}”",
+    "scheduleOne": "Date for “{title}”",
+    "selectMode": "Select several",
+    "selectedCount": "{count} selected",
+    "clear": "Clear selection",
+    "schedule": {
+      "title": "Date",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "nextWeek": "Next week",
+      "none": "No date"
+    },
+    "complete": "Done",
+    "reopen": "Reopen",
+    "completed": "{count, plural, one {Done: {title}} other {# tasks done}}",
+    "reopened": "{count, plural, one {Open again: {title}} other {# tasks open again}}",
+    "moved": "{count, plural, one {Moved: {day}} other {# tasks moved: {day}}}",
+    "unscheduled": "{count, plural, one {Date removed} other {Date removed from # tasks}}",
+    "undo": "Undo",
+    "noDateColumn": "This database has no date column.",
+    "more": "Show {count} more",
+    "truncated": "There are a lot of open tasks, not all of them are shown.",
+    "truncatedDone": "These are the most recently completed tasks.",
+    "keys": "↑ ↓ move · Space check off · D date · X select · N new · / search",
+    "empty": {
+      "inbox": {
+        "title": "Your inbox is empty",
+        "hint": "Everything without a date lands here. Write down what comes to mind and plan it later."
+      },
+      "today": {
+        "title": "All done for today",
+        "hint": "Enjoy the rest of the day or pick something from “Upcoming”."
+      },
+      "upcoming": {
+        "title": "Nothing planned",
+        "hint": "Tasks dated tomorrow or later show up here, sorted by day."
+      },
+      "overdue": {
+        "title": "Nothing overdue",
+        "hint": "You are up to date."
+      },
+      "done": {
+        "title": "Nothing checked off yet",
+        "hint": "Completed tasks collect here."
+      },
+      "filter": {
+        "title": "Nothing found",
+        "hint": "No task in this list matches your search and filters."
+      }
+    }
   }
 }

@@ -61,7 +61,10 @@ export class CalendarService {
          AND dp.type = 'date' AND ${PermissionService.visibleSql(userId, 'd')}
          ${withoutSchoolSql(['lessons', 'holidays'])}
        ORDER BY lower(d.title), d.id, dp.position COLLATE "C"`;
-    const levels = await this.perms.levels(userId, [...new Set(props.map((p) => p.database_id))]);
+    const [levels, { byDatabase }] = await Promise.all([
+      this.perms.levels(userId, [...new Set(props.map((p) => p.database_id))]),
+      this.dates.doneColumns(workspaceId),
+    ]);
     return [...levels.keys()]
       .map((id) => {
         const own = props.filter((p) => p.database_id === id);
@@ -71,6 +74,7 @@ export class CalendarService {
           title: date.title,
           icon: date.icon,
           propertyId: date.id,
+          tasks: byDatabase.has(id),
           canEdit: atLeast(levels.get(id)!, 'edit'),
         };
       })

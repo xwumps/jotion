@@ -75,6 +75,7 @@ describe('Kalender', () => {
         title: 'Termine',
         icon: null,
         propertyId: events.props.Termin!.id,
+        tasks: false,
         canEdit: true,
       },
     ]);

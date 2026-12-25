@@ -2361,6 +2361,16 @@
         "name": "Lernplan",
         "hint": "Themen einer Klausur auf die Tage davor verteilen und als Termine übernehmen.",
         "words": "lernen klausur test abi prüfung planen termine"
+      },
+      "calendar": {
+        "name": "Kalender",
+        "hint": "Alle Termine aus allen Datenbanken in einem Kalender: Monat, Woche, Tag und Liste, mit Stundenplan.",
+        "words": "termine kalender monat woche agenda planen events calendar"
+      },
+      "tasks": {
+        "name": "Aufgaben",
+        "hint": "Alle offenen Aufgaben aus allen Datenbanken: Eingang, Heute, Demnächst und Überfällig.",
+        "words": "todo to-do aufgaben erledigen eingang inbox todoist liste tasks"
       }
     }
   },
@@ -2842,5 +2852,175 @@
     "saveHint": "Die Einträge landen in deiner privaten Datenbank \"Lernplan\", mit Kalender und zum Abhaken, und stehen auf der Startseite unter \"Anstehend\".",
     "saved": "{count, plural, one {# Eintrag} other {# Einträge}} im Lernplan",
     "open": "Lernplan öffnen"
+  },
+  "calendarTool": {
+    "entry": "Eintrag",
+    "add": "Termin",
+    "today": "Heute",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "view": "Ansicht",
+    "views": {
+      "month": "Monat",
+      "week": "Woche",
+      "day": "Tag",
+      "list": "Liste"
+    },
+    "viewHints": {
+      "month": "Monat (M)",
+      "week": "Woche (W)",
+      "day": "Tag (T)",
+      "list": "Liste (L)"
+    },
+    "threeDays": "3 Tage",
+    "week": "KW {number}",
+    "allDay": "ganztägig",
+    "untitled": "Ohne Titel",
+    "newEntry": "Neuer Eintrag",
+    "isDone": "erledigt",
+    "more": "{count, plural, one {# weiterer} other {# weitere}}",
+    "calendars": "Kalender",
+    "calendar": "Kalender",
+    "timetable": "Stundenplan",
+    "todos": "To-dos in Seiten",
+    "shared": "Einzeln geteilt",
+    "calendarMenu": "Optionen für „{title}“",
+    "only": "Nur diesen zeigen",
+    "openDatabase": "Datenbank öffnen",
+    "color": "Farbe",
+    "colors": {
+      "blue": "Blau",
+      "red": "Rot",
+      "green": "Grün",
+      "purple": "Lila",
+      "orange": "Orange",
+      "pink": "Pink",
+      "yellow": "Gelb",
+      "brown": "Braun",
+      "gray": "Grau"
+    },
+    "noCalendars": "Jede Datenbank mit einer Datumsspalte wird hier zum Kalender.",
+    "ownCalendar": "Termine",
+    "dateColumn": "Datum",
+    "title": "Titel",
+    "titlePlaceholder": "Titel hinzufügen",
+    "from": "Von",
+    "to": "Bis",
+    "on": "Am",
+    "startDay": "Erster Tag",
+    "endDay": "Letzter Tag",
+    "startTime": "Beginn",
+    "endTime": "Ende",
+    "endBeforeStart": "Das Ende liegt vor dem Beginn.",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "deleted": "„{title}“ gelöscht",
+    "close": "Schließen",
+    "peek": "Seitenvorschau",
+    "openPage": "Seite öffnen",
+    "done": "„{title}“ abhaken",
+    "moved": "Verschoben: {day}",
+    "undo": "Rückgängig",
+    "school": "Schule {from} bis {to} Uhr",
+    "emptyTitle": "Nichts geplant",
+    "emptyHint": "In diesem Zeitraum steht nichts an. Mit „Termin“ oben rechts legst du etwas an.",
+    "startHint": "Klicke oder ziehe in den Kalender, um deinen ersten Termin anzulegen. Jotion erstellt dafür die private Datenbank „Termine“.",
+    "truncated": "In diesem Zeitraum gibt es sehr viele Einträge, nicht alle werden gezeigt."
+  },
+  "tasksTool": {
+    "lists": "Listen",
+    "list": {
+      "inbox": "Eingang",
+      "today": "Heute",
+      "upcoming": "Demnächst",
+      "overdue": "Überfällig",
+      "done": "Erledigt"
+    },
+    "about": {
+      "inbox": "Aufgaben ohne Datum",
+      "upcoming": "Alles ab morgen, nach Tagen",
+      "overdue": "Offen und der Termin ist vorbei",
+      "done": "Zuletzt abgehakt"
+    },
+    "databases": "Datenbanken",
+    "database": "Datenbank",
+    "allDatabases": "Alle Datenbanken",
+    "todos": "To-dos in Seiten",
+    "untitled": "Ohne Titel",
+    "add": "Aufgabe hinzufügen",
+    "addPlaceholder": "Neue Aufgabe, z. B. Vokabeln lernen morgen 17 Uhr !hoch",
+    "addTo": "in „{title}“",
+    "ownList": "Aufgaben",
+    "search": "Suchen",
+    "options": "Gruppieren und filtern",
+    "groupBy": "Gruppieren nach",
+    "group": {
+      "day": "Tag",
+      "database": "Datenbank",
+      "priority": "Priorität",
+      "tag": "Tag (#)",
+      "none": "Nicht gruppieren"
+    },
+    "priority": "Priorität",
+    "tag": "Tags",
+    "without": {
+      "priority": "Ohne Priorität",
+      "tag": "Ohne Tag"
+    },
+    "found": "{count, plural, =0 {Nichts gefunden} one {# Aufgabe} other {# Aufgaben}}",
+    "reset": "Zurücksetzen",
+    "late": "{count, plural, one {# Aufgabe ist überfällig} other {# Aufgaben sind überfällig}}",
+    "allToday": "Alle auf heute",
+    "done": "„{title}“ abhaken",
+    "select": "„{title}“ auswählen",
+    "scheduleOne": "Datum für „{title}“",
+    "selectMode": "Mehrere auswählen",
+    "selectedCount": "{count} ausgewählt",
+    "clear": "Auswahl aufheben",
+    "schedule": {
+      "title": "Datum",
+      "today": "Heute",
+      "tomorrow": "Morgen",
+      "nextWeek": "Nächste Woche",
+      "none": "Kein Datum"
+    },
+    "complete": "Erledigt",
+    "reopen": "Wieder öffnen",
+    "completed": "{count, plural, one {Erledigt: {title}} other {# Aufgaben erledigt}}",
+    "reopened": "{count, plural, one {Wieder offen: {title}} other {# Aufgaben wieder offen}}",
+    "moved": "{count, plural, one {Verschoben: {day}} other {# Aufgaben verschoben: {day}}}",
+    "unscheduled": "{count, plural, one {Datum entfernt} other {Datum bei # Aufgaben entfernt}}",
+    "undo": "Rückgängig",
+    "noDateColumn": "Diese Datenbank hat keine Datumsspalte.",
+    "more": "{count, plural, one {# weitere zeigen} other {# weitere zeigen}}",
+    "truncated": "Es gibt sehr viele offene Aufgaben, nicht alle werden gezeigt.",
+    "truncatedDone": "Hier stehen die zuletzt erledigten Aufgaben.",
+    "keys": "↑ ↓ bewegen · Leertaste abhaken · D Datum · X auswählen · N neu · / suchen",
+    "empty": {
+      "inbox": {
+        "title": "Der Eingang ist leer",
+        "hint": "Hier landet alles ohne Datum. Schreib oben auf, was dir einfällt, und plane es später ein."
+      },
+      "today": {
+        "title": "Für heute ist alles erledigt",
+        "hint": "Genieß den Rest des Tages oder hol dir etwas aus „Demnächst“ dazu."
+      },
+      "upcoming": {
+        "title": "Nichts geplant",
+        "hint": "Aufgaben mit einem Datum ab morgen stehen hier, nach Tagen sortiert."
+      },
+      "overdue": {
+        "title": "Nichts überfällig",
+        "hint": "Du bist auf dem Laufenden."
+      },
+      "done": {
+        "title": "Noch nichts abgehakt",
+        "hint": "Erledigte Aufgaben sammeln sich hier."
+      },
+      "filter": {
+        "title": "Nichts gefunden",
+        "hint": "Zu Suche und Filtern passt in dieser Liste keine Aufgabe."
+      }
+    }
   }
 }

@@ -76,6 +76,8 @@ export interface CalendarSourceDto {
   icon: PageIcon | null;
   /** Spalte, in die neue Einträge ihr Datum bekommen */
   propertyId: string;
+  /** Hat eine Spalte zum Abhaken: neue Termine kommen eher in eine Datenbank ohne */
+  tasks: boolean;
   /** Darf Einträge anlegen und löschen */
   canEdit: boolean;
 }
