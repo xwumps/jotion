@@ -30,6 +30,7 @@ import { LibraryModule } from './library/library.module';
 import { InsightsModule } from './insights/insights.module';
 import { StockModule } from './stock/stock.module';
 import { AiModule } from './ai/ai.module';
+import { AssistantModule } from './assistant/assistant.module';
 import { OAuthModule } from './oauth/oauth.module';
 import { AdminModule } from './admin/admin.module';
 import { BoardsModule } from './boards/boards.module';
@@ -70,6 +71,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     PushModule,
     StockModule,
     AiModule,
+    AssistantModule,
     OAuthModule,
     VaultModule,
     HabitsModule,

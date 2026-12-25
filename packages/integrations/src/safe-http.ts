@@ -223,13 +223,76 @@ export class SafeHttpClient {
     throw new SsrfError('Zu viele Weiterleitungen');
   }
 
-  private request(
-    target: { url: URL; address: string; family: 4 | 6 },
-    deadline: number,
-    req: SafeRequest & { method: string },
-  ): Promise<{ redirect?: string; response?: SafeHttpResponse }> {
+  /**
+   * POST mit fortlaufend gelesener Antwort (z. B. KI-Anbieter). Gleiche Prüfungen wie fetch, aber
+   * ohne Weiterleitungen. timeoutMs begrenzt die ganze Antwort, idleMs die Stille dazwischen,
+   * maxBytes die Größe.
+   */
+  async stream(
+    raw: string,
+    req: SafeRequest,
+    { signal, idleMs = 120_000 }: { signal?: AbortSignal; idleMs?: number } = {},
+  ): Promise<{ status: number; body: AsyncIterable<Buffer> }> {
+    const target = await this.resolve(raw);
+    signal?.throwIfAborted();
     const maxBytes = this.opts.maxBytes ?? 1024 * 1024;
     const lib = target.url.protocol === 'https:' ? https : http;
+    return new Promise((resolve, reject) => {
+      let cause: Error | null = null;
+      const request = lib.request(
+        target.url,
+        this.requestOptions(target, { ...req, method: req.method ?? 'POST' }),
+        (res) => {
+          const body = async function* () {
+            let size = 0;
+            try {
+              for await (const chunk of res as AsyncIterable<Buffer>) {
+                size += chunk.length;
+                if (size > maxBytes) throw new NetworkError('Antwort zu groß');
+                yield chunk;
+              }
+            } catch (err) {
+              if (cause) throw cause;
+              throw err instanceof SsrfError
+                ? err
+                : new NetworkError(`Verbindung abgebrochen: ${(err as Error).message}`);
+            }
+          };
+          resolve({ status: res.statusCode ?? 0, body: body() });
+        },
+      );
+      const stop = (err: Error) => {
+        cause ??= err;
+        request.destroy(cause);
+      };
+      const onAbort = () => stop(new NetworkError('Abgebrochen'));
+      const timer = setTimeout(
+        () => stop(new NetworkError('Zeitüberschreitung')),
+        this.opts.timeoutMs ?? 5000,
+      );
+      signal?.addEventListener('abort', onAbort, { once: true });
+      request.setTimeout(idleMs, () => stop(new NetworkError('Zeitüberschreitung')));
+      request.on('close', () => {
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', onAbort);
+      });
+      request.on('error', (err) =>
+        reject(
+          cause ??
+            (err instanceof SsrfError
+              ? err
+              : new NetworkError(`Abruf fehlgeschlagen: ${err.message}`)),
+        ),
+      );
+      if (req.body !== undefined) request.write(req.body);
+      request.end();
+    });
+  }
+
+  private requestOptions(
+    target: { address: string; family: 4 | 6 },
+    req: SafeRequest,
+  ): https.RequestOptions {
     // Verbindung nur zur geprüften Adresse
     const lookup: LookupFunction = (_host, options, cb) => {
       if ((options as { all?: boolean }).all)
@@ -238,25 +301,35 @@ export class SafeHttpClient {
         ]);
       else cb(null, target.address, target.family);
     };
+    return {
+      method: req.method,
+      lookup,
+      agent: false,
+      headers: {
+        'User-Agent': this.opts.userAgent ?? 'JotionBot/1.0 (Link-Vorschau)',
+        Accept: this.opts.accept ?? 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.1',
+        'Accept-Encoding': 'identity',
+        ...(req.body !== undefined
+          ? { 'Content-Length': String(Buffer.byteLength(req.body)) }
+          : {}),
+        ...(req.headers ?? {}),
+      },
+    };
+  }
+
+  private request(
+    target: { url: URL; address: string; family: 4 | 6 },
+    deadline: number,
+    req: SafeRequest & { method: string },
+  ): Promise<{ redirect?: string; response?: SafeHttpResponse }> {
+    const maxBytes = this.opts.maxBytes ?? 1024 * 1024;
+    const lib = target.url.protocol === 'https:' ? https : http;
     return new Promise((resolve, reject) => {
       const remaining = deadline - Date.now();
       if (remaining <= 0) return reject(new NetworkError('Zeitüberschreitung'));
       const request = lib.request(
         target.url,
-        {
-          method: req.method,
-          lookup,
-          agent: false,
-          headers: {
-            'User-Agent': this.opts.userAgent ?? 'JotionBot/1.0 (Link-Vorschau)',
-            Accept: this.opts.accept ?? 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.1',
-            'Accept-Encoding': 'identity',
-            ...(req.body !== undefined
-              ? { 'Content-Length': String(Buffer.byteLength(req.body)) }
-              : {}),
-            ...(req.headers ?? {}),
-          },
-        },
+        this.requestOptions(target, req),
         (res: IncomingMessage) => {
           const status = res.statusCode ?? 0;
           if (status >= 300 && status < 400 && res.headers.location) {

@@ -17,6 +17,7 @@ export * from './contracts-automations';
 export * from './contracts-sharing';
 export * from './contracts-comments';
 export * from './contracts-ai';
+export * from './contracts-assistant';
 export * from './contracts-vault';
 export * from './contracts-cards';
 export * from './contracts-boards';

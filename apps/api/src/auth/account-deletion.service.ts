@@ -114,6 +114,9 @@ export class AccountDeletionService {
       await tx.gradeSubject.deleteMany({ where: { userId } });
       await tx.gradeProfile.deleteMany({ where: { userId } });
       await tx.focusSession.deleteMany({ where: { userId } });
+      await tx.aiProvider.deleteMany({ where: { userId } });
+      await tx.aiUsage.deleteMany({ where: { userId } });
+      await tx.aiChat.deleteMany({ where: { userId } });
       await tx.pageEdit.deleteMany({ where: { userId } });
       await tx.dateReminder.deleteMany({ where: { userId } });
       await tx.pushSubscription.deleteMany({ where: { userId } });

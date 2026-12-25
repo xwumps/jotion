@@ -86,6 +86,9 @@ model User {
   gradeSubjects       GradeSubject[]
   focusSessions       FocusSession[]
   pageEdits           PageEdit[]
+  aiProvider          AiProvider?
+  aiUsage             AiUsage[]
+  aiChats             AiChat[]
   /// Rückblick: Stufen und Abzeichen zeigen
   showLevels          Boolean              @default(true) @map("show_levels")
 
@@ -157,6 +160,7 @@ model Workspace {
   libraryGoals           LibraryGoal[]
   gradeProfiles          GradeProfile[]
   gradeSubjects          GradeSubject[]
+  aiChats                AiChat[]
 
   @@map("workspaces")
 }
@@ -278,6 +282,7 @@ model Page {
   cardStates       CardState[]
   cardReviews      CardReview[]
   libraryItems     LibraryItem[]
+  aiChats          AiChat[]
   gradeSubjects    GradeSubject[]
 
   @@index([workspaceId, parentId, position])
@@ -1482,4 +1487,100 @@ model PageEdit {
   @@id([userId, pageId, hour])
   @@index([userId, hour])
   @@map("page_edits")
+}
+
+/// KI-Anbieter einer Person; ohne Nutzer der Anbieter für alle (höchstens einer, Index in der
+/// Migration). Das Geheimnis ist mit JOTION_MASTER_KEY verschlüsselt.
+model AiProvider {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String?  @unique @map("user_id") @db.Uuid
+  /// anthropic, openai (kompatible Schnittstelle), ollama
+  kind       String
+  baseUrl    String   @map("base_url")
+  secret     String?
+  model      String
+  /// Nur beim Anbieter für alle: Anfragen je Person und Tag
+  dailyLimit Int?     @map("daily_limit")
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("ai_providers")
+}
+
+/// Anfragen je Person und Tag an den Anbieter für alle
+model AiUsage {
+  userId   String   @map("user_id") @db.Uuid
+  day      DateTime @db.Date
+  requests Int      @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@map("ai_usage")
+}
+
+/// Gespräch mit dem Assistenten; niemand sonst sieht es
+model AiChat {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  title       String   @default("")
+  /// chat, quiz (Abfragen zu einer Seite)
+  mode        String   @default("chat")
+  /// Seite, um die es geht
+  pageId      String?  @map("page_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  page      Page?       @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  messages  AiMessage[]
+
+  @@index([userId, workspaceId, updatedAt])
+  @@index([workspaceId])
+  @@index([pageId])
+  @@map("ai_chats")
+}
+
+model AiMessage {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  chatId    String   @map("chat_id") @db.Uuid
+  /// user, assistant
+  role      String
+  text      String
+  /// Gelesene Seiten (AiSourceDto[])
+  sources   Json     @default("[]")
+  /// Besonderheit der Antwort (AiNote), z. B. angehalten
+  note      String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  chat    AiChat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  actions AiAction[]
+
+  @@index([chatId, createdAt])
+  @@map("ai_messages")
+}
+
+/// Vom Assistenten vorgeschlagene Änderung; ausgeführt wird sie erst nach dem Klick der Person
+model AiAction {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  messageId   String  @map("message_id") @db.Uuid
+  /// create_page, append_to_page
+  kind        String
+  title       String
+  /// Oberseite der neuen Seite oder die Seite zum Anhängen
+  targetId    String? @map("target_id") @db.Uuid
+  targetTitle String? @map("target_title")
+  markdown    String
+  /// pending, done, rejected
+  state       String  @default("pending")
+  /// Angelegte oder ergänzte Seite
+  pageId      String? @map("page_id") @db.Uuid
+
+  message AiMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+  @@map("ai_actions")
 }

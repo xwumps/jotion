@@ -9,13 +9,14 @@ import { ApiTokensService, TOKEN_PREFIX } from '../tokens/api-tokens.service';
 import { SessionService } from './session.service';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
-/** Pfade, die ein API-Token nie erreicht (Konto, Tokens, Admin, OAuth-Anmeldung) */
+/** Pfade, die ein API-Token nie erreicht (Konto, Tokens, Admin, OAuth-Anmeldung, Assistent) */
 const TOKEN_BLOCKED = [
   '/api/auth/',
   '/api/me/tokens',
   '/api/admin',
   '/api/integrations/oauth/',
   '/api/oauth/',
+  '/api/assistant/',
 ];
 /** Abfragen, die per POST einen Filter mitschicken, aber nichts ändern (auch für lesende Tokens) */
 const READ_ONLY_POST = /^\/api\/databases\/[0-9a-f-]{36}\/(query|calculate|chart|groups)$/i;
