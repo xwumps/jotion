@@ -6,6 +6,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { focus, focusDay, mmss, useFocus, useFocusSeconds } from '@/lib/focus-timer';
 import { IconButton } from '../ui/icon-button';
 import { Tooltip } from '../ui/tooltip';
+import { FocusScenes } from './smart-home/focus-scenes';
+import { useSmartHome } from './smart-home/use-smart-home';
 import { ToolPage } from './tool-page';
 import { useFocusDays } from './use-focus-days';
 
@@ -27,6 +29,7 @@ export function FocusView({ ws }: { ws: string }) {
   const total = (s.phase === 'work' ? s.work : s.rest) * 60;
   const running = !!s.endsAt;
   const server = useFocusDays();
+  const home = useSmartHome().data;
 
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
@@ -147,6 +150,9 @@ export function FocusView({ ws }: { ws: string }) {
             ))}
           </div>
         </section>
+        <div className="w-full max-w-[420px]">
+          <FocusScenes home={home} />
+        </div>
       </div>
     </ToolPage>
   );

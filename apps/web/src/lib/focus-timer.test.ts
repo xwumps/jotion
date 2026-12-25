@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  focusBegun,
   focusDay,
   focusLeft,
   markFocusSent,
@@ -35,6 +36,13 @@ describe('Fokus-Timer', () => {
     const back = nextPhase({ ...s, endsAt: end }, end);
     expect(back.phase).toBe('work');
     expect(back.done).toEqual(s.done);
+  });
+
+  it('erkennt eine begonnene Fokus-Phase, auch angehalten', () => {
+    expect(focusBegun(base)).toBe(false);
+    expect(focusBegun({ ...base, endsAt: 1 })).toBe(true);
+    expect(focusBegun({ ...base, left: 60_000 })).toBe(true);
+    expect(focusBegun({ ...base, phase: 'break', endsAt: 1 })).toBe(false);
   });
 
   it('sendet Phasen mit Uhrzeit und alte Tagessummen einmal je Gerät', () => {

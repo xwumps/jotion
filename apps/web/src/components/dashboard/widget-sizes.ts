@@ -16,6 +16,7 @@ export const SIZE: Record<WidgetType, { w: number; h: number }> = {
   school_day: { w: 6, h: 8 },
   homework: { w: 6, h: 5 },
   exams: { w: 6, h: 5 },
+  smarthome: { w: 6, h: 7 },
 };
 
 export function newWidget(type: WidgetType, y: number): Widget {

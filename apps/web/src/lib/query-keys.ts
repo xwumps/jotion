@@ -20,5 +20,8 @@ export const qk = {
   boards: (ws: string) => ['boards', ws] as const,
   cards: (ws: string) => ['cards', ws] as const,
   studyPlan: (ws: string) => ['studyPlan', ws] as const,
+  smartHome: ['smart-home'] as const,
+  smartCatalog: ['smart-catalog'] as const,
+  smartHistory: ['smart-history'] as const,
   comments: (pageId: string) => ['comments', pageId] as const,
 };

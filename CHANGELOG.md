@@ -10,6 +10,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Neu
 
+- Zuhause (Apps → Zuhause): dein Home Assistant in Jotion. Licht mit Helligkeit, Schalter, Szenen, Skripte,
+  Rollläden, Heizung und Musik bedienen, dazu Sensoren mit Verlauf, Wetter und wer zu Hause ist, nach Räumen
+  sortiert. Favoriten gibt es als Karte auf der Startseite, und der Fokus-Timer kann zu Beginn und Ende einer
+  Phase eine Szene auslösen. Jede Person verbindet ihr eigenes Zuhause; bedienen lässt sich nur, was du
+  ausgewählt hast, Schlösser und Alarmanlagen zeigt Jotion nur an.
 - Aus den versteckten "Werkzeugen" sind richtige Apps geworden: mit eigener Farbe, direkt in der Seitenleiste
   und mit der Zahl der Dinge, die heute noch offen sind. "Alle Apps" zeigt zu jeder den Stand von heute.
 - Neue Startseite: großes Banner mit deinem Tag in einem Satz, Knöpfe für die häufigsten Handgriffe und Kacheln
