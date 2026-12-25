@@ -103,6 +103,8 @@ describe('Konto löschen durch Admins', () => {
       title: 'Privates Buch',
     });
     expect(book.status).toBe(201);
+    const contact = await m.client.post(`/api/workspaces/${ws}/contacts`, { name: 'Alex' });
+    expect(contact.status).toBe(201);
     await db.cardReview.create({
       data: { userId: m.userId, workspaceId: ws, blockId: 'b1', rating: 3 },
     });
@@ -113,6 +115,7 @@ describe('Konto löschen durch Admins', () => {
     const mine = { where: { userId: m.userId } };
     expect(await db.habit.count(mine)).toBe(0);
     expect(await db.libraryItem.count(mine)).toBe(0);
+    expect(await db.contact.count(mine)).toBe(0);
     expect(await db.cardReview.count(mine)).toBe(0);
 
     const u = await db.user.findUniqueOrThrow({ where: { id: m.userId } });
