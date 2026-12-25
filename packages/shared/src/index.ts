@@ -11,6 +11,8 @@ export * from './contracts-planner';
 export * from './quick-task';
 export * from './contracts-habits';
 export * from './contracts-library';
+export * from './recipes';
+export * from './contracts-recipes';
 export * from './contracts-integrations';
 export * from './contracts-templates';
 export * from './contracts-automations';

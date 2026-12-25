@@ -509,6 +509,8 @@ export const REALTIME_EVENT_TYPES = [
   'members.changed',
   'database.changed',
   'database.rows.changed',
+  /** Kochbuch: Rezepte, Essensplan oder Einkaufsliste (payload.part), ohne Inhalt */
+  'recipes.changed',
 ] as const;
 export type RealtimeEventType = (typeof REALTIME_EVENT_TYPES)[number];
 export interface RealtimeEvent {

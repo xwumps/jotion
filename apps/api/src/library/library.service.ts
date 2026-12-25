@@ -429,7 +429,7 @@ export class LibraryService {
   }
 }
 
-function normalizeUrl(raw: string): string {
+export function normalizeUrl(raw: string): string {
   let u: URL;
   try {
     u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
