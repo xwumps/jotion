@@ -1,9 +1,18 @@
-# Werkzeuge
+# Apps
 
-Größere Funktionen neben Seiten und Datenbanken stehen gesammelt unter **Werkzeuge**, damit die Hauptansicht schlank bleibt.
+Größere Funktionen neben Seiten und Datenbanken sind eigene **Apps**, jede mit ihrer Farbe.
 
-- **Öffnen**: Profil-Knopf oben links → **Werkzeuge**, oder Strg+K und den Namen eintippen.
-- **Anheften**: Mit der Nadel an einem Werkzeug landet es oben in der Seitenleiste (je Browser gespeichert). Noch einmal klicken löst es wieder.
+- **Seitenleiste**: Die wichtigsten stehen oben im Abschnitt "Apps". Die Zahl daneben zeigt, was heute noch offen ist.
+- **Alle Apps**: Übersicht mit dem Stand von heute je App. Mit der Nadel legst du eine App in die Seitenleiste oder nimmst sie wieder heraus.
+- **Schnell öffnen**: `Strg/⌘ K` und den Namen eintippen.
+
+## Startseite
+
+Oben stehen Datum, Begrüßung und dein Tag in einem Satz, darunter Knöpfe für Aufgabe, neue Seite, Tagesnotiz und Fokus. Die Kacheln zeigen offene Aufgaben, Gewohnheiten und fällige Karteikarten. Abhaken geht direkt dort.
+
+## Farben und Aufbau
+
+**Einstellungen → Darstellung**: hell oder dunkel, sechs Farbwelten, acht Akzentfarben, das Banner der Startseite und welche Abschnitte sie zeigt. Die Wahl gilt je Browser, so kann das Handy anders aussehen als der Laptop.
 
 ## Befehle in der Schnellsuche
 

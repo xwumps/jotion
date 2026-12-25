@@ -16,7 +16,7 @@ Darunter lassen sich **nicht verlinkte Erwähnungen** aufklappen: Seiten, in der
 
 ## Graph
 
-**Werkzeuge → Graph** zeigt deine Seiten als Netz. Durchgezogene Linien sind Verweise, gestrichelte verbinden Seiten mit ihren Unterseiten. Je mehr Verbindungen, desto größer der Punkt.
+**Apps → Graph** zeigt deine Seiten als Netz. Durchgezogene Linien sind Verweise, gestrichelte verbinden Seiten mit ihren Unterseiten. Je mehr Verbindungen, desto größer der Punkt.
 
 - **Bewegen**: Fläche ziehen, mit Mausrad oder zwei Fingern zoomen, Punkte verschieben.
 - **Überfahren** hebt die Nachbarn hervor, ein Klick öffnet die Seite. Auf dem Handy wählt Antippen den Punkt erst aus.
@@ -28,7 +28,7 @@ Du siehst nur Seiten, auf die du Zugriff hast. Bei sehr großen Workspaces zeigt
 
 ## Tagesnotizen
 
-**Werkzeuge → Tagesnotizen** oder in der Schnellsuche (`Strg/⌘ K`) "Tagesnotiz": Ein Klick öffnet die Notiz für heute und legt sie beim ersten Mal an.
+**Apps → Tagesnotizen** oder in der Schnellsuche (`Strg/⌘ K`) "Tagesnotiz": Ein Klick öffnet die Notiz für heute und legt sie beim ersten Mal an.
 
 - Die Notizen liegen unter der privaten Seite **Tagesnotizen**, die neueste oben. Nur du siehst sie, jedes Mitglied hat eigene.
 - Je Tag gibt es genau eine. Sie gehört zum Datum, nicht zum Titel: Umbenennen und Verschieben ist erlaubt.
@@ -45,7 +45,7 @@ Schreibe `#schule` irgendwo in den Text. Der Tag wird farbig, ein Klick darauf z
 - Mit `/` entstehen Ebenen: `#schule/mathe` zählt auch zu `#schule`.
 - Erlaubt sind Buchstaben, Ziffern, `_`, `-` und `/`. Groß- und Kleinschreibung ist egal.
 - Keine Tags sind reine Zahlen (`#1`), Farben mit 3, 6 oder 8 Zeichen (`#fff`), Links und Code.
-- **Werkzeuge → Tags** listet alle Tags mit der Anzahl ihrer Seiten.
+- **Apps → Tags** listet alle Tags mit der Anzahl ihrer Seiten.
 - In der Schnellsuche (`Strg/⌘ K`) sucht `#` nach Tags.
 
 Tags sind gewöhnlicher Text und bleiben beim Kopieren, Exportieren und Importieren erhalten.

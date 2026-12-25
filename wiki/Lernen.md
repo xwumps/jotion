@@ -1,6 +1,6 @@
 # Lernen
 
-Zwei [Werkzeuge](Werkzeuge) helfen beim Lernen: **Karteikarten**, die beim normalen Mitschreiben entstehen, und ein **Lernplan** für die nächste Klausur.
+Zwei [Apps](Apps) helfen beim Lernen: **Karteikarten**, die beim normalen Mitschreiben entstehen, und ein **Lernplan** für die nächste Klausur.
 
 # Karteikarten
 

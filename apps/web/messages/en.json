@@ -119,7 +119,7 @@
     "rename": "Rename",
     "openInNewTab": "Open in new tab",
     "addNew": "Add new",
-    "tools": "Tools"
+    "tools": "Apps"
   },
   "trash": {
     "title": "Trash",
@@ -253,12 +253,33 @@
       "database": "Database",
       "redis": "Redis",
       "worker": "Background worker"
+    },
+    "more": "{count} more",
+    "noTasks": "Nothing left for today. Enjoy your day!",
+    "noHabits": "What do you want to do every day? Create your first habit.",
+    "done": "{title} done",
+    "cardsDue": "{count, plural, one {card due} other {cards due}}",
+    "streak": "{count, plural, one {# day} other {# days}}",
+    "customize": "Customize home and colors",
+    "act": {
+      "task": "Task",
+      "journal": "Daily note",
+      "focus": "Focus"
+    },
+    "sum": {
+      "line": "Today: {parts}.",
+      "free": "Nothing scheduled today.",
+      "tasks": "{count, plural, one {# task} other {# tasks}}",
+      "events": "{count, plural, one {# event} other {# events}}",
+      "overdue": "{count, plural, one {# overdue} other {# overdue}}",
+      "cards": "{count, plural, one {# flashcard} other {# flashcards}}"
     }
   },
   "settings": {
     "title": "Settings",
     "tabs": {
       "account": "My account",
+      "appearance": "Appearance",
       "workspace": "Workspace",
       "members": "Members",
       "integrations": "Integrations",
@@ -2307,8 +2328,8 @@
     "colorNumber": "Color {n}"
   },
   "tools": {
-    "title": "Tools",
-    "intro": "Bigger features next to your pages. Use the pin to add a tool to the sidebar.",
+    "title": "Apps",
+    "intro": "Everything Jotion does besides your pages. The pin adds an app to the sidebar.",
     "pin": "Pin to sidebar",
     "unpin": "Unpin from sidebar",
     "groups": {
@@ -2362,6 +2383,14 @@
         "hint": "Spread the topics of an exam over the days before it and add them as dates.",
         "words": "learn study exam test plan schedule revision"
       }
+    },
+    "all": "All apps",
+    "stats": {
+      "today": "{tasks, plural, =0 {Nothing left today} one {# task today} other {# tasks today}}{late, plural, =0 {} other {, # overdue}}",
+      "habits": "{done} of {total} done today",
+      "cards": "{count, plural, =0 {All caught up} one {# card due} other {# cards due}}",
+      "study": "{minutes} minutes planned today",
+      "focus": "{minutes} minutes today"
     }
   },
   "focus": {
@@ -2438,8 +2467,8 @@
       "words": "create add database"
     },
     "tools": {
-      "name": "Tools",
-      "words": "features more"
+      "name": "All apps",
+      "words": "features more werkzeuge tools"
     },
     "home": {
       "name": "Home",
@@ -2508,6 +2537,10 @@
     "print": {
       "name": "Print or save as PDF",
       "words": "pdf export"
+    },
+    "appearance": {
+      "name": "Colors and home",
+      "words": "akzent theme farbwelt banner darstellung accent appearance"
     }
   },
   "backlinks": {
@@ -2842,5 +2875,49 @@
     "saveHint": "The entries go to your private database \"Study plan\", with a calendar and checkboxes, and show up under \"Upcoming\" on the home page.",
     "saved": "{count, plural, one {# entry} other {# entries}} in your study plan",
     "open": "Open study plan"
+  },
+  "appearance": {
+    "mode": "Light or dark",
+    "look": "Color world",
+    "lookHint": "Base tone of the whole interface, for light and dark.",
+    "looks": {
+      "classic": "Classic",
+      "paper": "Paper",
+      "ocean": "Ocean",
+      "forest": "Forest",
+      "rose": "Rose",
+      "contrast": "Contrast"
+    },
+    "accent": "Accent color",
+    "accentHint": "For buttons, links and selection.",
+    "accents": {
+      "blue": "Blue",
+      "purple": "Purple",
+      "pink": "Pink",
+      "red": "Red",
+      "orange": "Orange",
+      "green": "Green",
+      "teal": "Teal",
+      "graphite": "Graphite"
+    },
+    "banner": "Home banner",
+    "bannerHint": "Automatic follows the time of day.",
+    "banners": {
+      "auto": "Automatic",
+      "aurora": "Aurora",
+      "sunset": "Sunrise",
+      "ocean": "Ocean",
+      "forest": "Forest",
+      "candy": "Candy",
+      "night": "Night",
+      "none": "None"
+    },
+    "home": "Home",
+    "homeHint": "What you want to see on your home page.",
+    "parts": {
+      "today": "Today (tasks, habits, cards)",
+      "recent": "Recently visited",
+      "dashboard": "Dashboard"
+    }
   }
 }
