@@ -165,6 +165,14 @@ describe('Whiteboards', () => {
     expect(stranger.status).toBe(403);
   });
 
+  it('Schreiben als Markdown wird abgelehnt, das Board bleibt unverändert', async () => {
+    const page = await create(owner, { elements: [note('a', 'Bleibt')] });
+    const res = await owner.post(`/api/pages/${page.id}/markdown`, { markdown: 'Text' });
+    expect(res.status).toBe(400);
+    expect(res.body.error.message).toContain('Whiteboard');
+    expect(await texts(page.id)).toEqual(['Bleibt']);
+  });
+
   it('Duplizieren, Versionen, Export und Markdown verlieren nichts', async () => {
     const target = (await owner.post(`/api/workspaces/${ws}/pages`, { title: 'Quelle' })).body;
     const page = await create(owner, {

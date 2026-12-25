@@ -526,7 +526,9 @@ export function BoardCanvas({
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest('[data-board-ui]')) return;
+    // Menüs hängen im DOM woanders, ihre Ereignisse kommen über React trotzdem hier an
+    const over = e.target as Element;
+    if (!root.current!.contains(over) || over.closest('[data-board-ui]')) return;
     if (editing) (document.activeElement as HTMLElement | null)?.blur();
     const s = local(e);
     root.current!.setPointerCapture(e.pointerId);

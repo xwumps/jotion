@@ -44,7 +44,7 @@ import { useKbd } from '@/lib/keys';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../ui/menu';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Tooltip } from '../ui/tooltip';
-import { inkColor, noteColor } from './element-view';
+import { inkColor, markerColor, noteColor } from './element-view';
 import type { Alignment } from './geometry';
 import { BAR_TOOLS, type Styles, type ToolId } from './board-tools';
 
@@ -101,10 +101,12 @@ const ARROW_ICONS: Record<(typeof BOARD_ARROWS)[number], LucideIcon> = {
 function Swatches({
   value,
   note,
+  marker,
   onPick,
 }: {
   value: BoardColor | null;
   note?: boolean;
+  marker?: boolean;
   onPick: (c: BoardColor) => void;
 }) {
   const t = useTranslations('editor.colors');
@@ -126,7 +128,7 @@ function Swatches({
         >
           <span
             className="size-5 rounded-full border border-black/10 transition-transform hover:scale-110 dark:border-white/15"
-            style={{ background: note ? noteColor(c) : inkColor(c) }}
+            style={{ background: (marker ? markerColor : note ? noteColor : inkColor)(c) }}
           />
         </button>
       ))}
@@ -285,6 +287,7 @@ export function ToolBar({
           <Swatches
             value={style.color}
             note={key === 'note'}
+            marker={key === 'marker'}
             onPick={(color) => onStyle(key, { color })}
           />
           {(key === 'pen' || key === 'marker' || key === 'line' || key === 'text') && (

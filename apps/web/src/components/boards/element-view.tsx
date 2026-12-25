@@ -24,6 +24,9 @@ import { layoutText, LINE_HEIGHT, truncate } from './text';
 
 /** Farbe für Striche, Linien, Ränder und Text */
 export const inkColor = (c: BoardColor) => (c === 'default' ? 'var(--fg)' : `var(--c-${c})`);
+/** Textmarker: Gelb leuchtet, statt wie die Schriftfarbe ins Braune zu gehen */
+export const markerColor = (c: BoardColor) =>
+  c === 'default' ? 'var(--c-gray)' : c === 'yellow' ? '#ffcc00' : inkColor(c);
 export const noteColor = (c: BoardColor) => `var(--bn-${c})`;
 const softColor = (c: BoardColor) => (c === 'default' ? 'var(--bg-elevated)' : `var(--cb-${c})`);
 export const textColor = (el: BoardElement) =>
@@ -193,11 +196,11 @@ function PenView({ el }: { el: BoardElement }) {
       {...(el.marker
         ? {
             fill: 'none',
-            stroke: el.color === 'default' ? 'var(--c-gray)' : inkColor(el.color),
+            stroke: markerColor(el.color),
             strokeWidth: width,
             strokeLinecap: 'round' as const,
             strokeLinejoin: 'round' as const,
-            opacity: 0.38,
+            opacity: 0.42,
           }
         : { fill: inkColor(el.color) })}
     />

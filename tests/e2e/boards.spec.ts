@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
 /** Whiteboards: zeichnen, Zettel, verbinden, neu laden, gleichzeitig mit einer zweiten Person */
@@ -232,16 +233,45 @@ test('Vorlage, Seitenkarte, Export und Übersicht', async () => {
   await owner.getByTestId('board-insert').click();
   await owner.getByTestId('board-insert-page').click();
   await owner.getByTestId('quick-search-input').fill(`Bio ${RUN}`);
-  await owner.getByTestId('quick-search-input').press('Enter');
+  await owner
+    .getByTestId('quick-search-result')
+    .filter({ hasText: `Bio ${RUN}` })
+    .first()
+    .click();
   await expect(els(owner, 'page')).toContainText(`Bio ${RUN}`);
 
+  // Bild hochladen; im Export steckt es als Daten, nicht als Adresse
+  const png = await owner.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 40;
+    c.getContext('2d')!.fillRect(0, 0, 40, 40);
+    return c.toDataURL('image/png').split(',')[1]!;
+  });
+  await owner.getByTestId('board-file').setInputFiles({
+    name: 'bild.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(png, 'base64'),
+  });
+  await expect(els(owner, 'image')).toHaveCount(1);
+  await owner.keyboard.press('Escape');
+
   for (const format of ['png', 'svg'] as const) {
-    const file = owner.waitForEvent('download');
+    const file = owner.waitForEvent('download', { timeout: 8000 });
     await owner.getByTestId('board-export').click();
     await owner.getByTestId(`board-export-${format}`).click();
-    expect((await file).suggestedFilename()).toBe(`Mindmap.${format}`);
+    const done = await file;
+    expect(done.suggestedFilename()).toBe(`Mindmap.${format}`);
+    const content = readFileSync(await done.path());
+    if (format === 'png') expect(content.subarray(1, 4).toString()).toBe('PNG');
+    else {
+      expect(content.toString()).toContain('data:image/');
+      expect(content.toString()).not.toMatch(/var\(--|\/api\/files/);
+    }
   }
-  await els(owner, 'page').click();
+  // Das Bild liegt mittig über der Karte: wieder zurücknehmen
+  await owner.keyboard.press('Control+z');
+  await expect(els(owner, 'image')).toHaveCount(0);
+  await els(owner, 'page').click({ timeout: 5000 });
   await owner.getByTestId('board-open-page').click();
   await owner.waitForURL(new RegExp(target.id));
 });

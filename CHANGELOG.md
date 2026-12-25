@@ -8,6 +8,14 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- **Whiteboards** (Werkzeuge → Whiteboards): unendliche Fläche zum Skizzieren und Ideen sammeln, mit
+  Stift, Textmarker, Haftnotizen, Formen, Pfeilen, die an Elementen haften, Bildern, Rahmen und Karten,
+  die zu Jotion-Seiten führen. Mehrere Personen zeichnen gleichzeitig und sehen sich dabei zu. Als
+  Anfang gibt es Vorlagen für Mindmap, Pro und Contra, Kanban-Zettel und Lernplakat, zum Mitnehmen den
+  Export als PNG und SVG. Texte auf dem Board findet auch die Suche.
+
 ## [1.3.16] - 2026-12-25
 
 ### Behoben
