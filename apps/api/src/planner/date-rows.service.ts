@@ -56,7 +56,7 @@ export class DateRowsService {
    * Was als erledigt zählt: Status in der Gruppe "Erledigt" oder angehakte Checkbox
    * "Erledigt"/"Done".
    */
-  private async doneColumns(workspaceId: string): Promise<DoneColumns> {
+  async doneColumns(workspaceId: string): Promise<DoneColumns> {
     const props = await this.prisma.client.$queryRaw<
       { id: string; database_id: string; type: string; name: string; config: unknown }[]
     >`

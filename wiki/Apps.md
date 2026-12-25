@@ -65,7 +65,7 @@ Themen einer Klausur auf die Tage davor verteilen und als Termine übernehmen, s
 
 Konzentriert arbeiten mit festen Pausen (Pomodoro): 25/5, 45/10, 50/10 oder 90/20 Minuten. Oben kannst du eintragen, woran du arbeitest.
 
-Der Timer läuft weiter, während du in Jotion blätterst oder neu lädst; unten rechts steht dann die Restzeit. Am Ende einer Phase kommt ein Hinweis mit Ton, die nächste Phase startest du selbst. Darunter siehst du die Fokus-Minuten der letzten sieben Tage. Alles bleibt in diesem Browser.
+Der Timer läuft weiter, während du in Jotion blätterst oder neu lädst; unten rechts steht dann die Restzeit. Am Ende einer Phase kommt ein Hinweis mit Ton, die nächste Phase startest du selbst. Darunter siehst du die Fokus-Minuten der letzten sieben Tage, zusammengezählt von allen deinen Geräten. Der laufende Timer selbst bleibt in dem Browser, in dem du ihn gestartet hast.
 
 ## KI-Gedächtnis
 
@@ -93,3 +93,30 @@ Für alles, was du regelmäßig tun willst, etwa lesen oder Vokabeln üben. Je G
 - **Pausieren** nimmt eine Gewohnheit aus der Liste, ihre Haken bleiben erhalten.
 
 Deine Liste siehst nur du, auch in einem geteilten Workspace.
+
+## Noten
+
+Dein persönlicher Notenmanager. Nur du siehst ihn, auch Owner und Admins eines geteilten Workspace nicht.
+
+- **Fächer**: selbst anlegen oder aus dem Bereich [Schule](WebUntis) übernehmen. Übernommene Fächer behalten Name und Farbe von dort. Ist dein Bereich Schule privat, stehen die Noten in dessen Datenbank "Noten" und lassen sich an beiden Stellen ändern. Sehen ihn auch andere, bleiben neue Noten nur im Notenmanager.
+- **Noten**: mit Art (schriftlich, mündlich, sonstige), Gewicht, Datum und Notiz. Als System gibt es 1 bis 6 mit Plus und Minus oder 0 bis 15 Punkte; umschalten kannst du jederzeit über "…". Eine 1+ rechnet als 0,7, eine 2- als 2,3.
+- **Schnitt**: je Fach und gesamt, für ein Halbjahr, ein Schuljahr oder alles. In den Einstellungen eines Fachs legst du fest, wie viel jede Art zählt (etwa schriftlich 50 %, mündlich 40 %). Arten ohne Note zählen nicht mit.
+- **Was brauche ich?** Wähle in einem Fach einen Zielschnitt, dann siehst du, welche Note du in den nächsten ein bis drei Arbeiten brauchst.
+- **Was wäre, wenn?** Tippe gedachte Noten an und sieh, was sie am Fach und am Gesamtschnitt ändern. Gespeichert wird davon nichts.
+
+### Abi-Rechner
+
+Schätzt die Abiturnote aus den vier Kurshalbjahren (Block I, höchstens 600 Punkte) und fünf Prüfungen (Block II, höchstens 300 Punkte). Punkte aus deinen Noten sind grau vorausgefüllt, eigene Einträge gehen vor. Leistungskurse zählen doppelt. Der Punkt an einem Feld nimmt das Halbjahr heraus, "Beste wählen" sucht die besten Halbjahre für die gewünschte Kurszahl.
+
+**Das ist eine Schätzung** nach der üblichen KMK-Umrechnung. Welche Kurse du einbringen musst und wie viele zählen, regelt jedes Bundesland anders. "Beste wählen" kennt diese Pflichtkurse nicht. Verbindlich ist nur die Auskunft deiner Schule.
+
+## Rückblick
+
+Dein Jahr in Jotion, nur für dich und über alle deine Workspaces.
+
+- **Kacheln**: ein Feld je Tag, je kräftiger, desto mehr. Gezählt werden bearbeitete Seiten, gelernte Karten, Fokus-Minuten, Gewohnheiten und erledigte Aufgaben. Ein Klick auf eine Zahl oben zeigt nur diese.
+- **Woche und Monat** im Vergleich zur Zeit davor, mit den Seiten, an denen du gearbeitet hast. Laufende Zeiträume werden bis zum selben Tag verglichen. **Als Seite anlegen** macht daraus eine private Seite unter "Rückblicke", mit Platz für eigene Gedanken.
+- **Aktivste Zeit** und **meistbesuchte Seiten**.
+- **Stufen und Abzeichen**: Punkte gibt es für alles, was auch die Kacheln zählen, mit einer Obergrenze je Tag. Wen das stört, blendet sie über "…" aus.
+
+Als erledigte Aufgabe zählt ein Eintrag einer Datenbank, den du zuletzt abgehakt hast. To-dos im Text haben keinen Zeitpunkt und zählen nicht. Für die Zeit vor diesem Update sind bearbeitete Seiten aus dem Versionsverlauf geschätzt, Besuche zählen ab jetzt.

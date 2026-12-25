@@ -9,6 +9,7 @@ import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { focus, mmss, useFocus, useFocusSeconds } from '@/lib/focus-timer';
 import { toolHref } from '@/lib/tools';
+import { useFocusSync } from './use-focus-days';
 
 /** Kurzer Zweiklang, damit das Ende auch in einem anderen Tab auffällt */
 function chime() {
@@ -39,6 +40,7 @@ export function FocusPill({ ws }: { ws: string }) {
   const s = useFocus();
   const sec = useFocusSeconds();
   const { endsAt, phase } = s;
+  useFocusSync(s);
 
   useEffect(() => {
     if (!endsAt) return;
