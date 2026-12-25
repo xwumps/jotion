@@ -40,9 +40,19 @@ fetch_release() {
   tar -xzf "$dest/.paket.tar.gz" -C "$dest" && rm -f "$dest/.paket.tar.gz"
 }
 
+# Neueste Version. Die GitHub-API erlaubt nur 60 Abfragen je Stunde und Internetanschluss; ist das
+# aufgebraucht, nennt die Weiterleitung der Release-Seite die Version (ohne dieses Limit).
+latest_release() {
+  local v
+  v="$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" 2>/dev/null |
+    sed -n 's/.*"tag_name": *"v\{0,1\}\([0-9][^"]*\)".*/\1/p' | head -1 || true)"
+  [[ -n "$v" ]] || v="$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest" |
+    sed -n 's#.*/releases/tag/v\{0,1\}\([0-9][0-9.]*\)$#\1#p' || true)"
+  echo "$v"
+}
+
 if [[ -z "$VERSION" ]]; then
-  VERSION="$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" |
-    sed -n 's/.*"tag_name": *"v\{0,1\}\([0-9][^"]*\)".*/\1/p' | head -1)"
+  VERSION="$(latest_release)"
   [[ -n "$VERSION" ]] || fail "Neueste Version nicht gefunden (Netzwerk?)"
 fi
 

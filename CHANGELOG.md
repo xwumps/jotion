@@ -8,6 +8,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- "Nach Updates suchen", `scripts/update.sh` und `scripts/install.sh` finden die neueste Version auch
+  dann, wenn GitHub den Internetanschluss wegen zu vieler Abfragen vorübergehend bremst.
+
 ## [1.3.15] - 2026-12-25
 
 ### Neu
