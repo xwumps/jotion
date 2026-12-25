@@ -25,6 +25,7 @@ import { TransferModule } from './transfer/transfer.module';
 import { FeedbackModule } from './feedback/feedback.module';
 import { PushModule } from './push/push.module';
 import { HabitsModule } from './habits/habits.module';
+import { LibraryModule } from './library/library.module';
 import { StockModule } from './stock/stock.module';
 import { AiModule } from './ai/ai.module';
 import { OAuthModule } from './oauth/oauth.module';
@@ -69,6 +70,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     OAuthModule,
     VaultModule,
     HabitsModule,
+    LibraryModule,
     CardsModule,
     StudyModule,
   ],
