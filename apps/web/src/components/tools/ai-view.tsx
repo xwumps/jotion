@@ -16,11 +16,11 @@ import { Select } from '../ui/select';
 import { inputClass } from '../ui/field';
 import { ToolPage } from './tool-page';
 
-const APPS = ['code', 'desktop', 'other'] as const;
+const APPS = ['web', 'code', 'desktop', 'other'] as const;
 type App = (typeof APPS)[number];
 
 /** Fertige Einrichtung je Programm; ohne Token mit Platzhalter */
-function setup(app: App, url: string, token: string): string {
+function setup(app: Exclude<App, 'web'>, url: string, token: string): string {
   if (app === 'code')
     return `claude mcp add --transport http --scope user jotion ${url} --header "Authorization: Bearer ${token}"`;
   const server =
@@ -56,6 +56,11 @@ export function AiView({ ws }: { ws: string }) {
     () => '',
   );
   const url = `${origin}/api/mcp`;
+  const oauth = useQuery({
+    queryKey: qk.aiMemory(ws),
+    queryFn: () => apiGet<AiMemoryDto>(`/workspaces/${ws}/ai-memory`),
+    select: (m) => m.oauth,
+  }).data;
   const create = useMutation({
     mutationFn: () =>
       apiPost<CreatedApiTokenDto>('/me/tokens', {
@@ -77,7 +82,7 @@ export function AiView({ ws }: { ws: string }) {
         <Section title={t('connect')}>
           <CodeBox label={t('address')} text={url} testId="ai-url" />
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('app')}>
-            {APPS.map((a) => (
+            {APPS.filter((a) => a !== 'web' || oauth).map((a) => (
               <button
                 key={a}
                 type="button"
@@ -100,36 +105,53 @@ export function AiView({ ws }: { ws: string }) {
             ))}
           </div>
           <p className="text-[13px] text-fg-muted">{t(`howto.${app}`)}</p>
-          <CodeBox text={setup(app, url, token ?? 'jtn_…')} testId="ai-setup" />
-          {token ? (
-            <p className="text-[13px] text-[var(--c-green)]" role="status" data-testid="ai-created">
-              {t('created')}
-            </p>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="w-[190px]">
-                <Select
-                  className={inputClass}
-                  value={scope}
-                  onChange={(e) => setScope(e.target.value as 'read' | 'write')}
-                  aria-label={t('scope')}
-                  data-testid="ai-scope"
-                >
-                  <option value="write">{scopes('write')}</option>
-                  <option value="read">{scopes('read')}</option>
-                </Select>
-              </div>
-              <button
-                type="button"
-                onClick={() => create.mutate()}
-                disabled={create.isPending}
-                className="h-9 rounded-md bg-accent px-3 text-[14px] font-medium text-white hover:bg-accent-hover disabled:opacity-50"
-                data-testid="ai-create"
+          {app === 'web' ? (
+            origin.startsWith('http://') && (
+              <p
+                className="rounded-md bg-[var(--cb-yellow)] px-3 py-2 text-[13px]"
+                data-testid="ai-needs-https"
               >
-                {t('create')}
-              </button>
-              <span className="text-[12px] text-fg-subtle">{t('createHint')}</span>
-            </div>
+                {t('needsHttps')}
+              </p>
+            )
+          ) : (
+            <>
+              <CodeBox text={setup(app, url, token ?? 'jtn_…')} testId="ai-setup" />
+              {token ? (
+                <p
+                  className="text-[13px] text-[var(--c-green)]"
+                  role="status"
+                  data-testid="ai-created"
+                >
+                  {t('created')}
+                </p>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="w-[190px]">
+                    <Select
+                      className={inputClass}
+                      value={scope}
+                      onChange={(e) => setScope(e.target.value as 'read' | 'write')}
+                      aria-label={t('scope')}
+                      data-testid="ai-scope"
+                    >
+                      <option value="write">{scopes('write')}</option>
+                      <option value="read">{scopes('read')}</option>
+                    </Select>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => create.mutate()}
+                    disabled={create.isPending}
+                    className="h-9 rounded-md bg-accent px-3 text-[14px] font-medium text-white hover:bg-accent-hover disabled:opacity-50"
+                    data-testid="ai-create"
+                  >
+                    {t('create')}
+                  </button>
+                  <span className="text-[12px] text-fg-subtle">{t('createHint')}</span>
+                </div>
+              )}
+            </>
           )}
           <p className="text-[12px] leading-relaxed text-fg-subtle">{t('safety')}</p>
         </Section>

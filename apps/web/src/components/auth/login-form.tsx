@@ -4,13 +4,9 @@ import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { apiPost, errorMessage } from '@/lib/api-client';
+import { safeNext } from '@/lib/safe-next';
 import { Field, FormError } from '../ui/field';
 import { submitClass } from './auth-shell';
-
-/** Nur interne Pfade als Rücksprungziel zulassen (kein Open Redirect). */
-export function safeNext(next: string | null): string {
-  return next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
-}
 
 export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
   const t = useTranslations('auth');

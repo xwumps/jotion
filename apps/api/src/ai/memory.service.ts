@@ -147,10 +147,11 @@ export class MemoryService {
   async overview(user: AuthUser, workspaceId: string): Promise<AiMemoryDto> {
     await this.perms.requireMember(user.id, workspaceId);
     const root = await this.find(user, workspaceId);
-    if (!root) return { pageId: null, topics: [] };
+    if (!root) return { pageId: null, topics: [], oauth: this.env.JOTION_MCP_OAUTH };
     const topics = await this.topics(user, root.id);
     return {
       pageId: root.id,
+      oauth: this.env.JOTION_MCP_OAUTH,
       topics: topics.map((t) => ({
         id: t.id,
         title: t.title,

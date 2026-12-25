@@ -1,5 +1,11 @@
 import 'server-only';
-import type { GuestRootDto, MeDto, SetupStatusDto, ShareLinkInfoDto } from '@jotion/shared';
+import type {
+  GuestRootDto,
+  MeDto,
+  OAuthRequestDto,
+  SetupStatusDto,
+  ShareLinkInfoDto,
+} from '@jotion/shared';
 import { cookies } from 'next/headers';
 
 const API_URL = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
@@ -52,4 +58,12 @@ export async function getShareInfo(token: string): Promise<ShareLinkInfoDto | nu
   if (!/^[\w-]{10,200}$/.test(token)) return null;
   const res = await serverFetch(`/share/${encodeURIComponent(token)}`);
   return res?.ok ? ((await res.json()) as ShareLinkInfoDto) : null;
+}
+
+/** Anfrage eines KI-Programms für die Zustimmungsseite; Text bei ungültiger Anfrage */
+export async function getOAuthRequest(query: string): Promise<OAuthRequestDto | string | null> {
+  const res = await serverFetch(`/oauth/authorize?${query}`);
+  if (res?.ok) return (await res.json()) as OAuthRequestDto;
+  const body = (await res?.json().catch(() => null)) as { error?: { message?: string } } | null;
+  return body?.error?.message ?? null;
 }

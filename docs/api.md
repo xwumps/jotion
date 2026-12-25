@@ -146,3 +146,21 @@ löschen kann kein Werkzeug. Einrichtung und Sicherheitshinweise: `wiki/KI-Gedae
 |---|---|---|
 | GET | `/api/workspaces/{ws}/ai-memory` | Seite "KI-Gedächtnis" und Themen (`pageId` null, solange es sie nicht gibt) |
 | POST | `/api/workspaces/{ws}/ai-memory` | Seite anlegen, falls sie fehlt |
+
+### Anmeldung über OAuth 2.1
+
+Programme ohne Token-Eingabe (claude.ai) finden den Weg über den Header `WWW-Authenticate` der
+401-Antwort. Abschaltbar mit `JOTION_MCP_OAUTH=false`.
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/.well-known/oauth-protected-resource[/api/mcp]` | Beschreibung des Endpunkts (RFC 9728) |
+| GET | `/.well-known/oauth-authorization-server` | Beschreibung der Anmeldung (RFC 8414) |
+| POST | `/api/oauth/register` | Programm registrieren (RFC 7591), nur öffentliche Clients, `redirect_uris` mit https oder localhost |
+| GET | `/oauth/authorize` | Zustimmungsseite (Code mit PKCE `S256`) |
+| POST | `/api/oauth/token` | `authorization_code` und `refresh_token` |
+| POST | `/api/oauth/revoke` | Zugang beenden (RFC 7009) |
+
+Codes gelten 60 Sekunden und einmal, Zugriffs-Tokens eine Stunde und nur für `/api/mcp`,
+Refresh-Tokens 90 Tage und wechseln bei jeder Benutzung. Taucht ein schon benutztes wieder auf, endet
+der Zugang. Umfang: `read` oder `read write`, entscheidet der Nutzer auf der Zustimmungsseite.

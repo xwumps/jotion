@@ -31,6 +31,10 @@
 	handle /api/* {
 		reverse_proxy {$JOTION_API_UPSTREAM:api:4000}
 	}
+	# Anmeldung für KI-Programme (OAuth): Adressen ohne /api
+	handle /.well-known/oauth-* {
+		reverse_proxy {$JOTION_API_UPSTREAM:api:4000}
+	}
 	handle /collab* {
 		reverse_proxy {$JOTION_API_UPSTREAM:api:4000}
 	}

@@ -25,6 +25,7 @@ import { FeedbackModule } from './feedback/feedback.module';
 import { PushModule } from './push/push.module';
 import { StockModule } from './stock/stock.module';
 import { AiModule } from './ai/ai.module';
+import { OAuthModule } from './oauth/oauth.module';
 import { AdminModule } from './admin/admin.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
@@ -59,6 +60,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     PushModule,
     StockModule,
     AiModule,
+    OAuthModule,
   ],
 })
 export class AppModule {}

@@ -156,7 +156,12 @@ export function ApiTokenList() {
           <KeyRound className="size-4 shrink-0 text-fg-muted" />
           <div className="min-w-0 flex-1">
             <div className="truncate font-medium">
-              {tok.name} <span className="font-mono text-[12px] text-fg-subtle">{tok.prefix}…</span>
+              {tok.name}{' '}
+              {tok.app ? (
+                <span className="text-[12px] font-normal text-fg-subtle">{tok.app}</span>
+              ) : (
+                <span className="font-mono text-[12px] text-fg-subtle">{tok.prefix}…</span>
+              )}
             </div>
             <div className="text-[12px] text-fg-muted">
               {t(`scopes.${tok.scope}`)}

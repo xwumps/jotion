@@ -35,4 +35,36 @@ export interface AiMemoryDto {
   /** Seite "KI-Gedächtnis", null solange sich noch nichts gemerkt wurde */
   pageId: string | null;
   topics: AiMemoryTopicDto[];
+  /** Anmeldung ohne Token möglich (OAuth, für claude.ai) */
+  oauth: boolean;
+}
+
+/** Anfrage eines Programms an die Zustimmungsseite (OAuth 2.1, Authorization Code mit PKCE) */
+export const oauthRequestSchema = z.object({
+  response_type: z.literal('code'),
+  client_id: z.uuid(),
+  redirect_uri: z.string().min(1).max(2000),
+  code_challenge: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+  code_challenge_method: z.literal('S256'),
+  state: z.string().max(2000).optional(),
+  scope: z.string().max(500).optional(),
+  resource: z.string().max(2000).optional(),
+});
+export const oauthDecisionSchema = z
+  .object({
+    request: oauthRequestSchema,
+    allow: z.boolean(),
+    scope: z.enum(['read', 'write']).default('read'),
+  })
+  .strict();
+
+export interface OAuthRequestDto {
+  /** Selbst gewählter Name des Programms, nicht geprüft */
+  clientName: string;
+  /** Wohin die Anmeldung geht; daran erkennt man das Programm */
+  redirectHost: string;
+  /** Weiterleitung an ein Programm auf dem eigenen Computer */
+  local: boolean;
+  /** Das Programm möchte nur lesen */
+  readOnly: boolean;
 }

@@ -59,13 +59,14 @@ Mehr unter [Sicherungen](Sicherungen).
 
 ## Updates und Betrieb
 
-| Variable               | Standard                  | Bedeutung                                                                                                                                    |
-| ---------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `JOTION_IMAGE_PREFIX`  | leer                      | `ghcr.io/xwumps/jotion` für fertige Images, leer für eigenen Build                                                                           |
-| `JOTION_VERSION`       | vom Update-Skript gesetzt | Version der Images                                                                                                                           |
-| `JOTION_UPDATE_CHECK`  | `true`                    | Admin-Bereich zeigt neue Versionen an (höchstens eine Abfrage bei GitHub pro Tag, nur wenn ein Admin den Bereich öffnet). `false` = nie.     |
-| `JOTION_WEB_UPDATE`    | `true`                    | Knopf "Jetzt aktualisieren" im Admin-Bereich (nur mit fertigen Images). Der Dienst `updater` braucht dafür den Docker-Socket. `false` = aus. |
-| `JOTION_DOCKER_SOCKET` | `/var/run/docker.sock`    | Docker-Socket auf dem Host für den Dienst `updater` (anders z. B. bei rootless Docker)                                                       |
-| `JOTION_STOCK_IMAGES`  | `true`                    | Bildsuche für Cover über Openverse. Suchbegriffe gehen an Openverse, gewählte Bilder werden auf dem Server gespeichert. `false` = aus.       |
-| `JOTION_METRICS_TOKEN` | leer                      | Token für Prometheus-Metriken unter `/api/metrics`. Leer = Endpunkt aus.                                                                     |
-| `JOTION_BUILD_CA`      | leer                      | Zusätzliche CA für den eigenen Build hinter einem TLS-Proxy                                                                                  |
+| Variable               | Standard                  | Bedeutung                                                                                                                                                          |
+| ---------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `JOTION_IMAGE_PREFIX`  | leer                      | `ghcr.io/xwumps/jotion` für fertige Images, leer für eigenen Build                                                                                                 |
+| `JOTION_VERSION`       | vom Update-Skript gesetzt | Version der Images                                                                                                                                                 |
+| `JOTION_UPDATE_CHECK`  | `true`                    | Admin-Bereich zeigt neue Versionen an (höchstens eine Abfrage bei GitHub pro Tag, nur wenn ein Admin den Bereich öffnet). `false` = nie.                           |
+| `JOTION_WEB_UPDATE`    | `true`                    | Knopf "Jetzt aktualisieren" im Admin-Bereich (nur mit fertigen Images). Der Dienst `updater` braucht dafür den Docker-Socket. `false` = aus.                       |
+| `JOTION_DOCKER_SOCKET` | `/var/run/docker.sock`    | Docker-Socket auf dem Host für den Dienst `updater` (anders z. B. bei rootless Docker)                                                                             |
+| `JOTION_STOCK_IMAGES`  | `true`                    | Bildsuche für Cover über Openverse. Suchbegriffe gehen an Openverse, gewählte Bilder werden auf dem Server gespeichert. `false` = aus.                             |
+| `JOTION_MCP_OAUTH`     | `true`                    | Anmeldung für KI-Programme über OAuth, nötig für claude.ai ([KI-Gedächtnis](KI-Gedaechtnis)). `false` = aus, auch schon erteilte Zugänge; API-Tokens gehen weiter. |
+| `JOTION_METRICS_TOKEN` | leer                      | Token für Prometheus-Metriken unter `/api/metrics`. Leer = Endpunkt aus.                                                                                           |
+| `JOTION_BUILD_CA`      | leer                      | Zusätzliche CA für den eigenen Build hinter einem TLS-Proxy                                                                                                        |

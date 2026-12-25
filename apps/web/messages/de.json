@@ -2252,6 +2252,7 @@
     "connect": "Verbinden",
     "app": "Programm",
     "apps": {
+      "web": "claude.ai",
       "code": "Claude Code",
       "desktop": "Claude Desktop",
       "other": "Andere"
@@ -2261,6 +2262,7 @@
     "createHint": "Legt ein Token an und setzt es oben ein. Es wird nur einmal angezeigt.",
     "created": "Zugang angelegt. Das Token steht nur jetzt da, kopiere es gleich.",
     "howto": {
+      "web": "In Claude unter Einstellungen → Connectors → Eigenen Connector hinzufügen diese Adresse eintragen und verbinden. Du meldest dich hier an und bestätigst den Zugang, ein Token brauchst du nicht. Gilt dann auch in der Claude-App und auf dem Handy.",
       "code": "Im Terminal ausführen, danach in Claude Code mit /mcp prüfen:",
       "desktop": "In Claude Desktop unter Einstellungen → Entwickler → Konfiguration bearbeiten eintragen und neu starten. Braucht Node.js auf dem Computer.",
       "other": "Für Programme mit MCP über HTTP, zum Beispiel Cursor. In VS Code heißt der äußere Schlüssel servers."
@@ -2276,7 +2278,26 @@
     "entries": "{count, plural, =0 {leer} one {# Eintrag} other {# Einträge}}",
     "access": "Zugänge",
     "accessHint": "Alle Tokens deines Kontos. Widerrufen trennt das Programm sofort.",
-    "safety": "Ein Programm mit Zugang handelt mit deinen Rechten und schickt gelesene Inhalte an seinen Anbieter. Nimm im Zweifel nur Lesen. Endgültig löschen kann es nichts, höchstens in den Papierkorb legen."
+    "safety": "Ein Programm mit Zugang handelt mit deinen Rechten und schickt gelesene Inhalte an seinen Anbieter. Nimm im Zweifel nur Lesen. Endgültig löschen kann es nichts, höchstens in den Papierkorb legen.",
+    "needsHttps": "claude.ai erreicht Jotion nur über eine öffentliche Adresse mit https. Diese hier läuft ohne."
+  },
+  "oauth": {
+    "title": "Zugang erlauben?",
+    "request": "<name></name> möchte auf dein Jotion zugreifen.",
+    "target": "Weiterleitung an",
+    "local": "Ein Programm auf diesem Computer",
+    "warning": "Der Name stammt vom Programm selbst. Erlaube den Zugang nur, wenn du die Verbindung gerade selbst gestartet hast und die Adresse stimmt.",
+    "account": "Angemeldet als {email}",
+    "scope": "Das Programm darf",
+    "read": "Nur lesen",
+    "readHint": "Seiten und Datenbanken suchen und lesen",
+    "write": "Lesen und schreiben",
+    "writeHint": "Dazu Seiten und Zeilen anlegen, ändern und in den Papierkorb legen",
+    "allow": "Erlauben",
+    "deny": "Ablehnen",
+    "revokeHint": "Trennen kannst du den Zugang jederzeit in den Einstellungen bei den API-Tokens.",
+    "invalid": "Diese Anfrage ist ungültig",
+    "invalidHint": "Entferne die Verbindung im Programm und füge sie neu hinzu."
   },
   "commands": {
     "newPage": {

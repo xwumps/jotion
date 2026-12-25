@@ -18,12 +18,16 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - KI-Gedächtnis: Claude Code, Claude Desktop und andere KI-Programme (MCP) lassen sich mit Jotion
   verbinden. Sie suchen, lesen und schreiben mit deinen Rechten und merken sich Dinge auf einer
   privaten Seite, die du jederzeit lesen und ändern kannst. Einrichtung unter Werkzeuge.
+- KI-Gedächtnis mit claude.ai: Als eigener Connector ohne Token verbinden. Du meldest dich in Jotion
+  an, siehst, wohin der Zugang geht, wählst Lesen oder Lesen und Schreiben und kannst ihn jederzeit
+  widerrufen. Abschaltbar mit `JOTION_MCP_OAUTH=false`.
 - REST-API: Seiten als Markdown lesen, Text anhängen und gezielt ersetzen, auch während jemand die
   Seite offen hat.
 
 ### Behoben
 
 - Markdown-Import: Listen, die Aufgaben und normale Punkte mischen, behalten ihre Haken.
+- Anmeldung: Ein präparierter Link konnte nach dem Anmelden auf eine fremde Seite weiterleiten.
 
 ## [1.3.13] - 2026-12-17
 

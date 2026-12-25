@@ -480,7 +480,7 @@ describe('MCP: Datenbanken', () => {
 describe('MCP: Gedächtnis', () => {
   it('merken, erinnern, vergessen als normale Seiten', async () => {
     const memory = async () => (await owner.get(`/api/workspaces/${ws}/ai-memory`)).body;
-    expect(await memory()).toEqual({ pageId: null, topics: [] });
+    expect(await memory()).toEqual({ pageId: null, topics: [], oauth: true });
     // Gleichzeitig: trotzdem nur eine Gedächtnis-Seite und ein Thema
     const made = await Promise.all([
       call(write, 'remember', { text: 'Alex trinkt lieber Tee als Kaffee', topic: 'Vorlieben' }),
