@@ -105,6 +105,10 @@ Je Stunde und Status kommt höchstens ein Hinweis. Wird aus einer Vertretung sp�
 
 Benachrichtigt wird, wer den Bereich angelegt hat. Ausschalten lässt sich das auf der Karte der WebUntis-Verbindung (Einstellungen → Integrationen) mit dem Schalter **Bei Entfall, Vertretung und Raumänderung benachrichtigen**.
 
+## Vorschau auf morgen
+
+Auf derselben Karte wählst du unter **Vorschau auf morgen** eine Uhrzeit. Am Abend vor einem Schultag kommt dann eine Push-Nachricht, zum Beispiel "Morgen: 09:50 bis 13:10" mit den Fächern, Entfall, Vertretung, Klausuren und noch offenen Hausaufgaben. Ausgefallene Stunden am Rand zählen nicht mit, du siehst also, wann du wirklich da sein musst. Vor freien Tagen kommt nichts. Voraussetzung ist, dass du Push in deinem Profil erlaubt hast; die Uhrzeit gilt in der Zeitzone des Servers (`JOTION_TIMEZONE`).
+
 Hinweis: Automatisierungen der Datenbank (z. B. "wenn Status sich ändert") reagieren nicht auf Änderungen, die der Abgleich mit WebUntis schreibt. Für Entfall und Vertretung sind deshalb diese Hinweise da.
 
 ## Datenschutz

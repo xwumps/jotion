@@ -165,6 +165,10 @@ test('WebUntis: Bereich Schule anlegen', async () => {
     await notify.click();
     expect((await saved).ok()).toBe(true);
     await expect(notify).not.toBeChecked();
+    await page.getByTestId('school-evening').selectOption('19');
+    await expect(page.getByTestId('school-evening')).toBeEnabled();
+    await page.reload();
+    await expect(page.getByTestId('school-evening')).toHaveValue('19');
 
     // Hausaufgabe aus der Stunde: fällig zur nächsten Mathestunde (übermorgen)
     const conns = (await (await page.request.get(`/api/workspaces/${ws}/integrations`)).json()) as {

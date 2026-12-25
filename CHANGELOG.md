@@ -10,6 +10,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Neu
 
+- Schule: Vorschau auf morgen als Push am Abend. Wann es wirklich losgeht, was ausfällt, welche
+  Klausur ansteht und welche Hausaufgabe noch offen ist (Einstellungen, Integrationen, WebUntis).
 - Gewohnheiten (unter "Werkzeuge"): Was du regelmäßig tun willst, hakst du je Tag ab. Du siehst
   deine Serie, die letzten 30 Tage und das ganze Jahr auf einen Blick. Nur du siehst deine Liste.
 - Präsentieren: Jede Seite lässt sich als Präsentation zeigen (Seitenmenü oder Strg+Alt+P). Neue

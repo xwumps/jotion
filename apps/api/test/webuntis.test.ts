@@ -586,12 +586,23 @@ describe('WebUntis: Hinweise zum Stundenplan', () => {
       id: setup.areaId,
       pageId: setup.pageId,
       notify: true,
+      eveningHour: null,
       canEdit: true,
     });
 
     const off = await owner.patch(`/api/school-areas/${setup.areaId}`, { notify: false });
     expect(off.status).toBe(200);
     expect(off.body.notify).toBe(false);
+
+    // Vorschau auf morgen: einzeln an und aus, der Schalter für Hinweise bleibt
+    const area = `/api/school-areas/${setup.areaId}`;
+    expect((await owner.patch(area, { eveningHour: 19 })).body).toMatchObject({
+      eveningHour: 19,
+      notify: false,
+    });
+    expect((await owner.patch(area, { eveningHour: 3 })).status).toBe(422);
+    expect((await owner.patch(area, {})).body.eveningHour).toBe(19);
+    expect((await owner.patch(area, { eveningHour: null })).body.eveningHour).toBeNull();
     expect((await owner.get(`${base()}/${cid}/school`)).body.area.notify).toBe(false);
     expect((await owner.patch(`/api/school-areas/${setup.areaId}`, { notify: 'ja' })).status).toBe(
       422,

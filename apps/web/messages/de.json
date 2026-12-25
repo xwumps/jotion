@@ -1749,7 +1749,11 @@
       "scaleGrades": "Noten 1 bis 6",
       "scalePoints": "Punkte 0 bis 15",
       "notify": "Bei Entfall, Vertretung und Raumänderung benachrichtigen",
-      "notifyHint": "Neue Änderungen in den nächsten sieben Tagen kommen in den Posteingang und, falls erlaubt, als Push. Benachrichtigt wird, wer den Bereich angelegt hat."
+      "notifyHint": "Neue Änderungen in den nächsten sieben Tagen kommen in den Posteingang und, falls erlaubt, als Push. Benachrichtigt wird, wer den Bereich angelegt hat.",
+      "evening": "Vorschau auf morgen",
+      "eveningOff": "Aus",
+      "eveningAt": "{hour} Uhr",
+      "eveningHint": "Am Abend vor einem Schultag kommt eine Push-Nachricht: Beginn und Ende, Entfall, Vertretung, Klausuren und offene Hausaufgaben. Push erlaubst du in deinem Profil."
     }
   },
   "templates": {
@@ -2303,15 +2307,15 @@
       "learn": "Lernen und Konzentration"
     },
     "items": {
-      "habits": {
-        "name": "Gewohnheiten",
-        "hint": "Jeden Tag abhaken, was dir wichtig ist. Mit Serien und Jahresübersicht, nur für dich sichtbar.",
-        "words": "habit tracker routine serie streak täglich"
-      },
       "focus": {
         "name": "Fokus-Timer",
         "hint": "Konzentriert arbeiten mit festen Pausen. Läuft weiter, während du in Jotion schreibst.",
         "words": "pomodoro konzentration timer stoppuhr lernen"
+      },
+      "habits": {
+        "name": "Gewohnheiten",
+        "hint": "Jeden Tag abhaken, was dir wichtig ist. Mit Serien und Jahresübersicht, nur für dich sichtbar.",
+        "words": "habit tracker routine serie streak täglich"
       },
       "cards": {
         "name": "Karteikarten",

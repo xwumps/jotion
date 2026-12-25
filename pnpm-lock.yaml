@@ -367,6 +367,9 @@ importers:
       '@jotion/integrations':
         specifier: workspace:*
         version: link:../../packages/integrations
+      '@jotion/query':
+        specifier: workspace:*
+        version: link:../../packages/query
       '@jotion/shared':
         specifier: workspace:*
         version: link:../../packages/shared

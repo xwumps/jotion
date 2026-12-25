@@ -243,12 +243,17 @@ export interface SchoolSetupDto {
   connectedSources: string[];
 }
 
+/** Wählbare Uhrzeiten der Vorschau auf den nächsten Schultag */
+export const EVENING_HOURS = [16, 17, 18, 19, 20, 21, 22] as const;
+
 /** Bereich Schule einer WebUntis-Verbindung (für die Einstellungen der Verbindung) */
 export interface SchoolAreaDto {
   id: string;
   pageId: string;
   /** Hinweise bei Entfall, Vertretung und Raumänderung */
   notify: boolean;
+  /** Vorschau auf den nächsten Schultag als Push um diese Uhrzeit (volle Stunde); null: aus */
+  eveningHour: number | null;
   /** Darf der Nutzer die Einstellungen ändern (Bearbeiten-Recht auf der Seite "Schule") */
   canEdit: boolean;
 }
@@ -256,6 +261,7 @@ export interface SchoolAreaDto {
 export const schoolAreaPatchSchema = z
   .object({
     notify: z.boolean().optional(),
+    eveningHour: z.number().int().min(EVENING_HOURS[0]).max(EVENING_HOURS.at(-1)!).nullish(),
     /** Farbe eines Fachs im Stundenplan; null stellt die automatische Farbe wieder her */
     subjectColor: z.object({ subjectId: id, color: z.enum(SUBJECT_COLORS).nullable() }).optional(),
   })
