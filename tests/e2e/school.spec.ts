@@ -114,7 +114,11 @@ test('WebUntis: Bereich Schule anlegen', async () => {
 
     // Stundenplan: zeigt die Woche mit dem nächsten Schultag (die Stunde morgen fällt aus)
     const plan = page.getByTestId('school-timetable');
-    const lesson = plan.getByTestId('timetable-lesson').filter({ hasText: `Mathematik ${RUN}` });
+    // Über den Namen für Screenreader: Mit Stunden am Wochenende sind die Spalten schmal und
+    // zeigen nur das Kürzel
+    const lesson = plan.locator(
+      `[data-testid="timetable-lesson"][aria-label^="Mathematik ${RUN}"]`,
+    );
     await expect(lesson.last()).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId('school-now')).toContainText('08:00');
     await plan.getByTestId('timetable-next').click();
