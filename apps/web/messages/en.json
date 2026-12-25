@@ -302,7 +302,7 @@
     "confirmRemove": "Really remove {name} from the workspace?",
     "confirmLeave": "Really leave this workspace? You will need a new invitation to come back.",
     "apiTokens": "API tokens",
-    "apiTokensHint": "For scripts and other programs. A token acts with your permissions; read-only tokens cannot change anything. Guide: docs/api.md",
+    "apiTokensHint": "For scripts and other programs. A token acts with your permissions; read-only tokens cannot change anything.",
     "dangerZone": "Danger zone",
     "deleteWorkspace": "Delete workspace",
     "deleteWorkspaceHint": "The workspace disappears for all members right away. You can restore it under My account for 30 days, after that it is deleted for good with all pages and files.",
@@ -328,7 +328,8 @@
     "deleteAccountTitle": "Delete your account for good?",
     "deleteAccountWarning": "You will be logged out and cannot log in again. Your private pages go to the trash and are deleted for good after 30 days. Workspaces where you are the only owner pass to another member; without other members they are deleted.",
     "deleteAccountName": "Type your name to confirm ({name})",
-    "deleteAccountSubmit": "Delete account"
+    "deleteAccountSubmit": "Delete account",
+    "apiTokensGuide": "Open guide"
   },
   "theme": {
     "label": "Appearance",
@@ -555,6 +556,14 @@
       "undo": "Undo",
       "redo": "Redo",
       "hideKeyboard": "Hide keyboard"
+    },
+    "commandGroups": {
+      "recent": "Recently used",
+      "basic": "Text",
+      "media": "Media",
+      "layout": "Layout",
+      "data": "Data",
+      "colors": "Colors"
     }
   },
   "search": {

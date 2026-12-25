@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 import * as M from '@radix-ui/react-dropdown-menu';
+import { useKbd } from '@/lib/keys';
 import { useIsTouch } from '@/lib/touch';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '../ui/menu';
 import { ColorGrid } from './bubble-menu';
@@ -42,6 +43,7 @@ export function BlockHandle({
   const [target, setTarget] = useState<{ node: PMNode; pos: number } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const isTouch = useIsTouch();
+  const kbd = useKbd();
 
   const selectInside = () => {
     if (!target) return;
@@ -124,7 +126,7 @@ export function BlockHandle({
           <MenuItem icon={Trash2} onSelect={remove} shortcut="Entf">
             {t('delete')}
           </MenuItem>
-          <MenuItem icon={Copy} onSelect={duplicate} shortcut="Strg+D">
+          <MenuItem icon={Copy} onSelect={duplicate} shortcut={kbd('Mod+D')}>
             {t('duplicate')}
           </MenuItem>
           <M.Sub>

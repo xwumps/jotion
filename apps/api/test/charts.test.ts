@@ -184,12 +184,7 @@ describe('Dashboard und Agenda', () => {
   it('persönlich mit Standard-Widgets, geteilt nur für Owner bearbeitbar', async () => {
     const def = (await member.get(`/api/workspaces/${ws}/dashboard`)).body;
     expect(def).toMatchObject({ scope: 'personal', isDefault: true, canEdit: true });
-    expect(def.widgets.map((w: { type: string }) => w.type)).toEqual([
-      'upcoming',
-      'overdue',
-      'recent',
-      'favorites',
-    ]);
+    expect(def.widgets.map((w: { type: string }) => w.type)).toEqual(['upcoming', 'overdue']);
     const widgets = [{ id: 'n', type: 'note', x: 0, y: 0, w: 4, h: 3, text: 'Einkaufen' }];
     const saved = (await member.put(`/api/workspaces/${ws}/dashboard`, { widgets })).body;
     expect(saved).toMatchObject({

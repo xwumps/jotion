@@ -1,4 +1,5 @@
 import type { Editor, Range } from '@tiptap/core';
+import { NodeSelection } from '@tiptap/pm/state';
 import { CONTENT_COLOR_NAMES } from '@jotion/editor';
 import {
   BarChart3,
@@ -67,6 +68,16 @@ export interface BlockCommand {
 
 const chainAt = (editor: Editor, range: Range | null) =>
   range ? editor.chain().focus().deleteRange(range) : editor.chain().focus();
+
+/** Datenbank einfügen und dahinter weiterschreiben, statt sie blau markiert stehen zu lassen */
+function insertDatabaseBlock(editor: Editor, id: string) {
+  editor.chain().focus().insertDatabase(id).run();
+  const { selection } = editor.state;
+  if (!(selection instanceof NodeSelection)) return;
+  const after = selection.$to.nodeAfter;
+  if (after?.isTextblock) editor.commands.setTextSelection(selection.to + 1);
+  else editor.commands.createParagraphNear();
+}
 
 /** Alle Blocktypen für Slash-Menü und "Umwandeln in". */
 export const BLOCK_COMMANDS: BlockCommand[] = [
@@ -300,7 +311,7 @@ export const BLOCK_COMMANDS: BlockCommand[] = [
     run: async (e, r, ctx) => {
       if (r) e.chain().focus().deleteRange(r).run();
       const id = await ctx.createDatabase?.({ inline: true });
-      if (id) e.chain().focus().insertDatabase(id).run();
+      if (id) insertDatabaseBlock(e, id);
     },
   },
   {
@@ -322,7 +333,7 @@ export const BLOCK_COMMANDS: BlockCommand[] = [
       const source = await ctx.pickPage();
       if (!source) return;
       const id = await ctx.createDatabase?.({ inline: true, sourceDatabaseId: source });
-      if (id) e.chain().focus().insertDatabase(id).run();
+      if (id) insertDatabaseBlock(e, id);
     },
   },
   {
@@ -366,11 +377,60 @@ export const BLOCK_COMMANDS: BlockCommand[] = [
   })),
 ];
 
+/** Überschriften im Slash-Menü: Gruppe beginnt beim genannten Befehl */
+const GROUP_STARTS: Record<string, CommandGroup> = {
+  text: 'basic',
+  image: 'media',
+  table: 'layout',
+  database: 'data',
+  'color-default': 'colors',
+};
+export type CommandGroup = 'recent' | 'basic' | 'media' | 'layout' | 'data' | 'colors';
+export interface MenuCommand extends BlockCommand {
+  group?: CommandGroup;
+}
+
+let group: CommandGroup = 'basic';
+const GROUPED: MenuCommand[] = BLOCK_COMMANDS.map((c) => {
+  group = GROUP_STARTS[c.id] ?? group;
+  return { ...c, group };
+});
+
+const RECENT_KEY = 'jotion:recent-blocks';
+const RECENT_MAX = 4;
+function recentIds(): string[] {
+  try {
+    const raw: unknown = JSON.parse(window.localStorage.getItem(RECENT_KEY) ?? '[]');
+    return Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+/** Merkt sich den Befehl für „Zuletzt benutzt“ (nur in diesem Browser) */
+export function rememberCommand(id: string): void {
+  try {
+    const next = [id, ...recentIds().filter((x) => x !== id)].slice(0, RECENT_MAX);
+    window.localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {
+    /* ohne Speicher keine Liste */
+  }
+}
+
+/** Alle Befehle nach Gruppen, die zuletzt benutzten oben */
+function allCommands(): MenuCommand[] {
+  const recent = recentIds().flatMap((id): MenuCommand[] => {
+    const c = BLOCK_COMMANDS.find((x) => x.id === id);
+    return c ? [{ ...c, group: 'recent' }] : [];
+  });
+  // Mit einem einzelnen Eintrag wäre die Liste nur im Weg
+  return recent.length > 1 ? [...recent, ...GROUPED] : GROUPED;
+}
+
 const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-export function filterCommands(query: string, label: (id: string) => string): BlockCommand[] {
+export function filterCommands(query: string, label: (id: string) => string): MenuCommand[] {
   const q = normalize(query.trim());
-  if (!q) return BLOCK_COMMANDS;
+  if (!q) return allCommands();
   // Wortweise: "blau hintergrund" findet "Blau (Hintergrund)"
   const words = q.split(/\s+/);
   return BLOCK_COMMANDS.filter((c) =>

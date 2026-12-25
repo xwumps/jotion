@@ -63,6 +63,7 @@ import { SharePopover } from './share-popover';
 import { HistoryDialog } from './history-dialog';
 import { PresenceAvatars } from './presence-avatars';
 import { useMe } from '../app/providers';
+import { MobileMenuButton } from '../app/mobile-bar';
 import { CommentsToggle } from '../comments/comments-panel';
 
 const FONTS = ['default', 'serif', 'mono'] as const;
@@ -71,9 +72,10 @@ const FONTS = ['default', 'serif', 'mono'] as const;
 export function NavButtons() {
   const t = useTranslations('sidebar');
   const router = useRouter();
+  const kbd = useKbd();
   return (
     <div className="hidden shrink-0 items-center gap-0.5 md:flex">
-      <Tooltip label={`${t('toggleSidebar')} (Strg \\)`}>
+      <Tooltip label={`${t('toggleSidebar')} (${kbd('Mod+\\')})`}>
         <IconButton
           onClick={toggleSidebar}
           aria-label={t('toggleSidebar')}
@@ -221,11 +223,26 @@ export function PageTopbar({ page }: { page: PageDto }) {
 
   return (
     <header className="sticky top-0 z-10 flex h-12 items-center gap-2 bg-bg/80 px-3 touch:bg-bg/95 backdrop-blur-xl backdrop-saturate-150 print:hidden">
+      <MobileMenuButton className="-ml-1 -mr-1.5" />
       <NavButtons />
       <nav aria-label={t('breadcrumbs')} className="flex min-w-0 flex-1 items-center text-[14px]">
         {crumbs.map((c, i) => (
-          <span key={c.id} className="flex min-w-0 items-center">
-            {i > 0 && <span className="px-1 text-fg-subtle">/</span>}
+          <span
+            key={c.id}
+            className={cn(
+              'min-w-0 items-center',
+              // Schmaler Bildschirm: nur die direkte Oberseite (als Symbol) und die Seite selbst
+              i < crumbs.length - 2 ? 'hidden sm:flex' : 'flex',
+              i < crumbs.length - 1 && 'shrink-0 sm:shrink',
+            )}
+          >
+            {i > 0 && (
+              <span
+                className={cn('px-1 text-fg-subtle', i === crumbs.length - 2 && 'hidden sm:inline')}
+              >
+                /
+              </span>
+            )}
             <Link
               href={pageHref(ws, c.id)}
               className={cn(
@@ -235,7 +252,14 @@ export function PageTopbar({ page }: { page: PageDto }) {
               aria-current={i === crumbs.length - 1 ? 'page' : undefined}
             >
               <PageIcon icon={c.icon} size={16} />
-              <span className="max-w-[180px] truncate">{c.title || tc('untitled')}</span>
+              <span
+                className={cn(
+                  'max-w-[180px] truncate',
+                  i < crumbs.length - 1 && 'sr-only sm:not-sr-only',
+                )}
+              >
+                {c.title || tc('untitled')}
+              </span>
             </Link>
           </span>
         ))}
@@ -595,7 +619,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
                   )}
                   <MenuItem
                     icon={Printer}
-                    shortcut="Strg+P"
+                    shortcut={kbd('Mod+P')}
                     onSelect={() => router.push(`/print/${page.id}`)}
                   >
                     {tx('print')}
