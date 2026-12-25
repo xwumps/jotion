@@ -27,6 +27,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Rückblick (Apps → Rückblick): dein Jahr als Kachelkalender, Wochen und Monate im Vergleich,
   Serien, aktivste Zeit, meistbesuchte Seiten sowie Stufen und Abzeichen, die du ausblenden kannst.
   Eine Woche oder ein Monat wird mit einem Klick zur Seite.
+- **Whiteboards** (Apps → Whiteboards): unendliche Fläche zum Skizzieren und Ideen sammeln, mit
+  Stift, Textmarker, Haftnotizen, Formen, Pfeilen, die an Elementen haften, Bildern, Rahmen und Karten,
+  die zu Jotion-Seiten führen. Mehrere Personen zeichnen gleichzeitig und sehen sich dabei zu. Als
+  Anfang gibt es Vorlagen für Mindmap, Pro und Contra, Kanban-Zettel und Lernplakat, zum Mitnehmen den
+  Export als PNG und SVG. Texte auf dem Board findet auch die Suche.
 
 ### Verbessert
 

@@ -75,6 +75,17 @@ Claude und andere KI-Programme mit Jotion verbinden: Sie lesen deine Seiten, sch
 
 Alle Seiten als Netz ihrer Verweise, siehe [Jotion wie Obsidian benutzen](Vault#graph).
 
+## Whiteboards
+
+Eine unendliche Fläche zum Skizzieren, für Mindmaps, Lernplakate oder gemeinsames Brainstorming. "Neues Whiteboard" beginnt leer, darunter stehen Vorlagen. Ein Whiteboard ist eine Seite wie jede andere: Es liegt in der Seitenleiste, lässt sich teilen, verschieben, duplizieren und auf frühere Versionen zurücksetzen. Mit "Kann ansehen" kann man sich umsehen, aber nichts ändern.
+
+- **Bewegen**: Mausrad oder zwei Finger verschieben, Strg (Mac: ⌘) und Mausrad oder Auseinanderziehen zoomt. Mit gedrückter Leertaste schiebst du die Fläche mit der Maus. `Umschalt+1` zeigt alles.
+- **Zeichnen**: Unten liegen die Werkzeuge, oder per Taste: Auswählen `V`, Stift `P`, Haftnotiz `N`, Text `T`, Form `R`, Ellipse `O`, Pfeil `A`, Radierer `E`. Ein Stift mit Drucksensor zeichnet dicker, wenn du fester drückst.
+- **Verbinden**: Ziehe einen Pfeil von einem Element zum anderen. Er haftet und folgt beim Verschieben. Die Punkte rund um ein ausgewähltes Element legen gleich ein verbundenes daneben an.
+- **Anordnen**: Beim Ziehen zeigen Hilfslinien, was auf einer Höhe liegt. Mehrere Elemente wählst du mit einem Kasten aus und richtest sie über die kleine Leiste aus.
+- **Einfügen**: Bilder hineinziehen, mit Strg+V einfügen oder über "+" hochladen. Über "+" kommt auch eine Seite als Karte aufs Board, ein Doppelklick öffnet sie (beim reinen Ansehen genügt ein Klick).
+- **Mitnehmen**: Der Pfeil oben rechts speichert das Board als PNG oder SVG, in den Farben des hellen oder dunklen Designs, das gerade an ist.
+
 ## Tagesnotizen
 
 Jeden Tag eine private Notiz, siehe [Jotion wie Obsidian benutzen](Vault#tagesnotizen).

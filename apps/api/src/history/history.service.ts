@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { boardElements } from '@jotion/editor/board';
 import { docToJson, projectDoc, type ProjectedBlock } from '@jotion/editor/projection';
 import type { BlockDiffDto, PageVersionDetailDto, PageVersionDto } from '@jotion/shared';
 import * as Y from 'yjs';
@@ -101,6 +102,7 @@ export class HistoryService {
       return {
         version: version!,
         doc: docToJson(doc) as PageVersionDetailDto['doc'],
+        board: boardElements(doc),
         diff: diffBlocks(projectDoc(before).blocks, projectDoc(doc).blocks),
       };
     } finally {

@@ -31,6 +31,7 @@ import { StockModule } from './stock/stock.module';
 import { AiModule } from './ai/ai.module';
 import { OAuthModule } from './oauth/oauth.module';
 import { AdminModule } from './admin/admin.module';
+import { BoardsModule } from './boards/boards.module';
 import { CardsModule } from './cards/cards.module';
 import { StudyModule } from './study/study.module';
 import { PermissionsModule } from './permissions/permissions.module';
@@ -71,6 +72,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     OAuthModule,
     VaultModule,
     HabitsModule,
+    BoardsModule,
     GradesModule,
     InsightsModule,
     CardsModule,

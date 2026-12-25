@@ -16,6 +16,7 @@ import {
   removeSubpageBlocks,
   type PmNode,
 } from '@jotion/editor/projection';
+import { replaceBoard } from '@jotion/editor/board';
 import { DOC_FRAGMENT, pageDocName, pageIdFromDocName } from '@jotion/editor';
 import * as Y from 'yjs';
 import type { ServerEnv } from '@jotion/shared/env';
@@ -178,6 +179,7 @@ export class CollabService implements OnApplicationBootstrap, OnModuleDestroy {
           )
           .map((c) => c.clone());
         frag.insert(0, items);
+        replaceBoard(doc, source);
       });
     } finally {
       await conn.disconnect();

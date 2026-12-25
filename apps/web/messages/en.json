@@ -2354,6 +2354,11 @@
         "hint": "Your pages as a network: links as lines, well-connected pages larger.",
         "words": "network links obsidian connections map"
       },
+      "boards": {
+        "name": "Whiteboards",
+        "hint": "An infinite canvas for sketching, with sticky notes, arrows and page cards. Together in real time.",
+        "words": "draw sketch mind map figjam excalidraw canvas miro brainstorming pen sticky notes"
+      },
       "journal": {
         "name": "Daily notes",
         "hint": "One private note a day, with a calendar and your own template.",
@@ -2891,6 +2896,151 @@
           "name": "Match",
           "hint": "Find the pairs against the clock."
         }
+      }
+    }
+  },
+  "boards": {
+    "new": "New whiteboard",
+    "untitled": "Untitled",
+    "titleLabel": "Whiteboard name",
+    "emptyTitle": "Room to think",
+    "empty": "Sketch, collect ideas and draw connections, on your own or together at the same time. Pick a starting point.",
+    "yours": "All whiteboards",
+    "start": "Start with",
+    "search": "Search whiteboards",
+    "noMatch": "No whiteboard with this name",
+    "count": "{count, plural, =0 {Empty} one {# element} other {# elements}}",
+    "edited": "Edited {time}",
+    "private": "Private",
+    "menu": "Menu for {name}",
+    "openNewTab": "Open in new tab",
+    "trash": "Move to trash",
+    "emptyBoard": "Nothing drawn yet",
+    "emptyHint": "Pick a pen or sticky note below, double-click for text or drop an image here.",
+    "canvas": "Canvas",
+    "toolbar": "Toolbar",
+    "insert": "Insert",
+    "insertImage": "Upload image",
+    "insertPage": "Jotion page as card",
+    "tools": {
+      "select": "Select",
+      "hand": "Pan",
+      "pen": "Pen",
+      "marker": "Highlighter",
+      "eraser": "Eraser",
+      "note": "Sticky note",
+      "text": "Text",
+      "shape": "Shape",
+      "line": "Arrow or line",
+      "frame": "Frame"
+    },
+    "shapes": {
+      "rect": "Rectangle",
+      "round": "Rounded",
+      "ellipse": "Ellipse",
+      "diamond": "Diamond"
+    },
+    "arrow": {
+      "none": "Line without arrowhead",
+      "end": "Arrow",
+      "both": "Arrow both ways"
+    },
+    "curve": "Curved",
+    "dash": "Dashed",
+    "color": "Color",
+    "shape": "Shape",
+    "fill": "Filled",
+    "lineStyle": "Line style",
+    "fontSize": "Font size",
+    "width": "Thickness",
+    "editText": "Edit text",
+    "typeText": "Type something",
+    "align": {
+      "title": "Align",
+      "left": "Left",
+      "centerX": "Center horizontally",
+      "right": "Right",
+      "top": "Top",
+      "centerY": "Center vertically",
+      "bottom": "Bottom",
+      "spreadX": "Distribute horizontally",
+      "spreadY": "Distribute vertically"
+    },
+    "toFront": "Bring to front",
+    "toBack": "Send to back",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "openPage": "Open page",
+    "pageCard": "Jotion page",
+    "undo": "Undo",
+    "redo": "Redo",
+    "fit": "Show everything",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Reset to 100%",
+    "minimap": "Minimap",
+    "export": "Export",
+    "exportPng": "As PNG image",
+    "exportSvg": "As SVG file",
+    "exportFailed": "The export did not work",
+    "uploading": "Uploading image …",
+    "templates": {
+      "blank": {
+        "name": "Blank",
+        "hint": "Open canvas"
+      },
+      "mindmap": {
+        "name": "Mind map",
+        "hint": "One topic, many branches"
+      },
+      "proscons": {
+        "name": "Pros and cons",
+        "hint": "Decide well"
+      },
+      "kanban": {
+        "name": "Kanban notes",
+        "hint": "To do, doing, done"
+      },
+      "poster": {
+        "name": "Study poster",
+        "hint": "A topic at a glance"
+      }
+    },
+    "content": {
+      "mindmap": {
+        "topic": "Topic",
+        "idea": "Idea",
+        "detail": "Detail"
+      },
+      "proscons": {
+        "question": "What is it about?",
+        "pro": "Pros",
+        "con": "Cons",
+        "proHint": "What speaks for it?",
+        "conHint": "What speaks against it?"
+      },
+      "kanban": {
+        "todo": "To do",
+        "doing": "In progress",
+        "done": "Done",
+        "todoHint": "What is coming up?",
+        "doingHint": "What are you working on?",
+        "doneHint": "Done!"
+      },
+      "poster": {
+        "name": "Study poster",
+        "title": "My topic",
+        "what": "What is it about?",
+        "whatHint": "The key points in two or three sentences of your own.",
+        "terms": "Key terms",
+        "termsHint": "Term: short explanation",
+        "how": "How it works",
+        "howHint": "Space for a sketch with the pen, arrows or an image.",
+        "example": "Example",
+        "exampleHint": "A typical exercise with its solution.",
+        "pitfalls": "Common mistakes",
+        "pitfallsHint": "What to watch out for in the exam.",
+        "footer": "What can I now explain without looking it up?"
       }
     }
   },
