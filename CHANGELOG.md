@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.16] - 2026-12-25
+
 ### Behoben
 
 - "Nach Updates suchen", `scripts/update.sh` und `scripts/install.sh` finden die neueste Version auch
