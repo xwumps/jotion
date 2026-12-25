@@ -181,7 +181,7 @@ export function GradeList({
                     ...(names && g.note ? [g.note] : []),
                     ...(g.weight === 1 ? [] : [`×${fmt.number(g.weight)}`]),
                     ...(g.school ? [t('fromSchool')] : []),
-                  ].join(' · ') || fmt.day(g.day)}
+                  ].join(' · ')}
                 </span>
               </span>
               <span className="shrink-0 text-[12px] tabular-nums text-fg-subtle">

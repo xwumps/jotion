@@ -109,15 +109,18 @@ export function GradesView({ ws }: { ws: string }) {
                 </MenuItem>
               </MenuContent>
             </Menu>
-            <button
-              type="button"
-              className={primary}
-              onClick={() => setGrade('new')}
-              data-testid="grades-new"
-            >
-              <Plus />
-              {t('grade')}
-            </button>
+            {/* In einem Fach steht der Knopf neben dem Namen */}
+            {!subject && (
+              <button
+                type="button"
+                className={primary}
+                onClick={() => setGrade('new')}
+                data-testid="grades-new"
+              >
+                <Plus />
+                {t('grade')}
+              </button>
+            )}
           </>
         )
       }

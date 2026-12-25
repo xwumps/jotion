@@ -46,7 +46,7 @@ export function ReviewCard({ ws, data }: { ws: string; data: InsightsDto }) {
   return (
     <section className={card} data-testid="insights-review">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <div className="min-w-[180px] flex-1">
+        <div className="min-w-0 flex-1">
           <h2 className="text-[17px] font-semibold tracking-tight" data-testid="review-title">
             {title}
           </h2>
@@ -55,20 +55,22 @@ export function ReviewCard({ ws, data }: { ws: string; data: InsightsDto }) {
             {format(to, { day: 'numeric', month: 'short', year: 'numeric' })}
           </p>
         </div>
-        <Segmented
-          value={period}
-          options={[
-            { value: 'week', label: t('week') },
-            { value: 'month', label: t('month') },
-          ]}
-          onChange={(p) => {
-            setPeriod(p);
-            // Beim Wechsel im selben Zeitraum bleiben: laufende Woche heißt laufender Monat
-            setFrom(periodRange(p, running ? today : from).from);
-          }}
-          label={t('period')}
-          testId="review"
-        />
+        <div className="max-sm:order-1 max-sm:w-full">
+          <Segmented
+            value={period}
+            options={[
+              { value: 'week', label: t('week') },
+              { value: 'month', label: t('month') },
+            ]}
+            onChange={(p) => {
+              setPeriod(p);
+              // Beim Wechsel im selben Zeitraum bleiben: laufende Woche heißt laufender Monat
+              setFrom(periodRange(p, running ? today : from).from);
+            }}
+            label={t('period')}
+            testId="review"
+          />
+        </div>
         <div className="flex">
           <IconButton
             className="size-8"

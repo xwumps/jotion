@@ -33,7 +33,9 @@ test('Fokus-Minuten aus dem Browser wandern einmal auf den Server', async ({ pag
   await expect(total).toBeVisible();
   const before = Number((await total.textContent())!.replace(/\D/g, ''));
   await page.evaluate(() => {
+    // Gestern: Andere Tests zählen die Minuten von heute
     const d = new Date();
+    d.setDate(d.getDate() - 1);
     const day = [d.getFullYear(), d.getMonth() + 1, d.getDate()]
       .map((n) => String(n).padStart(2, '0'))
       .join('-');

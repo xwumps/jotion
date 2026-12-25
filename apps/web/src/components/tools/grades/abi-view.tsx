@@ -154,10 +154,9 @@ export function AbiView({ data, api }: { data: GradesDto; api: GradesApi }) {
           </label>
         </div>
         <p className="mb-3 text-[13px] text-fg-muted">{t('coursesHint')}</p>
-        <div className="grid grid-cols-[1fr_repeat(4,minmax(0,52px))_28px] items-center gap-x-1 text-[12px] text-fg-subtle sm:grid-cols-[1fr_44px_repeat(4,64px)_28px]">
+        <div className="grid grid-cols-[repeat(4,minmax(0,1fr))_28px] items-center gap-x-1 text-[12px] text-fg-subtle sm:grid-cols-[1fr_44px_repeat(4,64px)_28px]">
           <span className="hidden sm:block" />
           <span className="text-center max-sm:hidden">{t('advancedShort')}</span>
-          <span className="sm:hidden" />
           {terms.map((term, i) => (
             <span key={term} className="text-center" title={term}>
               Q{i + 1}
@@ -171,11 +170,11 @@ export function AbiView({ data, api }: { data: GradesDto; api: GradesApi }) {
             return (
               <li
                 key={i}
-                className="grid grid-cols-[1fr_repeat(4,minmax(0,52px))_28px] items-center gap-x-1 border-t border-border py-1 sm:grid-cols-[1fr_44px_repeat(4,64px)_28px]"
+                className="grid grid-cols-[repeat(4,minmax(0,1fr))_28px] items-center gap-x-1 border-t border-border py-1 sm:grid-cols-[1fr_44px_repeat(4,64px)_28px]"
                 data-testid="abi-course"
                 data-name={c.name}
               >
-                <div className="flex min-w-0 items-center">
+                <div className="flex min-w-0 items-center max-sm:col-span-full">
                   <input
                     value={c.name}
                     onChange={(e) => setCourse(i, { name: e.target.value })}
