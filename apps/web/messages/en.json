@@ -273,6 +273,17 @@
       "events": "{count, plural, one {# event} other {# events}}",
       "overdue": "{count, plural, one {# overdue} other {# overdue}}",
       "cards": "{count, plural, one {# flashcard} other {# flashcards}}"
+    },
+    "week": "The next seven days",
+    "today": "Today",
+    "entries": "{count, plural, =0 {nothing planned} one {# entry} other {# entries}}",
+    "resume": "Pick up where you left off",
+    "average": "{count, plural, one {Average of # subject} other {Average of # subjects}}",
+    "news": {
+      "title": "{count} new apps in Jotion",
+      "text": "Give them a try. Pin the ones you use often to the sidebar.",
+      "all": "All apps",
+      "close": "Dismiss"
     }
   },
   "settings": {
@@ -601,7 +612,8 @@
     "empty": "No matching pages",
     "commands": "Commands",
     "tags": "Tags",
-    "deckPlaceholder": "Search for a page to turn into a deck …"
+    "deckPlaceholder": "Search for a page to turn into a deck …",
+    "apps": "In your apps"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -3169,6 +3181,8 @@
     "homeHint": "What you want to see on your home page.",
     "parts": {
       "today": "Today (tasks, habits, cards)",
+      "week": "The next seven days",
+      "resume": "Pick up where you left off (library, grades, whiteboard)",
       "recent": "Recently visited",
       "dashboard": "Dashboard"
     }
@@ -3727,5 +3741,13 @@
     "texts": "Include plain text",
     "save": "Save as image",
     "empty": "Headings, lists and toggles on this page become branches."
+  },
+  "tabBar": {
+    "label": "Quick access",
+    "home": "Home",
+    "calendar": "Calendar",
+    "add": "Quick capture",
+    "tasks": "Tasks",
+    "apps": "Apps"
   }
 }

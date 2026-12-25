@@ -273,6 +273,17 @@
       "events": "{count, plural, one {# Termin} other {# Termine}}",
       "overdue": "{count, plural, one {# überfällige} other {# überfällige}}",
       "cards": "{count, plural, one {# Karteikarte} other {# Karteikarten}}"
+    },
+    "week": "Die nächsten sieben Tage",
+    "today": "Heute",
+    "entries": "{count, plural, =0 {nichts geplant} one {# Eintrag} other {# Einträge}}",
+    "resume": "Weitermachen",
+    "average": "{count, plural, one {Schnitt aus # Fach} other {Schnitt aus # Fächern}}",
+    "news": {
+      "title": "{count} neue Apps in Jotion",
+      "text": "Probier sie aus. Was du oft brauchst, heftest du mit der Nadel an die Seitenleiste.",
+      "all": "Alle Apps",
+      "close": "Hinweis schließen"
     }
   },
   "settings": {
@@ -601,7 +612,8 @@
     "empty": "Keine passenden Seiten",
     "commands": "Befehle",
     "tags": "Tags",
-    "deckPlaceholder": "Seite suchen, die ein Stapel werden soll …"
+    "deckPlaceholder": "Seite suchen, die ein Stapel werden soll …",
+    "apps": "In deinen Apps"
   },
   "shortcuts": {
     "title": "Tastaturkürzel",
@@ -3169,6 +3181,8 @@
     "homeHint": "Was du auf der Startseite sehen willst.",
     "parts": {
       "today": "Heute (Aufgaben, Gewohnheiten, Karten)",
+      "week": "Die nächsten sieben Tage",
+      "resume": "Weitermachen (Bibliothek, Noten, Whiteboard)",
       "recent": "Zuletzt besucht",
       "dashboard": "Dashboard"
     }
@@ -3727,5 +3741,13 @@
     "texts": "Fließtext mitzeigen",
     "save": "Als Bild speichern",
     "empty": "Überschriften, Listen und Toggles dieser Seite werden zu Ästen."
+  },
+  "tabBar": {
+    "label": "Schnellzugriff",
+    "home": "Start",
+    "calendar": "Kalender",
+    "add": "Schnell erfassen",
+    "tasks": "Aufgaben",
+    "apps": "Apps"
   }
 }

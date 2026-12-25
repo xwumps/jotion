@@ -33,8 +33,9 @@ function patchItem(qc: QueryClient, ws: string, id: string, patch: Partial<Libra
 const refreshCounts = (qc: QueryClient, ws: string) =>
   void qc.invalidateQueries({ queryKey: [...qk.library(ws), 'summary'] });
 
-export const useLibrary = (ws: string) =>
+export const useLibrary = (ws: string, enabled = true) =>
   useQuery({
+    enabled,
     queryKey: listKey(ws),
     queryFn: () => apiGet<LibraryDto>(`/workspaces/${ws}/library`),
   });

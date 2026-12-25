@@ -89,4 +89,11 @@ describe('Mindmap', () => {
     expect(wrap('x'.repeat(100), 2).lines.length).toBeGreaterThan(2);
     expect(wrap('kurz', 1).lines).toEqual(['kurz']);
   });
+
+  it('legt auf schmalen Bildschirmen alles nach rechts', () => {
+    const root = toMindmap({ type: 'doc', content: [h(1, 'A'), h(1, 'B'), h(1, 'C')] }, 'Seite');
+    const sides = (one: boolean) => layoutMindmap(root, new Set(), one).nodes.map((n) => n.side);
+    expect(sides(false)).toContain(-1);
+    expect(sides(true)).not.toContain(-1);
+  });
 });
