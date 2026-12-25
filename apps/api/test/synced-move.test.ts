@@ -77,6 +77,28 @@ describe('In anderen Workspace verschieben', () => {
       await owner.post(`/api/workspaces/${ws}/databases`, { title: 'Liste', parentId: root.id })
     ).body;
     const row = (await owner.post(`/api/databases/${dbPage.id}/rows`, { title: 'Eintrag' })).body;
+    const column = (
+      await owner.post(`/api/databases/${dbPage.id}/properties`, { name: 'Beleg', type: 'files' })
+    ).body;
+    const file = await db.file.create({
+      data: {
+        workspaceId: ws,
+        uploadedById: (await db.workspaceMember.findFirstOrThrow({ where: { workspaceId: ws2 } }))
+          .userId,
+        storageKey: `${ws}/beleg.pdf`,
+        mime: 'application/pdf',
+        size: 1,
+        sha256: 'x',
+      },
+    });
+    await db.propertyValue.create({
+      data: {
+        rowId: row.id,
+        propertyId: column.id,
+        databaseId: dbPage.id,
+        vJson: [{ type: 'file', fileId: file.id, name: 'beleg.pdf' }],
+      },
+    });
     await owner.post(`/api/pages/${child.id}/comments`, { body: 'Hallo' });
     await owner.put(`/api/pages/${root.id}/permissions`, { userId: memberId, level: 'view' });
     await owner.post(`/api/pages/${root.id}/favorite`);
@@ -101,6 +123,8 @@ describe('In anderen Workspace verschieben', () => {
     expect((await db.database.findUniqueOrThrow({ where: { id: dbPage.id } })).workspaceId).toBe(
       ws2,
     );
+    // Auch Dateien aus Datei-Spalten ziehen mit um
+    expect((await db.file.findUniqueOrThrow({ where: { id: file.id } })).workspaceId).toBe(ws2);
     expect((await db.comment.findFirstOrThrow({ where: { pageId: child.id } })).workspaceId).toBe(
       ws2,
     );
