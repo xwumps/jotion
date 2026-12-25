@@ -80,6 +80,12 @@ model User {
   calendarFeeds       CalendarFeed[]
   cardStates          CardState[]
   cardReviews         CardReview[]
+  gradeProfiles       GradeProfile[]
+  gradeSubjects       GradeSubject[]
+  focusSessions       FocusSession[]
+  pageEdits           PageEdit[]
+  /// Rückblick: Stufen und Abzeichen zeigen
+  showLevels          Boolean              @default(true) @map("show_levels")
 
   @@map("users")
 }
@@ -145,6 +151,8 @@ model Workspace {
   quickCaptureTargets    QuickCaptureTarget[]
   calendarFeeds          CalendarFeed[]
   cardReviews            CardReview[]
+  gradeProfiles          GradeProfile[]
+  gradeSubjects          GradeSubject[]
 
   @@map("workspaces")
 }
@@ -265,6 +273,7 @@ model Page {
   journalTemplates JournalSettings[] @relation("JournalTemplate")
   cardStates       CardState[]
   cardReviews      CardReview[]
+  gradeSubjects    GradeSubject[]
 
   @@index([workspaceId, parentId, position])
   @@index([databaseId, position])
@@ -290,6 +299,8 @@ model PageVisit {
   userId    String   @map("user_id") @db.Uuid
   pageId    String   @map("page_id") @db.Uuid
   visitedAt DateTime @default(now()) @map("visited_at") @db.Timestamptz(3)
+  /// Wie oft geöffnet (für "Meistbesucht" im Rückblick)
+  count     Int      @default(1)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
@@ -1285,4 +1296,103 @@ model CardReview {
   @@index([userId, workspaceId, createdAt])
   @@index([pageId])
   @@map("card_reviews")
+}
+
+// ---------------------------------------------------------------------------
+// Noten und Rückblick: beides strikt persönlich, niemand sonst liest diese Tabellen
+// ---------------------------------------------------------------------------
+
+/// Notensystem und Abi-Rechner einer Person
+model GradeProfile {
+  userId      String @map("user_id") @db.Uuid
+  workspaceId String @map("workspace_id") @db.Uuid
+  /// "1-6" oder "0-15"
+  scale       String @default("1-6")
+  /// Kurse und Prüfungen, per Zod validiert (abiSchema)
+  abi         Json?
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("grade_profiles")
+}
+
+/// Fach. Mit school_row_id ein Fach aus dem Bereich Schule: Name, Farbe und Noten kommen von dort.
+model GradeSubject {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  schoolRowId String?  @map("school_row_id") @db.Uuid
+  name        String
+  color       String   @default("green")
+  /// Anteile der Arten in Prozent { written, oral, other }; null: jede Note zählt nur mit ihrem Gewicht
+  weights     Json?
+  /// Zielschnitt im Notensystem der Person
+  target      Float?
+  /// Zählt zum Gesamtschnitt
+  counts      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  schoolRow Page?     @relation(fields: [schoolRowId], references: [id], onDelete: SetNull)
+  grades    Grade[]
+
+  @@unique([userId, schoolRowId])
+  @@index([userId, workspaceId])
+  @@index([workspaceId])
+  @@index([schoolRowId])
+  @@map("grade_subjects")
+}
+
+/// Note. Das Notensystem steht dabei, damit ein Wechsel (Oberstufe) alte Noten nicht verfälscht.
+model Grade {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subjectId String   @map("subject_id") @db.Uuid
+  day       DateTime @db.Date
+  value     Float
+  scale     String
+  /// written, oral, other
+  kind      String   @default("written")
+  weight    Float    @default(1)
+  note      String   @default("")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  subject GradeSubject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([subjectId, day])
+  @@map("grades")
+}
+
+/// Beendete Fokus-Phase. Der Schlüssel kommt vom Browser, damit doppeltes Senden nichts ändert.
+model FocusSession {
+  userId  String    @map("user_id") @db.Uuid
+  key     String
+  /// Kalendertag der Person
+  day     DateTime  @db.Date
+  /// Ende; null bei übernommenen Tagessummen ohne Uhrzeit
+  endedAt DateTime? @map("ended_at") @db.Timestamptz(3)
+  minutes Int
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, key])
+  @@index([userId, day])
+  @@map("focus_sessions")
+}
+
+/// Wer in welcher Stunde welche Seite bearbeitet hat; schreibt ein Trigger auf pages. Die Seite
+/// ohne Fremdschlüssel: Endgültiges Löschen soll den eigenen Rückblick nicht ändern.
+model PageEdit {
+  userId String   @map("user_id") @db.Uuid
+  pageId String   @map("page_id") @db.Uuid
+  hour   DateTime @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, pageId, hour])
+  @@index([userId, hour])
+  @@map("page_edits")
 }

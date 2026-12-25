@@ -333,6 +333,8 @@ export const pageSettingsSchema = z
 export type PageSettings = z.infer<typeof pageSettingsSchema> & {
   /** Seite "KI-Gedächtnis" ihres Besitzers (setzt nur der Server) */
   aiMemory?: boolean;
+  /** Rückblick: "root" für die Sammelseite, sonst der Zeitraum, z. B. "2026-W52" (nur Server) */
+  review?: string;
 };
 
 /** Platzierung: unter parentId, zwischen afterId und beforeId (beide optional). */
