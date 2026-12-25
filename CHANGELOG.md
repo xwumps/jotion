@@ -30,6 +30,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 - Fokus-Timer: Deine Fokus-Minuten zählen jetzt über alle Geräte zusammen. Was schon im Browser
   steht, wird einmalig übernommen.
+- Jede Seite als Mindmap: Überschriften, Listen und Toggles werden zu bunten Ästen, zum Zoomen, Zuklappen und als
+  Bild zum Speichern (Seitenmenü, "Als Mindmap zeigen").
 
 ## [1.3.16] - 2026-12-25
 

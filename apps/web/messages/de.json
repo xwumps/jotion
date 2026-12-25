@@ -755,7 +755,8 @@
     "exportCsv": "Datenbank als CSV exportieren",
     "exportObsidian": "Exportieren als Obsidian-Vault (ZIP)",
     "present": "Präsentieren",
-    "find": "Suchen und Ersetzen"
+    "find": "Suchen und Ersetzen",
+    "mindmap": "Als Mindmap zeigen"
   },
   "contentSearch": {
     "titleOnly": "Nur Titel",
@@ -2551,6 +2552,10 @@
     "appearance": {
       "name": "Farben und Startseite",
       "words": "akzent theme farbwelt banner darstellung accent appearance"
+    },
+    "mindmap": {
+      "name": "Seite als Mindmap",
+      "words": "gedankenkarte gliederung baum mind map überblick"
     }
   },
   "backlinks": {
@@ -3247,5 +3252,18 @@
       "recent": "Zuletzt besucht",
       "dashboard": "Dashboard"
     }
+  },
+  "mindmap": {
+    "close": "Zurück zur Seite",
+    "fit": "Einpassen",
+    "zoomIn": "Größer",
+    "zoomOut": "Kleiner",
+    "foldAll": "Alle Äste zuklappen",
+    "unfoldAll": "Alle Äste aufklappen",
+    "fold": "{text} zuklappen",
+    "unfold": "{text} aufklappen",
+    "texts": "Fließtext mitzeigen",
+    "save": "Als Bild speichern",
+    "empty": "Überschriften, Listen und Toggles dieser Seite werden zu Ästen."
   }
 }
