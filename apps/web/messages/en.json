@@ -2482,7 +2482,29 @@
     "minutes": "{count} min",
     "workDone": "Done! Time for a break.",
     "breakDone": "Break is over. Back to it.",
-    "open": "Open focus timer"
+    "open": "Open focus timer",
+    "sounds": "Sounds",
+    "soundsOn": "Turn sounds on",
+    "soundsOff": "Turn sounds off",
+    "follow": "Start and stop with the timer",
+    "names": {
+      "rain": "Rain",
+      "waves": "Sea",
+      "wind": "Wind",
+      "fire": "Fireplace",
+      "night": "Summer night",
+      "noise": "Noise"
+    },
+    "volume": "Volume of {name}",
+    "mixes": "Mixes",
+    "mix": {
+      "storm": "Cosy",
+      "beach": "Beach",
+      "camp": "Campfire",
+      "deep": "Deep focus"
+    },
+    "full": "Full screen",
+    "exit": "Leave full screen"
   },
   "ai": {
     "intro": "Claude and other AI apps can read your Jotion, write in it and remember things across conversations. They see exactly what you see.",

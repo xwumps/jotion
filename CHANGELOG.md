@@ -64,6 +64,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Verbessert
 
+- Fokus-Timer: Klänge zum Konzentrieren (Regen, Meer, Wind, Kaminfeuer, Sommernacht, Rauschen) zum Mischen, auf
+  Wunsch zusammen mit dem Timer, und ein Vollbild nur mit Uhr und Aufgabe, bei dem der Bildschirm an bleibt.
 - Fokus-Timer: Deine Fokus-Minuten zählen jetzt über alle Geräte zusammen. Was schon im Browser
   steht, wird einmalig übernommen.
 

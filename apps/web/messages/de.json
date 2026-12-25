@@ -2482,7 +2482,29 @@
     "minutes": "{count} min",
     "workDone": "Geschafft! Zeit für eine Pause.",
     "breakDone": "Pause vorbei. Weiter geht es.",
-    "open": "Fokus-Timer öffnen"
+    "open": "Fokus-Timer öffnen",
+    "sounds": "Klänge",
+    "soundsOn": "Klänge einschalten",
+    "soundsOff": "Klänge ausschalten",
+    "follow": "Mit dem Timer starten und stoppen",
+    "names": {
+      "rain": "Regen",
+      "waves": "Meer",
+      "wind": "Wind",
+      "fire": "Kaminfeuer",
+      "night": "Sommernacht",
+      "noise": "Rauschen"
+    },
+    "volume": "Lautstärke {name}",
+    "mixes": "Mischungen",
+    "mix": {
+      "storm": "Gemütlich",
+      "beach": "Strand",
+      "camp": "Lagerfeuer",
+      "deep": "Tief konzentriert"
+    },
+    "full": "Vollbild",
+    "exit": "Vollbild verlassen"
   },
   "ai": {
     "intro": "Claude und andere KI-Programme können dein Jotion lesen, darin schreiben und sich Dinge über Gespräche hinweg merken. Sie sehen genau das, was du siehst.",
