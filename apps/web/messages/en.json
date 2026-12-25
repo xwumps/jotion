@@ -231,7 +231,8 @@
       "cancel": "Cancel",
       "dragHint": "Drag to reposition",
       "source": "Source"
-    }
+    },
+    "deck": "Flashcard deck"
   },
   "home": {
     "greetingMorning": "Good morning",
@@ -425,6 +426,10 @@
         "label": "Toggle",
         "description": "Show or hide content"
       },
+      "flashcard": {
+        "label": "Flashcard",
+        "description": "Question as title, answer to unfold"
+      },
       "toggleH1": {
         "label": "Toggle heading 1",
         "description": "Heading that shows or hides content"
@@ -570,7 +575,8 @@
     "results": "Results",
     "recent": "Recently edited",
     "empty": "No matching pages",
-    "commands": "Commands"
+    "commands": "Commands",
+    "deckPlaceholder": "Search for a page to turn into a deck …"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -2293,6 +2299,16 @@
       "learn": "Learning and focus"
     },
     "items": {
+      "cards": {
+        "name": "Flashcards",
+        "hint": "Learn with reviews at the right moment. Cards grow on your normal pages.",
+        "words": "learn study vocabulary anki quizlet flashcards deck review"
+      },
+      "study": {
+        "name": "Study plan",
+        "hint": "Spread the topics of an exam over the days before it and add them as dates.",
+        "words": "learn study exam test plan schedule revision"
+      },
       "focus": {
         "name": "Focus timer",
         "hint": "Work in focused blocks with fixed breaks. Keeps running while you write in Jotion.",
@@ -2369,5 +2385,121 @@
       "name": "Keyboard shortcuts",
       "words": "help keys"
     }
+  },
+  "cards": {
+    "learn": "Study",
+    "untitled": "Untitled",
+    "back": "Back to overview",
+    "new": "New",
+    "reveal": "Show answer",
+    "rate": "How well did you know it?",
+    "undo": "Undo last rating",
+    "progress": "Progress",
+    "continue": "Keep studying",
+    "done": "All done!",
+    "nothingDue": "Nothing is due right now",
+    "summary": "{cards, plural, one {# card} other {# cards}} in {minutes, plural, one {# minute} other {# minutes}}",
+    "rating": {
+      "again": "Again",
+      "hard": "Hard",
+      "good": "Good",
+      "easy": "Easy",
+      "known": "Knew it"
+    },
+    "keyHint": "Key {key}",
+    "keys": "Space shows the answer, 1 to 4 rates, Z undoes",
+    "keysPractice": "Space shows the answer, 1 again, 2 knew it, Z undoes",
+    "today": "{count, plural, =0 {Done for today} one {# card for today} other {# cards for today}}",
+    "todaySplit": "{due} to review, {fresh} new",
+    "limitReached": "You have reached the daily limit for new cards. More tomorrow.",
+    "allDone": "The next ones are waiting tomorrow.",
+    "learnAll": "Study all due",
+    "decks": "Decks",
+    "newDeck": "New deck",
+    "newDeckName": "Name, e.g. French unit 4",
+    "createDeck": "Create",
+    "fromPage": "Use an existing page",
+    "cardCount": "{count, plural, =0 {No cards} one {# card} other {# cards}}",
+    "dueCount": "{count} due",
+    "freshCount": "{count} new",
+    "learnDeck": "Study {name}",
+    "deckMenu": "Options for {name}",
+    "addCards": "Add cards",
+    "openPage": "Open page",
+    "practice": "Go through all, without rating",
+    "removeDeck": "Stop using as deck",
+    "deckRemoved": "The page and its cards stay, it is just no longer a deck.",
+    "deckOn": "This page is now a deck",
+    "deckHint": "Toggles and lines like “question :: answer” are cards.",
+    "learnPage": "Study the flashcards on this page",
+    "emptyTitle": "No deck yet",
+    "empty": "Cards come from your notes: on a deck page every toggle is a card (the title is the question, the content the answer), and so is every line “question :: answer”. With “:::” you are asked in both directions.",
+    "howto": "What counts as a card: every toggle and every line “question :: answer” on the page. “:::” asks in both directions.",
+    "stats": "Statistics",
+    "streak": "{count, plural, =0 {No streak yet} one {# day in a row} other {# days in a row}}",
+    "reviews": "{count, plural, =0 {No reviews} one {# review} other {# reviews}}",
+    "lastWeeks": "Last {count} weeks",
+    "weekOf": "Week of {date}: {count}",
+    "newPerDay": "New cards per day",
+    "add": {
+      "title": "Add cards",
+      "to": "Added to the end of “{name}”",
+      "tabs": {
+        "one": "Add",
+        "import": "Import"
+      },
+      "front": "Question",
+      "back": "Answer",
+      "reverse": "Ask in both directions",
+      "submit": "Add",
+      "added": "{count, plural, one {# card added} other {# cards added}}",
+      "paste": "Paste text from Quizlet or Anki here",
+      "importHint": "One card per line, question and answer separated by a tab or semicolon. Quizlet: three dots, export, copy text. Anki: export as notes in plain text.",
+      "found": "{count, plural, =0 {No cards found} one {# card found} other {# cards found}}",
+      "skipped": "{count, plural, one {# line without an answer skipped} other {# lines without an answer skipped}}",
+      "more": "and {count} more",
+      "tooMany": "At most {max} cards at once, the rest is left out",
+      "import": "{count, plural, =0 {Import} one {Import # card} other {Import # cards}}"
+    }
+  },
+  "study": {
+    "exam": "Exam",
+    "fromSchool": "Upcoming exams from your school area",
+    "examPlaceholder": "What is coming up? E.g. biology exam",
+    "examDate": "Exam date",
+    "topics": "Topics",
+    "topicPlaceholder": "Add a topic or paste a list",
+    "addTopic": "Add topic",
+    "removeTopic": "Remove {topic}",
+    "sizeOf": "Size of {topic}",
+    "size": {
+      "1": "small",
+      "2": "medium",
+      "3": "large"
+    },
+    "time": "Time",
+    "minutesPerDay": "Minutes per day",
+    "weekdays": "You study on",
+    "reviewDays": "Days just for review",
+    "preview": "Preview",
+    "redistribute": "Distribute again",
+    "needExam": "Enter the exam and its date above and your plan appears here.",
+    "needTopics": "Add the topics and your plan appears here.",
+    "examPast": "The date has to be after today.",
+    "noDays": "There is no suitable day left before the exam. Pick more weekdays or more minutes.",
+    "review": "Review: {topics}",
+    "reviewAll": "Review everything",
+    "busy": "+ {count} min for other things",
+    "entryTitle": "Topic",
+    "entryMinutes": "Minutes",
+    "min": "min",
+    "moveEntry": "Move to another day",
+    "removeEntry": "Remove entry",
+    "replace": "Replace {count, plural, one {# open entry} other {# open entries}} for this exam",
+    "save": "Add {count, plural, one {# entry} other {# entries}}",
+    "saving": "Adding …",
+    "saveHint": "The entries go to your private database \"Study plan\", with a calendar and checkboxes, and show up under \"Upcoming\" on the home page.",
+    "saved": "{count, plural, one {# entry} other {# entries}} in your study plan",
+    "open": "Open study plan"
   }
 }

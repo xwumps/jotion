@@ -68,14 +68,17 @@ export function MenuCheckboxItem({
   onCheckedChange,
   children,
   icon: Icon,
+  'data-testid': testId,
 }: {
   checked: boolean;
   onCheckedChange: (v: boolean) => void;
   children: ReactNode;
   icon?: ComponentType<{ className?: string }>;
+  'data-testid'?: string;
 }) {
   return (
     <M.Item
+      data-testid={testId}
       onSelect={(e) => {
         e.preventDefault();
         onCheckedChange(!checked);

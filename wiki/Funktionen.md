@@ -53,7 +53,7 @@ Auf iPhone und iPad hat die Home-Bildschirm-App eigene Cookies. Du meldest dich 
 
 ## [Werkzeuge](Werkzeuge)
 
-Fokus-Timer und weitere Funktionen in einem eigenen Menü, bei Bedarf an die Seitenleiste geheftet. Befehle über Strg+K.
+Karteikarten und Lernplan ([Lernen](Lernen)), Fokus-Timer und weitere Funktionen in einem eigenen Menü, bei Bedarf an die Seitenleiste geheftet. Befehle über Strg+K.
 
 ## [Integrationen](Integrationen)
 
