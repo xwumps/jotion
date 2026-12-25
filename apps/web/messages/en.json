@@ -2834,6 +2834,48 @@
       "more": "and {count} more",
       "tooMany": "At most {max} cards at once, the rest is left out",
       "import": "{count, plural, =0 {Import} one {Import # card} other {Import # cards}}"
+    },
+    "play": {
+      "title": "Learning games",
+      "deck": "Deck to play",
+      "allDecks": "All decks",
+      "untitled": "Untitled",
+      "close": "Back to overview",
+      "progress": "Progress",
+      "points": "{count} points",
+      "typeHere": "Type the answer",
+      "right": "Correct!",
+      "almost": "Almost, the exact answer is:",
+      "wrong": "Not quite, the answer is:",
+      "next": "Continue",
+      "dontKnow": "I don't know",
+      "matchHint": "Tap the cards that belong together. A mistake costs one second.",
+      "perfect": "Perfect!",
+      "good": "Well done!",
+      "keepGoing": "Keep going!",
+      "result": "{right} of {total} correct, {points} points",
+      "time": "{seconds} seconds",
+      "record": "New record",
+      "missed": "Look at these again",
+      "again": "Another round",
+      "onlyMissed": "Only the mistakes",
+      "tooFew": "This needs at least {count} cards with a short text answer.",
+      "bestTime": "Best time {seconds} s",
+      "bestPoints": "Record {count} points",
+      "modes": {
+        "quiz": {
+          "name": "Quiz",
+          "hint": "Four answers, one is right. Streaks earn more points."
+        },
+        "type": {
+          "name": "Typing",
+          "hint": "Write the answer yourself. Small typos are fine."
+        },
+        "match": {
+          "name": "Match",
+          "hint": "Find the pairs against the clock."
+        }
+      }
     }
   },
   "study": {

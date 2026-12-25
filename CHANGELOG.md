@@ -16,6 +16,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   für Aufgaben, Gewohnheiten und Karteikarten, die du gleich dort abhakst.
 - Einstellungen, Darstellung: sechs Farbwelten (z. B. Papier, Meer, Wald), acht Akzentfarben und acht Banner. Du
   entscheidest auch, welche Abschnitte die Startseite zeigt.
+- Lernspiele für Karteikarten: Quiz mit vier Antworten, Antworten selbst tippen und Zuordnen gegen die Uhr, mit
+  Punkten, Serien und Rekorden. Falsche Antworten übst du gleich noch einmal.
 
 ## [1.3.16] - 2026-12-25
 
