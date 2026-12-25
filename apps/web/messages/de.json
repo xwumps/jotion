@@ -2401,7 +2401,8 @@
       "habits": "{done} von {total} heute geschafft",
       "cards": "{count, plural, =0 {Alles gelernt} one {# Karte fällig} other {# Karten fällig}}",
       "study": "Heute {minutes} Minuten geplant",
-      "focus": "Heute {minutes} Minuten"
+      "focus": "Heute {minutes} Minuten",
+      "grades": "Schnitt {average}"
     }
   },
   "focus": {

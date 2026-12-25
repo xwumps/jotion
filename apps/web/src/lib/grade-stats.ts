@@ -10,6 +10,7 @@ import {
   type GradesDto,
   type GradeScale,
   type GradeSubjectDto,
+  schoolTerm,
 } from '@jotion/shared';
 
 /** Zeitraum: "all", ein Schuljahr ("2026/27") oder ein Halbjahr ("2026/27-1") */
@@ -31,6 +32,12 @@ export interface SubjectStats {
   /** Noten des Zeitraums im gewählten System, älteste zuerst */
   grades: GradeDto[];
   average: number | null;
+}
+
+/** Vorauswahl: das laufende Schuljahr; ohne Noten darin oder mit Noten ohne Datum alles */
+export function startTerm(grades: readonly GradeDto[], today: string): string {
+  const year = schoolTerm(today).schoolYear;
+  return grades.some((g) => inTerm(g, year)) && grades.every((g) => g.day) ? year : 'all';
 }
 
 /** Schnitt je Fach und gesamt, optional mit gedachten Noten */

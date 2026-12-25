@@ -2401,7 +2401,8 @@
       "habits": "{done} of {total} done today",
       "cards": "{count, plural, =0 {All caught up} one {# card due} other {# cards due}}",
       "study": "{minutes} minutes planned today",
-      "focus": "{minutes} minutes today"
+      "focus": "{minutes} minutes today",
+      "grades": "Average {average}"
     }
   },
   "focus": {

@@ -18,6 +18,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   entscheidest auch, welche Abschnitte die Startseite zeigt.
 - Lernspiele für Karteikarten: Quiz mit vier Antworten, Antworten selbst tippen und Zuordnen gegen die Uhr, mit
   Punkten, Serien und Rekorden. Falsche Antworten übst du gleich noch einmal.
+- Jede Seite als Mindmap: Überschriften, Listen und Toggles werden zu bunten Ästen, zum Zoomen, Zuklappen und als
+  Bild zum Speichern (Seitenmenü, "Als Mindmap zeigen").
 - Noten (Apps → Noten): persönlicher Notenmanager mit Schnitt je Fach und gesamt, Verlauf,
   Verteilung und Zielen. Er sagt dir, welche Note du für dein Ziel brauchst, rechnet gedachte Noten
   durch und schätzt mit dem Abi-Rechner deine Abiturnote. Noten 1 bis 6 oder 0 bis 15 Punkte, Fächer
@@ -30,8 +32,6 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 - Fokus-Timer: Deine Fokus-Minuten zählen jetzt über alle Geräte zusammen. Was schon im Browser
   steht, wird einmalig übernommen.
-- Jede Seite als Mindmap: Überschriften, Listen und Toggles werden zu bunten Ästen, zum Zoomen, Zuklappen und als
-  Bild zum Speichern (Seitenmenü, "Als Mindmap zeigen").
 
 ## [1.3.16] - 2026-12-25
 

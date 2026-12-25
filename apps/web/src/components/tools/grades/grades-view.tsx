@@ -4,7 +4,6 @@ import {
   gradeDistribution,
   gradeRange,
   reaches,
-  schoolTerm,
   type GradeDto,
   type GradesDto,
   type GradeSubjectDto,
@@ -26,7 +25,7 @@ import { useState } from 'react';
 import {
   averageTrend,
   gradeStats,
-  inTerm,
+  startTerm,
   termOptions,
   type SubjectStats,
 } from '@/lib/grade-stats';
@@ -63,11 +62,7 @@ export function GradesView({ ws }: { ws: string }) {
 
   const today = dayKey(new Date());
   const { terms, years } = termOptions(data?.grades ?? [], today);
-  // Zuerst das laufende Schuljahr; ohne Noten darin oder mit Noten ohne Datum alles
-  const year = schoolTerm(today).schoolYear;
-  const all = data?.grades ?? [];
-  const term =
-    chosen ?? (all.some((g) => inTerm(g, year)) && all.every((g) => g.day) ? year : 'all');
+  const term = chosen ?? startTerm(data?.grades ?? [], today);
   const termLabel = (key: string) => {
     const [year, half] = key.split('-');
     return key === 'all'
