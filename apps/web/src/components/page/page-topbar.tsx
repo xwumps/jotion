@@ -122,13 +122,15 @@ export function PageTopbar({ page }: { page: PageDto }) {
   const { update, favorite, archive, trash, move } = usePageActions(ws);
   const touch = useIsTouch();
   const [sheetOpen, setSheetOpen] = useState(false);
+  // Whiteboards haben eine eigene Leiste; was nur für Text gilt, entfällt im Menü
+  const board = !!page.settings.board;
   const canUndo =
-    page.kind !== 'DATABASE' && !page.deletedAt && !page.settings.locked && page.canEdit;
+    !board && page.kind !== 'DATABASE' && !page.deletedAt && !page.settings.locked && page.canEdit;
   const canMove = page.level === 'full' && (page.kind === 'PAGE' || page.kind === 'DATABASE');
   // 1.3.9: Sperren und Entsperren nur mit vollen Rechten
   const canLock = page.level === 'full' && !page.deletedAt;
   const graphHref = `${toolHref(ws, 'graph')}?page=${page.id}`;
-  const hasMentions = page.kind !== 'DATABASE' && !page.settings.hideBacklinks;
+  const hasMentions = !board && page.kind !== 'DATABASE' && !page.settings.hideBacklinks;
   const kbd = useKbd();
   const [hist, setHist] = useState({ undo: false, redo: false });
   const [words, setWords] = useState<number | null>(null);
@@ -200,7 +202,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
   const subscribe = () => router.push(`/w/${ws}/settings/integrations?calendar=${page.id}`);
   // Karteikarten: die Seite ist ein Stapel, gelernt wird unter Werkzeuge
   const tk = useTranslations('cards');
-  const canDeck = page.canEdit && (page.kind === 'PAGE' || page.kind === 'DATABASE_ROW');
+  const canDeck = !board && page.canEdit && (page.kind === 'PAGE' || page.kind === 'DATABASE_ROW');
   const setDeck = (deck: boolean) =>
     update.mutate(
       { id: page.id, settings: { deck } },
@@ -339,7 +341,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
                 label={t('menu')}
                 testId="page-sheet"
               >
-                <div className="mb-3 grid grid-cols-3 gap-2">
+                <div className={cn('mb-3 grid grid-cols-3 gap-2', board && 'hidden')}>
                   {FONTS.map((f) => (
                     <button
                       key={f}
@@ -393,7 +395,12 @@ export function PageTopbar({ page }: { page: PageDto }) {
                       ['deck', GalleryVerticalEnd, !!page.settings.deck, setDeck],
                     ] as const
                   )
-                    .filter(([key]) => (key !== 'lock' || canLock) && (key !== 'deck' || canDeck))
+                    .filter(
+                      ([key]) =>
+                        (key !== 'lock' || canLock) &&
+                        (key !== 'deck' || canDeck) &&
+                        (!board || key === 'lock'),
+                    )
                     .map(([key, Icon, on, set]) => (
                       <label key={key} className="flex h-12 items-center gap-3 px-4 text-[16px]">
                         <Icon className="size-5 shrink-0 opacity-80" />
@@ -456,7 +463,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
                       {t('moveTo')}
                     </SheetItem>
                   )}
-                  {page.kind !== 'DATABASE' && (
+                  {page.kind !== 'DATABASE' && !board && (
                     <SheetItem
                       icon={Presentation}
                       onClick={() => router.push(`/present/${page.id}`)}
@@ -464,7 +471,12 @@ export function PageTopbar({ page }: { page: PageDto }) {
                       {tx('present')}
                     </SheetItem>
                   )}
-                  {page.kind !== 'DATABASE' && (
+                  {page.kind !== 'DATABASE' && !board && (
+                    <SheetItem icon={Waypoints} onClick={() => router.push(`/mindmap/${page.id}`)}>
+                      {tx('mindmap')}
+                    </SheetItem>
+                  )}
+                  {page.kind !== 'DATABASE' && !board && (
                     <SheetItem
                       icon={Replace}
                       onClick={() => {
@@ -542,8 +554,8 @@ export function PageTopbar({ page }: { page: PageDto }) {
                       <MenuSeparator />
                     </>
                   )}
-                  <MenuLabel>{t('style')}</MenuLabel>
-                  <div className="grid grid-cols-3 gap-1 px-1 pb-1">
+                  {!board && <MenuLabel>{t('style')}</MenuLabel>}
+                  <div className={cn('grid grid-cols-3 gap-1 px-1 pb-1', board && 'hidden')}>
                     {FONTS.map((f) => (
                       <button
                         key={f}
@@ -567,19 +579,23 @@ export function PageTopbar({ page }: { page: PageDto }) {
                       </button>
                     ))}
                   </div>
-                  <MenuCheckboxItem
-                    icon={Type}
-                    checked={!!page.settings.smallText}
-                    onCheckedChange={(v) => setSetting({ smallText: v })}
-                  >
-                    {t('smallText')}
-                  </MenuCheckboxItem>
-                  <MenuCheckboxItem
-                    checked={!!page.settings.fullWidth}
-                    onCheckedChange={(v) => setSetting({ fullWidth: v })}
-                  >
-                    {t('fullWidth')}
-                  </MenuCheckboxItem>
+                  {!board && (
+                    <MenuCheckboxItem
+                      icon={Type}
+                      checked={!!page.settings.smallText}
+                      onCheckedChange={(v) => setSetting({ smallText: v })}
+                    >
+                      {t('smallText')}
+                    </MenuCheckboxItem>
+                  )}
+                  {!board && (
+                    <MenuCheckboxItem
+                      checked={!!page.settings.fullWidth}
+                      onCheckedChange={(v) => setSetting({ fullWidth: v })}
+                    >
+                      {t('fullWidth')}
+                    </MenuCheckboxItem>
+                  )}
                   {canLock && (
                     <MenuCheckboxItem
                       icon={Lock}
@@ -589,13 +605,15 @@ export function PageTopbar({ page }: { page: PageDto }) {
                       {t('lock')}
                     </MenuCheckboxItem>
                   )}
-                  <MenuCheckboxItem
-                    icon={ArrowUpLeft}
-                    checked={!page.settings.hideBacklinks}
-                    onCheckedChange={(v) => setSetting({ hideBacklinks: !v })}
-                  >
-                    {t('showBacklinks')}
-                  </MenuCheckboxItem>
+                  {!board && (
+                    <MenuCheckboxItem
+                      icon={ArrowUpLeft}
+                      checked={!page.settings.hideBacklinks}
+                      onCheckedChange={(v) => setSetting({ hideBacklinks: !v })}
+                    >
+                      {t('showBacklinks')}
+                    </MenuCheckboxItem>
+                  )}
                   {canDeck && (
                     <MenuCheckboxItem
                       icon={GalleryVerticalEnd}
@@ -640,7 +658,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
                       {t('moveTo')}
                     </MenuItem>
                   )}
-                  {page.kind !== 'DATABASE' && (
+                  {page.kind !== 'DATABASE' && !board && (
                     <>
                       <MenuItem
                         icon={Presentation}
@@ -649,6 +667,13 @@ export function PageTopbar({ page }: { page: PageDto }) {
                         data-testid="page-present"
                       >
                         {tx('present')}
+                      </MenuItem>
+                      <MenuItem
+                        icon={Waypoints}
+                        onSelect={() => router.push(`/mindmap/${page.id}`)}
+                        data-testid="page-mindmap"
+                      >
+                        {tx('mindmap')}
                       </MenuItem>
                       <MenuItem
                         icon={Replace}

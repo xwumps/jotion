@@ -56,6 +56,14 @@ Strg+P oder Seitenoptionen → Drucken öffnet eine Druckansicht (A4, hell). Opt
 
 **Strg+H** oder das Seitenmenü öffnet eine Leiste oben rechts. Enter springt zur nächsten Fundstelle, Umschalt+Enter zurück. "Ersetzen" ändert nur die markierte Stelle, "Alle" jede. Fett, Links und Farben bleiben erhalten, und mit **Strg+Z** machst du alles auf einmal rückgängig.
 
+## Mindmap
+
+Das Seitenmenü zeigt mit **Als Mindmap zeigen** die Gliederung der Seite als Mindmap: Überschriften, Listen und Toggles werden zu Ästen, Haken von To-dos bleiben sichtbar. Fließtext lässt sich dazuschalten.
+
+- Ziehen verschiebt, Mausrad oder zwei Finger zoomen, der Punkt an einem Ast klappt ihn zu.
+- Ein Klick auf einen Ast springt zur Stelle auf der Seite.
+- **Als Bild speichern** lädt die ganze Mindmap als PNG herunter.
+
 ## Präsentieren
 
 Das Seitenmenü zeigt mit **Präsentieren** (Strg+Alt+P) die Seite als Folien, zum Beispiel für ein Referat:

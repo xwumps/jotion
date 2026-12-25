@@ -17,6 +17,7 @@ import { IconPicker } from './icon-picker';
 import { PageIcon } from './page-icon';
 import { PageTopbar } from './page-topbar';
 import { TitleEditor } from './title-editor';
+import { BoardView } from '../boards/board-view';
 import { DatabaseView } from '../database/database-view';
 import { RowEmptyHint, RowProperties } from '../database/row-properties';
 import { SchoolOverview } from '../school/school-overview';
@@ -56,7 +57,11 @@ export function PageView({ pageId }: { pageId: string }) {
   return (
     <SaveStatusProvider>
       <CommentsProvider key={query.data.id} pageId={query.data.id}>
-        <PageBody page={query.data} />
+        {query.data.settings.board ? (
+          <BoardBody page={query.data} />
+        ) : (
+          <PageBody page={query.data} />
+        )}
       </CommentsProvider>
     </SaveStatusProvider>
   );
@@ -65,7 +70,6 @@ export function PageView({ pageId }: { pageId: string }) {
 function PageBody({ page }: { page: PageDto }) {
   const t = useTranslations('page');
   const ws = page.workspaceId;
-  const router = useRouter();
   const actions = usePageActions(ws);
   const locked = !!page.settings.locked;
   // Phase 10: ansehen und kommentieren sind schreibgeschützt
@@ -83,52 +87,7 @@ function PageBody({ page }: { page: PageDto }) {
       <PageTopbar page={page} />
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
-          {page.deletedAt && (
-            <div
-              role="status"
-              className="flex flex-wrap items-center justify-center gap-3 bg-[var(--c-red)] px-4 py-2 text-[14px] text-white"
-              data-testid="trash-banner"
-            >
-              {t('inTrash')}
-              <button
-                type="button"
-                onClick={() => actions.restore.mutate(page.id)}
-                className="rounded-md border border-white/60 px-2 py-0.5 hover:bg-white/15"
-              >
-                {t('restore')}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  actions.deletePermanently.mutate(page.id, {
-                    onSuccess: () => {
-                      // Lokale Kopie im Browser mit entfernen
-                      void clearLocalCopy(page.id);
-                      router.push(`/w/${ws}`);
-                    },
-                  })
-                }
-                className="rounded-md border border-white/60 px-2 py-0.5 hover:bg-white/15"
-              >
-                {t('deletePermanently')}
-              </button>
-            </div>
-          )}
-          {page.archivedAt && !page.deletedAt && (
-            <div
-              role="status"
-              className="flex items-center justify-center gap-3 bg-[var(--cb-yellow)] px-4 py-2 text-[14px] text-fg"
-            >
-              {t('archivedBanner')}
-              <button
-                type="button"
-                onClick={() => actions.archive.mutate({ id: page.id, archived: false })}
-                className="rounded-md border border-border px-2 py-0.5 hover:bg-hover"
-              >
-                {t('unarchive')}
-              </button>
-            </div>
-          )}
+          <PageBanners page={page} />
 
           {page.cover && (
             <PageCoverView
@@ -256,5 +215,82 @@ function PageBody({ page }: { page: PageDto }) {
         <CommentsPanel page={page} />
       </div>
     </div>
+  );
+}
+
+/** Whiteboard: füllt den ganzen Platz unter der Kopfzeile */
+function BoardBody({ page }: { page: PageDto }) {
+  return (
+    <div className="flex h-full flex-col" data-testid="board-page">
+      <PageTopbar page={page} />
+      <PageBanners page={page} />
+      <div className="flex min-h-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <BoardView
+            page={page}
+            editable={!page.deletedAt && !page.settings.locked && page.canEdit}
+          />
+        </div>
+        <CommentsPanel page={page} />
+      </div>
+    </div>
+  );
+}
+
+/** Hinweise über der Seite: im Papierkorb, archiviert */
+function PageBanners({ page }: { page: PageDto }) {
+  const t = useTranslations('page');
+  const ws = page.workspaceId;
+  const router = useRouter();
+  const actions = usePageActions(ws);
+  return (
+    <>
+      {page.deletedAt && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-center gap-3 bg-[var(--c-red)] px-4 py-2 text-[14px] text-white"
+          data-testid="trash-banner"
+        >
+          {t('inTrash')}
+          <button
+            type="button"
+            onClick={() => actions.restore.mutate(page.id)}
+            className="rounded-md border border-white/60 px-2 py-0.5 hover:bg-white/15"
+          >
+            {t('restore')}
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              actions.deletePermanently.mutate(page.id, {
+                onSuccess: () => {
+                  // Lokale Kopie im Browser mit entfernen
+                  void clearLocalCopy(page.id);
+                  router.push(`/w/${ws}`);
+                },
+              })
+            }
+            className="rounded-md border border-white/60 px-2 py-0.5 hover:bg-white/15"
+          >
+            {t('deletePermanently')}
+          </button>
+        </div>
+      )}
+      {page.archivedAt && !page.deletedAt && (
+        <div
+          role="status"
+          className="flex items-center justify-center gap-3 bg-[var(--cb-yellow)] px-4 py-2 text-[14px] text-fg"
+        >
+          {t('archivedBanner')}
+          <button
+            type="button"
+            onClick={() => actions.archive.mutate({ id: page.id, archived: false })}
+            className="rounded-md border border-border px-2 py-0.5 hover:bg-hover"
+          >
+            {t('unarchive')}
+          </button>
+        </div>
+      )}
+    </>
   );
 }

@@ -119,7 +119,7 @@
     "rename": "Umbenennen",
     "openInNewTab": "In neuem Tab öffnen",
     "addNew": "Neu hinzufügen",
-    "tools": "Werkzeuge"
+    "tools": "Apps"
   },
   "trash": {
     "title": "Papierkorb",
@@ -253,6 +253,26 @@
       "database": "Datenbank",
       "redis": "Redis",
       "worker": "Hintergrund-Worker"
+    },
+    "more": "{count} weitere",
+    "noTasks": "Nichts offen für heute. Genieß den Tag!",
+    "noHabits": "Was willst du jeden Tag tun? Leg deine erste Gewohnheit an.",
+    "done": "{title} erledigt",
+    "cardsDue": "{count, plural, one {Karte fällig} other {Karten fällig}}",
+    "streak": "{count, plural, one {# Tag} other {# Tage}}",
+    "customize": "Startseite und Farben anpassen",
+    "act": {
+      "task": "Aufgabe",
+      "journal": "Tagesnotiz",
+      "focus": "Fokus"
+    },
+    "sum": {
+      "line": "Heute: {parts}.",
+      "free": "Heute steht nichts an.",
+      "tasks": "{count, plural, one {# Aufgabe} other {# Aufgaben}}",
+      "events": "{count, plural, one {# Termin} other {# Termine}}",
+      "overdue": "{count, plural, one {# überfällige} other {# überfällige}}",
+      "cards": "{count, plural, one {# Karteikarte} other {# Karteikarten}}"
     }
   },
   "settings": {
@@ -262,7 +282,8 @@
       "workspace": "Workspace",
       "members": "Mitglieder",
       "integrations": "Integrationen",
-      "server": "Server"
+      "server": "Server",
+      "appearance": "Darstellung"
     },
     "profile": "Profil",
     "name": "Name",
@@ -734,7 +755,8 @@
     "exportCsv": "Datenbank als CSV exportieren",
     "exportObsidian": "Exportieren als Obsidian-Vault (ZIP)",
     "present": "Präsentieren",
-    "find": "Suchen und Ersetzen"
+    "find": "Suchen und Ersetzen",
+    "mindmap": "Als Mindmap zeigen"
   },
   "contentSearch": {
     "titleOnly": "Nur Titel",
@@ -2307,8 +2329,8 @@
     "colorNumber": "Farbe {n}"
   },
   "tools": {
-    "title": "Werkzeuge",
-    "intro": "Größere Funktionen neben deinen Seiten. Mit der Nadel heftest du ein Werkzeug an die Seitenleiste.",
+    "title": "Apps",
+    "intro": "Alles, was Jotion neben deinen Seiten kann. Die Nadel legt eine App in die Seitenleiste.",
     "pin": "An die Seitenleiste heften",
     "unpin": "Von der Seitenleiste lösen",
     "groups": {
@@ -2371,7 +2393,39 @@
         "name": "Aufgaben",
         "hint": "Alle offenen Aufgaben aus allen Datenbanken: Eingang, Heute, Demnächst und Überfällig.",
         "words": "todo to-do aufgaben erledigen eingang inbox todoist liste tasks"
+      },
+      "library": {
+        "name": "Bibliothek",
+        "hint": "Artikel, Bücher, Filme und Podcasts sammeln, in Ruhe lesen, markieren und bewerten.",
+        "words": "lesen leseliste später lesen bücher filme serien podcasts lesezeichen links artikel pocket markierungen"
+      },
+      "boards": {
+        "name": "Whiteboards",
+        "hint": "Unendliche Fläche zum Skizzieren, mit Zetteln, Pfeilen und Seitenkarten. Auch gleichzeitig mit anderen.",
+        "words": "zeichnen skizze mindmap figjam excalidraw canvas miro tafel brainstorming stift zettel"
+      },
+      "grades": {
+        "name": "Noten",
+        "hint": "Deine Noten mit Schnitt, Verlauf und Zielen. Was brauche ich noch, und wie wird das Abi? Nur für dich sichtbar.",
+        "words": "notenschnitt durchschnitt zeugnis fächer punkte abi abitur schule klausur rechner"
+      },
+      "insights": {
+        "name": "Rückblick",
+        "hint": "Dein Jahr in Jotion: Aktivität als Kacheln, Wochen und Monate im Vergleich, Serien und Abzeichen.",
+        "words": "statistik jahr woche monat aktivität serie stufe level abzeichen auswertung insights"
       }
+    },
+    "all": "Alle Apps",
+    "stats": {
+      "today": "{tasks, plural, =0 {Heute nichts offen} one {# Aufgabe heute} other {# Aufgaben heute}}{late, plural, =0 {} other {, # überfällig}}",
+      "habits": "{done} von {total} heute geschafft",
+      "cards": "{count, plural, =0 {Alles gelernt} one {# Karte fällig} other {# Karten fällig}}",
+      "study": "Heute {minutes} Minuten geplant",
+      "focus": "Heute {minutes} Minuten",
+      "library": "{active, plural, =0 {{later} für später} other {{active} gerade dabei, {later} für später}}",
+      "grades": "Schnitt {average}",
+      "day": "{tasks, plural, =0 {Keine Aufgabe} one {# Aufgabe} other {# Aufgaben}}, {events, plural, =0 {kein Termin} one {# Termin} other {# Termine}}",
+      "calendar": "{events, plural, =0 {Heute keine Termine} one {# Termin heute} other {# Termine heute}}"
     }
   },
   "focus": {
@@ -2448,8 +2502,8 @@
       "words": "anlegen erstellen datenbank"
     },
     "tools": {
-      "name": "Werkzeuge",
-      "words": "funktionen mehr"
+      "name": "Alle Apps",
+      "words": "funktionen mehr werkzeuge tools"
     },
     "home": {
       "name": "Startseite",
@@ -2518,6 +2572,14 @@
     "print": {
       "name": "Drucken oder als PDF",
       "words": "pdf export ausdrucken"
+    },
+    "appearance": {
+      "name": "Farben und Startseite",
+      "words": "akzent theme farbwelt banner darstellung accent appearance"
+    },
+    "mindmap": {
+      "name": "Seite als Mindmap",
+      "words": "gedankenkarte gliederung baum mind map überblick"
     }
   },
   "backlinks": {
@@ -2651,7 +2713,9 @@
       "date": "Datum",
       "tags": "Tags",
       "priority": "Priorität"
-    }
+    },
+    "toLibrary": "In die Bibliothek",
+    "inLibrary": "Liegt jetzt in der Bibliothek"
   },
   "calendarFeeds": {
     "title": "Kalender-Abo",
@@ -2811,6 +2875,48 @@
       "more": "und {count} weitere",
       "tooMany": "Höchstens {max} Karten auf einmal, der Rest wird ausgelassen",
       "import": "{count, plural, =0 {Importieren} one {# Karte importieren} other {# Karten importieren}}"
+    },
+    "play": {
+      "title": "Lernspiele",
+      "deck": "Stapel zum Spielen",
+      "allDecks": "Alle Stapel",
+      "untitled": "Ohne Titel",
+      "close": "Zur Übersicht",
+      "progress": "Fortschritt",
+      "points": "{count} Punkte",
+      "typeHere": "Antwort tippen",
+      "right": "Richtig!",
+      "almost": "Fast richtig, genau heißt es:",
+      "wrong": "Leider nein, richtig ist:",
+      "next": "Weiter",
+      "dontKnow": "Weiß ich nicht",
+      "matchHint": "Tippe zusammengehörende Karten an. Ein Fehler kostet eine Sekunde.",
+      "perfect": "Perfekt!",
+      "good": "Stark!",
+      "keepGoing": "Dranbleiben!",
+      "result": "{right} von {total} richtig, {points} Punkte",
+      "time": "{seconds} Sekunden",
+      "record": "Neuer Rekord",
+      "missed": "Noch einmal ansehen",
+      "again": "Noch eine Runde",
+      "onlyMissed": "Nur die Fehler",
+      "tooFew": "Dafür braucht es mindestens {count} Karten mit kurzer Antwort als Text.",
+      "bestTime": "Bestzeit {seconds} s",
+      "bestPoints": "Rekord {count} Punkte",
+      "modes": {
+        "quiz": {
+          "name": "Quiz",
+          "hint": "Vier Antworten, eine stimmt. Serien geben mehr Punkte."
+        },
+        "type": {
+          "name": "Tippen",
+          "hint": "Antwort selbst schreiben. Kleine Tippfehler sind erlaubt."
+        },
+        "match": {
+          "name": "Zuordnen",
+          "hint": "Paare finden, gegen die Uhr."
+        }
+      }
     }
   },
   "study": {
@@ -3022,5 +3128,604 @@
         "hint": "Zu Suche und Filtern passt in dieser Liste keine Aufgabe."
       }
     }
+  },
+  "appearance": {
+    "mode": "Hell oder dunkel",
+    "look": "Farbwelt",
+    "lookHint": "Grundton der ganzen Oberfläche, passend für hell und dunkel.",
+    "looks": {
+      "classic": "Klassisch",
+      "paper": "Papier",
+      "ocean": "Meer",
+      "forest": "Wald",
+      "rose": "Rosé",
+      "contrast": "Kontrast"
+    },
+    "accent": "Akzentfarbe",
+    "accentHint": "Für Knöpfe, Links und Auswahl.",
+    "accents": {
+      "blue": "Blau",
+      "purple": "Lila",
+      "pink": "Pink",
+      "red": "Rot",
+      "orange": "Orange",
+      "green": "Grün",
+      "teal": "Türkis",
+      "graphite": "Graphit"
+    },
+    "banner": "Banner der Startseite",
+    "bannerHint": "Automatisch wechselt mit der Tageszeit.",
+    "banners": {
+      "auto": "Automatisch",
+      "aurora": "Polarlicht",
+      "sunset": "Morgenrot",
+      "ocean": "Meer",
+      "forest": "Wald",
+      "candy": "Bonbon",
+      "night": "Nacht",
+      "none": "Ohne"
+    },
+    "home": "Startseite",
+    "homeHint": "Was du auf der Startseite sehen willst.",
+    "parts": {
+      "today": "Heute (Aufgaben, Gewohnheiten, Karten)",
+      "recent": "Zuletzt besucht",
+      "dashboard": "Dashboard"
+    }
+  },
+  "library": {
+    "add": "Link einfügen oder Titel eingeben",
+    "addHint": "Einen Link kannst du hier auch einfach mit {key} einfügen.",
+    "save": "Speichern",
+    "manual": "Von Hand",
+    "saved": "Gespeichert: {title}",
+    "existing": "Schon in deiner Bibliothek: {title}",
+    "open": "Öffnen",
+    "emptyTitle": "Alles, was du lesen, schauen und hören willst",
+    "empty": "Füge oben einen Link ein: Titel, Bild und Artikeltext kommen von selbst. Bücher, Filme, Serien und Podcasts trägst du von Hand ein.",
+    "addFirst": "Buch eintragen",
+    "kinds": {
+      "link": "Link",
+      "book": "Buch",
+      "movie": "Film",
+      "series": "Serie",
+      "podcast": "Podcast"
+    },
+    "filters": {
+      "all": "Alle",
+      "link": "Links",
+      "book": "Bücher",
+      "video": "Filme und Serien",
+      "podcast": "Podcasts"
+    },
+    "search": "Bibliothek durchsuchen",
+    "favorites": "Favoriten",
+    "allTags": "Alle Schlagworte",
+    "noMatch": "Nichts gefunden. Ändere die Suche oder den Filter.",
+    "reset": "Filter zurücksetzen",
+    "shelves": "Regale",
+    "status": {
+      "active": "Gerade dabei",
+      "later": "Später",
+      "done": "Fertig"
+    },
+    "shelfEmpty": {
+      "active": "Fang etwas aus \"Später\" an, dann steht es hier mit deinem Fortschritt.",
+      "later": "Alles angefangen. Zeit für neuen Lesestoff.",
+      "done": "Noch nichts fertig. Das kommt."
+    },
+    "showAll": "Alle {count} zeigen",
+    "minutes": "{minutes} Min.",
+    "percent": "{percent} %",
+    "pages": "Seite {done} von {total}",
+    "episodes": "Folge {done} von {total}",
+    "pagesDone": "Seite {done}",
+    "episodesDone": "Folge {done}",
+    "booksYear": "{count, plural, =0 {Noch kein Buch in diesem Jahr} one {# Buch in diesem Jahr} other {# Bücher in diesem Jahr}}",
+    "goalLeft": "{left, plural, =0 {Jahresziel geschafft!} one {Noch # bis zum Ziel von {target}} other {Noch # bis zum Ziel von {target}}}",
+    "goalSet": "Jahresziel setzen",
+    "goalTitle": "Jahresziel {year}",
+    "goalLabel": "So viele Bücher will ich lesen",
+    "goalRemove": "Ziel entfernen",
+    "articlesYear": "Artikel gelesen",
+    "waiting": "Lesezeit wartet",
+    "hours": "{hours} Std.",
+    "highlightsStat": "Markierungen",
+    "highlights": "Markierungen",
+    "highlightsEmpty": "Noch keine Markierungen. Wähle in einem Artikel Text aus und tippe auf \"Markieren\".",
+    "menu": "Aktionen für {title}",
+    "edit": "Bearbeiten",
+    "remove": "Löschen",
+    "removeConfirm": "\"{title}\" mit Notiz und Markierungen löschen?",
+    "favorite": "Favorit",
+    "unfavorite": "Kein Favorit mehr",
+    "original": "Original öffnen",
+    "refetch": "Artikel neu laden",
+    "refetched": "Artikel ist da",
+    "makePage": "Als Seite",
+    "openPage": "Seite öffnen",
+    "newTitle": {
+      "link": "Link speichern",
+      "book": "Buch eintragen",
+      "movie": "Film eintragen",
+      "series": "Serie eintragen",
+      "podcast": "Podcast eintragen"
+    },
+    "kind": "Art",
+    "title": "Titel",
+    "author": {
+      "link": "Autor oder Autorin",
+      "book": "Autor oder Autorin",
+      "movie": "Regie",
+      "series": "Von",
+      "podcast": "Von"
+    },
+    "image": "Bildadresse (optional)",
+    "totalPages": "Seitenzahl (optional)",
+    "totalEpisodes": "Anzahl Folgen (optional)",
+    "rating": "Bewertung",
+    "stars": "{count, plural, one {# Stern} other {# Sterne}}",
+    "progress": "Fortschritt",
+    "position": "Aktueller Stand",
+    "of": "von {total}",
+    "step": "{count} weiter",
+    "finishedOn": "Fertig am",
+    "tags": "Schlagworte",
+    "addTag": "Schlagwort hinzufügen",
+    "removeTag": "{tag} entfernen",
+    "note": "Notiz",
+    "notePlaceholder": "Was willst du dir merken?",
+    "quote": "Zitat hinzufügen",
+    "quotePlaceholder": "Eine Stelle, die du behalten willst",
+    "removeHighlight": "Markierung entfernen",
+    "mark": "Markieren",
+    "noArticle": "Von dieser Seite wurde kein Artikeltext gespeichert. Manche Seiten zeigen ihn nur im Browser oder nach einer Anmeldung.",
+    "retry": "Noch einmal versuchen",
+    "textSize": "Schriftgröße",
+    "smaller": "Kleinere Schrift",
+    "larger": "Größere Schrift",
+    "serif": "Buchschrift",
+    "finish": "Als gelesen markieren",
+    "finished": "Gelesen",
+    "goneTitle": "Eintrag nicht gefunden",
+    "back": "Zur Bibliothek",
+    "addShort": "Hinzufügen",
+    "find": "Suchen",
+    "pagesTotal": "{count, plural, one {# Seite} other {# Seiten}}",
+    "episodesTotal": "{count, plural, one {# Folge} other {# Folgen}}"
+  },
+  "boards": {
+    "new": "Neues Whiteboard",
+    "untitled": "Ohne Titel",
+    "titleLabel": "Name des Whiteboards",
+    "emptyTitle": "Platz zum Denken",
+    "empty": "Skizzieren, Ideen sammeln, Zusammenhänge zeichnen: allein oder gleichzeitig mit anderen. Such dir einen Anfang aus.",
+    "yours": "Alle Whiteboards",
+    "start": "Neu beginnen mit",
+    "search": "Whiteboards durchsuchen",
+    "noMatch": "Kein Whiteboard mit diesem Namen",
+    "count": "{count, plural, =0 {Leer} one {# Element} other {# Elemente}}",
+    "edited": "Bearbeitet {time}",
+    "private": "Privat",
+    "menu": "Menü für {name}",
+    "openNewTab": "In neuem Tab öffnen",
+    "trash": "In den Papierkorb",
+    "emptyBoard": "Noch nichts gezeichnet",
+    "emptyHint": "Nimm unten einen Stift oder Zettel, doppelklicke für Text oder ziehe ein Bild hierher.",
+    "canvas": "Zeichenfläche",
+    "toolbar": "Werkzeugleiste",
+    "insert": "Einfügen",
+    "insertImage": "Bild hochladen",
+    "insertPage": "Jotion-Seite als Karte",
+    "tools": {
+      "select": "Auswählen",
+      "hand": "Verschieben",
+      "pen": "Stift",
+      "marker": "Textmarker",
+      "eraser": "Radierer",
+      "note": "Haftnotiz",
+      "text": "Text",
+      "shape": "Form",
+      "line": "Pfeil oder Linie",
+      "frame": "Rahmen"
+    },
+    "shapes": {
+      "rect": "Rechteck",
+      "round": "Abgerundet",
+      "ellipse": "Ellipse",
+      "diamond": "Raute"
+    },
+    "arrow": {
+      "none": "Linie ohne Spitze",
+      "end": "Pfeil",
+      "both": "Pfeil in beide Richtungen"
+    },
+    "curve": "Geschwungen",
+    "dash": "Gestrichelt",
+    "color": "Farbe",
+    "shape": "Form",
+    "fill": "Gefüllt",
+    "lineStyle": "Art der Linie",
+    "fontSize": "Schriftgröße",
+    "width": "Stärke",
+    "editText": "Text bearbeiten",
+    "typeText": "Text eingeben",
+    "align": {
+      "title": "Ausrichten",
+      "left": "Links",
+      "centerX": "Waagerecht mittig",
+      "right": "Rechts",
+      "top": "Oben",
+      "centerY": "Senkrecht mittig",
+      "bottom": "Unten",
+      "spreadX": "Waagerecht verteilen",
+      "spreadY": "Senkrecht verteilen"
+    },
+    "toFront": "Nach vorn",
+    "toBack": "Nach hinten",
+    "duplicate": "Duplizieren",
+    "delete": "Löschen",
+    "openPage": "Seite öffnen",
+    "pageCard": "Jotion-Seite",
+    "undo": "Rückgängig",
+    "redo": "Wiederherstellen",
+    "fit": "Alles zeigen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "zoomReset": "Auf 100 % setzen",
+    "minimap": "Übersichtskarte",
+    "export": "Exportieren",
+    "exportPng": "Als PNG-Bild",
+    "exportSvg": "Als SVG-Datei",
+    "exportFailed": "Der Export hat nicht geklappt",
+    "uploading": "Bild wird hochgeladen …",
+    "templates": {
+      "blank": {
+        "name": "Leer",
+        "hint": "Freie Fläche"
+      },
+      "mindmap": {
+        "name": "Mindmap",
+        "hint": "Ein Thema, viele Äste"
+      },
+      "proscons": {
+        "name": "Pro und Contra",
+        "hint": "Gut entscheiden"
+      },
+      "kanban": {
+        "name": "Kanban-Zettel",
+        "hint": "Offen, dran, fertig"
+      },
+      "poster": {
+        "name": "Lernplakat",
+        "hint": "Ein Thema auf einen Blick"
+      }
+    },
+    "content": {
+      "mindmap": {
+        "topic": "Thema",
+        "idea": "Idee",
+        "detail": "Detail"
+      },
+      "proscons": {
+        "question": "Worum geht es?",
+        "pro": "Pro",
+        "con": "Contra",
+        "proHint": "Was spricht dafür?",
+        "conHint": "Was spricht dagegen?"
+      },
+      "kanban": {
+        "todo": "Offen",
+        "doing": "In Arbeit",
+        "done": "Fertig",
+        "todoHint": "Was steht an?",
+        "doingHint": "Woran sitzt du gerade?",
+        "doneHint": "Geschafft!"
+      },
+      "poster": {
+        "name": "Lernplakat",
+        "title": "Mein Thema",
+        "what": "Worum geht es?",
+        "whatHint": "Das Wichtigste in zwei bis drei eigenen Sätzen.",
+        "terms": "Wichtige Begriffe",
+        "termsHint": "Begriff: kurze Erklärung",
+        "how": "So funktioniert es",
+        "howHint": "Platz für eine Skizze mit dem Stift, Pfeile oder ein Bild.",
+        "example": "Beispiel",
+        "exampleHint": "Eine typische Aufgabe mit Lösungsweg.",
+        "pitfalls": "Typische Fehler",
+        "pitfallsHint": "Worauf du in der Klausur achten musst.",
+        "footer": "Was kann ich jetzt erklären, ohne nachzusehen?"
+      }
+    }
+  },
+  "grades": {
+    "grade": "Note",
+    "points": "Punkte",
+    "newGrade": "Note eintragen",
+    "editGrade": "Note bearbeiten",
+    "subject": "Fach",
+    "newSubject": "Fach hinzufügen",
+    "subjectSettings": "Fach einstellen",
+    "firstSubject": "Erstes Fach anlegen",
+    "asNumber": "Oder als Zahl, z. B. 2,5",
+    "kind": "Art",
+    "kinds": {
+      "written": "Schriftlich",
+      "oral": "Mündlich",
+      "other": "Sonstige"
+    },
+    "weight": "Gewicht",
+    "date": "Datum",
+    "note": "Notiz",
+    "notePlaceholder": "z. B. Klausur Analysis",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "name": "Name",
+    "namePlaceholder": "z. B. Mathematik",
+    "color": "Farbe",
+    "colorNumber": "Farbe {number}",
+    "linkedHint": "{name} kommt aus deinem Bereich Schule. Name und Farbe änderst du dort.",
+    "useWeights": "Arten unterschiedlich gewichten",
+    "useWeightsHint": "Zum Beispiel schriftlich 50 %, mündlich 40 %, Sonstige 10 %",
+    "weightsSum": "Zusammen {sum} %. Gerechnet wird im Verhältnis.",
+    "weightsZero": "Mindestens eine Art muss zählen.",
+    "counts": "Zählt zum Gesamtschnitt",
+    "removeConfirm": "\"{name}\" mit allen Noten löschen?",
+    "removeLinked": "\"{name}\" aus dem Notenmanager entfernen? Noten im Bereich Schule bleiben dort.",
+    "more": "Weitere Aktionen",
+    "view": "Ansicht",
+    "overview": "Übersicht",
+    "period": "Zeitraum",
+    "allTime": "Gesamter Zeitraum",
+    "term": "{half}. Halbjahr {year}",
+    "year": "Schuljahr {year}",
+    "scale": "Notensystem",
+    "scale16": "Noten 1 bis 6",
+    "scale15": "Punkte 0 bis 15",
+    "toPoints": "Auf Punkte 0 bis 15 wechseln",
+    "toGrades": "Auf Noten 1 bis 6 wechseln",
+    "emptyTitle": "Alle Noten an einem Ort",
+    "emptyText": "Trage deine Noten ein und sieh sofort, wo du stehst, wohin es geht und was du in der nächsten Arbeit brauchst.",
+    "importSubjects": "{count, plural, one {# Fach} other {# Fächer}} aus Schule übernehmen",
+    "importMore": "{count, plural, one {# weiteres Fach} other {# weitere Fächer}} aus Schule übernehmen",
+    "schoolShared": "Deinen Bereich Schule können auch andere sehen. Neue Noten bleiben deshalb nur hier.",
+    "private": "Nur du siehst deine Noten, auch in geteilten Workspaces.",
+    "total": "Gesamtschnitt",
+    "average": "Schnitt",
+    "singleGrades": "Einzelne Noten",
+    "count": "{count, plural, =0 {Noch keine Note} one {# Note} other {# Noten}}",
+    "best": "Bestes Fach: <b>{name}</b> mit {average}",
+    "trend": "Verlauf",
+    "trendLabel": "Verlauf: {name}",
+    "trendSoon": "Ab der zweiten Note siehst du hier, wie sich dein Schnitt entwickelt.",
+    "noGrades": "Trage oben rechts deine erste Note ein.",
+    "noGradesTerm": "In diesem Zeitraum gibt es noch keine Noten.",
+    "latest": "Zuletzt eingetragen",
+    "spread": "Verteilung",
+    "spreadBar": "{grade}: {count, plural, one {# Mal} other {# Mal}}",
+    "goalReached": "Ziel {goal} erreicht",
+    "goalOpen": "Ziel {goal}",
+    "allSubjects": "Alle Fächer",
+    "list": "Noten",
+    "fromSchool": "aus Schule",
+    "next": "Nächste Note",
+    "needTitle": "Was brauche ich?",
+    "goal": "Zielschnitt",
+    "noGoal": "Keins",
+    "inNext": "mit",
+    "nextGrades": "{count, plural, one {weiterer Note} other {weiteren Noten}}",
+    "needHint": "Wähle ein Ziel, dann siehst du, welche Note dafür nötig ist.",
+    "need": "{count, plural, one {oder besser, dann erreichst du {goal}} other {oder besser, jedes Mal, dann erreichst du {goal}}}",
+    "needBest": "Nur mit der Bestnote erreichst du {goal}",
+    "needAny": "Geschafft: {goal} erreichst du mit jeder Note.",
+    "needImpossible": "{count, plural, one {Mit einer Note} other {Mit # Noten}} ist {goal} nicht mehr drin. Mehr Noten oder ein höheres Gewicht helfen.",
+    "whatIf": "Was wäre, wenn? Tippe Noten an, gespeichert wird nichts.",
+    "whatIfRemove": "{grade} wieder entfernen",
+    "whatIfSubject": "Fach",
+    "whatIfTotal": "Gesamt",
+    "abi": {
+      "title": "Abi-Rechner",
+      "estimate": "Geschätzte Abiturnote",
+      "points": "{points} von 900 Punkten",
+      "block1": "Block I: Kurse",
+      "block2": "Block II: Prüfungen",
+      "rule1": "Mindestens 200 Punkte in Block I",
+      "rule2": "Mindestens 100 Punkte in Block II",
+      "ruleWeak": "{weak} Kurse unter 5 Punkten (höchstens {max})",
+      "ruleZero": "Kein Kurs mit 0 Punkten",
+      "disclaimer": "Eine Schätzung nach der üblichen KMK-Umrechnung. Welche und wie viele Kurse zählen, regelt jedes Bundesland anders; verbindlich ist die Auskunft deiner Schule.",
+      "assumed": "{count, plural, one {Eine Prüfung ohne Punkte zählt} other {# Prüfungen ohne Punkte zählen}} mit dem Schnitt deiner Kurse.",
+      "courses": "Kurse",
+      "courseCount": "{count} eingebracht",
+      "start": "Erstes Kursjahr",
+      "coursesHint": "Graue Punkte stammen aus deinen Noten, eigene Einträge gehen vor. Der grüne Punkt an einem Feld bringt das Halbjahr ein oder lässt es weg.",
+      "courseName": "Name des Kurses",
+      "advanced": "Leistungskurs, zählt doppelt",
+      "advancedShort": "LK",
+      "use": "Halbjahr einbringen",
+      "drop": "Halbjahr weglassen",
+      "removeCourse": "{name} entfernen",
+      "newCourse": "Neuer Kurs",
+      "addCourse": "Kurs",
+      "best": "Beste wählen",
+      "maxCourses": "Zahl der Kurse",
+      "exams": "Prüfungen",
+      "examsHint": "Fünf Prüfungen, jede zählt vierfach.",
+      "exam": "{number}. Prüfung",
+      "examPoints": "Punkte in Prüfung {number}"
+    }
+  },
+  "insights": {
+    "title": "Dein Jahr in Jotion",
+    "private": "Nur für dich, aus allen deinen Workspaces",
+    "options": "Optionen",
+    "hideLevels": "Stufen und Abzeichen ausblenden",
+    "showLevels": "Stufen und Abzeichen zeigen",
+    "untitled": "Ohne Titel",
+    "filter": "Kacheln filtern",
+    "metrics": {
+      "active": "Aktive Tage",
+      "pages": "Seiten bearbeitet",
+      "cards": "Karten gelernt",
+      "focus": "Fokus-Minuten",
+      "habits": "Gewohnheiten",
+      "tasks": "Aufgaben erledigt"
+    },
+    "amount": {
+      "pages": "{count, plural, one {# Seite} other {# Seiten}}",
+      "cards": "{count, plural, one {# Karte} other {# Karten}}",
+      "focus": "{count} min Fokus",
+      "habits": "{count, plural, one {# Gewohnheit} other {# Gewohnheiten}}",
+      "tasks": "{count, plural, one {# Aufgabe} other {# Aufgaben}}"
+    },
+    "calendar": "Aktivität",
+    "nothing": "nichts",
+    "less": "Weniger",
+    "more": "Mehr",
+    "streak": "{count, plural, =0 {Heute eine neue Serie starten} one {# Tag in Folge} other {# Tage in Folge}} · beste Serie {best}",
+    "activeDays": "{count, plural, one {# aktiver Tag} other {# aktive Tage}} in den letzten zwölf Monaten",
+    "period": "Zeitraum",
+    "week": "Woche",
+    "month": "Monat",
+    "weekTitle": "Kalenderwoche {week}",
+    "previous": "Zeitraum davor",
+    "next": "Zeitraum danach",
+    "before": "Davor: {count}",
+    "up": "mehr als davor",
+    "down": "weniger als davor",
+    "compare": "{period, select, week {Verglichen mit der Woche davor} other {Verglichen mit dem Monat davor}}",
+    "compareRunning": "{period, select, week {Verglichen mit der Vorwoche bis zum selben Wochentag} other {Verglichen mit dem Vormonat bis zum selben Tag}}",
+    "perDay": "Aktivität je Tag",
+    "worked": "Daran hast du gearbeitet",
+    "workedNone": "Keine Seite bearbeitet",
+    "createdPages": "Neue Seiten",
+    "createdNone": "Keine neue Seite",
+    "hoursOn": "in {count} Stunden",
+    "asPage": "Als Seite anlegen",
+    "asPageHint": "Mit Zahlen, Seiten und Platz für deine Gedanken, privat unter \"Rückblicke\".",
+    "hoursTitle": "Deine aktivste Zeit",
+    "hoursBest": "Meist bist du zwischen {from} und {to} Uhr dabei (letzte 90 Tage).",
+    "hoursNone": "Noch keine Aktivität in den letzten 90 Tagen.",
+    "hoursBar": "{from} bis {to} Uhr: an {count, plural, one {# Tag} other {# Tagen}}",
+    "topTitle": "Meistbesucht",
+    "topNone": "Noch keine Besuche.",
+    "visits": "{count, plural, one {# Mal geöffnet} other {# Mal geöffnet}}",
+    "level": "Stufe {level}",
+    "xp": "{xp} von {next} Punkten",
+    "xpHint": "Punkte gibt es für Seiten, Karten, Fokus-Minuten, Gewohnheiten und Aufgaben, mit einer Obergrenze je Tag.",
+    "badgesTitle": "Abzeichen",
+    "badgesDone": "{done} von {total}",
+    "badges": {
+      "pages1": {
+        "name": "Angefangen",
+        "hint": "An 10 Seiten gearbeitet"
+      },
+      "pages2": {
+        "name": "Im Fluss",
+        "hint": "An 100 Seiten gearbeitet"
+      },
+      "pages3": {
+        "name": "Bibliothek",
+        "hint": "An 1000 Seiten gearbeitet"
+      },
+      "cards1": {
+        "name": "Erste Runde",
+        "hint": "50 Karten gelernt"
+      },
+      "cards2": {
+        "name": "Gutes Gedächtnis",
+        "hint": "500 Karten gelernt"
+      },
+      "cards3": {
+        "name": "Sitzt für immer",
+        "hint": "5000 Karten gelernt"
+      },
+      "focus1": {
+        "name": "Eine Stunde",
+        "hint": "60 Minuten Fokus"
+      },
+      "focus2": {
+        "name": "Tief versunken",
+        "hint": "10 Stunden Fokus"
+      },
+      "focus3": {
+        "name": "Berg erklommen",
+        "hint": "100 Stunden Fokus"
+      },
+      "habits1": {
+        "name": "Keimling",
+        "hint": "10 Gewohnheiten abgehakt"
+      },
+      "habits2": {
+        "name": "Routine",
+        "hint": "100 Gewohnheiten abgehakt"
+      },
+      "habits3": {
+        "name": "Fest verwurzelt",
+        "hint": "500 Gewohnheiten abgehakt"
+      },
+      "tasks1": {
+        "name": "Abgehakt",
+        "hint": "10 Aufgaben erledigt"
+      },
+      "tasks2": {
+        "name": "Läuft",
+        "hint": "100 Aufgaben erledigt"
+      },
+      "tasks3": {
+        "name": "Nicht zu bremsen",
+        "hint": "500 Aufgaben erledigt"
+      },
+      "streak1": {
+        "name": "Ganze Woche",
+        "hint": "7 Tage in Folge aktiv"
+      },
+      "streak2": {
+        "name": "Ganzer Monat",
+        "hint": "30 Tage in Folge aktiv"
+      },
+      "streak3": {
+        "name": "Hundert Tage",
+        "hint": "100 Tage in Folge aktiv"
+      },
+      "days": {
+        "name": "Dauergast",
+        "hint": "An 200 Tagen aktiv"
+      },
+      "allround": {
+        "name": "Rundum",
+        "hint": "Vier Bereiche an einem Tag"
+      },
+      "focusDay": {
+        "name": "Volle Konzentration",
+        "hint": "120 Minuten Fokus an einem Tag"
+      },
+      "cardsDay": {
+        "name": "Kartensprint",
+        "hint": "100 Karten an einem Tag"
+      },
+      "early": {
+        "name": "Frühstart",
+        "hint": "An 5 Tagen vor 7 Uhr aktiv"
+      },
+      "journal": {
+        "name": "Tagebuch",
+        "hint": "30 Tagesnotizen"
+      }
+    }
+  },
+  "mindmap": {
+    "close": "Zurück zur Seite",
+    "fit": "Einpassen",
+    "zoomIn": "Größer",
+    "zoomOut": "Kleiner",
+    "foldAll": "Alle Äste zuklappen",
+    "unfoldAll": "Alle Äste aufklappen",
+    "fold": "{text} zuklappen",
+    "unfold": "{text} aufklappen",
+    "texts": "Fließtext mitzeigen",
+    "save": "Als Bild speichern",
+    "empty": "Überschriften, Listen und Toggles dieser Seite werden zu Ästen."
   }
 }

@@ -24,11 +24,15 @@ import { ApiTokensModule } from './tokens/api-tokens.module';
 import { TransferModule } from './transfer/transfer.module';
 import { FeedbackModule } from './feedback/feedback.module';
 import { PushModule } from './push/push.module';
+import { GradesModule } from './grades/grades.module';
 import { HabitsModule } from './habits/habits.module';
+import { LibraryModule } from './library/library.module';
+import { InsightsModule } from './insights/insights.module';
 import { StockModule } from './stock/stock.module';
 import { AiModule } from './ai/ai.module';
 import { OAuthModule } from './oauth/oauth.module';
 import { AdminModule } from './admin/admin.module';
+import { BoardsModule } from './boards/boards.module';
 import { CardsModule } from './cards/cards.module';
 import { StudyModule } from './study/study.module';
 import { PermissionsModule } from './permissions/permissions.module';
@@ -69,6 +73,10 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     OAuthModule,
     VaultModule,
     HabitsModule,
+    LibraryModule,
+    BoardsModule,
+    GradesModule,
+    InsightsModule,
     CardsModule,
     StudyModule,
   ],

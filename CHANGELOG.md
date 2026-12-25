@@ -10,6 +10,33 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Neu
 
+- Aus den versteckten "Werkzeugen" sind richtige Apps geworden: mit eigener Farbe, direkt in der Seitenleiste
+  und mit der Zahl der Dinge, die heute noch offen sind. "Alle Apps" zeigt zu jeder den Stand von heute.
+- Neue Startseite: großes Banner mit deinem Tag in einem Satz, Knöpfe für die häufigsten Handgriffe und Kacheln
+  für Aufgaben, Gewohnheiten und Karteikarten, die du gleich dort abhakst.
+- Einstellungen, Darstellung: sechs Farbwelten (z. B. Papier, Meer, Wald), acht Akzentfarben und acht Banner. Du
+  entscheidest auch, welche Abschnitte die Startseite zeigt.
+- Lernspiele für Karteikarten: Quiz mit vier Antworten, Antworten selbst tippen und Zuordnen gegen die Uhr, mit
+  Punkten, Serien und Rekorden. Falsche Antworten übst du gleich noch einmal.
+- Jede Seite als Mindmap: Überschriften, Listen und Toggles werden zu bunten Ästen, zum Zoomen, Zuklappen und als
+  Bild zum Speichern (Seitenmenü, "Als Mindmap zeigen").
+- Noten (Apps → Noten): persönlicher Notenmanager mit Schnitt je Fach und gesamt, Verlauf,
+  Verteilung und Zielen. Er sagt dir, welche Note du für dein Ziel brauchst, rechnet gedachte Noten
+  durch und schätzt mit dem Abi-Rechner deine Abiturnote. Noten 1 bis 6 oder 0 bis 15 Punkte, Fächer
+  auf Wunsch aus dem Bereich Schule. Nur du siehst deine Noten.
+- Rückblick (Apps → Rückblick): dein Jahr als Kachelkalender, Wochen und Monate im Vergleich,
+  Serien, aktivste Zeit, meistbesuchte Seiten sowie Stufen und Abzeichen, die du ausblenden kannst.
+  Eine Woche oder ein Monat wird mit einem Klick zur Seite.
+- **Whiteboards** (Apps → Whiteboards): unendliche Fläche zum Skizzieren und Ideen sammeln, mit
+  Stift, Textmarker, Haftnotizen, Formen, Pfeilen, die an Elementen haften, Bildern, Rahmen und Karten,
+  die zu Jotion-Seiten führen. Mehrere Personen zeichnen gleichzeitig und sehen sich dabei zu. Als
+  Anfang gibt es Vorlagen für Mindmap, Pro und Contra, Kanban-Zettel und Lernplakat, zum Mitnehmen den
+  Export als PNG und SVG. Texte auf dem Board findet auch die Suche.
+- Neue App "Bibliothek": Artikel, Bücher, Filme, Serien und Podcasts an einem Ort. Ein eingefügter Link bringt
+  Titel, Bild und Artikeltext mit und lässt sich im Lesemodus in Ruhe lesen und markieren, auch wenn die Seite
+  später verschwindet. Dazu Regale, Fortschritt, Bewertung, Schlagworte, Notizen und ein Jahresziel für Bücher.
+  Aus jedem Eintrag wird auf Wunsch eine Seite. Nur du siehst deine Bibliothek.
+- Geteilte Links aus anderen Apps kommen mit einem Tipp auf "In die Bibliothek" zum späteren Lesen.
 - Kalender: Alle Einträge mit Datum aus allen Datenbanken in einem Kalender, dazu Stundenplan, Ferien
   und To-dos mit erwähntem Datum. Monat, Woche, Tag und Liste, Mini-Monat und Kalender mit eigener
   Farbe zum Ausblenden. Ziehen verschiebt, die untere Kante ändert die Dauer, ein Klick oder Ziehen
@@ -17,6 +44,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Aufgaben: Alle offenen Aufgaben aus allen Datenbanken in den Listen Eingang, Heute, Demnächst,
   Überfällig und Erledigt. Schnell anlegen, suchen, filtern, gruppieren, auf einen anderen Tag ziehen
   und mehrere auf einmal verschieben oder abhaken, jeweils mit "Rückgängig".
+
+### Verbessert
+
+- Fokus-Timer: Deine Fokus-Minuten zählen jetzt über alle Geräte zusammen. Was schon im Browser
+  steht, wird einmalig übernommen.
 
 ### Behoben
 

@@ -1,13 +1,22 @@
-# Werkzeuge
+# Apps
 
-Größere Funktionen neben Seiten und Datenbanken stehen gesammelt unter **Werkzeuge**, damit die Hauptansicht schlank bleibt.
+Größere Funktionen neben Seiten und Datenbanken sind eigene **Apps**, jede mit ihrer Farbe.
 
-- **Öffnen**: Profil-Knopf oben links → **Werkzeuge**, oder Strg+K und den Namen eintippen.
-- **Anheften**: Mit der Nadel an einem Werkzeug landet es oben in der Seitenleiste (je Browser gespeichert). Noch einmal klicken löst es wieder.
+- **Seitenleiste**: Die wichtigsten stehen oben im Abschnitt "Apps". Die Zahl daneben zeigt, was heute noch offen ist.
+- **Alle Apps**: Übersicht mit dem Stand von heute je App. Mit der Nadel legst du eine App in die Seitenleiste oder nimmst sie wieder heraus.
+- **Schnell öffnen**: `Strg/⌘ K` und den Namen eintippen.
+
+## Startseite
+
+Oben stehen Datum, Begrüßung und dein Tag in einem Satz, darunter Knöpfe für Aufgabe, neue Seite, Tagesnotiz und Fokus. Die Kacheln zeigen offene Aufgaben, Gewohnheiten und fällige Karteikarten. Abhaken geht direkt dort.
+
+## Farben und Aufbau
+
+**Einstellungen → Darstellung**: hell oder dunkel, sechs Farbwelten, acht Akzentfarben, das Banner der Startseite und welche Abschnitte sie zeigt. Die Wahl gilt je Browser, so kann das Handy anders aussehen als der Laptop.
 
 ## Befehle in der Schnellsuche
 
-Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name eines Werkzeugs. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle.
+Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name einer App. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle.
 
 ## Mein Tag
 
@@ -87,7 +96,7 @@ Themen einer Klausur auf die Tage davor verteilen und als Termine übernehmen, s
 
 Konzentriert arbeiten mit festen Pausen (Pomodoro): 25/5, 45/10, 50/10 oder 90/20 Minuten. Oben kannst du eintragen, woran du arbeitest.
 
-Der Timer läuft weiter, während du in Jotion blätterst oder neu lädst; unten rechts steht dann die Restzeit. Am Ende einer Phase kommt ein Hinweis mit Ton, die nächste Phase startest du selbst. Darunter siehst du die Fokus-Minuten der letzten sieben Tage. Alles bleibt in diesem Browser.
+Der Timer läuft weiter, während du in Jotion blätterst oder neu lädst; unten rechts steht dann die Restzeit. Am Ende einer Phase kommt ein Hinweis mit Ton, die nächste Phase startest du selbst. Darunter siehst du die Fokus-Minuten der letzten sieben Tage, zusammengezählt von allen deinen Geräten. Der laufende Timer selbst bleibt in dem Browser, in dem du ihn gestartet hast.
 
 ## KI-Gedächtnis
 
@@ -96,6 +105,17 @@ Claude und andere KI-Programme mit Jotion verbinden: Sie lesen deine Seiten, sch
 ## Graph
 
 Alle Seiten als Netz ihrer Verweise, siehe [Jotion wie Obsidian benutzen](Vault#graph).
+
+## Whiteboards
+
+Eine unendliche Fläche zum Skizzieren, für Mindmaps, Lernplakate oder gemeinsames Brainstorming. "Neues Whiteboard" beginnt leer, darunter stehen Vorlagen. Ein Whiteboard ist eine Seite wie jede andere: Es liegt in der Seitenleiste, lässt sich teilen, verschieben, duplizieren und auf frühere Versionen zurücksetzen. Mit "Kann ansehen" kann man sich umsehen, aber nichts ändern.
+
+- **Bewegen**: Mausrad oder zwei Finger verschieben, Strg (Mac: ⌘) und Mausrad oder Auseinanderziehen zoomt. Mit gedrückter Leertaste schiebst du die Fläche mit der Maus. `Umschalt+1` zeigt alles.
+- **Zeichnen**: Unten liegen die Werkzeuge, oder per Taste: Auswählen `V`, Stift `P`, Haftnotiz `N`, Text `T`, Form `R`, Ellipse `O`, Pfeil `A`, Radierer `E`. Ein Stift mit Drucksensor zeichnet dicker, wenn du fester drückst.
+- **Verbinden**: Ziehe einen Pfeil von einem Element zum anderen. Er haftet und folgt beim Verschieben. Die Punkte rund um ein ausgewähltes Element legen gleich ein verbundenes daneben an.
+- **Anordnen**: Beim Ziehen zeigen Hilfslinien, was auf einer Höhe liegt. Mehrere Elemente wählst du mit einem Kasten aus und richtest sie über die kleine Leiste aus.
+- **Einfügen**: Bilder hineinziehen, mit Strg+V einfügen oder über "+" hochladen. Über "+" kommt auch eine Seite als Karte aufs Board, ein Doppelklick öffnet sie (beim reinen Ansehen genügt ein Klick).
+- **Mitnehmen**: Der Pfeil oben rechts speichert das Board als PNG oder SVG, in den Farben des hellen oder dunklen Designs, das gerade an ist.
 
 ## Tagesnotizen
 
@@ -115,3 +135,53 @@ Für alles, was du regelmäßig tun willst, etwa lesen oder Vokabeln üben. Je G
 - **Pausieren** nimmt eine Gewohnheit aus der Liste, ihre Haken bleiben erhalten.
 
 Deine Liste siehst nur du, auch in einem geteilten Workspace.
+
+## Bibliothek
+
+Alles, was du lesen, schauen und hören willst, an einem Ort. Deine Bibliothek siehst nur du, auch in einem geteilten Workspace.
+
+- **Link speichern**: Adresse oben einfügen, Titel, Beschreibung, Bild und Artikeltext holt Jotion selbst. Auf der Seite genügt auch `Strg/⌘ V`. Derselbe Link liegt nur einmal in der Bibliothek.
+- **Von Hand**: Bücher, Filme, Serien und Podcasts mit Titel, Person, Bildadresse und Seitenzahl oder Folgen. Ohne Bild bekommt der Eintrag einen farbigen Umschlag.
+- **Regale**: "Gerade dabei", "Später" und "Fertig". Trägst du Fortschritt ein, wandert der Eintrag von selbst weiter. Filter, Suche, Schlagworte und Favoriten gelten für alle Regale.
+- **Jahresziel**: Der Ring zählt die Bücher, die du in diesem Jahr beendet hast. Ein Klick darauf setzt ein Ziel. Das Datum "Fertig am" kannst du beim Eintrag ändern.
+
+### Lesemodus
+
+Der Artikeltext wird ohne Werbung und Menüs gespeichert und bleibt lesbar, auch wenn die Seite später verschwindet. Bilder lädt der Browser weiterhin von der fremden Seite.
+
+- Schriftgröße und Buchschrift stellst du über dem Text ein. Jotion merkt sich, wie weit du gelesen hast.
+- **Markieren**: Text auswählen und auf "Markieren" tippen. Ein Klick auf die Stelle entfernt die Markierung wieder. Alle Markierungen stehen gesammelt unter "Markierungen". Aus Büchern tippst du Zitate beim Eintrag ein.
+- Fehlt der Text, zeigt die Seite ihn nur im Browser oder nach einer Anmeldung. "Artikel neu laden" im Menü versucht es noch einmal.
+
+### Mehr daraus machen
+
+- **Als Seite** legt eine private Seite mit Link, Notiz und Markierungen an, zum Beispiel für ein Referat. Spätere Markierungen kommen nicht automatisch dazu.
+- **Teilen vom Handy**: Einen Link mit Jotion teilen (siehe [Aus anderen Apps](#aus-anderen-apps)) und "In die Bibliothek" antippen. Der Knopf erscheint in der Schnellerfassung bei jedem Text mit Adresse.
+- **Kurzbefehl oder Skript**: `POST /api/workspaces/<ID>/library` mit `{"kind": "link", "url": "https://…"}` und einem API-Token, siehe [REST-API](REST-API).
+
+## Noten
+
+Dein persönlicher Notenmanager. Nur du siehst ihn, auch Owner und Admins eines geteilten Workspace nicht.
+
+- **Fächer**: selbst anlegen oder aus dem Bereich [Schule](WebUntis) übernehmen. Übernommene Fächer behalten Name und Farbe von dort. Ist dein Bereich Schule privat, stehen die Noten in dessen Datenbank "Noten" und lassen sich an beiden Stellen ändern. Sehen ihn auch andere, bleiben neue Noten nur im Notenmanager.
+- **Noten**: mit Art (schriftlich, mündlich, sonstige), Gewicht, Datum und Notiz. Als System gibt es 1 bis 6 mit Plus und Minus oder 0 bis 15 Punkte; umschalten kannst du jederzeit über "…". Eine 1+ rechnet als 0,7, eine 2- als 2,3.
+- **Schnitt**: je Fach und gesamt, für ein Halbjahr, ein Schuljahr oder alles. In den Einstellungen eines Fachs legst du fest, wie viel jede Art zählt (etwa schriftlich 50 %, mündlich 40 %). Arten ohne Note zählen nicht mit.
+- **Was brauche ich?** Wähle in einem Fach einen Zielschnitt, dann siehst du, welche Note du in den nächsten ein bis drei Arbeiten brauchst.
+- **Was wäre, wenn?** Tippe gedachte Noten an und sieh, was sie am Fach und am Gesamtschnitt ändern. Gespeichert wird davon nichts.
+
+### Abi-Rechner
+
+Schätzt die Abiturnote aus den vier Kurshalbjahren (Block I, höchstens 600 Punkte) und fünf Prüfungen (Block II, höchstens 300 Punkte). Punkte aus deinen Noten sind grau vorausgefüllt, eigene Einträge gehen vor. Leistungskurse zählen doppelt. Der Punkt an einem Feld nimmt das Halbjahr heraus, "Beste wählen" sucht die besten Halbjahre für die gewünschte Kurszahl.
+
+**Das ist eine Schätzung** nach der üblichen KMK-Umrechnung. Welche Kurse du einbringen musst und wie viele zählen, regelt jedes Bundesland anders. "Beste wählen" kennt diese Pflichtkurse nicht. Verbindlich ist nur die Auskunft deiner Schule.
+
+## Rückblick
+
+Dein Jahr in Jotion, nur für dich und über alle deine Workspaces.
+
+- **Kacheln**: ein Feld je Tag, je kräftiger, desto mehr. Gezählt werden bearbeitete Seiten, gelernte Karten, Fokus-Minuten, Gewohnheiten und erledigte Aufgaben. Ein Klick auf eine Zahl oben zeigt nur diese.
+- **Woche und Monat** im Vergleich zur Zeit davor, mit den Seiten, an denen du gearbeitet hast. Laufende Zeiträume werden bis zum selben Tag verglichen. **Als Seite anlegen** macht daraus eine private Seite unter "Rückblicke", mit Platz für eigene Gedanken.
+- **Aktivste Zeit** und **meistbesuchte Seiten**.
+- **Stufen und Abzeichen**: Punkte gibt es für alles, was auch die Kacheln zählen, mit einer Obergrenze je Tag. Wen das stört, blendet sie über "…" aus.
+
+Als erledigte Aufgabe zählt ein Eintrag einer Datenbank, den du zuletzt abgehakt hast. To-dos im Text haben keinen Zeitpunkt und zählen nicht. Für die Zeit vor diesem Update sind bearbeitete Seiten aus dem Versionsverlauf geschätzt, Besuche zählen ab jetzt.

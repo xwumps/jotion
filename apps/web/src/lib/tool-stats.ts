@@ -1,0 +1,135 @@
+'use client';
+
+import {
+  isoWeekday,
+  type CardOverviewDto,
+  type HabitDto,
+  type LibrarySummaryDto,
+  type PlannerItemDto,
+  type StudyPlanDto,
+} from '@jotion/shared';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { usePlannerWeek } from '@/components/tools/today/use-planner';
+import { localDay, useHabits } from '@/components/tools/use-habits';
+import { addDays } from '@/components/database/views/dates';
+import { apiGet } from './api-client';
+import { focusDay, useFocus } from './focus-timer';
+import { gradeStats, startTerm } from './grade-stats';
+import { qk } from './query-keys';
+import { useGradeFormat, useGrades } from '@/components/tools/grades/use-grades';
+
+/** Zum Abhaken: Aufgabe mit Spalte dafür oder To-do im Text; alles andere ist ein Termin */
+export const isTask = (i: PlannerItemDto) => i.kind === 'todo' || !!i.check;
+
+export interface DaySummary {
+  today: string;
+  items: PlannerItemDto[];
+  overdue: PlannerItemDto[];
+  /** Offene Aufgaben heute */
+  tasks: number;
+  /** Termine heute */
+  events: number;
+  habits: HabitDto[];
+  habitsDone: number;
+  /** Karten, die heute dran sind (fällige und neue bis zum Tageslimit) */
+  cards: number;
+  cardStreak: number;
+  studyMinutes: number;
+  focusMinutes: number;
+  loading: boolean;
+}
+
+/** Stand des heutigen Tages aus allen Apps, für Startseite, Seitenleiste und Übersicht */
+export function useDaySummary(ws: string): DaySummary {
+  const today = localDay();
+  const week = usePlannerWeek(ws, addDays(today, 1 - isoWeekday(today)));
+  const habits = useHabits(ws).query;
+  const cards = useQuery({
+    queryKey: qk.cards(ws),
+    queryFn: () => apiGet<CardOverviewDto>(`/workspaces/${ws}/cards`),
+    staleTime: 60_000,
+  });
+  const study = useQuery({
+    queryKey: qk.studyPlan(ws),
+    queryFn: () => apiGet<StudyPlanDto>(`/workspaces/${ws}/study-plan`),
+    staleTime: 60_000,
+  });
+  const focus = useFocus();
+  const items = (week.data?.items ?? []).filter((i) => i.day <= today && i.endDay >= today);
+  const planned = (habits.data ?? []).filter(
+    (h) => !h.archived && h.weekdays.includes(isoWeekday(today)),
+  );
+  const decks = cards.data?.decks ?? [];
+  const sum = (key: 'due' | 'fresh') => decks.reduce((n, d) => n + d[key], 0);
+  return {
+    today,
+    items,
+    overdue: week.data?.overdue ?? [],
+    tasks: items.filter((i) => isTask(i) && !i.done).length,
+    events: items.filter((i) => !isTask(i)).length,
+    habits: planned,
+    habitsDone: planned.filter((h) => h.checks.includes(today)).length,
+    cards: sum('due') + Math.min(cards.data?.newLeft ?? 0, sum('fresh')),
+    cardStreak: cards.data?.streak ?? 0,
+    studyMinutes: (study.data?.open ?? [])
+      .filter((o) => o.day === today)
+      .reduce((n, o) => n + o.minutes, 0),
+    focusMinutes: focus.done[focusDay()] ?? 0,
+    loading: week.isLoading || habits.isLoading,
+  };
+}
+
+export interface ToolStat {
+  /** Kurze Zahl für die Seitenleiste, null wenn nichts offen ist */
+  badge: number | null;
+  /** Satz für die Übersicht */
+  text: string;
+  /** Fortschritt 0 bis 1 */
+  progress?: number;
+}
+
+/** Was in den Apps gerade ansteht; Apps ohne Eintrag zeigen nur ihre Beschreibung */
+export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
+  const t = useTranslations('tools.stats');
+  const d = useDaySummary(ws);
+  const library = useQuery({
+    queryKey: [...qk.library(ws), 'summary'],
+    queryFn: () => apiGet<LibrarySummaryDto>(`/workspaces/${ws}/library/summary`),
+    staleTime: 60_000,
+  }).data;
+  const grades = useGrades(ws).query.data;
+  const average = grades ? gradeStats(grades, startTerm(grades.grades, d.today)).average : null;
+  const { average: format } = useGradeFormat(grades?.scale ?? '1-6');
+  const open = d.tasks + d.overdue.length;
+  const left = d.habits.length - d.habitsDone;
+  return {
+    today: { badge: null, text: t('day', { tasks: d.tasks, events: d.events }) },
+    calendar: { badge: d.events || null, text: t('calendar', { events: d.events }) },
+    tasks: { badge: open || null, text: t('today', { tasks: d.tasks, late: d.overdue.length }) },
+    ...(d.habits.length && {
+      habits: {
+        badge: left || null,
+        text: t('habits', { done: d.habitsDone, total: d.habits.length }),
+        progress: d.habitsDone / d.habits.length,
+      },
+    }),
+    ...(average !== null && {
+      grades: { badge: null, text: t('grades', { average: format(average) }) },
+    }),
+    cards: { badge: d.cards || null, text: t('cards', { count: d.cards }) },
+    ...(library &&
+      library.active + library.later > 0 && {
+        library: {
+          badge: library.active || null,
+          text: t('library', { active: library.active, later: library.later }),
+        },
+      }),
+    ...(d.studyMinutes && {
+      study: { badge: null, text: t('study', { minutes: d.studyMinutes }) },
+    }),
+    ...(d.focusMinutes && {
+      focus: { badge: null, text: t('focus', { minutes: d.focusMinutes }) },
+    }),
+  };
+}

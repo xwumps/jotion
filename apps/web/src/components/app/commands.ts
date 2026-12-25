@@ -5,8 +5,10 @@ import {
   ListPlus,
   Home,
   Keyboard,
+  LayoutGrid,
   LayoutTemplate,
   Moon,
+  Palette,
   Presentation,
   PanelLeft,
   Printer,
@@ -16,7 +18,7 @@ import {
   Sun,
   Trash2,
   Users,
-  Wrench,
+  Waypoints,
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -62,6 +64,7 @@ export function useCommands(ws: string, actions: CommandActions): Command[] {
     ...(pageId
       ? [
           c('present', Presentation, go(`/present/${pageId}`), 'Mod+Alt+P'),
+          c('mindmap', Waypoints, go(`/mindmap/${pageId}`)),
           c('find', Replace, () => window.dispatchEvent(new Event(OPEN_FIND_EVENT)), 'Ctrl+H'),
           c('print', Printer, go(`/print/${pageId}`), 'Mod+P'),
         ]
@@ -73,7 +76,7 @@ export function useCommands(ws: string, actions: CommandActions): Command[] {
       words: tt(`items.${x.id}.words`),
       run: go(toolHref(ws, x.id)),
     })),
-    c('tools', Wrench, go(toolHref(ws))),
+    c('tools', LayoutGrid, go(toolHref(ws))),
     c('home', Home, go(`/w/${ws}`)),
     c('templates', LayoutTemplate, actions.onTemplates),
     c('import', FileUp, actions.onImport),
@@ -86,6 +89,7 @@ export function useCommands(ws: string, actions: CommandActions): Command[] {
       'Mod+Shift+L',
     ),
     c('sidebar', PanelLeft, toggleSidebar, 'Mod+\\'),
+    c('appearance', Palette, go(`/w/${ws}/settings/appearance`)),
     c('settings', Settings, go(`/w/${ws}/settings`)),
     c('members', Users, go(`/w/${ws}/settings/members`)),
     c('integrations', Settings, go(`/w/${ws}/settings/integrations`)),

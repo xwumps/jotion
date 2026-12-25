@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { apiGet, apiPost, errorMessage } from '@/lib/api-client';
 import { qk } from '@/lib/query-keys';
+import { BoardSnapshot } from '../boards/board-view';
 import { Dialog, DialogContent } from '../ui/dialog';
 
 /** Phase 10: Seitenhistorie mit Vorschau, Vergleich zur vorherigen Version und Wiederherstellen. */
@@ -113,7 +114,11 @@ export function HistoryDialog({
             <div className="min-h-0 flex-1 overflow-y-auto rounded-md border border-border p-4">
               {detail.data &&
                 (mode === 'preview' ? (
-                  <VersionPreview detail={detail.data} />
+                  page.settings.board ? (
+                    <BoardSnapshot elements={detail.data.board} className="size-full" />
+                  ) : (
+                    <VersionPreview detail={detail.data} />
+                  )
                 ) : (
                   <VersionDiff detail={detail.data} />
                 ))}

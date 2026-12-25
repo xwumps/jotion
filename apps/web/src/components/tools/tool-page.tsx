@@ -10,6 +10,7 @@ import { useDocumentTitle } from '@/lib/use-document-title';
 import { MobileMenuButton } from '../app/mobile-bar';
 import { IconButton } from '../ui/icon-button';
 import { Tooltip } from '../ui/tooltip';
+import { AppIcon } from './app-icon';
 
 /** Rahmen für ein Werkzeug: Pfad zurück zur Übersicht, Name, Anheften, eigene Knöpfe rechts */
 export function ToolPage({
@@ -17,6 +18,7 @@ export function ToolPage({
   id,
   actions,
   wide,
+  sub,
   children,
 }: {
   ws: string;
@@ -24,11 +26,13 @@ export function ToolPage({
   actions?: ReactNode;
   /** Ganze Breite nutzen (z. B. Graph) */
   wide?: boolean;
+  /** Unterseite der App: steht hinter dem Namen, der dann zurückführt */
+  sub?: string;
   children: ReactNode;
 }) {
   const t = useTranslations('tools');
   const name = t(`items.${id}.name`);
-  useDocumentTitle(`${name} | Jotion`);
+  useDocumentTitle(`${sub || name} | Jotion`);
   return (
     <div
       className={cn('mx-auto flex min-h-full w-full flex-col', !wide && 'max-w-[880px]')}
@@ -44,8 +48,28 @@ export function ToolPage({
           {t('title')}
         </Link>
         <ChevronRight className="size-3.5 text-fg-subtle" aria-hidden />
-        <h1 className="truncate px-1.5 font-medium">{name}</h1>
-        <PinButton id={id} />
+        <AppIcon id={id} size={22} className="ml-1" />
+        {sub === undefined ? (
+          <>
+            <h1 className="truncate px-1.5 font-semibold">{name}</h1>
+            <PinButton id={id} />
+          </>
+        ) : (
+          <>
+            <Link
+              href={toolHref(ws, id)}
+              className="shrink-0 rounded-md px-1.5 py-1 font-semibold hover:bg-hover"
+              data-testid="tool-up"
+            >
+              {name}
+            </Link>
+            <ChevronRight
+              className="hidden size-3.5 shrink-0 text-fg-subtle sm:block"
+              aria-hidden
+            />
+            <span className="hidden min-w-0 truncate px-1.5 text-fg-muted sm:block">{sub}</span>
+          </>
+        )}
         <div className="ml-auto flex items-center gap-1.5">{actions}</div>
       </header>
       <div className={cn('flex min-h-0 flex-1 flex-col', !wide && 'px-4 pb-16 pt-4 sm:px-14')}>

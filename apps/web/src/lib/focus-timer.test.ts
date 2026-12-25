@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { focusDay, focusLeft, mmss, nextPhase, type FocusState } from './focus-timer';
+import {
+  focusDay,
+  focusLeft,
+  markFocusSent,
+  mmss,
+  nextPhase,
+  unsentFocus,
+  type FocusState,
+} from './focus-timer';
 
 const base: FocusState = {
   phase: 'work',
@@ -27,5 +35,25 @@ describe('Fokus-Timer', () => {
     const back = nextPhase({ ...s, endsAt: end }, end);
     expect(back.phase).toBe('work');
     expect(back.done).toEqual(s.done);
+  });
+
+  it('sendet Phasen mit Uhrzeit und alte Tagessummen einmal je Gerät', () => {
+    const end = new Date(2027, 0, 4, 9, 30).getTime();
+    const s = nextPhase(
+      { ...base, endsAt: end, done: { '2027-01-04': 50, '2027-01-02': 25 } },
+      end,
+    );
+    const sent = unsentFocus(s, 'abc');
+    expect(sent).toEqual([
+      { key: 'd:abc:2027-01-02', day: '2027-01-02', endedAt: null, minutes: 25 },
+      { key: 'd:abc:2027-01-04', day: '2027-01-04', endedAt: null, minutes: 50 },
+      { key: `s:${end}`, day: '2027-01-04', endedAt: new Date(end).toISOString(), minutes: 25 },
+    ]);
+    // Eine Phase, die während des Sendens endet, bleibt stehen
+    const later = nextPhase({ ...s, phase: 'work', endsAt: end + 60_000 }, end + 60_000);
+    const rest = markFocusSent(later, sent);
+    expect(rest.done).toEqual({ '2027-01-04': 25 });
+    expect(unsentFocus(rest, 'abc').map((e) => e.key)).toEqual([`s:${end + 60_000}`]);
+    expect(unsentFocus(markFocusSent(s, sent), 'abc')).toEqual([]);
   });
 });

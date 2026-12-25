@@ -111,6 +111,10 @@ export class AccountDeletionService {
       await tx.passwordResetToken.deleteMany({ where: { userId } });
       await tx.favorite.deleteMany({ where: { userId } });
       await tx.pageVisit.deleteMany({ where: { userId } });
+      await tx.gradeSubject.deleteMany({ where: { userId } });
+      await tx.gradeProfile.deleteMany({ where: { userId } });
+      await tx.focusSession.deleteMany({ where: { userId } });
+      await tx.pageEdit.deleteMany({ where: { userId } });
       await tx.dateReminder.deleteMany({ where: { userId } });
       await tx.pushSubscription.deleteMany({ where: { userId } });
       await tx.notification.deleteMany({ where: { userId } });

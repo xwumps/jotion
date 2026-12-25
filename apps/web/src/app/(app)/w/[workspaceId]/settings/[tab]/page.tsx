@@ -4,7 +4,14 @@ import { notFound } from 'next/navigation';
 import { getMe } from '@/lib/server-api';
 import { SettingsView, type SettingsTab } from '@/components/settings/settings-view';
 
-const TABS = new Set<SettingsTab>(['account', 'workspace', 'members', 'integrations', 'server']);
+const TABS = new Set<SettingsTab>([
+  'account',
+  'appearance',
+  'workspace',
+  'members',
+  'integrations',
+  'server',
+]);
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations('settings'))('title') };

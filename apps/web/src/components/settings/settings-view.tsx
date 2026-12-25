@@ -24,6 +24,7 @@ import { IconPicker } from '../page/icon-picker';
 import { PageIcon } from '../page/page-icon';
 import { Field, FormError } from '../ui/field';
 import { AdminSettings } from './admin';
+import { AppearanceSettings } from './appearance';
 import { ApiTokens } from './api-tokens';
 import { DeleteAccount } from './account-delete';
 import { IntegrationsSettings } from './integrations';
@@ -32,8 +33,16 @@ import { Tooltip } from '../ui/tooltip';
 import { DeletedWorkspaces, DeleteWorkspace } from './workspace-trash';
 import { Select } from '@/components/ui/select';
 
-export type SettingsTab = 'account' | 'workspace' | 'members' | 'integrations' | 'server';
-const TABS: SettingsTab[] = ['account', 'workspace', 'members', 'integrations', 'server'];
+export type SettingsTab =
+  'account' | 'appearance' | 'workspace' | 'members' | 'integrations' | 'server';
+const TABS: SettingsTab[] = [
+  'account',
+  'appearance',
+  'workspace',
+  'members',
+  'integrations',
+  'server',
+];
 
 const primaryBtn =
   'h-8 rounded-md bg-accent px-3 text-[14px] font-medium text-white hover:bg-accent-hover disabled:opacity-50';
@@ -87,6 +96,7 @@ export function SettingsView({ ws, tab }: { ws: string; tab: SettingsTab }) {
       </nav>
       <div className="min-w-0 flex-1">
         {tab === 'account' && <AccountSettings />}
+        {tab === 'appearance' && <AppearanceSettings />}
         {tab === 'workspace' && <WorkspaceSettings ws={ws} />}
         {tab === 'members' && <MemberSettings ws={ws} />}
         {tab === 'integrations' && <IntegrationsSettings ws={ws} />}
