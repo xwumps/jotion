@@ -231,7 +231,8 @@
       "cancel": "Abbrechen",
       "dragHint": "Zum Verschieben ziehen",
       "source": "Quelle"
-    }
+    },
+    "calendarFeed": "Kalender abonnieren"
   },
   "home": {
     "greetingMorning": "Guten Morgen",
@@ -2366,6 +2367,27 @@
       "tags": "Tags",
       "priority": "Priorität"
     }
+  },
+  "calendarFeeds": {
+    "title": "Kalender-Abo",
+    "intro": "Termine aus Jotion in der Kalender-App auf dem Handy oder Computer sehen, samt Stundenplan. Jotion gibt dafür eine geheime Adresse aus, die Apps abonnieren (nur lesend). Lege am besten je Gerät eine an.",
+    "what": "Termine",
+    "all": "Alle meine Termine",
+    "name": "Wofür?",
+    "namePlaceholder": "z. B. iPhone",
+    "create": "Adresse erstellen",
+    "once": "Kopiere die Adresse jetzt, sie wird nur einmal angezeigt.",
+    "address": "Adresse des Abos",
+    "copy": "Kopieren",
+    "copied": "Adresse kopiert",
+    "open": "In Kalender öffnen",
+    "hint": "Wer die Adresse kennt, sieht diese Termine. Google Kalender braucht einen Server, der aus dem Internet erreichbar ist.",
+    "lastUsed": "zuletzt abgerufen {when}",
+    "neverUsed": "noch nie abgerufen",
+    "revoke": "„{name}“ widerrufen",
+    "confirm": "Wirklich widerrufen",
+    "revoked": "Abo widerrufen",
+    "untitled": "Ohne Titel"
   },
   "focus": {
     "task": "Woran arbeitest du?",

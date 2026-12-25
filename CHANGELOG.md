@@ -21,6 +21,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   morgen 18 Uhr #schule !hoch" wird zu Titel, Datum, Tag und Priorität, auf Deutsch und Englisch und
   mit Vorschau. Die Aufgaben landen in deiner Liste "Aufgaben" oder in einer Datenbank deiner Wahl;
   mehrere Zeilen legen mehrere Aufgaben an.
+- Kalender-Abo: Unter Einstellungen → Integrationen bekommst du eine geheime Adresse, die iPhone,
+  Google Kalender, Thunderbird und Home Assistant abonnieren können, für alle deine Termine samt
+  Stundenplan oder für eine Datenbank. Jede Adresse lässt sich einzeln widerrufen und zeigt immer
+  nur, was du gerade selbst sehen darfst.
 - App auf dem Handy: Text und Links aus anderen Apps lassen sich unter Android an Jotion teilen und
   werden zur Aufgabe. Langes Drücken auf das App-Symbol bietet "Mein Tag", "Schnellerfassung" und
   "Neue Seite".

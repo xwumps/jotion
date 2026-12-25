@@ -95,3 +95,26 @@ export interface QuickTasksResultDto {
   databaseId: string;
   rows: { id: string; title: string }[];
 }
+
+/** Kalender-Abo (iCal) anlegen; ohne Datenbank für alle Termine */
+export const createCalendarFeedSchema = z
+  .object({ name: z.string().trim().min(1).max(100), databaseId: z.uuid().nullable() })
+  .strict();
+
+export interface CalendarFeedDto {
+  id: string;
+  name: string;
+  /** null: alle Termine */
+  databaseId: string | null;
+  lastUsedAt: string | null;
+  createdAt: string;
+}
+/** Die Adresse gibt es nur einmal, direkt nach dem Anlegen */
+export interface CreatedCalendarFeedDto extends CalendarFeedDto {
+  url: string;
+}
+export interface CalendarFeedsDto {
+  feeds: CalendarFeedDto[];
+  /** Sichtbare Datenbanken mit einer Spalte für ein Datum */
+  databases: { id: string; title: string; icon: PageIcon | null }[];
+}

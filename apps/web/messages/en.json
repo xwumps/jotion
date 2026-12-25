@@ -231,7 +231,8 @@
       "cancel": "Cancel",
       "dragHint": "Drag to reposition",
       "source": "Source"
-    }
+    },
+    "calendarFeed": "Subscribe to calendar"
   },
   "home": {
     "greetingMorning": "Good morning",
@@ -2366,6 +2367,27 @@
       "tags": "Tags",
       "priority": "Priority"
     }
+  },
+  "calendarFeeds": {
+    "title": "Calendar subscription",
+    "intro": "See events from Jotion in the calendar app on your phone or computer, including your timetable. Jotion creates a secret address that apps subscribe to (read only). Best create one per device.",
+    "what": "Events",
+    "all": "All my events",
+    "name": "What for?",
+    "namePlaceholder": "e.g. iPhone",
+    "create": "Create address",
+    "once": "Copy the address now, it is shown only once.",
+    "address": "Subscription address",
+    "copy": "Copy",
+    "copied": "Address copied",
+    "open": "Open in calendar",
+    "hint": "Anyone who knows the address can see these events. Google Calendar needs a server that is reachable from the internet.",
+    "lastUsed": "last fetched {when}",
+    "neverUsed": "never fetched",
+    "revoke": "Revoke “{name}”",
+    "confirm": "Really revoke",
+    "revoked": "Subscription revoked",
+    "untitled": "Untitled"
   },
   "focus": {
     "task": "What are you working on?",

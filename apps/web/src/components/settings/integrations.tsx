@@ -43,6 +43,7 @@ import { useDatabase } from '../database/use-database';
 import { Dialog, DialogContent } from '../ui/dialog';
 import { Field, FormError, inputClass } from '../ui/field';
 import { Select } from '@/components/ui/select';
+import { CalendarFeeds } from './calendar-feeds';
 
 const primaryBtn =
   'h-8 rounded-md bg-accent px-3 text-[14px] font-medium text-white hover:bg-accent-hover disabled:opacity-50';
@@ -124,6 +125,7 @@ export function IntegrationsSettings({ ws }: { ws: string }) {
           <ConnectionCard key={c.id} ws={ws} conn={c} />
         ))}
       </div>
+      <CalendarFeeds ws={ws} />
       <AddConnectionDialog ws={ws} open={adding} onOpenChange={setAdding} />
     </div>
   );

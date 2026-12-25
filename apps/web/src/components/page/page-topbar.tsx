@@ -4,6 +4,7 @@ import type { PageDto, PageSettings } from '@jotion/shared';
 import { cn } from '@jotion/ui';
 import {
   Archive,
+  CalendarPlus,
   ArrowLeft,
   ArrowRight,
   PanelLeft,
@@ -183,6 +184,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const crumbs = [...page.breadcrumbs, { id: page.id, title: page.title, icon: page.icon }];
 
+  const subscribe = () => router.push(`/w/${ws}/settings/integrations?calendar=${page.id}`);
   const copyLink = async () => {
     await navigator.clipboard.writeText(
       new URL(pageHref(ws, page.id), window.location.origin).toString(),
@@ -355,6 +357,11 @@ export function PageTopbar({ page }: { page: PageDto }) {
                   >
                     {t('copyLink')}
                   </SheetItem>
+                  {page.kind === 'DATABASE' && (
+                    <SheetItem icon={CalendarPlus} onClick={subscribe} testId="page-calendar-feed">
+                      {t('calendarFeed')}
+                    </SheetItem>
+                  )}
                   <SheetItem
                     icon={Copy}
                     onClick={() => {
@@ -490,6 +497,15 @@ export function PageTopbar({ page }: { page: PageDto }) {
                   <MenuItem icon={Link2} onSelect={() => void copyLink()}>
                     {t('copyLink')}
                   </MenuItem>
+                  {page.kind === 'DATABASE' && (
+                    <MenuItem
+                      icon={CalendarPlus}
+                      onSelect={subscribe}
+                      data-testid="page-calendar-feed"
+                    >
+                      {t('calendarFeed')}
+                    </MenuItem>
+                  )}
                   {canMove && (
                     <MenuItem
                       icon={CornerDownRight}

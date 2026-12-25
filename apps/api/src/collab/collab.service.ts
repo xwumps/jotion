@@ -9,7 +9,11 @@ import {
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { Hocuspocus, type Document } from '@hocuspocus/server';
-import { appendSubpageBlock, appendTextParagraphs, removeSubpageBlocks } from '@jotion/editor/projection';
+import {
+  appendSubpageBlock,
+  appendTextParagraphs,
+  removeSubpageBlocks,
+} from '@jotion/editor/projection';
 import { DOC_FRAGMENT, pageDocName, pageIdFromDocName } from '@jotion/editor';
 import * as Y from 'yjs';
 import type { ServerEnv } from '@jotion/shared/env';

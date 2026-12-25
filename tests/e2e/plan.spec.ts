@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** Planen: Mein Tag, Schnellerfassung */
+/** Planen: Mein Tag, Schnellerfassung, Kalender-Abo */
 const RUN = Date.now().toString(36).slice(-4);
 const OWNER = {
   name: 'Alex Beispiel',
@@ -187,4 +187,41 @@ test('Schnellerfassung: Kürzel, Vorschau, mehrere Zeilen und geteilter Inhalt',
   await page.keyboard.press('Enter');
   await expect(box).toBeVisible();
   await page.keyboard.press('Escape');
+});
+
+test('Kalender-Abo: aus dem Datenbankmenü anlegen, abrufen und widerrufen', async () => {
+  type Id = { id: string };
+  const db = await post<Id>(`/workspaces/${ws}/databases`, {
+    scope: 'PRIVATE',
+    title: `Klausuren ${RUN}`,
+  });
+  const due = await post<Id>(`/databases/${db.id}/properties`, { name: 'Datum', type: 'date' });
+  await post(`/databases/${db.id}/rows`, {
+    title: `Physik ${RUN}`,
+    values: { [due.id]: { start: day(4) } },
+  });
+  await page.goto(`/w/${ws}/p/${db.id}`);
+  await page.getByRole('button', { name: 'Seitenoptionen' }).click();
+  await page.getByTestId('page-calendar-feed').click();
+  const section = page.getByTestId('calendar-feeds');
+  await expect(section.getByTestId('calendar-feed-database')).toContainText(`Klausuren ${RUN}`);
+  await section.getByTestId('calendar-feed-name').fill(`Handy ${RUN}`);
+  await section.getByTestId('calendar-feed-create').click();
+  const url = new URL(await section.getByTestId('calendar-feed-url').inputValue());
+  expect(url.pathname).toMatch(/^\/api\/calendar\/[\w-]{43}\.ics$/);
+  await expect(section.getByTestId('calendar-feed-open')).toHaveAttribute('href', /^webcal:/);
+
+  const ics = await page.request.get(url.pathname);
+  expect(ics.headers()['content-type']).toContain('text/calendar');
+  expect(await ics.text()).toContain(`SUMMARY:Physik ${RUN}`);
+
+  // Die Adresse gibt es nur einmal
+  await page.reload();
+  const row = page.locator(`[data-testid="calendar-feed"][data-name="Handy ${RUN}"]`);
+  await expect(row).toBeVisible();
+  await expect(page.getByTestId('calendar-feed-url')).toHaveCount(0);
+  await row.getByTestId('calendar-feed-revoke').click();
+  await row.getByTestId('calendar-feed-revoke-confirm').click();
+  await expect(row).toHaveCount(0);
+  expect((await page.request.get(url.pathname)).status()).toBe(404);
 });

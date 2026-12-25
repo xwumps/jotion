@@ -63,7 +63,7 @@ function span(v: unknown, tz: string) {
   };
 }
 
-type Lesson = TimetableLessonDto & { startMs: number; endMs: number };
+type Lesson = TimetableLessonDto & { startMs: number; endMs: number; editedAt: string };
 
 /**
  * Stundenplan und Schul-Karten: liest die Datenbanken eines Schulbereichs und liefert sie fertig
@@ -118,7 +118,7 @@ export class TimetableService {
       pageId: area.pageId,
       title: page.title,
       canEdit: atLeast(level, 'edit') && !page.deletedAt,
-      lessons: lessons.map(({ startMs: _s, endMs: _e, ...l }) => l),
+      lessons: lessons.map(({ startMs: _s, endMs: _e, editedAt: _m, ...l }) => l),
       subjects,
       holidays,
       nextSchoolDay: next?.day ?? null,
@@ -197,6 +197,26 @@ export class TimetableService {
         .slice(0, 100)
         .map(({ ms: _ms, ...e }) => e),
     };
+  }
+
+  /**
+   * Stunden für ein Kalender-Abo: aus allen Schulbereichen eines Workspace oder nur aus einer
+   * Datenbank. Was der Nutzer nicht sehen darf, fehlt.
+   */
+  async calendarLessons(
+    user: AuthUser,
+    workspaceId: string,
+    from: string,
+    to: string,
+    databaseId: string | null,
+  ): Promise<(TimetableLessonDto & { editedAt: string })[]> {
+    const areas = await this.prisma.client.schoolArea.findMany({
+      where: { workspaceId, page: { deletedAt: null } },
+    });
+    const wanted = areas.filter(
+      (a) => !databaseId || this.school.databases(a).lessons === databaseId,
+    );
+    return (await Promise.all(wanted.map((a) => this.lessons(user, a, 'UTC', from, to)))).flat();
   }
 
   // ------------------------------------------------------------------ Daten lesen
@@ -298,6 +318,7 @@ export class TimetableService {
         end: new Date(s.end).toISOString(),
         startMs: s.start,
         endMs: s.end,
+        editedAt: r.lastEditedAt,
         day: s.day,
         period: typeof period === 'number' ? period : null,
         subjectId: ids(r.values[p('subject')])[0] ?? null,
