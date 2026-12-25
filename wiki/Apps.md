@@ -16,7 +16,7 @@ Oben stehen Datum, Begrüßung und dein Tag in einem Satz, darunter Knöpfe für
 
 ## Befehle in der Schnellsuche
 
-Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name eines Werkzeugs. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle.
+Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name einer App. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle.
 
 ## Mein Tag
 
@@ -28,6 +28,37 @@ Alles, was heute ansteht, auf einer Seite: Einträge mit Datum aus allen Datenba
 - **Einplanen**: Ziehe eine Aufgabe auf die Zeitleiste, dann bekommt sie diese Uhrzeit (in Viertelstunden). To-dos in Seiten haben nur ein Datum.
 - **Öffnen**: Ein Klick zeigt den Eintrag in der Seitenvorschau, bei To-dos die Stelle in der Seite.
 - **Woche**: Der Streifen oben zeigt, wie viel je Tag offen ist; "Woche" listet alle sieben Tage auf.
+
+## Kalender
+
+Alle Einträge mit Datum aus allen Datenbanken, die du sehen darfst, in einem Kalender. Dazu kommen Stundenplan und Ferien aus dem Bereich Schule und To-dos mit einem erwähnten Datum.
+
+- **Ansichten**: Monat, Woche, Tag und Liste. Auf dem Handy zeigt die Woche drei Tage, seitliches Wischen blättert.
+- **Kalender**: Jede Datenbank mit einer Datumsspalte ist ein Kalender. Links (auf dem Handy über das Filter-Symbol) blendest du sie ein und aus, über "…" änderst du die Farbe oder zeigst nur diesen einen. Das merkt sich der Browser.
+- **Anlegen**: In freie Zeit klicken oder einen Zeitraum aufziehen, Titel eintippen, Kalender wählen. Ein Klick in die ganztägige Zeile oder in den Monat legt einen ganzen Tag an. Gibt es noch keinen Kalender, erstellt Jotion die private Datenbank "Termine".
+- **Verschieben**: Einträge ziehen, auch auf andere Tage. In die ganztägige Zeile gezogen, verliert ein Eintrag seine Uhrzeit. An der unteren Kante ziehst du die Dauer länger oder kürzer, bei ganztägigen Balken an der rechten. Auf dem Handy erst kurz halten. Escape bricht ab.
+- **Ansehen und ändern**: Ein Klick öffnet ein kleines Fenster mit Titel, Zeit, Haken, Löschen und dem Weg zur Seite.
+
+| Taste    | Wirkung             |
+| -------- | ------------------- |
+| M, W, L  | Monat, Woche, Liste |
+| T oder D | Tag                 |
+| ← →      | Blättern            |
+| H        | Heute               |
+| N        | Neuer Termin        |
+
+Termine in der Kalender-App auf dem Handy: siehe Kalender-Abo unter [Integrationen](Integrationen).
+
+## Aufgaben
+
+Alle offenen Aufgaben an einem Ort, egal in welcher Datenbank sie stehen. Als Aufgabe zählt jeder Eintrag einer Datenbank mit Status-Spalte oder einer Checkbox "Erledigt" (wie in "Mein Tag"), dazu To-dos in Seiten mit einem erwähnten Datum.
+
+- **Listen**: Eingang (ohne Datum), Heute, Demnächst (nach Tagen), Überfällig und Erledigt, mit Zählern.
+- **Anlegen**: Oben eine Zeile tippen, sie versteht dasselbe wie die [Schnellerfassung](#schnellerfassung) und speichert in deren Zieldatenbank.
+- **Einplanen**: Auf einen Tag in "Demnächst" oder links auf "Heute" ziehen; auf "Eingang" gezogen verliert die Aufgabe ihr Datum. Oder über das Kalender-Symbol an der Zeile.
+- **Mehrere auf einmal**: Über den Kreis rechts an der Zeile, mit Strg+Klick oder Umschalt+Klick auswählen, dann unten Datum setzen oder abhaken.
+- **Finden**: Suche über Titel, Datenbank und Tags. Links filterst du nach Datenbank, über das Regler-Symbol nach Priorität und Tag; dort stellst du auch die Gruppierung ein.
+- **Tasten**: ↑ ↓ bewegen, Leertaste abhaken, D Datum, X auswählen, Enter öffnen, N neue Aufgabe, / suchen.
 
 ## Schnellerfassung
 

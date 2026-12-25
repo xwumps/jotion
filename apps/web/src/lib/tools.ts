@@ -2,6 +2,8 @@ import {
   BrainCircuit,
   CalendarCheck,
   CalendarCheck2,
+  CalendarDays,
+  CircleCheckBig,
   ChartNoAxesCombined,
   GalleryVerticalEnd,
   GraduationCap,
@@ -37,6 +39,8 @@ export type ToolGroup = (typeof TOOL_GROUPS)[number];
 
 export const TOOLS: Tool[] = [
   { id: 'today', icon: Sun, group: 'plan', color: 'orange' },
+  { id: 'calendar', icon: CalendarDays, group: 'plan', color: 'blue' },
+  { id: 'tasks', icon: CircleCheckBig, group: 'plan', color: 'red' },
   { id: 'habits', icon: ListChecks, group: 'plan', color: 'green' },
   { id: 'insights', icon: ChartNoAxesCombined, group: 'plan', color: 'purple' },
   { id: 'cards', icon: GalleryVerticalEnd, group: 'learn', color: 'pink' },
@@ -57,7 +61,7 @@ export const toolHref = (ws: string, id?: string) => `/w/${ws}/tools${id ? `/${i
 const KEY = 'jotion:apps';
 /** Bis 1.3.16: selbst angeheftete Werkzeuge, ohne Vorauswahl */
 const OLD_KEY = 'jotion:pinned-tools';
-const START = ['today', 'habits', 'cards', 'journal'];
+const START = ['today', 'calendar', 'tasks', 'habits', 'cards', 'journal'];
 const known = (ids: unknown): string[] =>
   Array.isArray(ids) ? TOOLS.map((t) => t.id).filter((id) => ids.includes(id)) : [];
 let pinned: string[] | null = null;

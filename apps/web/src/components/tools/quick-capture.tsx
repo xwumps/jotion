@@ -303,7 +303,7 @@ const has = (task: QuickTask, part: QuickTaskPart, day: string | null | undefine
       : task.time !== null || (task.day !== null && task.day !== day);
 
 /** Erkannte Angaben; ein Klick lässt sie stattdessen im Titel stehen */
-function Chips({
+export function Chips({
   task,
   day,
   onIgnore,

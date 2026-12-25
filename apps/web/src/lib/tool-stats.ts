@@ -104,7 +104,9 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
   const open = d.tasks + d.overdue.length;
   const left = d.habits.length - d.habitsDone;
   return {
-    today: { badge: open || null, text: t('today', { tasks: d.tasks, late: d.overdue.length }) },
+    today: { badge: null, text: t('day', { tasks: d.tasks, events: d.events }) },
+    calendar: { badge: d.events || null, text: t('calendar', { events: d.events }) },
+    tasks: { badge: open || null, text: t('today', { tasks: d.tasks, late: d.overdue.length }) },
     ...(d.habits.length && {
       habits: {
         badge: left || null,

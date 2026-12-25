@@ -37,11 +37,23 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   später verschwindet. Dazu Regale, Fortschritt, Bewertung, Schlagworte, Notizen und ein Jahresziel für Bücher.
   Aus jedem Eintrag wird auf Wunsch eine Seite. Nur du siehst deine Bibliothek.
 - Geteilte Links aus anderen Apps kommen mit einem Tipp auf "In die Bibliothek" zum späteren Lesen.
+- Kalender: Alle Einträge mit Datum aus allen Datenbanken in einem Kalender, dazu Stundenplan, Ferien
+  und To-dos mit erwähntem Datum. Monat, Woche, Tag und Liste, Mini-Monat und Kalender mit eigener
+  Farbe zum Ausblenden. Ziehen verschiebt, die untere Kante ändert die Dauer, ein Klick oder Ziehen
+  ins Freie legt einen Termin an. Mit Tastenkürzeln und auf dem Handy mit Wischen.
+- Aufgaben: Alle offenen Aufgaben aus allen Datenbanken in den Listen Eingang, Heute, Demnächst,
+  Überfällig und Erledigt. Schnell anlegen, suchen, filtern, gruppieren, auf einen anderen Tag ziehen
+  und mehrere auf einmal verschieben oder abhaken, jeweils mit "Rückgängig".
 
 ### Verbessert
 
 - Fokus-Timer: Deine Fokus-Minuten zählen jetzt über alle Geräte zusammen. Was schon im Browser
   steht, wird einmalig übernommen.
+
+### Behoben
+
+- "Mein Tag" bietet Abhaken und Verschieben nur noch an, wenn das Recht dafür auf der Datenbank
+  vorhanden ist. Ist nur ein einzelner Eintrag geteilt, bleibt der Name der Datenbank verborgen.
 
 ## [1.3.16] - 2026-12-25
 
