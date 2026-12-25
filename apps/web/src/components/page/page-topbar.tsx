@@ -4,6 +4,7 @@ import type { PageDto, PageSettings } from '@jotion/shared';
 import { cn } from '@jotion/ui';
 import {
   Archive,
+  CalendarPlus,
   ArrowLeft,
   ArrowRight,
   PanelLeft,
@@ -14,12 +15,15 @@ import {
   CornerDownRight,
   Copy,
   Download,
+  GalleryVerticalEnd,
   History,
   LayoutTemplate,
   Link2,
   Lock,
   MoreHorizontal,
+  Presentation,
   Printer,
+  Replace,
   Star,
   Trash2,
   Type,
@@ -40,6 +44,7 @@ import { pageHref, relativeTime } from '@/lib/format';
 import { usePageActions } from '@/lib/hooks';
 import { historyState, redoInPage, undoInPage, wordCount } from '@/lib/editor-registry';
 import { useKbd } from '@/lib/keys';
+import { qk } from '@/lib/query-keys';
 import { pickPage } from '@/lib/quick-search-store';
 import { toggleSidebar } from '@/lib/sidebar-store';
 import { toolHref } from '@/lib/tools';
@@ -62,7 +67,9 @@ import { PageIcon } from './page-icon';
 import { SharePopover } from './share-popover';
 import { HistoryDialog } from './history-dialog';
 import { PresenceAvatars } from './presence-avatars';
+import { OPEN_FIND_EVENT } from '../editor/find-replace';
 import { useMe } from '../app/providers';
+import { MobileMenuButton } from '../app/mobile-bar';
 import { CommentsToggle } from '../comments/comments-panel';
 import { showMentions } from './backlinks';
 
@@ -72,9 +79,10 @@ const FONTS = ['default', 'serif', 'mono'] as const;
 export function NavButtons() {
   const t = useTranslations('sidebar');
   const router = useRouter();
+  const kbd = useKbd();
   return (
     <div className="hidden shrink-0 items-center gap-0.5 md:flex">
-      <Tooltip label={`${t('toggleSidebar')} (Strg \\)`}>
+      <Tooltip label={`${t('toggleSidebar')} (${kbd('Mod+\\')})`}>
         <IconButton
           onClick={toggleSidebar}
           aria-label={t('toggleSidebar')}
@@ -189,6 +197,21 @@ export function PageTopbar({ page }: { page: PageDto }) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const crumbs = [...page.breadcrumbs, { id: page.id, title: page.title, icon: page.icon }];
 
+  const subscribe = () => router.push(`/w/${ws}/settings/integrations?calendar=${page.id}`);
+  // Karteikarten: die Seite ist ein Stapel, gelernt wird unter Werkzeuge
+  const tk = useTranslations('cards');
+  const canDeck = page.canEdit && (page.kind === 'PAGE' || page.kind === 'DATABASE_ROW');
+  const setDeck = (deck: boolean) =>
+    update.mutate(
+      { id: page.id, settings: { deck } },
+      {
+        onSuccess: () => {
+          void qc.invalidateQueries({ queryKey: qk.cards(ws) });
+          if (deck) toast.success(tk('deckOn'), { description: tk('deckHint') });
+        },
+      },
+    );
+
   const copyLink = async () => {
     await navigator.clipboard.writeText(
       new URL(pageHref(ws, page.id), window.location.origin).toString(),
@@ -210,11 +233,26 @@ export function PageTopbar({ page }: { page: PageDto }) {
 
   return (
     <header className="sticky top-0 z-10 flex h-12 items-center gap-2 bg-bg/80 px-3 touch:bg-bg/95 backdrop-blur-xl backdrop-saturate-150 print:hidden">
+      <MobileMenuButton className="-ml-1 -mr-1.5" />
       <NavButtons />
       <nav aria-label={t('breadcrumbs')} className="flex min-w-0 flex-1 items-center text-[14px]">
         {crumbs.map((c, i) => (
-          <span key={c.id} className="flex min-w-0 items-center">
-            {i > 0 && <span className="px-1 text-fg-subtle">/</span>}
+          <span
+            key={c.id}
+            className={cn(
+              'min-w-0 items-center',
+              // Schmaler Bildschirm: nur die direkte Oberseite (als Symbol) und die Seite selbst
+              i < crumbs.length - 2 ? 'hidden sm:flex' : 'flex',
+              i < crumbs.length - 1 && 'shrink-0 sm:shrink',
+            )}
+          >
+            {i > 0 && (
+              <span
+                className={cn('px-1 text-fg-subtle', i === crumbs.length - 2 && 'hidden sm:inline')}
+              >
+                /
+              </span>
+            )}
             <Link
               href={pageHref(ws, c.id)}
               className={cn(
@@ -224,7 +262,14 @@ export function PageTopbar({ page }: { page: PageDto }) {
               aria-current={i === crumbs.length - 1 ? 'page' : undefined}
             >
               <PageIcon icon={c.icon} size={16} />
-              <span className="max-w-[180px] truncate">{c.title || tc('untitled')}</span>
+              <span
+                className={cn(
+                  'max-w-[180px] truncate',
+                  i < crumbs.length - 1 && 'sr-only sm:not-sr-only',
+                )}
+              >
+                {c.title || tc('untitled')}
+              </span>
             </Link>
           </span>
         ))}
@@ -248,6 +293,18 @@ export function PageTopbar({ page }: { page: PageDto }) {
           {/* 1.3.8: Gäste über Freigabelinks bekommen weder Teilen, Favoriten noch das Seitenmenü */}
           {!guest && (
             <>
+              {page.settings.deck && (
+                <Tooltip label={tk('learnPage')}>
+                  <IconButton
+                    aria-label={tk('learnPage')}
+                    className="size-7"
+                    onClick={() => router.push(`${toolHref(ws, 'cards')}/learn?deck=${page.id}`)}
+                    data-testid="page-learn"
+                  >
+                    <GalleryVerticalEnd />
+                  </IconButton>
+                </Tooltip>
+              )}
               {(page.kind === 'PAGE' || page.kind === 'DATABASE') && <SharePopover page={page} />}
               <Tooltip label={page.isFavorite ? t('unfavorite') : t('favorite')}>
                 <IconButton
@@ -333,9 +390,10 @@ export function PageTopbar({ page }: { page: PageDto }) {
                         !page.settings.hideBacklinks,
                         (v: boolean) => setSetting({ hideBacklinks: !v }),
                       ],
+                      ['deck', GalleryVerticalEnd, !!page.settings.deck, setDeck],
                     ] as const
                   )
-                    .filter(([key]) => key !== 'lock' || canLock)
+                    .filter(([key]) => (key !== 'lock' || canLock) && (key !== 'deck' || canDeck))
                     .map(([key, Icon, on, set]) => (
                       <label key={key} className="flex h-12 items-center gap-3 px-4 text-[16px]">
                         <Icon className="size-5 shrink-0 opacity-80" />
@@ -375,6 +433,11 @@ export function PageTopbar({ page }: { page: PageDto }) {
                       {t('findMentions')}
                     </SheetItem>
                   )}
+                  {page.kind === 'DATABASE' && (
+                    <SheetItem icon={CalendarPlus} onClick={subscribe} testId="page-calendar-feed">
+                      {t('calendarFeed')}
+                    </SheetItem>
+                  )}
                   <SheetItem
                     icon={Copy}
                     onClick={() => {
@@ -391,6 +454,25 @@ export function PageTopbar({ page }: { page: PageDto }) {
                       testId="sheet-move-to"
                     >
                       {t('moveTo')}
+                    </SheetItem>
+                  )}
+                  {page.kind !== 'DATABASE' && (
+                    <SheetItem
+                      icon={Presentation}
+                      onClick={() => router.push(`/present/${page.id}`)}
+                    >
+                      {tx('present')}
+                    </SheetItem>
+                  )}
+                  {page.kind !== 'DATABASE' && (
+                    <SheetItem
+                      icon={Replace}
+                      onClick={() => {
+                        setSheetOpen(false);
+                        window.dispatchEvent(new Event(OPEN_FIND_EVENT));
+                      }}
+                    >
+                      {tx('find')}
                     </SheetItem>
                   )}
                   {page.kind !== 'DATABASE' && (
@@ -514,6 +596,16 @@ export function PageTopbar({ page }: { page: PageDto }) {
                   >
                     {t('showBacklinks')}
                   </MenuCheckboxItem>
+                  {canDeck && (
+                    <MenuCheckboxItem
+                      icon={GalleryVerticalEnd}
+                      checked={!!page.settings.deck}
+                      onCheckedChange={setDeck}
+                      data-testid="page-deck"
+                    >
+                      {t('deck')}
+                    </MenuCheckboxItem>
+                  )}
                   <MenuSeparator />
                   <MenuItem icon={Link2} onSelect={() => void copyLink()}>
                     {t('copyLink')}
@@ -530,6 +622,15 @@ export function PageTopbar({ page }: { page: PageDto }) {
                       {t('findMentions')}
                     </MenuItem>
                   )}
+                  {page.kind === 'DATABASE' && (
+                    <MenuItem
+                      icon={CalendarPlus}
+                      onSelect={subscribe}
+                      data-testid="page-calendar-feed"
+                    >
+                      {t('calendarFeed')}
+                    </MenuItem>
+                  )}
                   {canMove && (
                     <MenuItem
                       icon={CornerDownRight}
@@ -538,6 +639,26 @@ export function PageTopbar({ page }: { page: PageDto }) {
                     >
                       {t('moveTo')}
                     </MenuItem>
+                  )}
+                  {page.kind !== 'DATABASE' && (
+                    <>
+                      <MenuItem
+                        icon={Presentation}
+                        shortcut={kbd('Mod+Alt+P')}
+                        onSelect={() => router.push(`/present/${page.id}`)}
+                        data-testid="page-present"
+                      >
+                        {tx('present')}
+                      </MenuItem>
+                      <MenuItem
+                        icon={Replace}
+                        shortcut={kbd('Ctrl+H')}
+                        onSelect={() => window.dispatchEvent(new Event(OPEN_FIND_EVENT))}
+                        data-testid="page-find"
+                      >
+                        {tx('find')}
+                      </MenuItem>
+                    </>
                   )}
                   {page.kind !== 'DATABASE' && (
                     <MenuItem icon={History} onSelect={() => setHistoryOpen(true)}>
@@ -604,7 +725,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
                   )}
                   <MenuItem
                     icon={Printer}
-                    shortcut="Strg+P"
+                    shortcut={kbd('Mod+P')}
                     onSelect={() => router.push(`/print/${page.id}`)}
                   >
                     {tx('print')}

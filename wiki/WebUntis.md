@@ -15,9 +15,31 @@ Wer lieber eigene Datenbanken nutzt, lässt den Bereich weg und legt je Quelle e
 
 Was nicht geht: Konten, die sich über die Schule (Single Sign-on, z. B. über ein Schulportal) oder mit Zwei-Faktor-Anmeldung anmelden. Dafür bietet WebUntis keinen Zugang mit Passwort über die offizielle Schnittstelle. Eltern-Konten ohne eigenen Stundenplan werden ebenfalls nicht unterstützt; es braucht ein Schüler- oder Klassenkonto.
 
+## Der Stundenplan
+
+Die Seite **Schule** beginnt mit deinem Stundenplan. Schon angelegte Bereiche bekommen ihn mit dem Update von selbst.
+
+- Eine Zeile oben sagt, was gerade läuft, was danach kommt, wann Schluss ist oder wie lange noch Ferien sind.
+- Die Woche steht als Raster mit Uhrzeiten, jedes Fach hat seine Farbe. Doppelstunden sind zusammengefasst, eine rote Linie zeigt die aktuelle Zeit.
+- **Entfall** ist gestreift und durchgestrichen. Findet stattdessen etwas anderes statt, steht es breit daneben. **Vertretung**, **Anderer Raum**, **Zusatzstunde** und **Klausur** haben ein Schild, sonstige Texte (z. B. "selbstständiges Arbeiten") stehen in der Stunde.
+- Gezeigt wird die Woche mit dem nächsten Schultag, nach den Ferien also die erste Schulwoche. Mit den Pfeilen (oder Wischen) blätterst du, "Heute" springt zurück.
+- Auf dem Handy und in schmalen Karten siehst du einen Tag und schaltest oben zwischen den Wochentagen um. Ein roter Punkt heißt: an dem Tag gibt es eine Änderung.
+- Der Knopf mit den Pfeilen im Kreis gleicht sofort mit WebUntis ab.
+
+**Eine Stunde antippen** öffnet alles dazu: Zeit, Raum, Lehrkraft (falls die Schule sie zeigt), Hinweise und fällige Hausaufgaben. Dort kannst du:
+
+- unter "Was ist auf?" eine **Hausaufgabe** eintragen, fällig zur nächsten Stunde des Fachs,
+- eine **Klausur** eintragen (bei Doppelstunden für die ganze Zeit),
+- die **Farbe** des Fachs ändern,
+- mit "Notizen" die Seite der Stunde öffnen.
+
+Unter dem Plan stehen die Karten **Hausaufgaben** (zum Abhaken), **Klausuren** und **Noten**. Viele Schulen geben Klausuren nicht frei, schreiben aber "Klausur" in den Vertretungstext; auch diese Termine erkennt Jotion.
+
+**Auf der Startseite:** "Auf die Startseite" legt Stundenplan, Hausaufgaben und Klausuren auf dein Dashboard. Einzeln geht es dort über Bearbeiten → "Widget hinzufügen": **Stundenplan**, **Schultag** (die Stunden von heute oder des nächsten Schultags als Liste), **Hausaufgaben** und **Klausuren**.
+
 ## Der Bereich Schule
 
-Die Seite **Schule** enthält sechs Datenbanken, die über Relationen zusammenhängen:
+Unter dem Stundenplan enthält die Seite **Schule** sechs Datenbanken, die über Relationen zusammenhängen:
 
 | Datenbank           | Woher                                    | Inhalt                                                                                                                                   |
 | ------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -82,6 +104,10 @@ Steht im Bereich Schule eine Stunde der nächsten sieben Tage neu auf **Entfall*
 Je Stunde und Status kommt höchstens ein Hinweis. Wird aus einer Vertretung später ein Entfall, kommt ein neuer. Was beim Anlegen des Bereichs schon im Plan steht, wird nicht gemeldet. Jotion prüft alle fünf Minuten, neue Änderungen kommen also spätestens kurz nach dem nächsten Abgleich mit WebUntis.
 
 Benachrichtigt wird, wer den Bereich angelegt hat. Ausschalten lässt sich das auf der Karte der WebUntis-Verbindung (Einstellungen → Integrationen) mit dem Schalter **Bei Entfall, Vertretung und Raumänderung benachrichtigen**.
+
+## Vorschau auf morgen
+
+Auf derselben Karte wählst du unter **Vorschau auf morgen** eine Uhrzeit. Am Abend vor einem Schultag kommt dann eine Push-Nachricht, zum Beispiel "Morgen: 09:50 bis 13:10" mit den Fächern, Entfall, Vertretung, Klausuren und noch offenen Hausaufgaben. Ausgefallene Stunden am Rand zählen nicht mit, du siehst also, wann du wirklich da sein musst. Vor freien Tagen kommt nichts. Voraussetzung ist, dass du Push in deinem Profil erlaubt hast; die Uhrzeit gilt in der Zeitzone des Servers (`JOTION_TIMEZONE`).
 
 Hinweis: Automatisierungen der Datenbank (z. B. "wenn Status sich ändert") reagieren nicht auf Änderungen, die der Abgleich mit WebUntis schreibt. Für Entfall und Vertretung sind deshalb diese Hinweise da.
 

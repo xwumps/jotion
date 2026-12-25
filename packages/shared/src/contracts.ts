@@ -326,6 +326,8 @@ export const pageSettingsSchema = z
     locked: z.boolean().optional(),
     /** Rückverweise unter dem Titel ausblenden */
     hideBacklinks: z.boolean().optional(),
+    /** Karteikarten: Seite ist ein Stapel */
+    deck: z.boolean().optional(),
   })
   .strict();
 export type PageSettings = z.infer<typeof pageSettingsSchema>;

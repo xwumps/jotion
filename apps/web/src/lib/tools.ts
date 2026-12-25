@@ -1,4 +1,14 @@
-import { CalendarCheck, Hash, Timer, Waypoints, type LucideIcon } from 'lucide-react';
+import {
+  CalendarCheck,
+  CalendarCheck2,
+  GalleryVerticalEnd,
+  Hash,
+  ListChecks,
+  Sun,
+  Timer,
+  Waypoints,
+  type LucideIcon,
+} from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 
 /**
@@ -21,6 +31,10 @@ export const TOOLS: Tool[] = [
   { id: 'graph', icon: Waypoints, group: 'knowledge' },
   { id: 'journal', icon: CalendarCheck, group: 'knowledge' },
   { id: 'tags', icon: Hash, group: 'knowledge' },
+  { id: 'today', icon: Sun, group: 'plan' },
+  { id: 'habits', icon: ListChecks, group: 'plan' },
+  { id: 'cards', icon: GalleryVerticalEnd, group: 'learn' },
+  { id: 'study', icon: CalendarCheck2, group: 'learn' },
   { id: 'focus', icon: Timer, group: 'learn' },
 ];
 

@@ -233,7 +233,9 @@
       "source": "Quelle"
     },
     "findMentions": "Erwähnungen suchen",
-    "showInGraph": "Im Graph zeigen"
+    "showInGraph": "Im Graph zeigen",
+    "calendarFeed": "Kalender abonnieren",
+    "deck": "Karteikarten-Stapel"
   },
   "home": {
     "greetingMorning": "Guten Morgen",
@@ -303,7 +305,7 @@
     "confirmRemove": "{name} wirklich aus dem Workspace entfernen?",
     "confirmLeave": "Workspace wirklich verlassen? Du brauchst danach eine neue Einladung.",
     "apiTokens": "API-Tokens",
-    "apiTokensHint": "Für Skripte und andere Programme. Ein Token handelt mit deinen Rechten; nur lesende Tokens können nichts ändern. Anleitung: docs/api.md",
+    "apiTokensHint": "Für Skripte und andere Programme. Ein Token handelt mit deinen Rechten; nur lesende Tokens können nichts ändern.",
     "dangerZone": "Gefahrenbereich",
     "deleteWorkspace": "Workspace löschen",
     "deleteWorkspaceHint": "Der Workspace verschwindet sofort für alle Mitglieder. Du kannst ihn 30 Tage lang unter Mein Konto wiederherstellen, danach wird er mit allen Seiten und Dateien endgültig gelöscht.",
@@ -329,7 +331,8 @@
     "deleteAccountTitle": "Konto endgültig löschen?",
     "deleteAccountWarning": "Du wirst abgemeldet und kannst dich nicht mehr anmelden. Deine privaten Seiten kommen in den Papierkorb und werden nach 30 Tagen endgültig gelöscht. Workspaces, deren einziger Owner du bist, gehen an ein anderes Mitglied; ohne weitere Mitglieder werden sie gelöscht.",
     "deleteAccountName": "Gib zur Bestätigung deinen Namen ein ({name})",
-    "deleteAccountSubmit": "Konto löschen"
+    "deleteAccountSubmit": "Konto löschen",
+    "apiTokensGuide": "Anleitung öffnen"
   },
   "theme": {
     "label": "Darstellung",
@@ -537,6 +540,10 @@
       "syncedBlock": {
         "label": "Synced Block",
         "description": "Inhalt, der an mehreren Stellen gleich bleibt"
+      },
+      "flashcard": {
+        "label": "Karteikarte",
+        "description": "Frage als Titel, Antwort zum Aufklappen"
       }
     },
     "chartViewName": "Diagramm",
@@ -552,6 +559,14 @@
       "undo": "Rückgängig",
       "redo": "Wiederholen",
       "hideKeyboard": "Tastatur schließen"
+    },
+    "commandGroups": {
+      "recent": "Zuletzt benutzt",
+      "basic": "Text",
+      "media": "Medien",
+      "layout": "Aufbau",
+      "data": "Daten",
+      "colors": "Farben"
     }
   },
   "search": {
@@ -564,7 +579,8 @@
     "recent": "Zuletzt bearbeitet",
     "empty": "Keine passenden Seiten",
     "commands": "Befehle",
-    "tags": "Tags"
+    "tags": "Tags",
+    "deckPlaceholder": "Seite suchen, die ein Stapel werden soll …"
   },
   "shortcuts": {
     "title": "Tastaturkürzel",
@@ -618,7 +634,10 @@
       "general": "Allgemein",
       "sidebar": "Seitenleiste",
       "editor": "Editor"
-    }
+    },
+    "capture": "Aufgabe erfassen",
+    "present": "Seite präsentieren",
+    "find": "Suchen und Ersetzen"
   },
   "contentBlocks": {
     "storedAsFile": "Als Datei gespeichert, das Format wird hier nicht angezeigt",
@@ -713,7 +732,9 @@
     "exportMarkdown": "Exportieren als Markdown (ZIP)",
     "exportHtml": "Exportieren als HTML (ZIP)",
     "exportCsv": "Datenbank als CSV exportieren",
-    "exportObsidian": "Exportieren als Obsidian-Vault (ZIP)"
+    "exportObsidian": "Exportieren als Obsidian-Vault (ZIP)",
+    "present": "Präsentieren",
+    "find": "Suchen und Ersetzen"
   },
   "contentSearch": {
     "titleOnly": "Nur Titel",
@@ -1436,8 +1457,14 @@
       "recent": "Zuletzt besucht",
       "favorites": "Favoriten",
       "note": "Schnellnotiz",
-      "links": "Links"
-    }
+      "links": "Links",
+      "timetable": "Stundenplan",
+      "school_day": "Schultag",
+      "homework": "Hausaufgaben",
+      "exams": "Klausuren"
+    },
+    "noSchool": "Noch kein Bereich Schule. Verbinde WebUntis unter Einstellungen → Integrationen.",
+    "schoolArea": "Bereich Schule"
   },
   "integrations": {
     "title": "Integrationen",
@@ -1729,7 +1756,11 @@
       "scaleGrades": "Noten 1 bis 6",
       "scalePoints": "Punkte 0 bis 15",
       "notify": "Bei Entfall, Vertretung und Raumänderung benachrichtigen",
-      "notifyHint": "Neue Änderungen in den nächsten sieben Tagen kommen in den Posteingang und, falls erlaubt, als Push. Benachrichtigt wird, wer den Bereich angelegt hat."
+      "notifyHint": "Neue Änderungen in den nächsten sieben Tagen kommen in den Posteingang und, falls erlaubt, als Push. Benachrichtigt wird, wer den Bereich angelegt hat.",
+      "evening": "Vorschau auf morgen",
+      "eveningOff": "Aus",
+      "eveningAt": "{hour} Uhr",
+      "eveningHint": "Am Abend vor einem Schultag kommt eine Push-Nachricht: Beginn und Ende, Entfall, Vertretung, Klausuren und offene Hausaufgaben. Push erlaubst du in deinem Profil."
     }
   },
   "templates": {
@@ -2211,7 +2242,66 @@
     "nextWeight": "Gewichtung der nächsten Note",
     "calcNeeded": "Du brauchst mindestens eine {grade}.",
     "calcAnyGrade": "Den Schnitt hältst du mit jeder Note.",
-    "calcImpossible": "Mit einer Note ist das nicht mehr zu schaffen."
+    "calcImpossible": "Mit einer Note ist das nicht mehr zu schaffen.",
+    "synced": "Stundenplan ist aktuell",
+    "syncNow": "Jetzt mit WebUntis abgleichen",
+    "syncedHint": "Letzter Abgleich mit WebUntis",
+    "updated": "Stand: {when}",
+    "syncError": "Der Abgleich mit WebUntis klappt gerade nicht: {message}",
+    "today": "Heute",
+    "tomorrow": "Morgen",
+    "yesterday": "Gestern",
+    "previousWeek": "Vorige Woche",
+    "nextWeek": "Nächste Woche",
+    "previousDay": "Voriger Tag",
+    "nextDay": "Nächster Tag",
+    "holidays": "Ferien",
+    "dayOff": "Schulfrei",
+    "holidayUntil": "Frei bis {date}",
+    "noLessons": "Keine Stunden",
+    "beyondPlan": "So weit reicht der Plan noch nicht",
+    "planUntil": "Stunden stehen bis {date} im Plan.",
+    "jumpNext": "Weiter am {date}",
+    "state": {
+      "normal": "Normal",
+      "cancelled": "Entfällt",
+      "substitution": "Vertretung",
+      "roomChange": "Anderer Raum",
+      "additional": "Zusatzstunde",
+      "exam": "Klausur",
+      "note": "Hinweis"
+    },
+    "periods": "{n, plural, one {{from}. Stunde} other {{from}. – {to}. Stunde}}",
+    "notes": "Notizen",
+    "open": "Öffnen",
+    "add": "Eintragen",
+    "homeworkPlaceholder": "Was ist auf?",
+    "enterExam": "Klausur eintragen",
+    "examOf": "Klausur {subject}",
+    "color": "Farbe",
+    "nowNothing": "Keine Stunden im Plan",
+    "nowRunning": "Jetzt: {lesson} (noch {minutes} Min.)",
+    "nowThen": "danach {time} {lesson}",
+    "nowLast": "letzte Stunde, Schluss um {time}",
+    "nowNext": "Als Nächstes um {time}: {lesson}",
+    "nowEnd": "Schluss um {time}",
+    "nowStart": "{day} ab {time}: {lesson}",
+    "nowHoliday": "{name}, {days, plural, one {noch # Tag} other {noch # Tage}}",
+    "nowCancelled": "Entfällt: {lessons}",
+    "noHomework": "Keine offenen Hausaufgaben. Tippe im Stundenplan auf eine Stunde, um eine einzutragen.",
+    "markDone": "„{title}“ erledigt",
+    "noExams": "Keine Klausuren in Sicht. Tippe im Stundenplan auf eine Stunde, um eine einzutragen.",
+    "inDays": "in {days} Tagen",
+    "noGradesHint": "Noch keine Noten eingetragen.",
+    "showAll": "Alle",
+    "cards": {
+      "homework": "Hausaufgaben",
+      "exams": "Klausuren",
+      "grades": "Noten"
+    },
+    "addToHome": "Auf die Startseite",
+    "addedToHome": "Stundenplan, Hausaufgaben und Klausuren stehen jetzt auf der Startseite",
+    "colorNumber": "Farbe {n}"
   },
   "tools": {
     "title": "Werkzeuge",
@@ -2243,6 +2333,26 @@
         "name": "Tags",
         "hint": "Schreibe #tag in den Text und finde hier alle Seiten damit.",
         "words": "schlagwörter hashtag themen obsidian"
+      },
+      "today": {
+        "name": "Mein Tag",
+        "hint": "Aufgaben, Termine und Schule auf einen Blick. Abhaken, verschieben und auf der Zeitleiste einplanen.",
+        "words": "heute tagesplan kalender agenda termine aufgaben woche today"
+      },
+      "habits": {
+        "name": "Gewohnheiten",
+        "hint": "Jeden Tag abhaken, was dir wichtig ist. Mit Serien und Jahresübersicht, nur für dich sichtbar.",
+        "words": "habit tracker routine serie streak täglich"
+      },
+      "cards": {
+        "name": "Karteikarten",
+        "hint": "Lernen mit Wiederholung im richtigen Moment. Karten entstehen auf deinen normalen Seiten.",
+        "words": "lernen vokabeln anki quizlet flashcards stapel wiederholen"
+      },
+      "study": {
+        "name": "Lernplan",
+        "hint": "Themen einer Klausur auf die Tage davor verteilen und als Termine übernehmen.",
+        "words": "lernen klausur test abi prüfung planen termine"
       }
     }
   },
@@ -2322,6 +2432,22 @@
     "exportVault": {
       "name": "Workspace als Obsidian-Vault exportieren",
       "words": "herunterladen backup markdown zip"
+    },
+    "capture": {
+      "name": "Aufgabe erfassen",
+      "words": "schnellerfassung neue aufgabe todo notieren quick capture termin"
+    },
+    "present": {
+      "name": "Seite präsentieren",
+      "words": "präsentation folien vortrag referat slides beamer"
+    },
+    "find": {
+      "name": "Suchen und Ersetzen",
+      "words": "finden replace text"
+    },
+    "print": {
+      "name": "Drucken oder als PDF",
+      "words": "pdf export ausdrucken"
     }
   },
   "backlinks": {
@@ -2386,5 +2512,275 @@
     "pages": "{count, plural, =0 {Keine Seiten} one {# Seite} other {# Seiten}}",
     "more": "Es werden die {max} zuletzt bearbeiteten Seiten gezeigt.",
     "back": "Alle Tags"
+  },
+  "today": {
+    "untitled": "Ohne Titel",
+    "done": "„{title}“ abhaken",
+    "menu": "Aktionen für „{title}“",
+    "moveToday": "Auf heute verschieben",
+    "moveTomorrow": "Auf morgen verschieben",
+    "moveNextWeek": "Auf nächste Woche verschieben",
+    "editDate": "Datum ändern…",
+    "editDateTime": "Datum und Uhrzeit…",
+    "removeTime": "Uhrzeit entfernen",
+    "timelineEmpty": "Noch nichts mit Uhrzeit. Ziehe eine Aufgabe hierher, um sie einzuplanen.",
+    "date": "Datum",
+    "from": "Von",
+    "to": "Bis",
+    "save": "Speichern",
+    "moved": "{count, plural, one {Verschoben: {day}} other {# Einträge verschoben: {day}}}",
+    "undo": "Rückgängig",
+    "week": "KW {number}",
+    "mode": "Ansicht",
+    "modes": {
+      "day": "Tag",
+      "week": "Woche"
+    },
+    "previousDay": "Voriger Tag",
+    "nextDay": "Nächster Tag",
+    "previousWeek": "Vorige Woche",
+    "nextWeek": "Nächste Woche",
+    "today": "Heute",
+    "overdue": "Überfällig",
+    "allToday": "Alle auf heute",
+    "entries": "Aufgaben und Termine",
+    "empty": "Nichts geplant.",
+    "allDone": "Alles erledigt.",
+    "doneCount": "{count} erledigt",
+    "count": "{count, plural, =0 {nichts offen} one {# Eintrag offen} other {# Einträge offen}}",
+    "school": "Schule {from} bis {to} Uhr",
+    "add": "Aufgabe"
+  },
+  "capture": {
+    "title": "Aufgabe erfassen",
+    "placeholder": "Mathe S. 12 lernen morgen 18 Uhr #schule !hoch",
+    "label": "Aufgabe",
+    "target": "Speichern in",
+    "ownList": "Aufgaben (wird angelegt)",
+    "untitled": "Ohne Titel",
+    "save": "Speichern",
+    "saved": "{count, plural, one {Aufgabe gespeichert} other {# Aufgaben gespeichert}}",
+    "open": "Öffnen",
+    "keep": "{value}: im Titel lassen",
+    "restore": {
+      "date": "Datum erkennen",
+      "tags": "Tags erkennen",
+      "priority": "Priorität erkennen"
+    },
+    "priority": {
+      "high": "Hoch",
+      "medium": "Mittel",
+      "low": "Niedrig"
+    },
+    "more": "und {count, plural, one {# weitere} other {# weitere}}",
+    "tooMany": "Höchstens {max} Aufgaben auf einmal",
+    "note": "Dazu in die Seite: {text}",
+    "hint": "Neue Zeile: {newline} · Speichern und weiter: {again}",
+    "noField": "Diese Datenbank hat keine Spalte dafür. {list} bleibt im Titel.",
+    "fields": {
+      "date": "Datum",
+      "tags": "Tags",
+      "priority": "Priorität"
+    }
+  },
+  "calendarFeeds": {
+    "title": "Kalender-Abo",
+    "intro": "Termine aus Jotion in der Kalender-App auf dem Handy oder Computer sehen, samt Stundenplan. Jotion gibt dafür eine geheime Adresse aus, die Apps abonnieren (nur lesend). Lege am besten je Gerät eine an.",
+    "what": "Termine",
+    "all": "Alle meine Termine",
+    "name": "Wofür?",
+    "namePlaceholder": "z. B. iPhone",
+    "create": "Adresse erstellen",
+    "once": "Kopiere die Adresse jetzt, sie wird nur einmal angezeigt.",
+    "address": "Adresse des Abos",
+    "copy": "Kopieren",
+    "copied": "Adresse kopiert",
+    "open": "In Kalender öffnen",
+    "hint": "Wer die Adresse kennt, sieht diese Termine. Google Kalender braucht einen Server, der aus dem Internet erreichbar ist.",
+    "lastUsed": "zuletzt abgerufen {when}",
+    "neverUsed": "noch nie abgerufen",
+    "revoke": "„{name}“ widerrufen",
+    "confirm": "Wirklich widerrufen",
+    "revoked": "Abo widerrufen",
+    "untitled": "Ohne Titel"
+  },
+  "habits": {
+    "empty": "Was möchtest du regelmäßig tun? Lesen, Vokabeln, Sport: jeden Tag ein Haken, und du siehst, wie lange du schon dranbleibst.",
+    "first": "Erste Gewohnheit anlegen",
+    "new": "Neu",
+    "newTitle": "Neue Gewohnheit",
+    "edit": "Bearbeiten",
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "pause": "Pausieren",
+    "resume": "Fortsetzen",
+    "remove": "Löschen",
+    "removeConfirm": "\"{name}\" mit allen Haken löschen?",
+    "menu": "Aktionen für {name}",
+    "actions": "Aktionen",
+    "progress": "{done, plural, =0 {Heute noch nichts von {total} geschafft} other {{done} von {total} heute geschafft}}",
+    "nothingDue": "Heute ist nichts geplant",
+    "name": "Name",
+    "namePlaceholder": "z. B. 20 Minuten lesen",
+    "icon": "Symbol wählen",
+    "weekdays": "An diesen Tagen",
+    "color": "Farbe",
+    "save": "Speichern",
+    "streak": "Serie",
+    "best": "Beste Serie",
+    "rate": "Letzte 30 Tage",
+    "days": "{days, plural, one {# Tag} other {# Tage}}",
+    "streakDays": "{days} Tage in Folge",
+    "paused": "Pausiert ({count})",
+    "colors": {
+      "green": "Grün",
+      "blue": "Blau",
+      "purple": "Lila",
+      "pink": "Rosa",
+      "red": "Rot",
+      "orange": "Orange",
+      "yellow": "Gelb",
+      "gray": "Grau"
+    }
+  },
+  "present": {
+    "notFound": "Seite nicht gefunden oder kein Zugriff",
+    "prev": "Vorherige Folie",
+    "next": "Nächste Folie",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden",
+    "exit": "Präsentation beenden",
+    "notesWindow": "Notizen in eigenem Fenster",
+    "noNotes": "Keine Notizen. Lege auf der Folie einen Toggle mit dem Titel \"Notizen\" an, dann steht sein Inhalt nur hier.",
+    "upNext": "Danach: {title}",
+    "lastSlide": "Das ist die letzte Folie",
+    "resetClock": "Zeit zurücksetzen"
+  },
+  "find": {
+    "title": "Suchen und Ersetzen",
+    "find": "Suchen",
+    "replace": "Ersetzen durch",
+    "matchCase": "Groß- und Kleinschreibung beachten",
+    "prev": "Vorherige Fundstelle",
+    "next": "Nächste Fundstelle",
+    "replaceOne": "Ersetzen",
+    "replaceAll": "Alle",
+    "close": "Schließen"
+  },
+  "cards": {
+    "learn": "Lernen",
+    "untitled": "Ohne Titel",
+    "back": "Zur Übersicht",
+    "new": "Neu",
+    "reveal": "Antwort zeigen",
+    "rate": "Wie gut wusstest du es?",
+    "undo": "Letzte Bewertung zurücknehmen",
+    "progress": "Fortschritt",
+    "continue": "Weiter lernen",
+    "done": "Geschafft!",
+    "nothingDue": "Gerade ist nichts fällig",
+    "summary": "{cards, plural, one {# Karte} other {# Karten}} in {minutes, plural, one {# Minute} other {# Minuten}}",
+    "rating": {
+      "again": "Nochmal",
+      "hard": "Schwer",
+      "good": "Gut",
+      "easy": "Leicht",
+      "known": "Gewusst"
+    },
+    "keyHint": "Taste {key}",
+    "keys": "Leertaste zeigt die Antwort, 1 bis 4 bewertet, Z nimmt zurück",
+    "keysPractice": "Leertaste zeigt die Antwort, 1 noch einmal, 2 gewusst, Z nimmt zurück",
+    "today": "{count, plural, =0 {Für heute fertig} one {# Karte für heute} other {# Karten für heute}}",
+    "todaySplit": "{due} zu wiederholen, {fresh} neu",
+    "limitReached": "Das Tageslimit für neue Karten ist erreicht. Morgen geht es weiter.",
+    "allDone": "Morgen warten die nächsten.",
+    "learnAll": "Alle fälligen lernen",
+    "decks": "Stapel",
+    "newDeck": "Neuer Stapel",
+    "newDeckName": "Name, z. B. Englisch Unit 4",
+    "createDeck": "Anlegen",
+    "fromPage": "Vorhandene Seite nehmen",
+    "cardCount": "{count, plural, =0 {Keine Karten} one {# Karte} other {# Karten}}",
+    "dueCount": "{count} fällig",
+    "freshCount": "{count} neu",
+    "learnDeck": "{name} lernen",
+    "deckMenu": "Optionen für {name}",
+    "addCards": "Karten eintragen",
+    "openPage": "Seite öffnen",
+    "practice": "Alle durchgehen, ohne Wertung",
+    "removeDeck": "Kein Stapel mehr",
+    "deckRemoved": "Die Seite und ihre Karten bleiben, sie ist nur kein Stapel mehr.",
+    "deckOn": "Seite ist jetzt ein Stapel",
+    "deckHint": "Toggles und Zeilen mit „Frage :: Antwort“ sind Karten.",
+    "learnPage": "Karteikarten dieser Seite lernen",
+    "emptyTitle": "Noch kein Stapel",
+    "empty": "Karten entstehen beim Mitschreiben: Auf einer Stapel-Seite ist jeder Toggle eine Karte (Titel ist die Frage, Inhalt die Antwort) und jede Zeile „Frage :: Antwort“. Mit „:::“ wird in beide Richtungen gefragt.",
+    "howto": "So werden Karten erkannt: jeder Toggle und jede Zeile „Frage :: Antwort“ auf der Seite. „:::“ fragt in beide Richtungen.",
+    "stats": "Statistik",
+    "streak": "{count, plural, =0 {Noch keine Serie} one {# Tag in Folge} other {# Tage in Folge}}",
+    "reviews": "{count, plural, =0 {Keine Wiederholungen} one {# Wiederholung} other {# Wiederholungen}}",
+    "lastWeeks": "Letzte {count} Wochen",
+    "weekOf": "Woche ab {date}: {count}",
+    "newPerDay": "Neue Karten am Tag",
+    "add": {
+      "title": "Karten eintragen",
+      "to": "Kommen ans Ende von „{name}“",
+      "tabs": {
+        "one": "Eintragen",
+        "import": "Importieren"
+      },
+      "front": "Frage",
+      "back": "Antwort",
+      "reverse": "In beide Richtungen abfragen",
+      "submit": "Hinzufügen",
+      "added": "{count, plural, one {# Karte hinzugefügt} other {# Karten hinzugefügt}}",
+      "paste": "Text aus Quizlet oder Anki hier einfügen",
+      "importHint": "Eine Karte je Zeile, Frage und Antwort durch Tab oder Semikolon getrennt. Quizlet: Drei Punkte, Exportieren, Text kopieren. Anki: als Notizen in reinem Text exportieren.",
+      "found": "{count, plural, =0 {Keine Karten erkannt} one {# Karte erkannt} other {# Karten erkannt}}",
+      "skipped": "{count, plural, one {# Zeile ohne Antwort ausgelassen} other {# Zeilen ohne Antwort ausgelassen}}",
+      "more": "und {count} weitere",
+      "tooMany": "Höchstens {max} Karten auf einmal, der Rest wird ausgelassen",
+      "import": "{count, plural, =0 {Importieren} one {# Karte importieren} other {# Karten importieren}}"
+    }
+  },
+  "study": {
+    "exam": "Klausur",
+    "fromSchool": "Kommende Klausuren aus dem Bereich Schule",
+    "examPlaceholder": "Was steht an? Z. B. Bio-Klausur",
+    "examDate": "Datum der Klausur",
+    "topics": "Themen",
+    "topicPlaceholder": "Thema oder ganze Liste einfügen",
+    "addTopic": "Thema hinzufügen",
+    "removeTopic": "{topic} entfernen",
+    "sizeOf": "Umfang von {topic}",
+    "size": {
+      "1": "klein",
+      "2": "mittel",
+      "3": "groß"
+    },
+    "time": "Zeit",
+    "minutesPerDay": "Minuten am Tag",
+    "weekdays": "An diesen Tagen lernst du",
+    "reviewDays": "Tage nur zum Wiederholen",
+    "preview": "Vorschau",
+    "redistribute": "Neu verteilen",
+    "needExam": "Trage oben Klausur und Datum ein, dann steht hier dein Plan.",
+    "needTopics": "Noch die Themen eintragen, dann steht hier dein Plan.",
+    "examPast": "Das Datum muss nach heute liegen.",
+    "noDays": "Bis zur Klausur bleibt kein passender Tag. Wähle mehr Wochentage oder mehr Minuten.",
+    "review": "Wiederholen: {topics}",
+    "reviewAll": "Alles wiederholen",
+    "busy": "+ {count} Min. für anderes",
+    "entryTitle": "Thema",
+    "entryMinutes": "Minuten",
+    "min": "Min.",
+    "moveEntry": "Auf anderen Tag legen",
+    "removeEntry": "Eintrag entfernen",
+    "replace": "{count, plural, one {# offenen Eintrag} other {# offene Einträge}} dieser Klausur ersetzen",
+    "save": "{count, plural, one {# Eintrag} other {# Einträge}} übernehmen",
+    "saving": "Wird übernommen …",
+    "saveHint": "Die Einträge landen in deiner privaten Datenbank \"Lernplan\", mit Kalender und zum Abhaken, und stehen auf der Startseite unter \"Anstehend\".",
+    "saved": "{count, plural, one {# Eintrag} other {# Einträge}} im Lernplan",
+    "open": "Lernplan öffnen"
   }
 }

@@ -21,6 +21,7 @@
 - [Integrationen](Integrationen)
 - [Werkzeuge](Werkzeuge)
 - [Wie Obsidian](Vault)
+- [Lernen](Lernen)
 - [WebUntis](WebUntis)
 - [Import und Export](Import-und-Export)
 - [REST-API](REST-API)

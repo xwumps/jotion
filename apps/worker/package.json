@@ -17,6 +17,7 @@
     "@jotion/db": "workspace:*",
     "@jotion/editor": "workspace:*",
     "@jotion/integrations": "workspace:*",
+    "@jotion/query": "workspace:*",
     "@jotion/shared": "workspace:*",
     "bullmq": "5.81.5",
     "ioredis": "5.11.1",

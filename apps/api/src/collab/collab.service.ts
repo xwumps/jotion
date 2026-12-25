@@ -9,7 +9,13 @@ import {
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { Hocuspocus, type Document } from '@hocuspocus/server';
-import { appendSubpageBlock, removeSubpageBlocks } from '@jotion/editor/projection';
+import {
+  appendPmContent,
+  appendSubpageBlock,
+  appendTextParagraphs,
+  removeSubpageBlocks,
+  type PmNode,
+} from '@jotion/editor/projection';
 import { DOC_FRAGMENT, pageDocName, pageIdFromDocName } from '@jotion/editor';
 import * as Y from 'yjs';
 import type { ServerEnv } from '@jotion/shared/env';
@@ -189,6 +195,47 @@ export class CollabService implements OnApplicationBootstrap, OnModuleDestroy {
     checked: boolean,
     userId: string,
   ): Promise<boolean> {
+    return this.withTask(pageId, blockId, userId, (el) => {
+      if (Boolean(el.getAttribute('checked')) === checked) return;
+      el.setAttribute('checked', checked as unknown as string);
+      // 1.3.9: Wer abgehakt hat (für geteilte Listen)
+      if (checked) el.setAttribute('checkedBy', userId);
+      else el.removeAttribute('checkedBy');
+    });
+  }
+
+  /** Verschiebt die Datumserwähnung eines To-dos; false, wenn es sie (so) nicht mehr gibt */
+  async setTaskDate(
+    pageId: string,
+    blockId: string,
+    from: string,
+    to: string,
+    userId: string,
+  ): Promise<boolean> {
+    let moved = false;
+    await this.withTask(pageId, blockId, userId, (el) => {
+      const mention = el
+        .createTreeWalker(
+          (n) =>
+            n instanceof Y.XmlElement &&
+            n.nodeName === 'mention' &&
+            n.getAttribute('date') === from,
+        )
+        .next().value as Y.XmlElement | undefined;
+      if (!mention) return;
+      mention.setAttribute('date', to);
+      moved = true;
+    });
+    return moved;
+  }
+
+  /** Änderung an einem To-do als normale Änderung des Nutzers; false, wenn es das To-do nicht gibt */
+  private async withTask(
+    pageId: string,
+    blockId: string,
+    userId: string,
+    change: (el: Y.XmlElement) => void,
+  ): Promise<boolean> {
     const conn = await this.hocuspocus.openDirectConnection(pageDocName(pageId), {
       userId,
       pageId,
@@ -196,28 +243,39 @@ export class CollabService implements OnApplicationBootstrap, OnModuleDestroy {
     let found = false;
     try {
       await conn.transact((doc) => {
-        const walker = doc
+        const el = doc
           .getXmlFragment(DOC_FRAGMENT)
           .createTreeWalker(
             (n) =>
               n instanceof Y.XmlElement &&
               n.nodeName === 'taskItem' &&
               n.getAttribute('id') === blockId,
-          );
-        const el = walker.next().value as Y.XmlElement | undefined;
+          )
+          .next().value as Y.XmlElement | undefined;
         if (!el) return;
         found = true;
-        if (Boolean(el.getAttribute('checked')) !== checked) {
-          el.setAttribute('checked', checked as unknown as string);
-          // 1.3.9: Wer abgehakt hat (für geteilte Listen)
-          if (checked) el.setAttribute('checkedBy', userId);
-          else el.removeAttribute('checkedBy');
-        }
+        change(el);
       });
     } finally {
       await conn.disconnect();
     }
     return found;
+  }
+
+  /**
+   * Hängt Blöcke als Änderung des Nutzers ans Ende der Seite, offene Editoren sehen sie sofort.
+   * Fehler werden weitergegeben.
+   */
+  async appendBlocks(pageId: string, nodes: PmNode[], userId: string): Promise<void> {
+    const conn = await this.hocuspocus.openDirectConnection(pageDocName(pageId), {
+      userId,
+      pageId,
+    } satisfies CollabContext);
+    try {
+      await conn.transact((doc) => appendPmContent(doc, nodes, randomUUID));
+    } finally {
+      await conn.disconnect();
+    }
   }
 
   /** Serverseitige Änderung am Dokument einer Seite (z. B. Unterseiten-Block). Fehler werden nur protokolliert. */
@@ -243,6 +301,11 @@ export class CollabService implements OnApplicationBootstrap, OnModuleDestroy {
       parentId,
       (doc) => void appendSubpageBlock(doc, childId, randomUUID()),
     );
+  }
+
+  /** Text als Absätze ans Ende einer Seite hängen (z. B. ein geteilter Link) */
+  addText(pageId: string, text: string): Promise<void> {
+    return this.withDocument(pageId, (doc) => void appendTextParagraphs(doc, text, randomUUID));
   }
 
   removeSubpageBlock(parentId: string, childId: string): Promise<void> {

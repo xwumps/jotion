@@ -53,3 +53,9 @@ export async function getShareInfo(token: string): Promise<ShareLinkInfoDto | nu
   const res = await serverFetch(`/share/${encodeURIComponent(token)}`);
   return res?.ok ? ((await res.json()) as ShareLinkInfoDto) : null;
 }
+
+/** Zuletzt genutzter Workspace, sonst der erste; null ohne Mitgliedschaft */
+export async function currentWorkspace(me: MeDto): Promise<string | null> {
+  const last = (await cookies()).get('jotion-ws')?.value;
+  return (me.workspaces.find((w) => w.id === last) ?? me.workspaces[0])?.id ?? null;
+}

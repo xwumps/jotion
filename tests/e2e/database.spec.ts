@@ -91,10 +91,14 @@ test('Inline-Datenbank über das Slash-Menü, Zeilen und Werte bearbeiten', asyn
   await page.keyboard.press('Enter');
   await expect(db()).toBeVisible();
   await expect(header('Name')).toBeVisible();
-  // Nach dem Einfügen ist der Block markiert, ein Klick hinein hebt die Markierung auf
+  // Nach dem Einfügen geht es unter der Datenbank weiter, der Block ist nicht markiert
   const marked = page.locator(
     '.jt-editor .ProseMirror-selectednode, .jt-editor .jt-block-selected',
   );
+  await expect(page.locator('.jt-editor > p').last()).toBeVisible();
+  await expect(marked).toHaveCount(0);
+  // Rücktaste in der leeren Zeile markiert den Block, ein Klick hinein hebt die Markierung auf
+  await page.keyboard.press('Backspace');
   await expect(marked.first()).toBeVisible();
   await header('Name').click();
   await expect(marked).toHaveCount(0);

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SUBJECT_COLORS, type SubjectColor } from './school';
 
 /** Phase 8: Integrationen (Verbindungen, Quellen, Mapping, Sync-Läufe, Konflikte). */
 
@@ -242,26 +243,157 @@ export interface SchoolSetupDto {
   connectedSources: string[];
 }
 
+/** Wählbare Uhrzeiten der Vorschau auf den nächsten Schultag */
+export const EVENING_HOURS = [16, 17, 18, 19, 20, 21, 22] as const;
+
 /** Bereich Schule einer WebUntis-Verbindung (für die Einstellungen der Verbindung) */
 export interface SchoolAreaDto {
   id: string;
   pageId: string;
   /** Hinweise bei Entfall, Vertretung und Raumänderung */
   notify: boolean;
+  /** Vorschau auf den nächsten Schultag als Push um diese Uhrzeit (volle Stunde); null: aus */
+  eveningHour: number | null;
   /** Darf der Nutzer die Einstellungen ändern (Bearbeiten-Recht auf der Seite "Schule") */
   canEdit: boolean;
 }
 
 export const schoolAreaPatchSchema = z
   .object({
-    notify: z.boolean(),
+    notify: z.boolean().optional(),
+    eveningHour: z.number().int().min(EVENING_HOURS[0]).max(EVENING_HOURS.at(-1)!).nullish(),
+    /** Farbe eines Fachs im Stundenplan; null stellt die automatische Farbe wieder her */
+    subjectColor: z.object({ subjectId: id, color: z.enum(SUBJECT_COLORS).nullable() }).optional(),
   })
   .strict();
+
+/** Bereich Schule in einer Liste (Karten auf der Startseite, Seite "Schule") */
+export interface SchoolAreaListItemDto {
+  id: string;
+  pageId: string;
+  title: string;
+}
+
+export const timetableQuerySchema = z
+  .object({
+    from: z.iso.date(),
+    to: z.iso.date(),
+    tz: z.string().max(100).optional(),
+  })
+  .strict()
+  .refine((v) => v.from <= v.to, 'Zeitraum ist ungültig')
+  .refine(
+    (v) => Date.parse(v.to) - Date.parse(v.from) <= 31 * 86_400_000,
+    'Höchstens 31 Tage auf einmal',
+  );
+
+/**
+ * Zustand einer Stunde im Stundenplan. "note": Plan unverändert, aber mit Vertretungstext
+ * (z. B. "selbstständiges Arbeiten").
+ */
+export const LESSON_STATES = [
+  'normal',
+  'cancelled',
+  'substitution',
+  'roomChange',
+  'additional',
+  'exam',
+  'note',
+] as const;
+export type LessonState = (typeof LESSON_STATES)[number];
+
+export interface SchoolSubjectDto {
+  id: string;
+  title: string;
+  short: string;
+  color: SubjectColor;
+}
+export interface TimetableLessonDto {
+  id: string;
+  title: string;
+  /** Beginn und Ende als UTC-Zeitpunkt */
+  start: string;
+  end: string;
+  /** Kalendertag in der Zeitzone des Betrachters */
+  day: string;
+  period: number | null;
+  subjectId: string | null;
+  state: LessonState;
+  teacher: string;
+  room: string;
+  originalTeacher: string;
+  originalRoom: string;
+  substitution: string;
+  info: string;
+  /** Hausaufgaben, die zu dieser Stunde fällig sind */
+  homework: { id: string; title: string; done: boolean }[];
+  /** Eingetragene Klausuren in dieser Stunde */
+  exams: { id: string; title: string }[];
+}
+export interface SchoolHolidayDto {
+  title: string;
+  /** Erster und letzter freier Tag */
+  start: string;
+  end: string;
+}
+export interface TimetableDto {
+  areaId: string;
+  pageId: string;
+  title: string;
+  /** Darf Hausaufgaben und Klausuren anlegen und Farben ändern */
+  canEdit: boolean;
+  lessons: TimetableLessonDto[];
+  subjects: SchoolSubjectDto[];
+  holidays: SchoolHolidayDto[];
+  /** Nächster Tag (ab heute) mit einer Stunde, die noch nicht vorbei ist und nicht ausfällt */
+  nextSchoolDay: string | null;
+  /** Letzter Tag, für den Stunden im Plan stehen */
+  lastDay: string | null;
+  sync: {
+    connectionId: string;
+    lastSyncedAt: string | null;
+    error: string | null;
+    /** Nur wem die Verbindung gehört, der kann den Abgleich starten */
+    canSync: boolean;
+  } | null;
+}
+
+export interface SchoolHomeworkItemDto {
+  id: string;
+  title: string;
+  subjectId: string | null;
+  due: string | null;
+  done: boolean;
+}
+export interface SchoolExamItemDto {
+  /** Seite der Klausur oder, wenn nur im Vertretungstext angekündigt, der Stunde */
+  id: string;
+  title: string;
+  subjectId: string | null;
+  day: string;
+  start: string | null;
+  topics: string;
+  /** exam: eigener Eintrag, lesson: Klausur steht nur im Stundenplan */
+  source: 'exam' | 'lesson';
+}
+/** Karten "Hausaufgaben" und "Klausuren" */
+export interface SchoolAgendaDto {
+  areaId: string;
+  canEdit: boolean;
+  databases: { homework: string; exams: string };
+  /** Spalte "Erledigt" der Hausaufgaben (zum Abhaken) */
+  doneProperty: string | null;
+  subjects: SchoolSubjectDto[];
+  homework: SchoolHomeworkItemDto[];
+  exams: SchoolExamItemDto[];
+}
 
 /** Hausaufgabe oder Klausur aus einer Stunde anlegen */
 export const schoolLessonActionSchema = z
   .object({
     lessonId: id,
+    /** Letzte Stunde einer Doppelstunde: die Klausur reicht bis zu ihrem Ende */
+    untilLessonId: id.optional(),
     title: z.string().trim().min(1).max(200),
   })
   .strict();

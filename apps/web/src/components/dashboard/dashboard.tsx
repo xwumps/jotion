@@ -3,6 +3,7 @@
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 import {
+  SCHOOL_WIDGETS,
   WIDGET_TYPES,
   type DashboardScope,
   type DatabaseSearchResultDto,
@@ -17,26 +18,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Responsive, WidthProvider, type Layout } from 'react-grid-layout';
 import { apiGet } from '@/lib/api-client';
 import { useDatabase } from '../database/use-database';
+import { useSchoolAreas } from '../school/use-school';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../ui/menu';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { useDashboard, useSaveDashboard } from './use-dashboard';
+import { newWidget } from './widget-sizes';
 import { WIDGET_VIEW_TYPES, WidgetBody } from './widgets';
 import { Select } from '@/components/ui/select';
 
 const Grid = WidthProvider(Responsive);
-
-const SIZE: Record<WidgetType, { w: number; h: number }> = {
-  upcoming: { w: 6, h: 6 },
-  overdue: { w: 6, h: 6 },
-  board: { w: 12, h: 9 },
-  chart: { w: 6, h: 8 },
-  calendar: { w: 12, h: 10 },
-  kpi: { w: 3, h: 4 },
-  recent: { w: 6, h: 6 },
-  favorites: { w: 6, h: 6 },
-  note: { w: 4, h: 5 },
-  links: { w: 4, h: 5 },
-};
 
 /**
  * Dashboard der Startseite: Widgets im 12-Spalten-Raster (auf schmalen Bildschirmen eine Spalte),
@@ -50,6 +40,9 @@ export function Dashboard({ ws }: { ws: string }) {
   const [editing, setEditing] = useState(false);
   const widgets = useMemo(() => q.data?.widgets ?? [], [q.data?.widgets]);
   const canEdit = q.data?.canEdit ?? false;
+  const areas = useSchoolAreas(ws);
+  // Schul-Karten nur anbieten, wenn es einen Bereich Schule gibt
+  const types = WIDGET_TYPES.filter((x) => areas.data?.length || !SCHOOL_WIDGETS.includes(x));
 
   // Immer vom neuesten Stand aus ändern: Notiz, Layout und Widgets können kurz nacheinander
   // gespeichert werden; mit dem Stand eines älteren Renderns ginge sonst eine Änderung verloren.
@@ -90,19 +83,7 @@ export function Dashboard({ ws }: { ws: string }) {
 
   const add = (type: WidgetType) => {
     const y = current.current.reduce((m, w) => Math.max(m, w.y + w.h), 0);
-    const widget: Widget = {
-      id: `${type}-${crypto.randomUUID().slice(0, 8)}`,
-      type,
-      title: '',
-      x: 0,
-      y,
-      ...SIZE[type],
-      databaseId: null,
-      viewId: null,
-      days: 14,
-      text: '',
-      links: [],
-    };
+    const widget = newWidget(type, y);
     persist((cur) => [...cur, widget]);
   };
 
@@ -153,7 +134,7 @@ export function Dashboard({ ws }: { ws: string }) {
                   </button>
                 </MenuTrigger>
                 <MenuContent>
-                  {WIDGET_TYPES.map((type) => (
+                  {types.map((type) => (
                     <MenuItem
                       key={type}
                       onSelect={() => add(type)}
@@ -278,6 +259,7 @@ function WidgetSettings({
   const db = useDatabase(widget.databaseId ?? '');
   const views = (db.data?.views ?? []).filter((v) => viewTypes?.includes(v.type));
   const [link, setLink] = useState({ title: '', url: '' });
+  const areas = useSchoolAreas(ws);
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -349,6 +331,23 @@ function WidgetSettings({
               </label>
             )}
           </>
+        )}
+        {SCHOOL_WIDGETS.includes(widget.type) && (areas.data?.length ?? 0) > 1 && (
+          <label className="flex flex-col gap-1 text-[13px] text-fg-muted">
+            {t('schoolArea')}
+            <Select
+              value={widget.schoolAreaId ?? areas.data![0]!.id}
+              onChange={(e) => onChange({ schoolAreaId: e.target.value })}
+              className={inputCls}
+              data-testid="widget-school-area"
+            >
+              {areas.data!.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.title || t('untitled')}
+                </option>
+              ))}
+            </Select>
+          </label>
         )}
         {(widget.type === 'upcoming' || widget.type === 'overdue') && (
           <label className="flex flex-col gap-1 text-[13px] text-fg-muted">

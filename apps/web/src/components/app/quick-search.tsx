@@ -10,9 +10,15 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { apiGet } from '@/lib/api-client';
 import { pageHref, relativeTime } from '@/lib/format';
+import { useHoverSelect } from '@/lib/use-hover-select';
 import { useKbd } from '@/lib/keys';
 import { type Command, matchCommands } from '@/lib/match-commands';
-import { closeQuickSearch, openQuickSearch, useQuickSearch } from '@/lib/quick-search-store';
+import {
+  closeQuickSearch,
+  openQuickSearch,
+  useQuickSearch,
+  type PickPurpose,
+} from '@/lib/quick-search-store';
 import { matchTags, useTags } from '@/lib/tags';
 import { tagHref } from '@/lib/tools';
 import { autoFocusSearch } from '@/lib/touch';
@@ -31,6 +37,12 @@ function useDebounced<T>(value: T, ms: number): T {
   return v;
 }
 
+const PICK_PLACEHOLDER: Record<PickPurpose, string> = {
+  link: 'pickPlaceholder',
+  move: 'moveToPlaceholder',
+  deck: 'deckPlaceholder',
+};
+
 /** Schnellsuche über Seitentitel (Strg/Cmd+K). Dient auch als Seitenauswahl für Links. */
 export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions) {
   const t = useTranslations('search');
@@ -44,6 +56,7 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
   const me = useMe();
   const tf = useTranslations('contentSearch');
   const kbd = useKbd();
+  const hover = useHoverSelect(setIndex);
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const picking = state.open && state.mode === 'pick';
   // Befehle und Werkzeuge stehen über den Seiten; „>“ zeigt nur Befehle
@@ -168,7 +181,7 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
               }}
               placeholder={
                 state.open && state.mode === 'pick'
-                  ? t(state.purpose === 'move' ? 'moveToPlaceholder' : 'pickPlaceholder')
+                  ? t(PICK_PLACEHOLDER[state.purpose])
                   : t('placeholder')
               }
               className="h-12 flex-1 bg-transparent text-[16px] outline-none placeholder:text-fg-subtle"
@@ -231,7 +244,7 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
                 type="button"
                 role="option"
                 aria-selected={i === index}
-                onMouseEnter={() => setIndex(i)}
+                onMouseMove={hover(i)}
                 onClick={() => runCommand(i)}
                 className={cn(
                   'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-[14px]',
@@ -262,7 +275,7 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
                   type="button"
                   role="option"
                   aria-selected={i === index}
-                  onMouseEnter={() => setIndex(i)}
+                  onMouseMove={hover(i)}
                   onClick={() => choose(r)}
                   className={cn(
                     'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left',

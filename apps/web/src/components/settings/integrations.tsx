@@ -14,6 +14,7 @@ import {
   type Mapping,
   type MappingField,
   type MappingPreviewDto,
+  EVENING_HOURS,
   type SchoolAreaDto,
   type SchoolSetupDto,
   type SourceDto,
@@ -43,6 +44,7 @@ import { useDatabase } from '../database/use-database';
 import { Dialog, DialogContent } from '../ui/dialog';
 import { Field, FormError, inputClass } from '../ui/field';
 import { Select } from '@/components/ui/select';
+import { CalendarFeeds } from './calendar-feeds';
 
 const primaryBtn =
   'h-8 rounded-md bg-accent px-3 text-[14px] font-medium text-white hover:bg-accent-hover disabled:opacity-50';
@@ -124,6 +126,7 @@ export function IntegrationsSettings({ ws }: { ws: string }) {
           <ConnectionCard key={c.id} ws={ws} conn={c} />
         ))}
       </div>
+      <CalendarFeeds ws={ws} />
       <AddConnectionDialog ws={ws} open={adding} onOpenChange={setAdding} />
     </div>
   );
@@ -653,6 +656,7 @@ function SchoolSetup({ ws, conn }: { ws: string; conn: ConnectionDto }) {
     onSuccess: (r) => {
       toast.success(t('done'));
       invalidateTree(qc, ws);
+      void qc.invalidateQueries({ queryKey: ['school-areas', ws] });
       void invalidate();
       router.push(pageHref(ws, r.pageId));
     },
@@ -714,8 +718,8 @@ function SchoolNotify({ ws, conn }: { ws: string; conn: ConnectionDto }) {
       apiGet<{ area: SchoolAreaDto | null }>(`/workspaces/${ws}/integrations/${conn.id}/school`),
   });
   const patch = useMutation({
-    mutationFn: (notify: boolean) =>
-      apiPatch<SchoolAreaDto>(`/school-areas/${data!.area!.id}`, { notify }),
+    mutationFn: (input: { notify?: boolean; eveningHour?: number | null }) =>
+      apiPatch<SchoolAreaDto>(`/school-areas/${data!.area!.id}`, input),
     onSuccess: (area) => qc.setQueryData(key, { area }),
     onError: (e) => toast.error(errorMessage(e)),
   });
@@ -730,12 +734,32 @@ function SchoolNotify({ ws, conn }: { ws: string; conn: ConnectionDto }) {
           className="jt-switch"
           checked={area.notify}
           disabled={!area.canEdit || patch.isPending}
-          onChange={(e) => patch.mutate(e.target.checked)}
+          onChange={(e) => patch.mutate({ notify: e.target.checked })}
           data-testid="school-notify-toggle"
         />
         {t('notify')}
       </label>
       <p className="text-[12px] text-fg-muted">{t('notifyHint')}</p>
+      <label className="mt-2 inline-flex items-center gap-2">
+        {t('evening')}
+        <select
+          value={area.eveningHour ?? ''}
+          disabled={!area.canEdit || patch.isPending}
+          onChange={(e) =>
+            patch.mutate({ eveningHour: e.target.value ? Number(e.target.value) : null })
+          }
+          className="h-7 rounded-md border border-border bg-bg px-1.5 touch:h-10 touch:text-[16px]"
+          data-testid="school-evening"
+        >
+          <option value="">{t('eveningOff')}</option>
+          {EVENING_HOURS.map((h) => (
+            <option key={h} value={h}>
+              {t('eveningAt', { hour: h })}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="text-[12px] text-fg-muted">{t('eveningHint')}</p>
     </div>
   );
 }

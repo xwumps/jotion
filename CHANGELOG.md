@@ -13,6 +13,21 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Werkzeuge: Größere Funktionen stehen ab jetzt gesammelt unter "Werkzeuge" im Profil-Menü. Was du
   oft brauchst, heftest du an die Seitenleiste; ohne Anheften bleibt sie wie bisher.
 - Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.
+- Mein Tag: Neues Werkzeug mit allem, was heute ansteht: Aufgaben und Termine aus allen Datenbanken,
+  To-dos mit erwähntem Datum, Überfälliges und der Schultag, daneben eine Zeitleiste. Du hakst direkt
+  ab, verschiebst auf morgen oder nächste Woche und ziehst Aufgaben auf eine Uhrzeit. Dazu ein
+  Überblick über die Woche.
+- Schnellerfassung: Strg+Umschalt+Leertaste öffnet auf jeder Seite eine Zeile. "Mathe S. 12 lernen
+  morgen 18 Uhr #schule !hoch" wird zu Titel, Datum, Tag und Priorität, auf Deutsch und Englisch und
+  mit Vorschau. Die Aufgaben landen in deiner Liste "Aufgaben" oder in einer Datenbank deiner Wahl;
+  mehrere Zeilen legen mehrere Aufgaben an.
+- Kalender-Abo: Unter Einstellungen → Integrationen bekommst du eine geheime Adresse, die iPhone,
+  Google Kalender, Thunderbird und Home Assistant abonnieren können, für alle deine Termine samt
+  Stundenplan oder für eine Datenbank. Jede Adresse lässt sich einzeln widerrufen und zeigt immer
+  nur, was du gerade selbst sehen darfst.
+- App auf dem Handy: Text und Links aus anderen Apps lassen sich unter Android an Jotion teilen und
+  werden zur Aufgabe. Langes Drücken auf das App-Symbol bietet "Mein Tag", "Schnellerfassung" und
+  "Neue Seite".
 - Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
   Mit ">" am Anfang siehst du nur Befehle.
 - Graph (Werkzeuge → Graph): alle sichtbaren Seiten als Netz mit ihren Verweisen, zum Ziehen,
@@ -35,6 +50,67 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   eine Seite verlinkt, zählt jetzt als Rückverweis.
 - `[[` schlägt eine Seite mit genau diesem Titel zuerst vor und legt sie sonst direkt an. Wer
   `[[Titel]]` ausschreibt, verlinkt ohne Enter.
+- Schule: Vorschau auf morgen als Push am Abend. Wann es wirklich losgeht, was ausfällt, welche
+  Klausur ansteht und welche Hausaufgabe noch offen ist (Einstellungen, Integrationen, WebUntis).
+- Gewohnheiten (unter "Werkzeuge"): Was du regelmäßig tun willst, hakst du je Tag ab. Du siehst
+  deine Serie, die letzten 30 Tage und das ganze Jahr auf einen Blick. Nur du siehst deine Liste.
+- Präsentieren: Jede Seite lässt sich als Präsentation zeigen (Seitenmenü oder Strg+Alt+P). Neue
+  Folien beginnen bei Überschriften und Trennlinien. Ein zweites Fenster zeigt deine Notizen, die
+  nächste Folie und die Zeit.
+- Suchen und Ersetzen auf einer Seite (Strg+H oder Seitenmenü), auch alle Stellen auf einmal.
+- Werkzeuge: Größere Funktionen stehen ab jetzt gesammelt unter "Werkzeuge" im Profil-Menü. Was du
+  oft brauchst, heftest du an die Seitenleiste; ohne Anheften bleibt sie wie bisher.
+- Fokus-Timer: Arbeiten mit festen Pausen, läuft beim Blättern weiter und zählt die Minuten je Tag.
+- Schnellsuche: Strg+K findet auch Befehle wie "neue Seite", "dunkles Design" oder "Papierkorb".
+  Mit ">" am Anfang siehst du nur Befehle.
+- Karteikarten: Jede Seite kann ein Stapel sein. Toggles und Zeilen mit "Frage :: Antwort" (":::" für
+  beide Richtungen) werden zu Karten, gelernt wird mit Wiederholung in wachsenden Abständen, mit
+  Tastatur oder am Handy. Dazu Import aus Quizlet und Anki, Tageslimit für neue Karten, Serie und
+  Statistik. Auf geteilten Seiten lernt jede Person mit eigenem Stand.
+- Lernplan: Klausur wählen (auch direkt aus dem Bereich Schule), Themen und Lerntage angeben, und
+  Jotion verteilt alles auf die Tage davor, mit Wiederholung am Schluss. Die Vorschau lässt sich
+  anpassen, danach stehen die Einträge im Kalender und auf der Startseite unter "Anstehend".
+- Stundenplan: Die Seite "Schule" beginnt jetzt mit einem richtigen Stundenplan als Wochenraster mit
+  Uhrzeiten, Farben je Fach und Linie für die aktuelle Zeit. Doppelstunden sind zusammengefasst,
+  Entfall ist durchgestrichen und steht neben seinem Ersatz, Vertretung, Raumänderung und Klausur
+  haben ein Schild. In den Ferien springt der Plan von selbst zur ersten Schulwoche danach. Auf dem
+  Handy zeigt er einen Tag, Wischen blättert. Das gilt auch für schon angelegte Bereiche.
+- Stunde antippen: Ein Fenster zeigt Zeit, Raum, Lehrkraft, Hinweise und fällige Hausaufgaben. Dort
+  trägst du Hausaufgaben ("Was ist auf?") und Klausuren ein, ohne den Plan zu verlassen, und änderst
+  die Farbe des Fachs.
+- Schul-Karten: Unter dem Stundenplan stehen offene Hausaufgaben zum Abhaken, kommende Klausuren
+  und der Notenschnitt, darüber was gerade läuft und was als Nächstes kommt. Für die Startseite gibt
+  es die Karten "Stundenplan", "Schultag", "Hausaufgaben" und "Klausuren"; "Auf die Startseite" legt
+  sie mit einem Klick an.
+- Klausuren, die eine Schule nur in den Vertretungstext schreibt, erkennt Jotion und zeigt sie im
+  Stundenplan und bei den Klausuren.
+
+### Verbessert
+
+- Leere Seiten: Unter der ersten Zeile stehen Knöpfe für To-do-Liste, Aufzählung, Tabelle, Datenbank
+  und Bild. Sobald etwas auf der Seite steht, sind sie weg.
+- Slash-Menü: Alle Blöcke sind nach Text, Medien, Aufbau, Daten und Farben gegliedert, die zuletzt
+  benutzten stehen oben. Bisher sah man ohne Suche nur die ersten 20.
+- Handy: Seiten haben nur noch eine Kopfzeile statt zwei übereinander, der Menü-Knopf sitzt links
+  darin. Bei tiefen Seiten bleibt der Titel lesbar.
+- Vorlagen: Karten in Board, Liste und Galerie zeigen gleich die wichtigsten Angaben wie Fälligkeit
+  und Priorität, nicht nur den Titel.
+- Startseite: "Anstehend" sagt "Heute" und "Morgen" statt nur das Datum. Neue Dashboards beginnen
+  ohne die Karten "Zuletzt besucht" und "Favoriten", die Startseite und Seitenleiste schon zeigen.
+- Tastenkürzel in Menüs erscheinen auf dem Mac als ⌘ und auf Englisch als Ctrl.
+- Bereich Schule: Fächer erscheinen im Stundenplan ohne Kursnummer ("Biologie" statt
+  "Biologie 11.5"), Ferien ohne Namen heißen "Ferien" statt "21.12.2026-31.12.2026".
+
+- Startseite: Die Karten "Anstehend" und "Überfällig" zeigen keine einzelnen Schulstunden mehr, dafür
+  gibt es den Stundenplan.
+
+### Behoben
+
+- "Anstehend" auf der Startseite zeigte auch schon Erledigtes.
+- Schnellsuche: Die Auswahl sprang beim Öffnen auf den Eintrag unter der ruhenden Maus.
+- Eine eingefügte Datenbank blieb blau markiert, und das nächste getippte Zeichen hätte sie ersetzt.
+  Jetzt geht es darunter weiter.
+- Hausaufgaben aus einer Stunde wurden auch auf Stunden fällig, die nicht mehr im Plan stehen.
 
 ## [1.3.13] - 2026-12-17
 

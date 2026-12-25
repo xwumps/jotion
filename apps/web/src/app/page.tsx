@@ -1,6 +1,5 @@
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { getMe, getSetupStatus } from '@/lib/server-api';
+import { currentWorkspace, getMe, getSetupStatus } from '@/lib/server-api';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,8 +9,6 @@ export default async function RootPage() {
   if (status?.setupRequired) redirect('/setup');
   const me = await getMe();
   if (!me) redirect('/login');
-  const last = (await cookies()).get('jotion-ws')?.value;
-  const target = me.workspaces.find((w) => w.id === last) ?? me.workspaces[0];
-  if (!target) redirect('/start');
-  redirect(`/w/${target.id}`);
+  const ws = await currentWorkspace(me);
+  redirect(ws ? `/w/${ws}` : '/start');
 }

@@ -50,6 +50,14 @@ curl -H "Authorization: Bearer $JOTION_TOKEN" \
 
 Die ID einer Seite oder Datenbank steht in der Adresszeile: `…/w/<workspace-id>/p/<seiten-id>`.
 
+Aufgabe aus einer Zeile Text anlegen, wie in der [Schnellerfassung](Werkzeuge) (mehrere Zeilen legen mehrere an):
+
+```bash
+curl -X POST "$JOTION/api/workspaces/<ID>/quick-tasks" \
+  -H "Authorization: Bearer $JOTION_TOKEN" -H "Content-Type: application/json" \
+  -d '{"text": "Müll rausbringen morgen 18 Uhr #haushalt", "timeZone": "Europe/Berlin"}'
+```
+
 ## Antworten und Fehler
 
 Antworten sind JSON. Fehler haben die Form `{"error": {"code": "…", "message": "…"}}`.

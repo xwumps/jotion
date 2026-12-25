@@ -397,3 +397,29 @@ body.jt-selecting {
 .dark .jt-button:is(:active, .jt-tapped):not(:disabled) {
   background: var(--pressed);
 }
+
+/* Suchen und Ersetzen */
+.jt-find {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--c-yellow) 35%, transparent);
+}
+.jt-find-current {
+  background: color-mix(in srgb, var(--c-orange) 60%, transparent);
+}
+
+/* Präsentation: Folien in fester Breite, siehe present-view.tsx */
+.jt-slide {
+  min-height: 0;
+  padding-bottom: 0;
+  font-size: 28px;
+  line-height: 1.45;
+}
+.jt-slide > * + * {
+  margin-top: 0.35em;
+}
+.jt-slide > h1:first-child,
+.jt-slide > h2:first-child {
+  margin-top: 0;
+  margin-bottom: 0.45em;
+  font-weight: 700;
+}
