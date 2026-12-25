@@ -417,3 +417,11 @@ html {
     inset: -5px;
   }
 }
+
+/* App "Dateien": Wechsel im Vollbild-Betrachter */
+@keyframes jt-file-in {
+  from {
+    opacity: 0;
+    scale: 0.985;
+  }
+}

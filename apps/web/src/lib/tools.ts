@@ -3,6 +3,7 @@ import {
   CalendarCheck,
   CalendarCheck2,
   ChartNoAxesCombined,
+  FolderOpen,
   GalleryVerticalEnd,
   GraduationCap,
   Hash,
@@ -45,6 +46,7 @@ export const TOOLS: Tool[] = [
   { id: 'boards', icon: PenTool, group: 'knowledge', color: 'orange' },
   { id: 'journal', icon: CalendarCheck, group: 'knowledge', color: 'red' },
   { id: 'ai', icon: BrainCircuit, group: 'knowledge', color: 'purple' },
+  { id: 'files', icon: FolderOpen, group: 'knowledge', color: 'brown' },
   { id: 'graph', icon: Waypoints, group: 'knowledge', color: 'blue' },
   { id: 'tags', icon: Hash, group: 'knowledge', color: 'brown' },
 ];

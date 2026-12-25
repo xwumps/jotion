@@ -41,6 +41,7 @@ const PICK_PLACEHOLDER: Record<PickPurpose, string> = {
   link: 'pickPlaceholder',
   move: 'moveToPlaceholder',
   deck: 'deckPlaceholder',
+  file: 'filePlaceholder',
 };
 
 /** Schnellsuche über Seitentitel (Strg/Cmd+K). Dient auch als Seitenauswahl für Links. */

@@ -32,6 +32,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   die zu Jotion-Seiten führen. Mehrere Personen zeichnen gleichzeitig und sehen sich dabei zu. Als
   Anfang gibt es Vorlagen für Mindmap, Pro und Contra, Kanban-Zettel und Lernplakat, zum Mitnehmen den
   Export als PNG und SVG. Texte auf dem Board findet auch die Suche.
+- **Dateien** (Apps → Dateien): alles Hochgeladene von deinen Seiten an einem Ort, als Raster, als Fotos nach
+  Monaten oder als Liste, mit Suche, Filtern und Vollbild-Betrachter. Dazu eine private Ablage mit Ordnern für
+  Dateien ohne Seite: hineinziehen, hochladen oder am Handy gleich fotografieren und später mit einem Klick in eine
+  Seite einfügen. Mehrere Dateien lädst du zusammen als ZIP, und die Übersicht zeigt, was wie viel Platz belegt.
 
 ### Verbessert
 

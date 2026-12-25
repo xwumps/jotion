@@ -72,7 +72,7 @@ Für eine Seite mit ihren Unterseiten über die Seitenoptionen, für alles, was 
 - Jede Seite wird eine Notiz, Unterseiten liegen im gleichnamigen Ordner, Verweise sind `[[Wikilinks]]`.
 - Jede Datenbankzeile wird eine Notiz mit ihren Eigenschaften im Frontmatter. Dazu kommen eine Notiz mit der ganzen Tabelle und eine CSV-Datei.
 - Icon, Erstellungs- und Änderungsdatum stehen im Frontmatter. Enthält ein Titel Zeichen, die in Dateinamen nicht gehen, steht er dort als `title`.
-- Bilder und Dateien liegen im Ordner `Anhänge`.
+- Bilder und Dateien liegen im Ordner `Anhänge`, beim ganzen Workspace auch deine private [Ablage](Apps#meine-ablage) (`Anhänge/Ablage`).
 
 Höchstens 5.000 Notizen je Export. Formatierung ohne Gegenstück in Markdown (Textfarben, Spalten, Unterstreichung) geht verloren.
 
