@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.14] - 2026-12-25
+
 ### Neu
 
 - Werkzeuge: Größere Funktionen stehen ab jetzt gesammelt unter "Werkzeuge" im Profil-Menü. Was du
