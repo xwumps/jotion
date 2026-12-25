@@ -15,7 +15,9 @@ import { localDay, useHabits } from '@/components/tools/use-habits';
 import { addDays } from '@/components/database/views/dates';
 import { apiGet } from './api-client';
 import { focusDay, useFocus } from './focus-timer';
+import { gradeStats, startTerm } from './grade-stats';
 import { qk } from './query-keys';
+import { useGradeFormat, useGrades } from '@/components/tools/grades/use-grades';
 
 /** Zum Abhaken: Aufgabe mit Spalte dafür oder To-do im Text; alles andere ist ein Termin */
 export const isTask = (i: PlannerItemDto) => i.kind === 'todo' || !!i.check;
@@ -96,6 +98,9 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
     queryFn: () => apiGet<LibrarySummaryDto>(`/workspaces/${ws}/library/summary`),
     staleTime: 60_000,
   }).data;
+  const grades = useGrades(ws).query.data;
+  const average = grades ? gradeStats(grades, startTerm(grades.grades, d.today)).average : null;
+  const { average: format } = useGradeFormat(grades?.scale ?? '1-6');
   const open = d.tasks + d.overdue.length;
   const left = d.habits.length - d.habitsDone;
   return {
@@ -106,6 +111,9 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
         text: t('habits', { done: d.habitsDone, total: d.habits.length }),
         progress: d.habitsDone / d.habits.length,
       },
+    }),
+    ...(average !== null && {
+      grades: { badge: null, text: t('grades', { average: format(average) }) },
     }),
     cards: { badge: d.cards || null, text: t('cards', { count: d.cards }) },
     ...(library &&

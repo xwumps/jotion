@@ -3,6 +3,7 @@ import { posix } from 'node:path';
 import { Readable } from 'node:stream';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Page } from '@jotion/db';
+import { boardToPm } from '@jotion/editor/board';
 import { markdownToPm, pmToHtml, pmToMarkdown, type WikiLink } from '@jotion/editor/markdown';
 import { appendPmContent, docToJson, projectDoc, type PmNode } from '@jotion/editor/projection';
 import {
@@ -1282,7 +1283,8 @@ export class TransferService {
 
   async docContent(pageId: string): Promise<PmNode[]> {
     const doc = await this.store.loadDoc(pageId);
-    const content = (docToJson(doc).content ?? []) as PmNode[];
+    // Ein Whiteboard hat statt Text Elemente: Rahmen, Zettel, Bilder und Seitenkarten als Blöcke
+    const content = [...((docToJson(doc).content ?? []) as PmNode[]), ...boardToPm(doc)];
     doc.destroy();
     return content;
   }

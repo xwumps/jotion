@@ -226,7 +226,7 @@ export class TimetableService {
   }
 
   /** Fächer mit Kurzname und Farbe; die automatische Farbe folgt der Reihenfolge des Anlegens */
-  private async subjects(user: AuthUser, area: SchoolArea): Promise<SchoolSubjectDto[]> {
+  async subjects(user: AuthUser, area: SchoolArea): Promise<SchoolSubjectDto[]> {
     const rows = await this.read(user, area, 'subjects');
     const own = area.subjectColors as Record<string, SubjectColor>;
     const short = this.school.prop(area, 'subjects', 'short') ?? '';

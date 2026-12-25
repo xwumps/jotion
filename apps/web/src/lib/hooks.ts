@@ -62,6 +62,7 @@ export function invalidateTree(qc: QueryClient, ws: string): void {
   void qc.invalidateQueries({ queryKey: qk.recent(ws) });
   void qc.invalidateQueries({ queryKey: qk.trash(ws) });
   void qc.invalidateQueries({ queryKey: qk.archive(ws) });
+  void qc.invalidateQueries({ queryKey: qk.boards(ws) });
 }
 
 export function usePageActions(ws: string) {

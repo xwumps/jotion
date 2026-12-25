@@ -755,7 +755,8 @@
     "exportCsv": "Export database as CSV",
     "exportObsidian": "Export as Obsidian vault (ZIP)",
     "present": "Present",
-    "find": "Find and replace"
+    "find": "Find and replace",
+    "mindmap": "Show as mind map"
   },
   "contentSearch": {
     "titleOnly": "Titles only",
@@ -2387,6 +2388,21 @@
         "name": "Library",
         "hint": "Collect articles, books, films and podcasts, then read, highlight and rate them in peace.",
         "words": "read reading list later books films movies series podcasts bookmarks links articles pocket highlights"
+      },
+      "boards": {
+        "name": "Whiteboards",
+        "hint": "An infinite canvas for sketching, with sticky notes, arrows and page cards. Together in real time.",
+        "words": "draw sketch mind map figjam excalidraw canvas miro brainstorming pen sticky notes"
+      },
+      "grades": {
+        "name": "Grades",
+        "hint": "Your grades with averages, trends and goals. What do I need next, and how will finals turn out? Only visible to you.",
+        "words": "gpa average report card subjects points abitur school exam calculator"
+      },
+      "insights": {
+        "name": "Insights",
+        "hint": "Your year in Jotion: activity as tiles, weeks and months compared, streaks and badges.",
+        "words": "statistics year week month activity streak level badges review"
       }
     },
     "all": "All apps",
@@ -2396,7 +2412,8 @@
       "cards": "{count, plural, =0 {All caught up} one {# card due} other {# cards due}}",
       "study": "{minutes} minutes planned today",
       "focus": "{minutes} minutes today",
-      "library": "{active, plural, =0 {{later} for later} other {{active} in progress, {later} for later}}"
+      "library": "{active, plural, =0 {{later} for later} other {{active} in progress, {later} for later}}",
+      "grades": "Average {average}"
     }
   },
   "focus": {
@@ -2547,6 +2564,10 @@
     "appearance": {
       "name": "Colors and home",
       "words": "akzent theme farbwelt banner darstellung accent appearance"
+    },
+    "mindmap": {
+      "name": "Page as mind map",
+      "words": "mindmap outline tree overview"
     }
   },
   "backlinks": {
@@ -2842,6 +2863,48 @@
       "more": "and {count} more",
       "tooMany": "At most {max} cards at once, the rest is left out",
       "import": "{count, plural, =0 {Import} one {Import # card} other {Import # cards}}"
+    },
+    "play": {
+      "title": "Learning games",
+      "deck": "Deck to play",
+      "allDecks": "All decks",
+      "untitled": "Untitled",
+      "close": "Back to overview",
+      "progress": "Progress",
+      "points": "{count} points",
+      "typeHere": "Type the answer",
+      "right": "Correct!",
+      "almost": "Almost, the exact answer is:",
+      "wrong": "Not quite, the answer is:",
+      "next": "Continue",
+      "dontKnow": "I don't know",
+      "matchHint": "Tap the cards that belong together. A mistake costs one second.",
+      "perfect": "Perfect!",
+      "good": "Well done!",
+      "keepGoing": "Keep going!",
+      "result": "{right} of {total} correct, {points} points",
+      "time": "{seconds} seconds",
+      "record": "New record",
+      "missed": "Look at these again",
+      "again": "Another round",
+      "onlyMissed": "Only the mistakes",
+      "tooFew": "This needs at least {count} cards with a short text answer.",
+      "bestTime": "Best time {seconds} s",
+      "bestPoints": "Record {count} points",
+      "modes": {
+        "quiz": {
+          "name": "Quiz",
+          "hint": "Four answers, one is right. Streaks earn more points."
+        },
+        "type": {
+          "name": "Typing",
+          "hint": "Write the answer yourself. Small typos are fine."
+        },
+        "match": {
+          "name": "Match",
+          "hint": "Find the pairs against the clock."
+        }
+      }
     }
   },
   "study": {
@@ -3048,5 +3111,439 @@
     "find": "Search",
     "pagesTotal": "{count, plural, one {# page} other {# pages}}",
     "episodesTotal": "{count, plural, one {# episode} other {# episodes}}"
+  },
+  "boards": {
+    "new": "New whiteboard",
+    "untitled": "Untitled",
+    "titleLabel": "Whiteboard name",
+    "emptyTitle": "Room to think",
+    "empty": "Sketch, collect ideas and draw connections, on your own or together at the same time. Pick a starting point.",
+    "yours": "All whiteboards",
+    "start": "Start with",
+    "search": "Search whiteboards",
+    "noMatch": "No whiteboard with this name",
+    "count": "{count, plural, =0 {Empty} one {# element} other {# elements}}",
+    "edited": "Edited {time}",
+    "private": "Private",
+    "menu": "Menu for {name}",
+    "openNewTab": "Open in new tab",
+    "trash": "Move to trash",
+    "emptyBoard": "Nothing drawn yet",
+    "emptyHint": "Pick a pen or sticky note below, double-click for text or drop an image here.",
+    "canvas": "Canvas",
+    "toolbar": "Toolbar",
+    "insert": "Insert",
+    "insertImage": "Upload image",
+    "insertPage": "Jotion page as card",
+    "tools": {
+      "select": "Select",
+      "hand": "Pan",
+      "pen": "Pen",
+      "marker": "Highlighter",
+      "eraser": "Eraser",
+      "note": "Sticky note",
+      "text": "Text",
+      "shape": "Shape",
+      "line": "Arrow or line",
+      "frame": "Frame"
+    },
+    "shapes": {
+      "rect": "Rectangle",
+      "round": "Rounded",
+      "ellipse": "Ellipse",
+      "diamond": "Diamond"
+    },
+    "arrow": {
+      "none": "Line without arrowhead",
+      "end": "Arrow",
+      "both": "Arrow both ways"
+    },
+    "curve": "Curved",
+    "dash": "Dashed",
+    "color": "Color",
+    "shape": "Shape",
+    "fill": "Filled",
+    "lineStyle": "Line style",
+    "fontSize": "Font size",
+    "width": "Thickness",
+    "editText": "Edit text",
+    "typeText": "Type something",
+    "align": {
+      "title": "Align",
+      "left": "Left",
+      "centerX": "Center horizontally",
+      "right": "Right",
+      "top": "Top",
+      "centerY": "Center vertically",
+      "bottom": "Bottom",
+      "spreadX": "Distribute horizontally",
+      "spreadY": "Distribute vertically"
+    },
+    "toFront": "Bring to front",
+    "toBack": "Send to back",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "openPage": "Open page",
+    "pageCard": "Jotion page",
+    "undo": "Undo",
+    "redo": "Redo",
+    "fit": "Show everything",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Reset to 100%",
+    "minimap": "Minimap",
+    "export": "Export",
+    "exportPng": "As PNG image",
+    "exportSvg": "As SVG file",
+    "exportFailed": "The export did not work",
+    "uploading": "Uploading image …",
+    "templates": {
+      "blank": {
+        "name": "Blank",
+        "hint": "Open canvas"
+      },
+      "mindmap": {
+        "name": "Mind map",
+        "hint": "One topic, many branches"
+      },
+      "proscons": {
+        "name": "Pros and cons",
+        "hint": "Decide well"
+      },
+      "kanban": {
+        "name": "Kanban notes",
+        "hint": "To do, doing, done"
+      },
+      "poster": {
+        "name": "Study poster",
+        "hint": "A topic at a glance"
+      }
+    },
+    "content": {
+      "mindmap": {
+        "topic": "Topic",
+        "idea": "Idea",
+        "detail": "Detail"
+      },
+      "proscons": {
+        "question": "What is it about?",
+        "pro": "Pros",
+        "con": "Cons",
+        "proHint": "What speaks for it?",
+        "conHint": "What speaks against it?"
+      },
+      "kanban": {
+        "todo": "To do",
+        "doing": "In progress",
+        "done": "Done",
+        "todoHint": "What is coming up?",
+        "doingHint": "What are you working on?",
+        "doneHint": "Done!"
+      },
+      "poster": {
+        "name": "Study poster",
+        "title": "My topic",
+        "what": "What is it about?",
+        "whatHint": "The key points in two or three sentences of your own.",
+        "terms": "Key terms",
+        "termsHint": "Term: short explanation",
+        "how": "How it works",
+        "howHint": "Space for a sketch with the pen, arrows or an image.",
+        "example": "Example",
+        "exampleHint": "A typical exercise with its solution.",
+        "pitfalls": "Common mistakes",
+        "pitfallsHint": "What to watch out for in the exam.",
+        "footer": "What can I now explain without looking it up?"
+      }
+    }
+  },
+  "grades": {
+    "grade": "Grade",
+    "points": "Points",
+    "newGrade": "Add grade",
+    "editGrade": "Edit grade",
+    "subject": "Subject",
+    "newSubject": "Add subject",
+    "subjectSettings": "Subject settings",
+    "firstSubject": "Add your first subject",
+    "asNumber": "Or as a number, e.g. 2.5",
+    "kind": "Type",
+    "kinds": {
+      "written": "Written",
+      "oral": "Oral",
+      "other": "Other"
+    },
+    "weight": "Weight",
+    "date": "Date",
+    "note": "Note",
+    "notePlaceholder": "e.g. Calculus exam",
+    "save": "Save",
+    "delete": "Delete",
+    "name": "Name",
+    "namePlaceholder": "e.g. Mathematics",
+    "color": "Color",
+    "colorNumber": "Color {number}",
+    "linkedHint": "{name} comes from your School area. Change its name and color there.",
+    "useWeights": "Weight types differently",
+    "useWeightsHint": "For example written 50%, oral 40%, other 10%",
+    "weightsSum": "{sum}% in total. The ratio is what counts.",
+    "weightsZero": "At least one type has to count.",
+    "counts": "Counts towards the overall average",
+    "removeConfirm": "Delete \"{name}\" with all its grades?",
+    "removeLinked": "Remove \"{name}\" from the grade manager? Grades in the School area stay there.",
+    "more": "More actions",
+    "view": "View",
+    "overview": "Overview",
+    "period": "Period",
+    "allTime": "All time",
+    "term": "Term {half}, {year}",
+    "year": "School year {year}",
+    "scale": "Grading system",
+    "scale16": "Grades 1 to 6",
+    "scale15": "Points 0 to 15",
+    "toPoints": "Switch to points 0 to 15",
+    "toGrades": "Switch to grades 1 to 6",
+    "emptyTitle": "All your grades in one place",
+    "emptyText": "Add your grades and see right away where you stand, where you are heading and what you need in the next exam.",
+    "importSubjects": "Add {count, plural, one {# subject} other {# subjects}} from School",
+    "importMore": "Add {count, plural, one {# more subject} other {# more subjects}} from School",
+    "schoolShared": "Others can see your School area. New grades are therefore kept only here.",
+    "private": "Only you can see your grades, even in shared workspaces.",
+    "total": "Overall average",
+    "average": "Average",
+    "singleGrades": "Single grades",
+    "count": "{count, plural, =0 {No grades yet} one {# grade} other {# grades}}",
+    "best": "Best subject: <b>{name}</b> with {average}",
+    "trend": "Trend",
+    "trendLabel": "Trend: {name}",
+    "trendSoon": "From your second grade on, you will see here how your average develops.",
+    "noGrades": "Add your first grade at the top right.",
+    "noGradesTerm": "No grades in this period yet.",
+    "latest": "Latest",
+    "spread": "Distribution",
+    "spreadBar": "{grade}: {count, plural, one {# time} other {# times}}",
+    "goalReached": "Goal {goal} reached",
+    "goalOpen": "Goal {goal}",
+    "allSubjects": "All subjects",
+    "list": "Grades",
+    "fromSchool": "from School",
+    "next": "Next grade",
+    "needTitle": "What do I need?",
+    "goal": "Target average",
+    "noGoal": "None",
+    "inNext": "with",
+    "nextGrades": "{count, plural, one {more grade} other {more grades}}",
+    "needHint": "Pick a goal to see which grade it takes.",
+    "need": "{count, plural, one {or better gets you to {goal}} other {or better each time gets you to {goal}}}",
+    "needBest": "Only the top grade gets you to {goal}",
+    "needAny": "Done: any grade gets you to {goal}.",
+    "needImpossible": "{goal} is out of reach with {count, plural, one {one grade} other {# grades}}. More grades or a higher weight help.",
+    "whatIf": "What if? Tap some grades, nothing is saved.",
+    "whatIfRemove": "Remove {grade} again",
+    "whatIfSubject": "Subject",
+    "whatIfTotal": "Overall",
+    "abi": {
+      "title": "Abitur calculator",
+      "estimate": "Estimated Abitur grade",
+      "points": "{points} of 900 points",
+      "block1": "Block I: courses",
+      "block2": "Block II: exams",
+      "rule1": "At least 200 points in block I",
+      "rule2": "At least 100 points in block II",
+      "ruleWeak": "{weak} courses below 5 points (at most {max})",
+      "ruleZero": "No course with 0 points",
+      "disclaimer": "An estimate based on the common KMK conversion. Which and how many courses count differs between German states; only your school can give a binding answer.",
+      "assumed": "{count, plural, one {One exam without points counts} other {# exams without points count}} with the average of your courses.",
+      "courses": "Courses",
+      "courseCount": "{count} counted",
+      "start": "First course year",
+      "coursesHint": "Gray points come from your grades, your own entries take precedence. The green dot on a field counts the term or leaves it out.",
+      "courseName": "Course name",
+      "advanced": "Advanced course, counts twice",
+      "advancedShort": "Adv",
+      "use": "Count this term",
+      "drop": "Leave this term out",
+      "removeCourse": "Remove {name}",
+      "newCourse": "New course",
+      "addCourse": "Course",
+      "best": "Pick the best",
+      "maxCourses": "Number of courses",
+      "exams": "Exams",
+      "examsHint": "Five exams, each counts four times.",
+      "exam": "Exam {number}",
+      "examPoints": "Points in exam {number}"
+    }
+  },
+  "insights": {
+    "title": "Your year in Jotion",
+    "private": "Only for you, from all your workspaces",
+    "options": "Options",
+    "hideLevels": "Hide levels and badges",
+    "showLevels": "Show levels and badges",
+    "untitled": "Untitled",
+    "filter": "Filter tiles",
+    "metrics": {
+      "active": "Active days",
+      "pages": "Pages edited",
+      "cards": "Cards studied",
+      "focus": "Focus minutes",
+      "habits": "Habits",
+      "tasks": "Tasks done"
+    },
+    "amount": {
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "cards": "{count, plural, one {# card} other {# cards}}",
+      "focus": "{count} min focus",
+      "habits": "{count, plural, one {# habit} other {# habits}}",
+      "tasks": "{count, plural, one {# task} other {# tasks}}"
+    },
+    "calendar": "Activity",
+    "nothing": "nothing",
+    "less": "Less",
+    "more": "More",
+    "streak": "{count, plural, =0 {Start a new streak today} one {# day in a row} other {# days in a row}} · best streak {best}",
+    "activeDays": "{count, plural, one {# active day} other {# active days}} in the last twelve months",
+    "period": "Period",
+    "week": "Week",
+    "month": "Month",
+    "weekTitle": "Week {week}",
+    "previous": "Previous period",
+    "next": "Next period",
+    "before": "Before: {count}",
+    "up": "more than before",
+    "down": "less than before",
+    "compare": "{period, select, week {Compared with the week before} other {Compared with the month before}}",
+    "compareRunning": "{period, select, week {Compared with last week up to the same weekday} other {Compared with last month up to the same day}}",
+    "perDay": "Activity per day",
+    "worked": "What you worked on",
+    "workedNone": "No page edited",
+    "createdPages": "New pages",
+    "createdNone": "No new page",
+    "hoursOn": "in {count} hours",
+    "asPage": "Save as page",
+    "asPageHint": "With numbers, pages and room for your thoughts, private under \"Reviews\".",
+    "hoursTitle": "Your most active time",
+    "hoursBest": "You are mostly around between {from}:00 and {to}:00 (last 90 days).",
+    "hoursNone": "No activity in the last 90 days yet.",
+    "hoursBar": "{from}:00 to {to}:00: on {count, plural, one {# day} other {# days}}",
+    "topTitle": "Most visited",
+    "topNone": "No visits yet.",
+    "visits": "opened {count, plural, one {# time} other {# times}}",
+    "level": "Level {level}",
+    "xp": "{xp} of {next} points",
+    "xpHint": "You earn points for pages, cards, focus minutes, habits and tasks, with a daily limit.",
+    "badgesTitle": "Badges",
+    "badgesDone": "{done} of {total}",
+    "badges": {
+      "pages1": {
+        "name": "Getting started",
+        "hint": "Worked on 10 pages"
+      },
+      "pages2": {
+        "name": "In the flow",
+        "hint": "Worked on 100 pages"
+      },
+      "pages3": {
+        "name": "Library",
+        "hint": "Worked on 1000 pages"
+      },
+      "cards1": {
+        "name": "First round",
+        "hint": "50 cards studied"
+      },
+      "cards2": {
+        "name": "Good memory",
+        "hint": "500 cards studied"
+      },
+      "cards3": {
+        "name": "Never forget",
+        "hint": "5000 cards studied"
+      },
+      "focus1": {
+        "name": "One hour",
+        "hint": "60 minutes of focus"
+      },
+      "focus2": {
+        "name": "Deep work",
+        "hint": "10 hours of focus"
+      },
+      "focus3": {
+        "name": "Mountain climbed",
+        "hint": "100 hours of focus"
+      },
+      "habits1": {
+        "name": "Seedling",
+        "hint": "10 habits checked"
+      },
+      "habits2": {
+        "name": "Routine",
+        "hint": "100 habits checked"
+      },
+      "habits3": {
+        "name": "Deeply rooted",
+        "hint": "500 habits checked"
+      },
+      "tasks1": {
+        "name": "Checked off",
+        "hint": "10 tasks done"
+      },
+      "tasks2": {
+        "name": "On a roll",
+        "hint": "100 tasks done"
+      },
+      "tasks3": {
+        "name": "Unstoppable",
+        "hint": "500 tasks done"
+      },
+      "streak1": {
+        "name": "Full week",
+        "hint": "Active 7 days in a row"
+      },
+      "streak2": {
+        "name": "Full month",
+        "hint": "Active 30 days in a row"
+      },
+      "streak3": {
+        "name": "Hundred days",
+        "hint": "Active 100 days in a row"
+      },
+      "days": {
+        "name": "Regular",
+        "hint": "Active on 200 days"
+      },
+      "allround": {
+        "name": "All-rounder",
+        "hint": "Four areas in one day"
+      },
+      "focusDay": {
+        "name": "Full focus",
+        "hint": "120 minutes of focus in one day"
+      },
+      "cardsDay": {
+        "name": "Card sprint",
+        "hint": "100 cards in one day"
+      },
+      "early": {
+        "name": "Early start",
+        "hint": "Active before 7 am on 5 days"
+      },
+      "journal": {
+        "name": "Diary",
+        "hint": "30 daily notes"
+      }
+    }
+  },
+  "mindmap": {
+    "close": "Back to page",
+    "fit": "Fit to screen",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "foldAll": "Collapse all branches",
+    "unfoldAll": "Expand all branches",
+    "fold": "Collapse {text}",
+    "unfold": "Expand {text}",
+    "texts": "Include plain text",
+    "save": "Save as image",
+    "empty": "Headings, lists and toggles on this page become branches."
   }
 }

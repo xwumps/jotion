@@ -15,5 +15,6 @@ import { PageMarkdownService } from './page-markdown.service';
   imports: [AuthModule, ContentModule, DatabasesModule, PagesModule],
   controllers: [MarkdownController, McpController],
   providers: [PageMarkdownService, MemoryService, NamedDatabaseService, McpService],
+  exports: [PageMarkdownService],
 })
 export class AiModule {}

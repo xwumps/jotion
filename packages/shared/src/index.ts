@@ -19,5 +19,8 @@ export * from './contracts-comments';
 export * from './contracts-ai';
 export * from './contracts-vault';
 export * from './contracts-cards';
+export * from './contracts-boards';
 export * from './school';
 export * from './contracts-study';
+export * from './contracts-grades';
+export * from './contracts-insights';

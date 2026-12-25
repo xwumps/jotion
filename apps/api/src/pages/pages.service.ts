@@ -206,7 +206,7 @@ export class PagesService {
       await this.prisma.client.pageVisit.upsert({
         where: { userId_pageId: { userId: user.id, pageId } },
         create: { userId: user.id, pageId },
-        update: { visitedAt: new Date() },
+        update: { visitedAt: new Date(), count: { increment: 1 } },
       });
     }
     return this.toDto(user, page);
@@ -227,6 +227,8 @@ export class PagesService {
     user: AuthUser,
     workspaceId: string,
     input: z.output<typeof createPageSchema>,
+    /** Einstellungen, die nur der Server vergibt (z. B. Whiteboard) */
+    settings: PageSettings = {},
   ): Promise<PageDto> {
     // 1.3.8: Gäste legen nur Unterseiten an (Bearbeiten-Recht auf die Elternseite prüft unten)
     await this.perms.requireMember(user.id, workspaceId, { guests: !!input.parentId });
@@ -253,6 +255,7 @@ export class PagesService {
           position,
           title: input.title ?? '',
           icon: input.icon ?? undefined,
+          settings,
           scope,
           ownerId,
           createdById: user.id,

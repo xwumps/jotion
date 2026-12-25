@@ -7,6 +7,7 @@ import { focus, focusDay, mmss, useFocus, useFocusSeconds } from '@/lib/focus-ti
 import { IconButton } from '../ui/icon-button';
 import { Tooltip } from '../ui/tooltip';
 import { ToolPage } from './tool-page';
+import { useFocusDays } from './use-focus-days';
 
 const PRESETS = [
   [25, 5],
@@ -25,11 +26,14 @@ export function FocusView({ ws }: { ws: string }) {
   const sec = useFocusSeconds();
   const total = (s.phase === 'work' ? s.work : s.rest) * 60;
   const running = !!s.endsAt;
+  const server = useFocusDays();
 
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - 6 + i);
-    return { d, min: s.done[focusDay(d)] ?? 0 };
+    const day = focusDay(d);
+    // Was hier noch nicht gesendet ist, kommt zu den Minuten aller Geräte dazu
+    return { d, min: (server[day] ?? 0) + (s.done[day] ?? 0) };
   });
   const max = Math.max(60, ...week.map((w) => w.min));
 

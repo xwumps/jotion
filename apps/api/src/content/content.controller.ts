@@ -1,4 +1,5 @@
 import { Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { boardElements } from '@jotion/editor/board';
 import { docToJson } from '@jotion/editor/projection';
 import {
   contentSearchQuerySchema,
@@ -62,7 +63,11 @@ export class ContentController {
     await this.perms.requirePage(u.id, id, { includeTrashed: true });
     const doc = await this.store.loadDoc(id);
     try {
-      return { pageId: id, doc: docToJson(doc) as PageContentDto['doc'] };
+      return {
+        pageId: id,
+        doc: docToJson(doc) as PageContentDto['doc'],
+        board: boardElements(doc),
+      };
     } finally {
       doc.destroy();
     }
