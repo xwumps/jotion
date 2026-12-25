@@ -1,4 +1,4 @@
-import { BrainCircuit, Timer, type LucideIcon } from 'lucide-react';
+import { BrainCircuit, CalendarCheck, CalendarCheck2, GalleryVerticalEnd, Hash, ListChecks, Sun, Timer, Waypoints, type LucideIcon } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 
 /**
@@ -19,6 +19,13 @@ export type ToolGroup = (typeof TOOL_GROUPS)[number];
 
 export const TOOLS: Tool[] = [
   { id: 'ai', icon: BrainCircuit, group: 'knowledge' },
+  { id: 'graph', icon: Waypoints, group: 'knowledge' },
+  { id: 'journal', icon: CalendarCheck, group: 'knowledge' },
+  { id: 'tags', icon: Hash, group: 'knowledge' },
+  { id: 'today', icon: Sun, group: 'plan' },
+  { id: 'habits', icon: ListChecks, group: 'plan' },
+  { id: 'cards', icon: GalleryVerticalEnd, group: 'learn' },
+  { id: 'study', icon: CalendarCheck2, group: 'learn' },
   { id: 'focus', icon: Timer, group: 'learn' },
 ];
 
@@ -62,3 +69,7 @@ export function usePinnedTools(): string[] {
     () => NONE,
   );
 }
+
+/** Seiten mit einem Tag (ohne Raute) */
+export const tagHref = (ws: string, tag: string) =>
+  `${toolHref(ws, 'tags')}?tag=${encodeURIComponent(tag)}`;

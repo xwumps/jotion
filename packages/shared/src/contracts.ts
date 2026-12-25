@@ -326,6 +326,8 @@ export const pageSettingsSchema = z
     locked: z.boolean().optional(),
     /** Rückverweise unter dem Titel ausblenden */
     hideBacklinks: z.boolean().optional(),
+    /** Karteikarten: Seite ist ein Stapel */
+    deck: z.boolean().optional(),
   })
   .strict();
 export type PageSettings = z.infer<typeof pageSettingsSchema> & {
@@ -403,6 +405,15 @@ export interface PageDto extends PageTreeNodeDto {
   /** Phase 9: eigene Vorlage (Galerie) */
   isTemplate: boolean;
   databaseId: string | null;
+  /** Nur bei eigenen Tagesnotizen: Tag und die Notizen davor und danach */
+  journal: JournalNavDto | null;
+}
+
+export interface JournalNavDto {
+  /** YYYY-MM-DD */
+  date: string;
+  prev: { date: string; pageId: string } | null;
+  next: { date: string; pageId: string } | null;
 }
 
 /** Kompakte Seiteninfo für Verweise im Editor (ohne Besuch zu zählen). */

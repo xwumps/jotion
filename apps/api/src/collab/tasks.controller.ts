@@ -1,5 +1,5 @@
 import { Body, Controller, HttpCode, Param, Put } from '@nestjs/common';
-import { setTaskCheckedSchema } from '@jotion/shared';
+import { setTaskCheckedSchema, setTaskDateSchema } from '@jotion/shared';
 import { z } from 'zod';
 import { CurrentUser, type AuthUser } from '../common/request-context';
 import { forbidden, notFound } from '../common/errors';
@@ -32,5 +32,22 @@ export class TasksController {
     if ((page.settings as { locked?: boolean } | null)?.locked)
       throw forbidden('Seite ist gesperrt');
     if (!(await this.collab.setTaskChecked(id, block, checked, u.id))) throw notFound('To-do');
+  }
+
+  /** "Mein Tag": Datumserwähnung in einem To-do auf einen anderen Tag legen (ab "bearbeiten") */
+  @Put('pages/:id/tasks/:blockId/date')
+  @HttpCode(204)
+  async setDate(
+    @CurrentUser() u: AuthUser,
+    @Param('id', UUID) id: string,
+    @Param('blockId') blockId: string,
+    @Body() body: unknown,
+  ): Promise<void> {
+    const block = parse(blockIdSchema, blockId);
+    const { from, to } = parse(setTaskDateSchema, body);
+    const { page } = await this.perms.requireEditablePage(u.id, id);
+    if ((page.settings as { locked?: boolean } | null)?.locked)
+      throw forbidden('Seite ist gesperrt');
+    if (!(await this.collab.setTaskDate(id, block, from, to, u.id))) throw notFound('To-do');
   }
 }

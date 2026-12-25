@@ -8,6 +8,8 @@ export interface Command {
   /** Weitere Suchwörter, durch Leerzeichen getrennt */
   words?: string;
   keys?: string;
+  /** Zusatz rechts, z. B. eine Anzahl */
+  note?: string;
 }
 /**
  * Passende Befehle zur Eingabe. Jedes eingetippte Wort muss ein Wort des Befehls beginnen, damit
@@ -15,7 +17,11 @@ export interface Command {
  */
 export function matchCommands(all: Command[], query: string): Command[] {
   const only = query.startsWith('>');
-  const parts = (only ? query.slice(1) : query).trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const parts = (only ? query.slice(1) : query)
+    .trim()
+    .toLowerCase()
+    .split(/[\s-]+/)
+    .filter(Boolean);
   if (!parts.length) return only ? all : [];
   if (!only && parts.join('').length < 2) return [];
   const hits = all.filter((c) => {

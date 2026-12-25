@@ -12,6 +12,7 @@ const SECTIONS: { id: string; items: { keys: string; id: string }[] }[] = [
     items: [
       { keys: 'Mod+K', id: 'search' },
       { keys: 'Mod+Alt+N', id: 'newPage' },
+      { keys: 'Mod+Shift+Space', id: 'capture' },
       { keys: 'Mod+\\', id: 'toggleSidebar' },
       { keys: 'Mod+Shift+L', id: 'theme' },
       { keys: 'Mod+L', id: 'copyLink' },
@@ -19,6 +20,7 @@ const SECTIONS: { id: string; items: { keys: string; id: string }[] }[] = [
       { keys: 'Mod+Shift+U', id: 'parentPage' },
       { keys: 'Mod+[ / Mod+]', id: 'backForward' },
       { keys: 'Mod+P', id: 'print' },
+      { keys: 'Mod+Alt+P', id: 'present' },
       { keys: 'Mod+/', id: 'shortcuts' },
     ],
   },
@@ -44,6 +46,7 @@ const SECTIONS: { id: string; items: { keys: string; id: string }[] }[] = [
       { keys: 'Mod+E', id: 'code' },
       { keys: 'Mod+Z', id: 'undo' },
       { keys: 'Mod+Shift+Z', id: 'redo' },
+      { keys: 'Ctrl+H', id: 'find' },
       { keys: 'Mod+D', id: 'duplicateBlock' },
       { keys: 'Mod+Shift+↑ / ↓', id: 'moveBlock' },
       { keys: 'Mod+Alt+0', id: 'text' },

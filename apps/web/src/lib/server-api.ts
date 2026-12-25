@@ -67,3 +67,9 @@ export async function getOAuthRequest(query: string): Promise<OAuthRequestDto | 
   const body = (await res?.json().catch(() => null)) as { error?: { message?: string } } | null;
   return body?.error?.message ?? null;
 }
+
+/** Zuletzt genutzter Workspace, sonst der erste; null ohne Mitgliedschaft */
+export async function currentWorkspace(me: MeDto): Promise<string | null> {
+  const last = (await cookies()).get('jotion-ws')?.value;
+  return (me.workspaces.find((w) => w.id === last) ?? me.workspaces[0])?.id ?? null;
+}

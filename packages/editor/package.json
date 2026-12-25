@@ -15,6 +15,11 @@
       "import": "./dist/esm/projection.js",
       "require": "./dist/cjs/projection.js"
     },
+    "./cards": {
+      "types": "./dist/cjs/cards.d.ts",
+      "import": "./dist/esm/cards.js",
+      "require": "./dist/cjs/cards.js"
+    },
     "./paste": {
       "types": "./dist/cjs/paste.d.ts",
       "import": "./dist/esm/paste.js",
@@ -35,6 +40,9 @@
     "*": {
       "projection": [
         "./dist/cjs/projection.d.ts"
+      ],
+      "cards": [
+        "./dist/cjs/cards.d.ts"
       ],
       "paste": [
         "./dist/cjs/paste.d.ts"

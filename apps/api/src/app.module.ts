@@ -15,6 +15,7 @@ import { IntegrationsModule } from './integrations/integrations.module';
 import { TemplatesModule } from './templates/templates.module';
 import { AutomationsModule } from './automations/automations.module';
 import { loggerOptions } from './logger';
+import { PlannerModule } from './planner/planner.module';
 import { PagesModule } from './pages/pages.module';
 import { SharingModule } from './sharing/sharing.module';
 import { CommentsModule } from './comments/comments.module';
@@ -23,11 +24,15 @@ import { ApiTokensModule } from './tokens/api-tokens.module';
 import { TransferModule } from './transfer/transfer.module';
 import { FeedbackModule } from './feedback/feedback.module';
 import { PushModule } from './push/push.module';
+import { HabitsModule } from './habits/habits.module';
 import { StockModule } from './stock/stock.module';
 import { AiModule } from './ai/ai.module';
 import { OAuthModule } from './oauth/oauth.module';
 import { AdminModule } from './admin/admin.module';
+import { CardsModule } from './cards/cards.module';
+import { StudyModule } from './study/study.module';
 import { PermissionsModule } from './permissions/permissions.module';
+import { VaultModule } from './vault/vault.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
 
 @Module({
@@ -47,6 +52,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     ContentModule,
     HealthModule,
     DashboardModule,
+    PlannerModule,
     IntegrationsModule,
     TemplatesModule,
     AutomationsModule,
@@ -61,6 +67,10 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     StockModule,
     AiModule,
     OAuthModule,
+    VaultModule,
+    HabitsModule,
+    CardsModule,
+    StudyModule,
   ],
 })
 export class AppModule {}

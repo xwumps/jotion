@@ -10,11 +10,14 @@ import { pageHref } from '@/lib/format';
 import { useFavorites, useRecent } from '@/lib/hooks';
 import { PageIcon } from '../page/page-icon';
 import { RowPeek } from '../database/row-peek';
-import { formatDate } from '../database/property-meta';
+import { formatDate, relativeDay } from '../database/property-meta';
 import { useDatabase, useDatabaseActions, useMembers } from '../database/use-database';
 import { BoardView } from '../database/views/board-view';
 import { CalendarView } from '../database/views/calendar-view';
 import { ChartView } from '../database/views/chart-view';
+import { ExamsCard, HomeworkCard, SchoolDayCard } from '../school/school-cards';
+import { Timetable } from '../school/timetable';
+import { useSchoolAreas } from '../school/use-school';
 import { useAgenda } from './use-dashboard';
 
 /** Welche Ansichtstypen ein Widget zeigen kann */
@@ -48,6 +51,11 @@ export function WidgetBody({
       return <NoteWidget widget={widget} onChange={onChange} />;
     case 'links':
       return <LinksWidget widget={widget} editing={editing} />;
+    case 'timetable':
+    case 'school_day':
+    case 'homework':
+    case 'exams':
+      return <SchoolWidget ws={ws} widget={widget} />;
     default:
       return <ViewWidget widget={widget} />;
   }
@@ -59,6 +67,32 @@ function Empty({ children }: { children: React.ReactNode }) {
       {children}
     </div>
   );
+}
+
+/** Karten des Bereichs Schule; ohne Auswahl gilt der erste sichtbare Bereich */
+function SchoolWidget({ ws, widget }: { ws: string; widget: Widget }) {
+  const t = useTranslations('dashboard');
+  const areas = useSchoolAreas(ws);
+  if (areas.isLoading) return null;
+  const area = widget.schoolAreaId
+    ? areas.data?.find((a) => a.id === widget.schoolAreaId)
+    : areas.data?.[0];
+  if (!area) return <Empty>{t('noSchool')}</Empty>;
+  const props = { ws, areaId: area.id };
+  switch (widget.type) {
+    case 'timetable':
+      return (
+        <div className="px-1">
+          <Timetable {...props} />
+        </div>
+      );
+    case 'school_day':
+      return <SchoolDayCard {...props} />;
+    case 'homework':
+      return <HomeworkCard {...props} />;
+    default:
+      return <ExamsCard {...props} />;
+  }
 }
 
 function AgendaWidget({ ws, widget }: { ws: string; widget: Widget }) {
@@ -96,7 +130,8 @@ function AgendaWidget({ ws, widget }: { ws: string; widget: Widget }) {
                 widget.type === 'overdue' ? 'text-[var(--c-red)]' : 'text-fg-muted',
               )}
             >
-              {formatDate(i.date, locale, { dateFormat: 'short' })}
+              {(!i.date.hasTime && !i.date.end && relativeDay(i.day, locale)) ||
+                formatDate(i.date, locale, { dateFormat: 'short' })}
             </span>
           </Link>
         </li>

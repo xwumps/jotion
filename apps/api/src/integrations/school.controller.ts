@@ -1,12 +1,31 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { CurrentUser, type AuthUser } from '../common/request-context';
 import { UUID } from '../common/uuid.pipe';
 import { SchoolAreaService } from './school-area.service';
+import { TimetableService } from './timetable.service';
 
-/** Bereich Schule: Kontext einer Zeilenseite, Hausaufgabe und Klausur aus einer Stunde, Noten */
+/** Bereich Schule: Stundenplan, Karten, Kontext einer Zeilenseite, Hausaufgabe und Klausur aus einer Stunde, Noten */
 @Controller()
 export class SchoolController {
-  constructor(private readonly school: SchoolAreaService) {}
+  constructor(
+    private readonly school: SchoolAreaService,
+    private readonly timetables: TimetableService,
+  ) {}
+
+  @Get('workspaces/:ws/school-areas')
+  areas(@CurrentUser() u: AuthUser, @Param('ws', UUID) ws: string) {
+    return this.timetables.list(u, ws);
+  }
+
+  @Get('school-areas/:id/timetable')
+  timetable(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string, @Query() query: unknown) {
+    return this.timetables.timetable(u, id, query);
+  }
+
+  @Get('school-areas/:id/agenda')
+  agenda(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string, @Query('tz') tz?: string) {
+    return this.timetables.agenda(u, id, tz);
+  }
 
   @Get('pages/:id/school')
   context(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string) {

@@ -81,3 +81,17 @@ fieldset {
     background: #fff;
   }
 }
+
+/* Tags im Text (#schule): Erkennung in components/editor/tags.ts */
+.jt-tag {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+}
+.jt-tag[data-open] {
+  cursor: pointer;
+}
+.jt-tag[data-open]:hover {
+  text-decoration: underline;
+}

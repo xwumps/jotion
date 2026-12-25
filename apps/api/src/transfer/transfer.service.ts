@@ -3,7 +3,7 @@ import { posix } from 'node:path';
 import { Readable } from 'node:stream';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Page } from '@jotion/db';
-import { markdownToPm, pmToHtml, pmToMarkdown } from '@jotion/editor/markdown';
+import { markdownToPm, pmToHtml, pmToMarkdown, type WikiLink } from '@jotion/editor/markdown';
 import { appendPmContent, docToJson, projectDoc, type PmNode } from '@jotion/editor/projection';
 import {
   OPTION_COLORS,
@@ -30,6 +30,7 @@ import { PrismaService } from '../infra/prisma.service';
 import { PagesService } from '../pages/pages.service';
 import { PermissionService } from '../permissions/permission.service';
 import { parseCsv, toCsv } from './csv';
+import { isVaultJunk, noteText, Vault, type VaultNote } from './vault-import';
 
 /** Grenzen gegen ZIP-Bomben und übergroße Importe */
 const MAX_ENTRIES = 5000;
@@ -72,6 +73,10 @@ interface ImportCtx {
   relations: PendingRelation[];
   /** Mitglieder nach Name oder E-Mail (klein geschrieben), mehrdeutige Namen fehlen */
   members?: Map<string, string>;
+  /** Gesetzt, wenn die Dateien ein Obsidian-Vault sind */
+  vault: Vault | null;
+  /** Inhalte, die erst nach allen Seiten geschrieben werden (Links zwischen Dateien) */
+  pending: (() => Promise<void>)[];
 }
 
 interface PendingRelation {
@@ -95,7 +100,16 @@ type ColumnType =
   | 'files'
   | 'person';
 
-type TreeNode = { key: string; md?: string; csv?: string; children: TreeNode[] };
+type TreeNode = {
+  key: string;
+  md?: string;
+  csv?: string;
+  children: TreeNode[];
+  /** Vault: Ordner, dessen Seite dieser Knoten ist (Ordnernotiz oder Ordner ohne Notiz) */
+  folder?: string;
+};
+/** Vault: ab so vielen Einträgen ganz oben kommen sie unter eine gemeinsame Seite */
+const MAX_VAULT_ROOTS = 20;
 
 const TRUE_WORDS = new Set(['yes', 'ja', 'true', 'wahr', 'x', '✓', '✔', '1']);
 const FALSE_WORDS = new Set(['no', 'nein', 'false', 'falsch', '', '0']);
@@ -412,6 +426,8 @@ export class TransferService {
       inlineDbs: new Set(),
       rowByNotionId: new Map(),
       relations: [],
+      vault: null,
+      pending: [],
     };
     const lower = fileName.toLowerCase();
     if (lower.endsWith('.zip')) this.unzip(data, ctx);
@@ -421,7 +437,7 @@ export class TransferService {
     else
       throw new AppError(
         'unsupported_media_type',
-        'Unterstützt: .md, .csv und .zip (Notion-Export)',
+        'Unterstützt: .md, .csv und .zip (Notion-Export, Obsidian-Vault)',
       );
 
     const paths = [...ctx.files.keys()];
@@ -430,22 +446,25 @@ export class TransferService {
         'validation_failed',
         'Das ist ein HTML-Export. Bitte in Notion beim Exportieren "Markdown & CSV" wählen.',
       );
-    const tree = this.buildTree(ctx.files);
+    ctx.vault = Vault.detect(ctx.files);
+    const tree = this.buildTree(ctx.files, !!ctx.vault);
     if (!tree.roots.length)
       throw new AppError('validation_failed', 'Keine Markdown- oder CSV-Dateien gefunden');
+    if (ctx.vault && tree.roots.length > MAX_VAULT_ROOTS) {
+      const name = posix.basename(fileName).replace(/\.zip$/i, '') || 'Vault';
+      tree.roots = [{ key: `/${name}`, children: tree.roots }];
+    }
     for (const node of tree.roots) {
       const id = await this.importNode(ctx, tree, node, opts.parentId);
       if (id) ctx.result.rootIds.push(id);
     }
     await this.resolveRelations(ctx);
     // Inhalte erst nach allen Seiten schreiben, damit Links zwischen Dateien aufgelöst werden
-    for (const job of this.pendingContent) await job();
-    this.pendingContent = [];
+    for (const job of ctx.pending) await job();
+    if (ctx.vault) ctx.result.warnings.push(...ctx.vault.leftovers());
     this.collab.revalidate();
     return ctx.result;
   }
-
-  private pendingContent: (() => Promise<void>)[] = [];
 
   private unzip(data: Buffer, ctx: ImportCtx) {
     let entries = 0;
@@ -454,6 +473,11 @@ export class TransferService {
     try {
       all = unzipSync(new Uint8Array(data), {
         filter: (f) => {
+          // Einstellungen und Plugins eines Vaults zählen nicht mit
+          if (isVaultJunk(f.name)) {
+            ctx.files.set('.obsidian', new Uint8Array());
+            return false;
+          }
           entries++;
           total += f.originalSize;
           if (entries > MAX_ENTRIES || total > MAX_UNZIPPED)
@@ -483,7 +507,7 @@ export class TransferService {
   }
 
   /** Knoten: Markdown-Seite oder CSV-Datenbank; Kinder liegen im gleichnamigen Ordner. */
-  private buildTree(files: Map<string, Uint8Array>) {
+  private buildTree(files: Map<string, Uint8Array>, vault = false) {
     type Node = TreeNode;
     const nodes = new Map<string, Node>();
     for (const path of files.keys()) {
@@ -499,20 +523,23 @@ export class TransferService {
       } else n.md = path;
       nodes.set(key, n);
     }
+    if (vault) addFolders(nodes);
     // Neuere Notion-Exporte nennen den Ordner der Kinder ohne ID ("Titel/" neben "Titel <id>.md")
     const byFolder = new Map<string, Node>();
     for (const n of nodes.values()) {
       const folder = posix.join(posix.dirname(n.key), stripId(posix.basename(n.key)));
       if (folder !== n.key && !byFolder.has(folder)) byFolder.set(folder, n);
     }
-    const sorted = [...nodes.values()].sort((a, b) => a.key.localeCompare(b.key));
+    const sorted = [...new Set(nodes.values())].sort((a, b) =>
+      a.key.localeCompare(b.key, undefined, { numeric: vault }),
+    );
     // Notion exportiert einzelne Seiten ("ExportBlock") flach: alles ohne Ordner nebeneinander.
     // Dann ergibt sich der Baum aus Inhalt und Links statt aus den Ordnern.
-    const flat = sorted.length > 1 && ![...files.keys()].some((p) => p.includes('/'));
+    const flat = !vault && sorted.length > 1 && ![...files.keys()].some((p) => p.includes('/'));
     const parentOf = flat ? flatParents(sorted, nodes, files) : new Map<Node, Node>();
     const roots: Node[] = [];
     for (const n of sorted) {
-      const dir = posix.dirname(n.key);
+      const dir = posix.dirname(n.folder ?? n.key);
       const parent = flat
         ? parentOf.get(n)
         : dir === '.'
@@ -537,11 +564,15 @@ export class TransferService {
       return null;
     }
     const name = stripId(posix.basename(node.key));
+    const note = ctx.vault && node.md ? ctx.vault.note(node.md) : null;
     if (node.csv) {
-      const db = await this.importCsv(ctx, node.csv, name, parentId, node.children, inline);
+      const title = (note?.title ?? name).slice(0, 2000);
+      const db = await this.importCsv(ctx, tree, node, title, parentId, inline);
       ctx.pageByPath.set(node.key, db);
+      if (note) ctx.pending.push(() => this.applyNoteMeta(db, note));
       return db;
     }
+    if (ctx.vault) return this.importNote(ctx, tree, node, note, name, parentId);
     const md = strFromU8(ctx.files.get(node.md!)!);
     const first = markdownToPm(md, { titleFromHeading: true });
     const page = await this.pages.create(ctx.user, ctx.workspaceId, {
@@ -559,7 +590,7 @@ export class TransferService {
       const id = await this.importNode(ctx, tree, child, page.id, inline);
       if (id) children.push({ id, inline });
     }
-    this.pendingContent.push(async () => {
+    ctx.pending.push(async () => {
       const content = embedDatabases(await this.markdownContent(ctx, md, node.md!), ctx);
       // Unterseiten, auf die der Text nicht verlinkt, als Blöcke anhängen
       const text = JSON.stringify(content);
@@ -573,6 +604,161 @@ export class TransferService {
       await this.writeDoc(page.id, content);
     });
     return page.id;
+  }
+
+  // ---------------------------------------------------------------- Obsidian-Vault
+
+  /** Notiz oder Ordner eines Vaults als Seite; Ordner ohne Notiz zeigen nur ihre Unterseiten. */
+  private async importNote(
+    ctx: ImportCtx,
+    tree: ReturnType<TransferService['buildTree']>,
+    node: TreeNode,
+    note: VaultNote | null,
+    name: string,
+    parentId: string | null,
+  ): Promise<string> {
+    const page = await this.pages.create(ctx.user, ctx.workspaceId, {
+      title: (note?.title ?? name).slice(0, 2000),
+      ...(parentId ? { parentId } : { scope: ctx.scope }),
+      insertBlock: false,
+    });
+    ctx.result.pages++;
+    if (node.md) ctx.pageByPath.set(node.md.replace(/\.md$/i, ''), page.id);
+    const children: { id: string; inline: boolean }[] = [];
+    for (const child of node.children) {
+      const inline = !!child.csv && !!note?.embeds.has(child.key);
+      const id = await this.importNode(ctx, tree, child, page.id, inline);
+      if (id) children.push({ id, inline });
+    }
+    ctx.pending.push(async () => {
+      const content = note ? await this.noteContent(ctx, note) : [];
+      // Zeilen, die nur aus dem Verweis auf eine Unterseite bestehen, werden ihr Block
+      const open = new Map(children.map((c) => [c.id, c]));
+      content.forEach((n, i) => {
+        const target = n.content?.length === 1 ? n.content[0]!.attrs?.targetId : undefined;
+        if (n.type !== 'paragraph' || typeof target !== 'string' || !open.get(target)) return;
+        if (open.get(target)!.inline) return;
+        open.delete(target);
+        content[i] = { type: 'subpage', attrs: { pageId: target } };
+      });
+      const text = JSON.stringify(content);
+      for (const c of children)
+        if (!text.includes(c.id))
+          content.push(
+            c.inline
+              ? { type: 'database', attrs: { databaseId: c.id } }
+              : { type: 'subpage', attrs: { pageId: c.id } },
+          );
+      await this.writeDoc(page.id, content);
+      if (note) await this.applyNoteMeta(page.id, note);
+    });
+    return page.id;
+  }
+
+  /** Symbol und Zeitstempel aus dem Frontmatter */
+  private async applyNoteMeta(pageId: string, note: VaultNote) {
+    if (!note.icon && !note.created && !note.updated) return;
+    await this.prisma.client.page.update({
+      where: { id: pageId },
+      data: {
+        ...(note.icon ? { icon: { type: 'emoji', value: note.icon } } : {}),
+        ...(note.created ? { createdAt: note.created } : {}),
+        ...(note.updated ? { lastEditedAt: note.updated } : {}),
+      },
+    });
+  }
+
+  /**
+   * Inhalt einer Notiz mit aufgelösten Verweisen und Anhängen. `known`: Eigenschaften, die schon
+   * als Spalten der Datenbank übernommen sind.
+   */
+  private async noteContent(
+    ctx: ImportCtx,
+    note: VaultNote,
+    known?: Set<string>,
+  ): Promise<PmNode[]> {
+    const vault = ctx.vault!;
+    for (const path of note.files) await this.uploadVaultFile(ctx, path);
+    const placed = new Set<string>();
+    const wiki = (link: WikiLink): PmNode | null => {
+      const path = link.target ? vault.resolve(link.target, note.path) : note.path;
+      if (!path) return null;
+      const key = path.replace(/\.(md|csv)$/i, '');
+      if (key === path) {
+        const f = vault.uploads.get(path);
+        if (!f) return null;
+        // Zahl hinter dem Strich ist in Obsidian die Bildbreite
+        const label = link.alias
+          ?.split('|')
+          .filter((x) => !/^\d+(x\d+)?$/.test(x.trim()))
+          .join('|');
+        const { name, size, mime } = f;
+        return {
+          type: f.kind,
+          attrs: { src: f.url, name, size, mime, ...(label ? { caption: label } : {}) },
+        };
+      }
+      const id = ctx.pageByPath.get(key);
+      if (!id) return null;
+      if (link.embed && !link.anchor && !placed.has(id)) {
+        placed.add(id);
+        return ctx.inlineDbs.has(id)
+          ? { type: 'database', attrs: { databaseId: id } }
+          : { type: 'pageLink', attrs: { pageId: id } };
+      }
+      if (!link.alias && !link.anchor)
+        return { type: 'mention', attrs: { kind: 'page', targetId: id } };
+      const block = link.anchor ? vault.anchor(path, link.anchor) : null;
+      return {
+        type: 'text',
+        text: link.alias ?? (link.target ? `${link.target} › ${link.anchor}` : link.anchor!),
+        marks: [
+          {
+            type: 'link',
+            attrs: { href: `/w/${ctx.workspaceId}/p/${id}${block ? `#${block}` : ''}` },
+          },
+        ],
+      };
+    };
+    const { content } = markdownToPm(note.body, {
+      obsidian: { wiki },
+      resolveImage: (src) => {
+        if (/^https?:/i.test(src)) return src;
+        const path = vault.resolveHref(src, note.path);
+        return (path && vault.uploads.get(path)?.url) ?? null;
+      },
+      resolveLink: (href) => {
+        const path = vault.resolveHref(href, note.path);
+        if (!path) return href;
+        const file = vault.uploads.get(path);
+        if (file) return file.url;
+        const id = ctx.pageByPath.get(path.replace(/\.(md|csv)$/i, ''));
+        if (!id) return href;
+        const anchor = /#(.+)$/.exec(href)?.[1];
+        const block = anchor ? vault.anchor(path, decode(anchor)) : null;
+        return `/w/${ctx.workspaceId}/p/${id}${block ? `#${block}` : ''}`;
+      },
+    });
+    return [...noteText(note, known), ...vault.assignAnchors(note, content)];
+  }
+
+  private async uploadVaultFile(ctx: ImportCtx, path: string) {
+    const { uploads } = ctx.vault!;
+    if (uploads.has(path)) return;
+    const name = posix.basename(path);
+    try {
+      const f = await this.files.uploadAny(
+        ctx.user,
+        ctx.workspaceId,
+        Readable.from([Buffer.from(ctx.files.get(path)!)]),
+        name,
+      );
+      uploads.set(path, { ...f, name });
+      if (f.kind === 'image') ctx.result.images++;
+    } catch (err) {
+      uploads.set(path, null);
+      ctx.result.warnings.push(`Datei ${name} übersprungen: ${(err as Error).message}`);
+    }
   }
 
   /** Markdown einer Datei mit aufgelösten Bildern und Links auf andere importierte Seiten */
@@ -702,12 +888,13 @@ export class TransferService {
 
   private async importCsv(
     ctx: ImportCtx,
-    path: string,
+    tree: ReturnType<TransferService['buildTree']>,
+    { csv, children: rowNodes }: TreeNode,
     name: string,
     parentId: string | null,
-    rowNodes: TreeNode[],
     inline = false,
   ): Promise<string> {
+    const path = csv!;
     const table = parseCsv(strFromU8(ctx.files.get(path)!), MAX_CSV_ROWS);
     if (!table.length)
       throw new AppError('validation_failed', `${posix.basename(path)}: leere CSV-Datei`);
@@ -871,12 +1058,33 @@ export class TransferService {
     for (const n of rowNodes) {
       if (!n.md) continue;
       const md = strFromU8(ctx.files.get(n.md)!);
-      const head = parseRowPage(md, keys);
+      const note = ctx.vault?.note(n.md);
+      const head = note ? { title: note.title, props: note.props } : parseRowPage(md, keys);
       const title = (head.title ?? stripId(posix.basename(n.key))).trim().toLowerCase();
       const list = rowPages.get(title) ?? [];
-      list.push({ path: n.md, md, props: head.props, used: false });
+      list.push({ path: n.md, md, props: head.props, used: false, note, node: n });
       rowPages.set(title, list);
     }
+
+    /** Zeilenseite zur Zeile: Inhalt, Verweise und im Vault auch Unterseiten */
+    const attach = async (row: RowDto, page: RowPage) => {
+      ctx.pageByPath.set(page.path.replace(/\.md$/i, ''), row.id);
+      if (!page.note) return;
+      const { note } = page;
+      const children: string[] = [];
+      for (const child of page.node.children) {
+        const id = await this.importNode(ctx, tree, child, row.id);
+        if (id) children.push(id);
+      }
+      ctx.pending.push(async () => {
+        const content = await this.noteContent(ctx, note, keys);
+        const text = JSON.stringify(content);
+        for (const id of children)
+          if (!text.includes(id)) content.push({ type: 'subpage', attrs: { pageId: id } });
+        await this.writeDoc(row.id, content);
+        await this.applyNoteMeta(row.id, note);
+      });
+    };
 
     for (const r of body) {
       const values: Record<string, unknown> = {};
@@ -903,10 +1111,11 @@ export class TransferService {
       }
       const page = pickRowPage(rowPages.get(title.toLowerCase()), header, r);
       if (page) {
-        ctx.pageByPath.set(page.path.replace(/\.md$/i, ''), row.id);
+        await attach(row, page);
+        if (page.note) continue;
         const notionId = NOTION_ROW_ID.exec(posix.basename(page.path, '.md'))?.[1];
         if (notionId) ctx.rowByNotionId.set(notionId.toLowerCase(), { dbId: db.id, rowId: row.id });
-        this.pendingContent.push(async () => {
+        ctx.pending.push(async () => {
           // Notion schreibt die Eigenschaften der Zeile an den Anfang: nur Text danach
           const content = await this.markdownContent(
             ctx,
@@ -916,6 +1125,27 @@ export class TransferService {
           if (content.length) await this.writeDoc(row.id, content);
         });
       }
+    }
+    // Im Vault dazugekommene Notizen ohne Zeile in der CSV werden neue Zeilen
+    for (const page of [...rowPages.values()].flat()) {
+      if (!page.note || page.used) continue;
+      const values: Record<string, unknown> = {};
+      for (const c of columns) {
+        const raw = page.props.get(header[c.idx]!);
+        if (!raw || c.type === 'files') continue;
+        const v =
+          c.type === 'person'
+            ? personIds(raw, ctx.members!)
+            : this.cellValue(c.type, raw, c.options);
+        if (v !== null) values[c.prop.id] = v;
+      }
+      const row = await this.rows.create(ctx.user, db.id, {
+        title: (page.note.title ?? posix.basename(page.path, '.md')).slice(0, 2000),
+        values,
+        templateId: 'none',
+      });
+      ctx.result.rows++;
+      await attach(row, page);
     }
     return db.id;
   }
@@ -1050,7 +1280,7 @@ export class TransferService {
     return map;
   }
 
-  private async docContent(pageId: string): Promise<PmNode[]> {
+  async docContent(pageId: string): Promise<PmNode[]> {
     const doc = await this.store.loadDoc(pageId);
     const content = (docToJson(doc).content ?? []) as PmNode[];
     doc.destroy();
@@ -1288,7 +1518,7 @@ export class TransferService {
   }
 
   /** Kopfzeile und Zellen (als Text wie in der Tabelle) aller Zeilen einer Datenbank. */
-  private async databaseTable(user: AuthUser, databaseId: string) {
+  async databaseTable(user: AuthUser, databaseId: string) {
     const db = await this.databases.get(user, databaseId);
     const props = db.properties.filter((p) => p.type !== 'button');
     const titleProp = props.find((p) => p.type === 'title');
@@ -1339,6 +1569,31 @@ export function zipEntryName(name: string): string {
     }
   }
   return name.normalize('NFC');
+}
+
+const decode = (s: string) => {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+};
+
+/**
+ * Vault: jeder Ordner mit Notizen wird eine Seite. Liegt darin eine Notiz mit seinem Namen
+ * ("Projekt/Projekt.md", Folder-Notes), ist sie die Seite des Ordners.
+ */
+function addFolders(nodes: Map<string, TreeNode>) {
+  for (const n of [...nodes.values()]) {
+    for (let dir = posix.dirname(n.key); dir !== '.'; dir = posix.dirname(dir)) {
+      if (nodes.has(dir)) continue;
+      const inside = nodes.get(posix.join(dir, posix.basename(dir)));
+      if (inside && !inside.folder) {
+        inside.folder = dir;
+        nodes.set(dir, inside);
+      } else nodes.set(dir, { key: dir, folder: dir, children: [] });
+    }
+  }
 }
 
 /** Namen in einer Personen-Zelle ("Alex Beispiel, Kim") */
@@ -1441,6 +1696,9 @@ interface RowPage {
   md: string;
   props: Map<string, string>;
   used: boolean;
+  /** Obsidian-Vault: gelesene Notiz statt Notions Aufbau */
+  note?: VaultNote;
+  node: TreeNode;
 }
 
 /**

@@ -4,20 +4,29 @@ import type { ContentSearchResultDto, SearchResultDto } from '@jotion/shared';
 import { useQuery } from '@tanstack/react-query';
 import * as D from '@radix-ui/react-dialog';
 import { cn } from '@jotion/ui';
-import { Search } from 'lucide-react';
+import { Hash, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { apiGet } from '@/lib/api-client';
 import { pageHref, relativeTime } from '@/lib/format';
+import { useHoverSelect } from '@/lib/use-hover-select';
 import { useKbd } from '@/lib/keys';
-import { matchCommands } from '@/lib/match-commands';
-import { closeQuickSearch, openQuickSearch, useQuickSearch } from '@/lib/quick-search-store';
+import { type Command, matchCommands } from '@/lib/match-commands';
+import {
+  closeQuickSearch,
+  openQuickSearch,
+  useQuickSearch,
+  type PickPurpose,
+} from '@/lib/quick-search-store';
+import { matchTags, useTags } from '@/lib/tags';
+import { tagHref } from '@/lib/tools';
 import { autoFocusSearch } from '@/lib/touch';
 import { PageIcon } from '../page/page-icon';
 import { useMe } from './providers';
 import { useCommands, type CommandActions } from './commands';
 import { Select as UiSelect } from '@/components/ui/select';
+import { Highlighted } from '@/components/ui/highlighted';
 
 function useDebounced<T>(value: T, ms: number): T {
   const [v, setV] = useState(value);
@@ -27,6 +36,12 @@ function useDebounced<T>(value: T, ms: number): T {
   }, [value, ms]);
   return v;
 }
+
+const PICK_PLACEHOLDER: Record<PickPurpose, string> = {
+  link: 'pickPlaceholder',
+  move: 'moveToPlaceholder',
+  deck: 'deckPlaceholder',
+};
 
 /** Schnellsuche über Seitentitel (Strg/Cmd+K). Dient auch als Seitenauswahl für Links. */
 export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions) {
@@ -41,12 +56,26 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
   const me = useMe();
   const tf = useTranslations('contentSearch');
   const kbd = useKbd();
+  const hover = useHoverSelect(setIndex);
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const picking = state.open && state.mode === 'pick';
   // Befehle und Werkzeuge stehen über den Seiten; „>“ zeigt nur Befehle
   const all = useCommands(ws, actions);
-  const onlyCommands = !picking && query.startsWith('>');
-  const commands = picking ? [] : matchCommands(all, query);
+  // „#“ sucht nach Tags; sie stehen wie Befehle in der Liste
+  const tagSearch = !picking && query.startsWith('#');
+  const tags = useTags(ws, state.open && tagSearch);
+  const onlyCommands = !picking && (query.startsWith('>') || tagSearch);
+  const commands: Command[] = picking
+    ? []
+    : tagSearch
+      ? matchTags(tags.data ?? [], query).map((x) => ({
+          id: `tag-${x.tag}`,
+          icon: Hash,
+          label: x.label,
+          note: String(x.count),
+          run: () => router.push(tagHref(ws, x.tag)),
+        }))
+      : matchCommands(all, query);
   // Seitenauswahl: nur Titel; Suche: Volltext über Titel und Inhalt mit Filtern
   const params = new URLSearchParams({ q });
   if (filters.scope !== 'all') params.set('scope', filters.scope);
@@ -152,7 +181,7 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
               }}
               placeholder={
                 state.open && state.mode === 'pick'
-                  ? t(state.purpose === 'move' ? 'moveToPlaceholder' : 'pickPlaceholder')
+                  ? t(PICK_PLACEHOLDER[state.purpose])
                   : t('placeholder')
               }
               className="h-12 flex-1 bg-transparent text-[16px] outline-none placeholder:text-fg-subtle"
@@ -206,7 +235,7 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
           >
             {commands.length > 0 && (
               <div className="px-3 pb-1 pt-2 text-[12px] font-medium text-fg-subtle">
-                {t('commands')}
+                {t(tagSearch ? 'tags' : 'commands')}
               </div>
             )}
             {commands.map((c, i) => (
@@ -215,7 +244,7 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
                 type="button"
                 role="option"
                 aria-selected={i === index}
-                onMouseEnter={() => setIndex(i)}
+                onMouseMove={hover(i)}
                 onClick={() => runCommand(i)}
                 className={cn(
                   'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-[14px]',
@@ -225,6 +254,7 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
               >
                 <c.icon className="size-[18px] shrink-0 text-fg-muted" aria-hidden />
                 <span className="min-w-0 flex-1 truncate">{c.label}</span>
+                {c.note && <span className="text-[12px] text-fg-subtle">{c.note}</span>}
                 {c.keys && (
                   <kbd className="font-sans text-[12px] text-fg-subtle touch:hidden">
                     {kbd(c.keys)}
@@ -245,7 +275,7 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
                   type="button"
                   role="option"
                   aria-selected={i === index}
-                  onMouseEnter={() => setIndex(i)}
+                  onMouseMove={hover(i)}
                   onClick={() => choose(r)}
                   className={cn(
                     'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left',
@@ -273,7 +303,9 @@ export function QuickSearch({ ws, ...actions }: { ws: string } & CommandActions)
                   </span>
                 </button>
               ))}
-            {(onlyCommands ? !commands.length : results.isSuccess && items.length === 0) && (
+            {(onlyCommands
+              ? !commands.length && !tags.isFetching
+              : results.isSuccess && items.length === 0) && (
               <p className="px-3 py-6 text-center text-[14px] text-fg-subtle">{t('empty')}</p>
             )}
           </div>
@@ -350,20 +382,4 @@ function Select<T extends string>({
       ))}
     </UiSelect>
   );
-}
-
-function Highlighted({ text, ranges }: { text: string; ranges: [number, number][] }) {
-  const parts: ReactNode[] = [];
-  let last = 0;
-  ranges.forEach(([s, e], i) => {
-    if (s > last) parts.push(text.slice(last, s));
-    parts.push(
-      <mark key={i} className="rounded-sm bg-[var(--cb-yellow)] px-px text-fg">
-        {text.slice(s, e)}
-      </mark>,
-    );
-    last = e;
-  });
-  parts.push(text.slice(last));
-  return <>{parts}</>;
 }

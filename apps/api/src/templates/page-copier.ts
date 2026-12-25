@@ -23,6 +23,8 @@ export interface CopyTarget {
   ownerId: string;
   /** Position: hinter dieser Seite, sonst am Ende */
   afterId?: string | null;
+  /** Position: vor dieser Seite */
+  beforeId?: string | null;
 }
 
 export interface CopyOptions {
@@ -137,7 +139,7 @@ export class PageCopier {
                   scope: target.scope,
                   ownerId: target.ownerId,
                 },
-                { afterId: target.afterId ?? null },
+                { afterId: target.afterId ?? null, beforeId: target.beforeId ?? null },
               )
             : src.position;
           const page = await tx.page.create({

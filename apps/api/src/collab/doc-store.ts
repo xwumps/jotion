@@ -219,6 +219,18 @@ export class DocStore {
         skipDuplicates: true,
       });
     }
+    await tx.pageTag.deleteMany({ where: { pageId } });
+    if (projection.tags.length) {
+      await tx.pageTag.createMany({
+        data: projection.tags.map((t) => ({
+          pageId,
+          tag: t.label.toLowerCase(),
+          label: t.label,
+          blockId: t.blockId.slice(0, 100),
+        })),
+        skipDuplicates: true,
+      });
+    }
   }
 
   /** Lädt den vollständigen gespeicherten Inhalt einer Seite in ein neues Dokument. */
