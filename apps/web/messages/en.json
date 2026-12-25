@@ -565,6 +565,26 @@
       "flashcard": {
         "label": "Flashcard",
         "description": "Question as title, answer to unfold"
+      },
+      "tabs": {
+        "label": "Tabs",
+        "description": "Several contents in one place, switchable"
+      },
+      "countdown": {
+        "label": "Countdown",
+        "description": "Days until a date"
+      },
+      "progress": {
+        "label": "Progress",
+        "description": "Bar or ring, set by hand or from to-dos"
+      },
+      "quiz": {
+        "label": "Quiz",
+        "description": "Question with answers to pick"
+      },
+      "voice": {
+        "label": "Voice note",
+        "description": "Record with the microphone"
       }
     },
     "chartViewName": "Chart",
@@ -587,6 +607,7 @@
       "media": "Media",
       "layout": "Layout",
       "data": "Data",
+      "extras": "Extras",
       "colors": "Colors"
     }
   },
@@ -2918,6 +2939,101 @@
       "today": "Today (tasks, habits, cards)",
       "recent": "Recently visited",
       "dashboard": "Dashboard"
+    }
+  },
+  "widgets": {
+    "tabs": {
+      "label": "Tabs",
+      "untitled": "Untitled",
+      "newTitle": "Tab {n}",
+      "add": "Add tab",
+      "menu": "Edit tab",
+      "rename": "Rename",
+      "moveLeft": "Move left",
+      "moveRight": "Move right",
+      "delete": "Delete tab"
+    },
+    "countdown": {
+      "title": "What are you waiting for?",
+      "pick": "Pick a date",
+      "time": "Time",
+      "clearTime": "Remove time",
+      "today": "Today",
+      "todayHint": "The day is here!",
+      "reached": "The time has come.",
+      "left": "left today",
+      "daysLeft": "{n, plural, one {day} other {days}}",
+      "daysAgo": "{n, plural, one {day ago} other {days ago}}",
+      "rest": "and {hours} h {minutes} min"
+    },
+    "progress": {
+      "label": "Progress",
+      "title": "What are you working on?",
+      "adjust": "Set progress",
+      "less": "5% less",
+      "more": "5% more",
+      "settings": "Customize progress",
+      "source": "Source",
+      "manual": "By hand",
+      "fromTasks": "From to-dos",
+      "shape": "Shape",
+      "bar": "Bar",
+      "ring": "Ring",
+      "tasks": "{done} of {total} to-dos on this page",
+      "noTasks": "There are no to-dos on this page yet."
+    },
+    "quiz": {
+      "label": "Quiz",
+      "multiple": "More than one answer is correct",
+      "mode": "Mode",
+      "edit": "Edit",
+      "answer": "Answer",
+      "addAnswer": "Answer",
+      "markHint": "Click the circle in front of the correct answer.",
+      "toggleCorrect": "Correct answer",
+      "noSolution": "No answer is marked as correct yet.",
+      "pickOne": "Pick an answer.",
+      "check": "Check",
+      "right": "Correct!",
+      "wrong": "Not quite",
+      "again": "Try again",
+      "placeholder": {
+        "quizQuestion": "Type a question",
+        "quizAnswer": "Answer",
+        "quizExplanation": "Explanation (shown after answering)"
+      }
+    },
+    "voice": {
+      "asking": "Allow access to the microphone in your browser …",
+      "uploading": "Saving voice note …",
+      "pause": "Pause",
+      "resume": "Resume",
+      "done": "Done",
+      "discard": "Discard",
+      "retry": "Try again",
+      "save": "Save as file",
+      "problem": {
+        "insecure": {
+          "title": "Recording needs HTTPS",
+          "hint": "Browsers only allow the microphone on secure addresses. Open Jotion via https:// or upload an audio file."
+        },
+        "unsupported": {
+          "title": "This browser cannot record",
+          "hint": "Record with another app and upload the file as an audio block."
+        },
+        "denied": {
+          "title": "No access to the microphone",
+          "hint": "Allow the microphone for this site in your browser settings and try again."
+        },
+        "noDevice": {
+          "title": "No microphone found",
+          "hint": "Connect a microphone or close other programs that are using it."
+        },
+        "failed": {
+          "title": "Could not save",
+          "hint": "{detail} Your recording is still here."
+        }
+      }
     }
   }
 }

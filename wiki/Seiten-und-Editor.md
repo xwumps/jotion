@@ -29,8 +29,19 @@
 | Medien | Bild, Video, Audio, Datei, PDF (hochladen, einfügen, hineinziehen oder per Link), Lesezeichen mit Vorschau, Einbettung (YouTube, Vimeo, Figma, Google Maps, Loom, CodePen, Spotify) |
 | Aufbau | Tabelle, Spalten (2 bis 5), Inhaltsverzeichnis, Brotkrumen, Unterseite, Link zu Seite, Synced Block                                                                                 |
 | Daten  | Datenbank (eingebettet oder ganzseitig), verknüpfte Datenbank, Diagramm, Button                                                                                                     |
+| Extras | Reiter, Countdown, Fortschritt, Quiz, Sprachnotiz (siehe unten)                                                                                                                     |
 
 Bilder lassen sich in der Breite ziehen, ausrichten und beschriften.
+
+### Extras
+
+- **Reiter** (`/reiter`): mehrere Inhalte an einer Stelle, zum Beispiel ein Reiter je Fach. In jedem Reiter liegen normale Blöcke. "+" legt einen Reiter an, Doppelklick benennt um, Ziehen mit der Maus sortiert. Am Handy steht alles im Menü neben dem Namen. Welcher Reiter offen ist, gilt nur für dich. Suchen und Ersetzen sowie Links zu einem Block öffnen den passenden Reiter von selbst.
+- **Countdown** (`/countdown`): ein Klick auf das Datum öffnet Kalender, Uhrzeit und Farbe. Ohne Uhrzeit zählen ganze Tage, mit Uhrzeit laufen am letzten Tag Stunden, Minuten und Sekunden.
+- **Fortschritt** (`/fortschritt`): Balken oder Ring. Von Hand ziehst du den Balken oder nutzt die Pfeiltasten. Mit der Quelle "Aus To-dos" (Regler-Symbol rechts) rechnet der Block live mit, wie viele To-dos der Seite erledigt sind.
+- **Quiz** (`/quiz`): Frage, Antworten und eine Erklärung. Enter führt zur nächsten Zeile, ein Klick auf den Kreis markiert richtige Antworten, auch mehrere. Unter "Beantworten" probierst du es aus. Deine Antworten bleiben in deinem Browser. Wer die Seite nur lesen darf, kann das Quiz auch beantworten. Es ist zum Üben gedacht: Die Lösung steht im Seiteninhalt und ist für Neugierige auffindbar.
+- **Sprachnotiz** (`/sprachnotiz`): nimmt sofort mit dem Mikrofon auf, mit Pause und Verwerfen. "Fertig" lädt die Aufnahme hoch, danach ist sie ein normaler Audio-Block. Browser erlauben das Mikrofon nur über HTTPS (oder auf `localhost`); sonst erklärt der Block, was fehlt.
+
+Im Markdown-Export stehen Reiter als Überschrift mit Inhalt, die anderen Blöcke als lesbarer Text. Unsichtbare Kommentare (`<!-- tabs -->`) sorgen dafür, dass der Import daraus wieder dieselben Blöcke macht.
 
 ## Einfügen aus anderen Programmen
 

@@ -565,6 +565,26 @@
       "flashcard": {
         "label": "Karteikarte",
         "description": "Frage als Titel, Antwort zum Aufklappen"
+      },
+      "tabs": {
+        "label": "Reiter",
+        "description": "Mehrere Inhalte an einer Stelle, umschaltbar"
+      },
+      "countdown": {
+        "label": "Countdown",
+        "description": "Tage bis zu einem Datum"
+      },
+      "progress": {
+        "label": "Fortschritt",
+        "description": "Balken oder Ring, von Hand oder aus den To-dos"
+      },
+      "quiz": {
+        "label": "Quiz",
+        "description": "Frage mit Antworten zum Anklicken"
+      },
+      "voice": {
+        "label": "Sprachnotiz",
+        "description": "Mit dem Mikrofon aufnehmen"
       }
     },
     "chartViewName": "Diagramm",
@@ -587,6 +607,7 @@
       "media": "Medien",
       "layout": "Aufbau",
       "data": "Daten",
+      "extras": "Extras",
       "colors": "Farben"
     }
   },
@@ -2918,6 +2939,101 @@
       "today": "Heute (Aufgaben, Gewohnheiten, Karten)",
       "recent": "Zuletzt besucht",
       "dashboard": "Dashboard"
+    }
+  },
+  "widgets": {
+    "tabs": {
+      "label": "Reiter",
+      "untitled": "Ohne Namen",
+      "newTitle": "Reiter {n}",
+      "add": "Reiter hinzufügen",
+      "menu": "Reiter bearbeiten",
+      "rename": "Umbenennen",
+      "moveLeft": "Nach links",
+      "moveRight": "Nach rechts",
+      "delete": "Reiter löschen"
+    },
+    "countdown": {
+      "title": "Worauf wartest du?",
+      "pick": "Datum wählen",
+      "time": "Uhrzeit",
+      "clearTime": "Uhrzeit entfernen",
+      "today": "Heute",
+      "todayHint": "Es ist so weit!",
+      "reached": "Der Zeitpunkt ist erreicht.",
+      "left": "noch heute",
+      "daysLeft": "{n, plural, one {Tag} other {Tage}}",
+      "daysAgo": "{n, plural, one {Tag her} other {Tage her}}",
+      "rest": "und {hours} Std. {minutes} Min."
+    },
+    "progress": {
+      "label": "Fortschritt",
+      "title": "Woran arbeitest du?",
+      "adjust": "Fortschritt einstellen",
+      "less": "5 % weniger",
+      "more": "5 % mehr",
+      "settings": "Fortschritt anpassen",
+      "source": "Quelle",
+      "manual": "Von Hand",
+      "fromTasks": "Aus To-dos",
+      "shape": "Form",
+      "bar": "Balken",
+      "ring": "Ring",
+      "tasks": "{done} von {total} To-dos auf dieser Seite",
+      "noTasks": "Auf dieser Seite gibt es noch keine To-dos."
+    },
+    "quiz": {
+      "label": "Quiz",
+      "multiple": "Mehrere Antworten sind richtig",
+      "mode": "Modus",
+      "edit": "Bearbeiten",
+      "answer": "Beantworten",
+      "addAnswer": "Antwort",
+      "markHint": "Klicke auf den Kreis vor der richtigen Antwort.",
+      "toggleCorrect": "Richtige Antwort",
+      "noSolution": "Noch keine Antwort ist als richtig markiert.",
+      "pickOne": "Wähle eine Antwort.",
+      "check": "Prüfen",
+      "right": "Richtig!",
+      "wrong": "Leider falsch",
+      "again": "Nochmal",
+      "placeholder": {
+        "quizQuestion": "Frage eingeben",
+        "quizAnswer": "Antwort",
+        "quizExplanation": "Erklärung (erscheint nach der Antwort)"
+      }
+    },
+    "voice": {
+      "asking": "Erlaube im Browser den Zugriff auf das Mikrofon …",
+      "uploading": "Sprachnotiz wird gespeichert …",
+      "pause": "Pause",
+      "resume": "Weiter",
+      "done": "Fertig",
+      "discard": "Verwerfen",
+      "retry": "Erneut versuchen",
+      "save": "Als Datei speichern",
+      "problem": {
+        "insecure": {
+          "title": "Aufnehmen geht nur über HTTPS",
+          "hint": "Der Browser gibt das Mikrofon nur auf sicheren Adressen frei. Öffne Jotion über https:// oder lade eine Audiodatei hoch."
+        },
+        "unsupported": {
+          "title": "Dieser Browser kann nicht aufnehmen",
+          "hint": "Nimm mit einer anderen App auf und lade die Datei als Audio-Block hoch."
+        },
+        "denied": {
+          "title": "Kein Zugriff auf das Mikrofon",
+          "hint": "Erlaube das Mikrofon für diese Seite in den Einstellungen des Browsers und versuche es noch einmal."
+        },
+        "noDevice": {
+          "title": "Kein Mikrofon gefunden",
+          "hint": "Schließe ein Mikrofon an oder beende andere Programme, die es gerade benutzen."
+        },
+        "failed": {
+          "title": "Speichern hat nicht geklappt",
+          "hint": "{detail} Deine Aufnahme ist noch da."
+        }
+      }
     }
   }
 }

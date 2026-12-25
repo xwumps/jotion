@@ -14,8 +14,21 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   und mit der Zahl der Dinge, die heute noch offen sind. "Alle Apps" zeigt zu jeder den Stand von heute.
 - Neue Startseite: großes Banner mit deinem Tag in einem Satz, Knöpfe für die häufigsten Handgriffe und Kacheln
   für Aufgaben, Gewohnheiten und Karteikarten, die du gleich dort abhakst.
+- Neue Blöcke im `/`-Menü unter "Extras":
+  - Reiter: mehrere Inhalte an einer Stelle, mit umbenennen, sortieren und löschen. Welcher Reiter offen ist,
+    entscheidet jeder für sich.
+  - Countdown: Tage bis zu einem Datum, mit Uhrzeit am letzten Tag sogar Stunden, Minuten und Sekunden.
+  - Fortschritt: Balken oder Ring, von Hand eingestellt oder live aus den To-dos der Seite.
+  - Quiz: Frage mit einer oder mehreren richtigen Antworten und Erklärung, direkt auf der Seite zu beantworten.
+  - Sprachnotiz: mit dem Mikrofon aufnehmen, danach steht ein normaler Audio-Block auf der Seite (braucht HTTPS).
 - Einstellungen, Darstellung: sechs Farbwelten (z. B. Papier, Meer, Wald), acht Akzentfarben und acht Banner. Du
   entscheidest auch, welche Abschnitte die Startseite zeigt.
+
+### Behoben
+
+- Blöcke lassen sich wieder mit der Maus am Griff verschieben. Bisher öffnete schon das Drücken das Blockmenü.
+- PDFs, Audios, Videos und andere Dateien, die du in eine Seite ziehst oder einfügst, erscheinen nach dem
+  Hochladen wieder als fertiger Block. Bisher blieb ein leerer Platzhalter stehen (nur Bilder gingen).
 
 ## [1.3.16] - 2026-12-25
 
