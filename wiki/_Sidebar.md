@@ -19,7 +19,7 @@
 - [Vorlagen und Automatisierungen](Vorlagen-und-Automatisierungen)
 - [Zusammenarbeit](Zusammenarbeit)
 - [Integrationen](Integrationen)
-- [Werkzeuge](Werkzeuge)
+- [Apps](Apps)
 - [KI-Gedächtnis](KI-Gedaechtnis)
 - [Wie Obsidian](Vault)
 - [Lernen](Lernen)

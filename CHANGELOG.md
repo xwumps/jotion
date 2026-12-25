@@ -8,6 +8,15 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Aus den versteckten "Werkzeugen" sind richtige Apps geworden: mit eigener Farbe, direkt in der Seitenleiste
+  und mit der Zahl der Dinge, die heute noch offen sind. "Alle Apps" zeigt zu jeder den Stand von heute.
+- Neue Startseite: großes Banner mit deinem Tag in einem Satz, Knöpfe für die häufigsten Handgriffe und Kacheln
+  für Aufgaben, Gewohnheiten und Karteikarten, die du gleich dort abhakst.
+- Einstellungen, Darstellung: sechs Farbwelten (z. B. Papier, Meer, Wald), acht Akzentfarben und acht Banner. Du
+  entscheidest auch, welche Abschnitte die Startseite zeigt.
+
 ## [1.3.16] - 2026-12-25
 
 ### Behoben

@@ -13,55 +13,64 @@ import {
 import { useSyncExternalStore } from 'react';
 
 /**
- * Werkzeuge: größere Funktionen neben Seiten und Datenbanken. Sie stehen gesammelt unter
- * „Werkzeuge“ (Profil-Menü, Schnellsuche), damit die Hauptansicht schlank bleibt. Wer eines oft
- * braucht, heftet es an die Seitenleiste.
+ * Apps: größere Funktionen neben Seiten und Datenbanken (im Code „tools“). Jede hat eine eigene
+ * Farbe. Die wichtigsten stehen von Anfang an in der Seitenleiste, alle auf der Seite „Apps“.
  *
- * Neues Werkzeug: hier eintragen, Route `app/(app)/w/[workspaceId]/tools/<id>/page.tsx` anlegen
+ * Neue App: hier eintragen, Route `app/(app)/w/[workspaceId]/tools/<id>/page.tsx` anlegen
  * und Texte unter `tools.items.<id>` (`name`, `hint`) ergänzen.
  */
 export interface Tool {
   id: string;
   icon: LucideIcon;
   group: ToolGroup;
+  /** Farbe der Kachel (Inhaltsfarbe aus den Design-Tokens) */
+  color: ToolColor;
 }
-export const TOOL_GROUPS = ['plan', 'knowledge', 'learn'] as const;
+export type ToolColor =
+  'blue' | 'green' | 'orange' | 'yellow' | 'red' | 'purple' | 'pink' | 'brown' | 'gray';
+export const TOOL_GROUPS = ['plan', 'learn', 'knowledge'] as const;
 export type ToolGroup = (typeof TOOL_GROUPS)[number];
 
 export const TOOLS: Tool[] = [
-  { id: 'ai', icon: BrainCircuit, group: 'knowledge' },
-  { id: 'graph', icon: Waypoints, group: 'knowledge' },
-  { id: 'journal', icon: CalendarCheck, group: 'knowledge' },
-  { id: 'tags', icon: Hash, group: 'knowledge' },
-  { id: 'today', icon: Sun, group: 'plan' },
-  { id: 'habits', icon: ListChecks, group: 'plan' },
-  { id: 'cards', icon: GalleryVerticalEnd, group: 'learn' },
-  { id: 'study', icon: CalendarCheck2, group: 'learn' },
-  { id: 'focus', icon: Timer, group: 'learn' },
+  { id: 'today', icon: Sun, group: 'plan', color: 'orange' },
+  { id: 'habits', icon: ListChecks, group: 'plan', color: 'green' },
+  { id: 'cards', icon: GalleryVerticalEnd, group: 'learn', color: 'pink' },
+  { id: 'study', icon: CalendarCheck2, group: 'learn', color: 'blue' },
+  { id: 'focus', icon: Timer, group: 'learn', color: 'red' },
+  { id: 'journal', icon: CalendarCheck, group: 'knowledge', color: 'red' },
+  { id: 'ai', icon: BrainCircuit, group: 'knowledge', color: 'purple' },
+  { id: 'graph', icon: Waypoints, group: 'knowledge', color: 'blue' },
+  { id: 'tags', icon: Hash, group: 'knowledge', color: 'brown' },
 ];
 
 export const toolHref = (ws: string, id?: string) => `/w/${ws}/tools${id ? `/${id}` : ''}`;
 
-/* Angeheftete Werkzeuge: persönliche Vorliebe, nur im Browser gespeichert */
-const KEY = 'jotion:pinned-tools';
-const NONE: string[] = [];
+/* Apps in der Seitenleiste: persönliche Vorliebe, nur im Browser gespeichert */
+const KEY = 'jotion:apps';
+/** Bis 1.3.16: selbst angeheftete Werkzeuge, ohne Vorauswahl */
+const OLD_KEY = 'jotion:pinned-tools';
+const START = ['today', 'habits', 'cards', 'journal'];
+const known = (ids: unknown): string[] =>
+  Array.isArray(ids) ? TOOLS.map((t) => t.id).filter((id) => ids.includes(id)) : [];
 let pinned: string[] | null = null;
 const listeners = new Set<() => void>();
 
 function read(): string[] {
   if (pinned) return pinned;
   try {
-    const raw: unknown = JSON.parse(window.localStorage.getItem(KEY) ?? '[]');
-    pinned = Array.isArray(raw) ? raw.filter((i) => TOOLS.some((t) => t.id === i)) : NONE;
+    const now = window.localStorage.getItem(KEY);
+    pinned = now
+      ? known(JSON.parse(now))
+      : known([...START, ...JSON.parse(window.localStorage.getItem(OLD_KEY) ?? '[]')]);
   } catch {
-    pinned = NONE;
+    pinned = START;
   }
   return pinned;
 }
 
 export function togglePinnedTool(id: string): void {
   const now = read();
-  pinned = now.includes(id) ? now.filter((i) => i !== id) : [...now, id];
+  pinned = now.includes(id) ? now.filter((i) => i !== id) : known([...now, id]);
   try {
     window.localStorage.setItem(KEY, JSON.stringify(pinned));
   } catch {
@@ -77,7 +86,7 @@ export function usePinnedTools(): string[] {
       return () => listeners.delete(l);
     },
     read,
-    () => NONE,
+    () => START,
   );
 }
 

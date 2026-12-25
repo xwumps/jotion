@@ -69,7 +69,7 @@ KI-Programme wie Claude verbindest du ohne eigene Skripte: [KI-Gedächtnis](KI-G
 
 Die ID einer Seite oder Datenbank steht in der Adresszeile: `…/w/<workspace-id>/p/<seiten-id>`.
 
-Aufgabe aus einer Zeile Text anlegen, wie in der [Schnellerfassung](Werkzeuge) (mehrere Zeilen legen mehrere an):
+Aufgabe aus einer Zeile Text anlegen, wie in der [Schnellerfassung](Apps) (mehrere Zeilen legen mehrere an):
 
 ```bash
 curl -X POST "$JOTION/api/workspaces/<ID>/quick-tasks" \

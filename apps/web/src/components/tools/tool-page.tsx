@@ -10,6 +10,7 @@ import { useDocumentTitle } from '@/lib/use-document-title';
 import { MobileMenuButton } from '../app/mobile-bar';
 import { IconButton } from '../ui/icon-button';
 import { Tooltip } from '../ui/tooltip';
+import { AppIcon } from './app-icon';
 
 /** Rahmen für ein Werkzeug: Pfad zurück zur Übersicht, Name, Anheften, eigene Knöpfe rechts */
 export function ToolPage({
@@ -44,7 +45,8 @@ export function ToolPage({
           {t('title')}
         </Link>
         <ChevronRight className="size-3.5 text-fg-subtle" aria-hidden />
-        <h1 className="truncate px-1.5 font-medium">{name}</h1>
+        <AppIcon id={id} size={22} className="ml-1" />
+        <h1 className="truncate px-1.5 font-semibold">{name}</h1>
         <PinButton id={id} />
         <div className="ml-auto flex items-center gap-1.5">{actions}</div>
       </header>

@@ -26,11 +26,11 @@ async function loginOwner(p: Page) {
 
 test('Werkzeuge: Übersicht, Anheften und Fokus-Timer', async ({ page }) => {
   await loginOwner(page);
-  // Ohne Auswahl bleibt die Seitenleiste wie sie war
-  await expect(page.getByTestId('pinned-tools')).toHaveCount(0);
+  // Die wichtigsten Apps stehen von Anfang an in der Seitenleiste, der Rest auf der Übersicht
+  await expect(page.getByTestId('pinned-tool-today')).toBeVisible();
+  await expect(page.getByTestId('pinned-tool-focus')).toHaveCount(0);
 
-  await page.getByTestId('workspace-switcher').click();
-  await page.getByTestId('nav-tools').click();
+  await page.getByTestId('nav-apps').click();
   await expect(page.getByTestId('tools')).toBeVisible();
   await page.getByTestId('tool-pin-focus').click();
   await expect(page.getByTestId('pinned-tool-focus')).toBeVisible();
@@ -61,7 +61,33 @@ test('Werkzeuge: Übersicht, Anheften und Fokus-Timer', async ({ page }) => {
   await expect(page.getByTestId('focus-phase')).toHaveText('Pause');
   await expect(page.getByTestId('focus-today')).toContainText('45');
   await page.getByTestId('tool-pin-focus').click();
-  await expect(page.getByTestId('pinned-tools')).toHaveCount(0);
+  await expect(page.getByTestId('pinned-tool-focus')).toHaveCount(0);
+  await expect(page.getByTestId('pinned-tool-today')).toBeVisible();
+});
+
+test('Startseite: Tag, Schnellzugriff und eigene Farben', async ({ page }) => {
+  await loginOwner(page);
+  await expect(page.getByTestId('home-summary')).toContainText('Heute');
+  await expect(page.getByTestId('home-tile-today')).toBeVisible();
+  await page.getByTestId('home-task').click();
+  await expect(page.getByTestId('quick-capture')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.getByTestId('home-hero').hover();
+  await page.getByTestId('home-customize').click();
+  await page.waitForURL(/\/settings\/appearance$/);
+  await page.getByTestId('accent-green').click();
+  await page.getByTestId('look-paper').click();
+  await page.getByTestId('home-part-today').click();
+  // Gilt nach dem Neuladen sofort, schon vor dem Start der App
+  await page.reload();
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-accent', 'green');
+  await expect(html).toHaveAttribute('data-look', 'paper');
+  await expect(page.getByTestId('accent-green')).toHaveAttribute('aria-checked', 'true');
+  await page.getByTestId('nav-home').click();
+  await expect(page.getByTestId('home-hero')).toBeVisible();
+  await expect(page.getByTestId('home-today')).toHaveCount(0);
 });
 
 test('Schnellsuche: Befehle ausführen', async ({ page }) => {

@@ -6,13 +6,13 @@ import {
   Check,
   FileUp,
   Keyboard,
+  LayoutGrid,
   LogOut,
   MessageSquarePlus,
   Plus,
   Settings,
   Trash2,
   Users,
-  Wrench,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -157,7 +157,7 @@ export function AccountMenu({
           </MenuSub>
           <MenuSeparator />
           <MenuItem
-            icon={Wrench}
+            icon={LayoutGrid}
             onSelect={() => router.push(toolHref(ws))}
             data-testid="nav-tools"
           >

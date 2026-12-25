@@ -33,7 +33,10 @@ import { TrashDialog } from './trash-dialog';
 import { AccountMenu } from './account-menu';
 import { SectionMenu, SectionMore } from './section-menu';
 import { FocusPill } from '../tools/focus-pill';
-import { toolHref, TOOLS, usePinnedTools } from '@/lib/tools';
+import { toolHref, usePinnedTools } from '@/lib/tools';
+import { useToolStats } from '@/lib/tool-stats';
+import { useExpanded } from '@/lib/use-expanded';
+import { AppIcon } from '../tools/app-icon';
 
 /** Runder Knopf oben in der Seitenleiste (Startseite, Vorlagen), wie in Notion */
 function Pill({
@@ -191,32 +194,48 @@ function LinkSection({
   );
 }
 
-/** Angeheftete Werkzeuge; ohne Auswahl bleibt die Seitenleiste wie sie ist */
+/** Apps in der Seitenleiste mit der Zahl offener Dinge; die Auswahl trifft man auf der Seite „Apps“ */
 function PinnedTools({ ws }: { ws: string }) {
   const t = useTranslations('tools');
   const pathname = usePathname();
   const pinned = usePinnedTools();
-  if (!pinned.length) return null;
+  const stats = useToolStats(ws);
+  const { expanded, toggle } = useExpanded(`${ws}:apps`);
+  const folded = expanded.has('folded');
+  const item = (href: string, active: boolean) => ({
+    href,
+    className: cn('jt-side-item', active ? 'bg-active font-medium text-fg' : 'hover:bg-hover'),
+    'aria-current': active ? ('page' as const) : undefined,
+  });
   return (
-    <div className="mb-1 mt-1" data-testid="pinned-tools">
-      {pinned.map((id) => {
-        const Icon = TOOLS.find((x) => x.id === id)!.icon;
-        const href = toolHref(ws, id);
-        return (
-          <Link
-            key={id}
-            href={href}
-            className={cn(
-              'jt-side-item',
-              pathname === href ? 'bg-active font-medium text-fg' : 'hover:bg-hover',
-            )}
-            data-testid={`pinned-tool-${id}`}
-          >
-            <Icon className="size-[18px] shrink-0 text-fg-muted" />
-            <span className="truncate">{t(`items.${id}.name`)}</span>
-          </Link>
-        );
-      })}
+    <div className="mt-1" data-testid="pinned-tools">
+      <SectionHeader title={t('title')} folded={folded} onFold={() => toggle('folded')} />
+      {!folded &&
+        pinned.map((id) => {
+          const href = toolHref(ws, id);
+          const badge = stats[id]?.badge;
+          return (
+            <Link
+              key={id}
+              {...item(href, pathname === href || pathname.startsWith(`${href}/`))}
+              data-testid={`pinned-tool-${id}`}
+            >
+              <AppIcon id={id} />
+              <span className="truncate">{t(`items.${id}.name`)}</span>
+              {badge != null && (
+                <span className="ml-auto pr-1 text-[12px] tabular-nums text-fg-subtle">
+                  {badge}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      {!folded && (
+        <Link {...item(toolHref(ws), pathname === toolHref(ws))} data-testid="nav-apps">
+          <AppIcon id="" />
+          <span className="truncate text-fg-muted">{t('all')}</span>
+        </Link>
+      )}
     </div>
   );
 }
