@@ -279,11 +279,11 @@
     "title": "Einstellungen",
     "tabs": {
       "account": "Mein Konto",
+      "appearance": "Darstellung",
       "workspace": "Workspace",
       "members": "Mitglieder",
       "integrations": "Integrationen",
-      "server": "Server",
-      "appearance": "Darstellung"
+      "server": "Server"
     },
     "profile": "Profil",
     "name": "Name",
@@ -2354,11 +2354,6 @@
         "hint": "Deine Seiten als Netz: Verweise als Linien, viel Verknüpftes größer.",
         "words": "netz verweise obsidian verknüpfungen karte"
       },
-      "boards": {
-        "name": "Whiteboards",
-        "hint": "Unendliche Fläche zum Skizzieren, mit Zetteln, Pfeilen und Seitenkarten. Auch gleichzeitig mit anderen.",
-        "words": "zeichnen skizze mindmap figjam excalidraw canvas miro tafel brainstorming stift zettel"
-      },
       "journal": {
         "name": "Tagesnotizen",
         "hint": "Jeden Tag eine private Notiz, mit Kalender und eigener Vorlage.",
@@ -2389,6 +2384,16 @@
         "hint": "Themen einer Klausur auf die Tage davor verteilen und als Termine übernehmen.",
         "words": "lernen klausur test abi prüfung planen termine"
       },
+      "library": {
+        "name": "Bibliothek",
+        "hint": "Artikel, Bücher, Filme und Podcasts sammeln, in Ruhe lesen, markieren und bewerten.",
+        "words": "lesen leseliste später lesen bücher filme serien podcasts lesezeichen links artikel pocket markierungen"
+      },
+      "boards": {
+        "name": "Whiteboards",
+        "hint": "Unendliche Fläche zum Skizzieren, mit Zetteln, Pfeilen und Seitenkarten. Auch gleichzeitig mit anderen.",
+        "words": "zeichnen skizze mindmap figjam excalidraw canvas miro tafel brainstorming stift zettel"
+      },
       "grades": {
         "name": "Noten",
         "hint": "Deine Noten mit Schnitt, Verlauf und Zielen. Was brauche ich noch, und wie wird das Abi? Nur für dich sichtbar.",
@@ -2407,6 +2412,7 @@
       "cards": "{count, plural, =0 {Alles gelernt} one {# Karte fällig} other {# Karten fällig}}",
       "study": "Heute {minutes} Minuten geplant",
       "focus": "Heute {minutes} Minuten",
+      "library": "{active, plural, =0 {{later} für später} other {{active} gerade dabei, {later} für später}}",
       "grades": "Schnitt {average}"
     }
   },
@@ -2695,7 +2701,9 @@
       "date": "Datum",
       "tags": "Tags",
       "priority": "Priorität"
-    }
+    },
+    "toLibrary": "In die Bibliothek",
+    "inLibrary": "Liegt jetzt in der Bibliothek"
   },
   "calendarFeeds": {
     "title": "Kalender-Abo",
@@ -2899,6 +2907,211 @@
       }
     }
   },
+  "study": {
+    "exam": "Klausur",
+    "fromSchool": "Kommende Klausuren aus dem Bereich Schule",
+    "examPlaceholder": "Was steht an? Z. B. Bio-Klausur",
+    "examDate": "Datum der Klausur",
+    "topics": "Themen",
+    "topicPlaceholder": "Thema oder ganze Liste einfügen",
+    "addTopic": "Thema hinzufügen",
+    "removeTopic": "{topic} entfernen",
+    "sizeOf": "Umfang von {topic}",
+    "size": {
+      "1": "klein",
+      "2": "mittel",
+      "3": "groß"
+    },
+    "time": "Zeit",
+    "minutesPerDay": "Minuten am Tag",
+    "weekdays": "An diesen Tagen lernst du",
+    "reviewDays": "Tage nur zum Wiederholen",
+    "preview": "Vorschau",
+    "redistribute": "Neu verteilen",
+    "needExam": "Trage oben Klausur und Datum ein, dann steht hier dein Plan.",
+    "needTopics": "Noch die Themen eintragen, dann steht hier dein Plan.",
+    "examPast": "Das Datum muss nach heute liegen.",
+    "noDays": "Bis zur Klausur bleibt kein passender Tag. Wähle mehr Wochentage oder mehr Minuten.",
+    "review": "Wiederholen: {topics}",
+    "reviewAll": "Alles wiederholen",
+    "busy": "+ {count} Min. für anderes",
+    "entryTitle": "Thema",
+    "entryMinutes": "Minuten",
+    "min": "Min.",
+    "moveEntry": "Auf anderen Tag legen",
+    "removeEntry": "Eintrag entfernen",
+    "replace": "{count, plural, one {# offenen Eintrag} other {# offene Einträge}} dieser Klausur ersetzen",
+    "save": "{count, plural, one {# Eintrag} other {# Einträge}} übernehmen",
+    "saving": "Wird übernommen …",
+    "saveHint": "Die Einträge landen in deiner privaten Datenbank \"Lernplan\", mit Kalender und zum Abhaken, und stehen auf der Startseite unter \"Anstehend\".",
+    "saved": "{count, plural, one {# Eintrag} other {# Einträge}} im Lernplan",
+    "open": "Lernplan öffnen"
+  },
+  "appearance": {
+    "mode": "Hell oder dunkel",
+    "look": "Farbwelt",
+    "lookHint": "Grundton der ganzen Oberfläche, passend für hell und dunkel.",
+    "looks": {
+      "classic": "Klassisch",
+      "paper": "Papier",
+      "ocean": "Meer",
+      "forest": "Wald",
+      "rose": "Rosé",
+      "contrast": "Kontrast"
+    },
+    "accent": "Akzentfarbe",
+    "accentHint": "Für Knöpfe, Links und Auswahl.",
+    "accents": {
+      "blue": "Blau",
+      "purple": "Lila",
+      "pink": "Pink",
+      "red": "Rot",
+      "orange": "Orange",
+      "green": "Grün",
+      "teal": "Türkis",
+      "graphite": "Graphit"
+    },
+    "banner": "Banner der Startseite",
+    "bannerHint": "Automatisch wechselt mit der Tageszeit.",
+    "banners": {
+      "auto": "Automatisch",
+      "aurora": "Polarlicht",
+      "sunset": "Morgenrot",
+      "ocean": "Meer",
+      "forest": "Wald",
+      "candy": "Bonbon",
+      "night": "Nacht",
+      "none": "Ohne"
+    },
+    "home": "Startseite",
+    "homeHint": "Was du auf der Startseite sehen willst.",
+    "parts": {
+      "today": "Heute (Aufgaben, Gewohnheiten, Karten)",
+      "recent": "Zuletzt besucht",
+      "dashboard": "Dashboard"
+    }
+  },
+  "library": {
+    "add": "Link einfügen oder Titel eingeben",
+    "addHint": "Einen Link kannst du hier auch einfach mit {key} einfügen.",
+    "save": "Speichern",
+    "manual": "Von Hand",
+    "saved": "Gespeichert: {title}",
+    "existing": "Schon in deiner Bibliothek: {title}",
+    "open": "Öffnen",
+    "emptyTitle": "Alles, was du lesen, schauen und hören willst",
+    "empty": "Füge oben einen Link ein: Titel, Bild und Artikeltext kommen von selbst. Bücher, Filme, Serien und Podcasts trägst du von Hand ein.",
+    "addFirst": "Buch eintragen",
+    "kinds": {
+      "link": "Link",
+      "book": "Buch",
+      "movie": "Film",
+      "series": "Serie",
+      "podcast": "Podcast"
+    },
+    "filters": {
+      "all": "Alle",
+      "link": "Links",
+      "book": "Bücher",
+      "video": "Filme und Serien",
+      "podcast": "Podcasts"
+    },
+    "search": "Bibliothek durchsuchen",
+    "favorites": "Favoriten",
+    "allTags": "Alle Schlagworte",
+    "noMatch": "Nichts gefunden. Ändere die Suche oder den Filter.",
+    "reset": "Filter zurücksetzen",
+    "shelves": "Regale",
+    "status": {
+      "active": "Gerade dabei",
+      "later": "Später",
+      "done": "Fertig"
+    },
+    "shelfEmpty": {
+      "active": "Fang etwas aus \"Später\" an, dann steht es hier mit deinem Fortschritt.",
+      "later": "Alles angefangen. Zeit für neuen Lesestoff.",
+      "done": "Noch nichts fertig. Das kommt."
+    },
+    "showAll": "Alle {count} zeigen",
+    "minutes": "{minutes} Min.",
+    "percent": "{percent} %",
+    "pages": "Seite {done} von {total}",
+    "episodes": "Folge {done} von {total}",
+    "pagesDone": "Seite {done}",
+    "episodesDone": "Folge {done}",
+    "booksYear": "{count, plural, =0 {Noch kein Buch in diesem Jahr} one {# Buch in diesem Jahr} other {# Bücher in diesem Jahr}}",
+    "goalLeft": "{left, plural, =0 {Jahresziel geschafft!} one {Noch # bis zum Ziel von {target}} other {Noch # bis zum Ziel von {target}}}",
+    "goalSet": "Jahresziel setzen",
+    "goalTitle": "Jahresziel {year}",
+    "goalLabel": "So viele Bücher will ich lesen",
+    "goalRemove": "Ziel entfernen",
+    "articlesYear": "Artikel gelesen",
+    "waiting": "Lesezeit wartet",
+    "hours": "{hours} Std.",
+    "highlightsStat": "Markierungen",
+    "highlights": "Markierungen",
+    "highlightsEmpty": "Noch keine Markierungen. Wähle in einem Artikel Text aus und tippe auf \"Markieren\".",
+    "menu": "Aktionen für {title}",
+    "edit": "Bearbeiten",
+    "remove": "Löschen",
+    "removeConfirm": "\"{title}\" mit Notiz und Markierungen löschen?",
+    "favorite": "Favorit",
+    "unfavorite": "Kein Favorit mehr",
+    "original": "Original öffnen",
+    "refetch": "Artikel neu laden",
+    "refetched": "Artikel ist da",
+    "makePage": "Als Seite",
+    "openPage": "Seite öffnen",
+    "newTitle": {
+      "link": "Link speichern",
+      "book": "Buch eintragen",
+      "movie": "Film eintragen",
+      "series": "Serie eintragen",
+      "podcast": "Podcast eintragen"
+    },
+    "kind": "Art",
+    "title": "Titel",
+    "author": {
+      "link": "Autor oder Autorin",
+      "book": "Autor oder Autorin",
+      "movie": "Regie",
+      "series": "Von",
+      "podcast": "Von"
+    },
+    "image": "Bildadresse (optional)",
+    "totalPages": "Seitenzahl (optional)",
+    "totalEpisodes": "Anzahl Folgen (optional)",
+    "rating": "Bewertung",
+    "stars": "{count, plural, one {# Stern} other {# Sterne}}",
+    "progress": "Fortschritt",
+    "position": "Aktueller Stand",
+    "of": "von {total}",
+    "step": "{count} weiter",
+    "finishedOn": "Fertig am",
+    "tags": "Schlagworte",
+    "addTag": "Schlagwort hinzufügen",
+    "removeTag": "{tag} entfernen",
+    "note": "Notiz",
+    "notePlaceholder": "Was willst du dir merken?",
+    "quote": "Zitat hinzufügen",
+    "quotePlaceholder": "Eine Stelle, die du behalten willst",
+    "removeHighlight": "Markierung entfernen",
+    "mark": "Markieren",
+    "noArticle": "Von dieser Seite wurde kein Artikeltext gespeichert. Manche Seiten zeigen ihn nur im Browser oder nach einer Anmeldung.",
+    "retry": "Noch einmal versuchen",
+    "textSize": "Schriftgröße",
+    "smaller": "Kleinere Schrift",
+    "larger": "Größere Schrift",
+    "serif": "Buchschrift",
+    "finish": "Als gelesen markieren",
+    "finished": "Gelesen",
+    "goneTitle": "Eintrag nicht gefunden",
+    "back": "Zur Bibliothek",
+    "addShort": "Hinzufügen",
+    "find": "Suchen",
+    "pagesTotal": "{count, plural, one {# Seite} other {# Seiten}}",
+    "episodesTotal": "{count, plural, one {# Folge} other {# Folgen}}"
+  },
   "boards": {
     "new": "Neues Whiteboard",
     "untitled": "Ohne Titel",
@@ -3043,46 +3256,6 @@
         "footer": "Was kann ich jetzt erklären, ohne nachzusehen?"
       }
     }
-  },
-  "study": {
-    "exam": "Klausur",
-    "fromSchool": "Kommende Klausuren aus dem Bereich Schule",
-    "examPlaceholder": "Was steht an? Z. B. Bio-Klausur",
-    "examDate": "Datum der Klausur",
-    "topics": "Themen",
-    "topicPlaceholder": "Thema oder ganze Liste einfügen",
-    "addTopic": "Thema hinzufügen",
-    "removeTopic": "{topic} entfernen",
-    "sizeOf": "Umfang von {topic}",
-    "size": {
-      "1": "klein",
-      "2": "mittel",
-      "3": "groß"
-    },
-    "time": "Zeit",
-    "minutesPerDay": "Minuten am Tag",
-    "weekdays": "An diesen Tagen lernst du",
-    "reviewDays": "Tage nur zum Wiederholen",
-    "preview": "Vorschau",
-    "redistribute": "Neu verteilen",
-    "needExam": "Trage oben Klausur und Datum ein, dann steht hier dein Plan.",
-    "needTopics": "Noch die Themen eintragen, dann steht hier dein Plan.",
-    "examPast": "Das Datum muss nach heute liegen.",
-    "noDays": "Bis zur Klausur bleibt kein passender Tag. Wähle mehr Wochentage oder mehr Minuten.",
-    "review": "Wiederholen: {topics}",
-    "reviewAll": "Alles wiederholen",
-    "busy": "+ {count} Min. für anderes",
-    "entryTitle": "Thema",
-    "entryMinutes": "Minuten",
-    "min": "Min.",
-    "moveEntry": "Auf anderen Tag legen",
-    "removeEntry": "Eintrag entfernen",
-    "replace": "{count, plural, one {# offenen Eintrag} other {# offene Einträge}} dieser Klausur ersetzen",
-    "save": "{count, plural, one {# Eintrag} other {# Einträge}} übernehmen",
-    "saving": "Wird übernommen …",
-    "saveHint": "Die Einträge landen in deiner privaten Datenbank \"Lernplan\", mit Kalender und zum Abhaken, und stehen auf der Startseite unter \"Anstehend\".",
-    "saved": "{count, plural, one {# Eintrag} other {# Einträge}} im Lernplan",
-    "open": "Lernplan öffnen"
   },
   "grades": {
     "grade": "Note",
@@ -3358,50 +3531,6 @@
         "name": "Tagebuch",
         "hint": "30 Tagesnotizen"
       }
-    }
-  },
-  "appearance": {
-    "mode": "Hell oder dunkel",
-    "look": "Farbwelt",
-    "lookHint": "Grundton der ganzen Oberfläche, passend für hell und dunkel.",
-    "looks": {
-      "classic": "Klassisch",
-      "paper": "Papier",
-      "ocean": "Meer",
-      "forest": "Wald",
-      "rose": "Rosé",
-      "contrast": "Kontrast"
-    },
-    "accent": "Akzentfarbe",
-    "accentHint": "Für Knöpfe, Links und Auswahl.",
-    "accents": {
-      "blue": "Blau",
-      "purple": "Lila",
-      "pink": "Pink",
-      "red": "Rot",
-      "orange": "Orange",
-      "green": "Grün",
-      "teal": "Türkis",
-      "graphite": "Graphit"
-    },
-    "banner": "Banner der Startseite",
-    "bannerHint": "Automatisch wechselt mit der Tageszeit.",
-    "banners": {
-      "auto": "Automatisch",
-      "aurora": "Polarlicht",
-      "sunset": "Morgenrot",
-      "ocean": "Meer",
-      "forest": "Wald",
-      "candy": "Bonbon",
-      "night": "Nacht",
-      "none": "Ohne"
-    },
-    "home": "Startseite",
-    "homeHint": "Was du auf der Startseite sehen willst.",
-    "parts": {
-      "today": "Heute (Aufgaben, Gewohnheiten, Karten)",
-      "recent": "Zuletzt besucht",
-      "dashboard": "Dashboard"
     }
   },
   "mindmap": {

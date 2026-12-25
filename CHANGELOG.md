@@ -32,6 +32,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   die zu Jotion-Seiten führen. Mehrere Personen zeichnen gleichzeitig und sehen sich dabei zu. Als
   Anfang gibt es Vorlagen für Mindmap, Pro und Contra, Kanban-Zettel und Lernplakat, zum Mitnehmen den
   Export als PNG und SVG. Texte auf dem Board findet auch die Suche.
+- Neue App "Bibliothek": Artikel, Bücher, Filme, Serien und Podcasts an einem Ort. Ein eingefügter Link bringt
+  Titel, Bild und Artikeltext mit und lässt sich im Lesemodus in Ruhe lesen und markieren, auch wenn die Seite
+  später verschwindet. Dazu Regale, Fortschritt, Bewertung, Schlagworte, Notizen und ein Jahresziel für Bücher.
+  Aus jedem Eintrag wird auf Wunsch eine Seite. Nur du siehst deine Bibliothek.
+- Geteilte Links aus anderen Apps kommen mit einem Tipp auf "In die Bibliothek" zum späteren Lesen.
 
 ### Verbessert
 

@@ -1,0 +1,12 @@
+import { Module } from '@nestjs/common';
+import { ContentModule } from '../content/content.module';
+import { PagesModule } from '../pages/pages.module';
+import { LibraryController } from './library.controller';
+import { LibraryService } from './library.service';
+
+@Module({
+  imports: [ContentModule, PagesModule],
+  controllers: [LibraryController],
+  providers: [LibraryService],
+})
+export class LibraryModule {}

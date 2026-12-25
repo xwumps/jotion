@@ -5,6 +5,7 @@ import {
   QUICK_TASK_MAX_LINES,
   QUICK_TASK_PARTS,
   splitQuickTasks,
+  type LibrarySavedDto,
   type QuickCaptureDto,
   type QuickTask,
   type QuickTaskPart,
@@ -13,15 +14,17 @@ import {
 } from '@jotion/shared';
 import { cn } from '@jotion/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarClock, Flag, Hash, Link2, type LucideIcon } from 'lucide-react';
+import { CalendarClock, Flag, Hash, LibraryBig, Link2, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { apiGet, apiPost, apiPut, errorMessage } from '@/lib/api-client';
 import { pageHref } from '@/lib/format';
+import { libraryHref, urlIn } from '@/lib/library';
 import { isMod, useKbd } from '@/lib/keys';
 import { openNewPage } from '@/lib/new-page-store';
+import { qk } from '@/lib/query-keys';
 import {
   closeQuickCapture,
   openQuickCapture,
@@ -34,6 +37,7 @@ import { invalidateRows, timeZone } from '../database/use-database';
 import { localDay } from '../database/views/dates';
 import { useSchoolFormat } from '../school/use-school';
 import { Dialog, DialogContent } from '../ui/dialog';
+import { PendingIcon } from '../ui/pending';
 import { Select } from '../ui/select';
 
 /** So viele Zeilen zeigt die Vorschau */
@@ -103,6 +107,21 @@ function CaptureDialog({ ws, draft }: { ws: string; draft: CaptureDraft }) {
       setNote(undefined);
       setIgnore([]);
       input.current?.focus();
+    },
+  });
+
+  // Geteilter oder eingefügter Link: statt als Aufgabe zum Lesen in die Bibliothek
+  const link = urlIn(`${text}\n${note ?? ''}`);
+  const toLibrary = useMutation({
+    mutationFn: (url: string) =>
+      apiPost<LibrarySavedDto>(`/workspaces/${ws}/library`, { kind: 'link', url }),
+    onError: (e) => toast.error(errorMessage(e)),
+    onSuccess: (item) => {
+      toast.success(t('inLibrary'), {
+        action: { label: t('open'), onClick: () => router.push(libraryHref(ws, item.id)) },
+      });
+      void qc.invalidateQueries({ queryKey: qk.library(ws) });
+      closeQuickCapture();
     },
   });
 
@@ -211,6 +230,23 @@ function CaptureDialog({ ws, draft }: { ws: string; draft: CaptureDraft }) {
                 {t('note', { text: note })}
               </span>
             </p>
+          )}
+          {link && (
+            <button
+              type="button"
+              disabled={toLibrary.isPending}
+              aria-busy={toLibrary.isPending}
+              onClick={() => toLibrary.mutate(link)}
+              className="mt-3 flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-[13px] font-medium hover:bg-hover disabled:opacity-60 touch:h-10"
+              data-testid="capture-library"
+            >
+              <PendingIcon
+                busy={toLibrary.isPending}
+                icon={LibraryBig}
+                className="size-4 text-[var(--c-yellow)]"
+              />
+              {t('toLibrary')}
+            </button>
           )}
           {lost.length > 0 && (
             <p className="mt-2 text-[12px] text-fg-subtle" data-testid="capture-missing">

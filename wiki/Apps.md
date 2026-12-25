@@ -105,6 +105,29 @@ Für alles, was du regelmäßig tun willst, etwa lesen oder Vokabeln üben. Je G
 
 Deine Liste siehst nur du, auch in einem geteilten Workspace.
 
+## Bibliothek
+
+Alles, was du lesen, schauen und hören willst, an einem Ort. Deine Bibliothek siehst nur du, auch in einem geteilten Workspace.
+
+- **Link speichern**: Adresse oben einfügen, Titel, Beschreibung, Bild und Artikeltext holt Jotion selbst. Auf der Seite genügt auch `Strg/⌘ V`. Derselbe Link liegt nur einmal in der Bibliothek.
+- **Von Hand**: Bücher, Filme, Serien und Podcasts mit Titel, Person, Bildadresse und Seitenzahl oder Folgen. Ohne Bild bekommt der Eintrag einen farbigen Umschlag.
+- **Regale**: "Gerade dabei", "Später" und "Fertig". Trägst du Fortschritt ein, wandert der Eintrag von selbst weiter. Filter, Suche, Schlagworte und Favoriten gelten für alle Regale.
+- **Jahresziel**: Der Ring zählt die Bücher, die du in diesem Jahr beendet hast. Ein Klick darauf setzt ein Ziel. Das Datum "Fertig am" kannst du beim Eintrag ändern.
+
+### Lesemodus
+
+Der Artikeltext wird ohne Werbung und Menüs gespeichert und bleibt lesbar, auch wenn die Seite später verschwindet. Bilder lädt der Browser weiterhin von der fremden Seite.
+
+- Schriftgröße und Buchschrift stellst du über dem Text ein. Jotion merkt sich, wie weit du gelesen hast.
+- **Markieren**: Text auswählen und auf "Markieren" tippen. Ein Klick auf die Stelle entfernt die Markierung wieder. Alle Markierungen stehen gesammelt unter "Markierungen". Aus Büchern tippst du Zitate beim Eintrag ein.
+- Fehlt der Text, zeigt die Seite ihn nur im Browser oder nach einer Anmeldung. "Artikel neu laden" im Menü versucht es noch einmal.
+
+### Mehr daraus machen
+
+- **Als Seite** legt eine private Seite mit Link, Notiz und Markierungen an, zum Beispiel für ein Referat. Spätere Markierungen kommen nicht automatisch dazu.
+- **Teilen vom Handy**: Einen Link mit Jotion teilen (siehe [Aus anderen Apps](#aus-anderen-apps)) und "In die Bibliothek" antippen. Der Knopf erscheint in der Schnellerfassung bei jedem Text mit Adresse.
+- **Kurzbefehl oder Skript**: `POST /api/workspaces/<ID>/library` mit `{"kind": "link", "url": "https://…"}` und einem API-Token, siehe [REST-API](REST-API).
+
 ## Noten
 
 Dein persönlicher Notenmanager. Nur du siehst ihn, auch Owner und Admins eines geteilten Workspace nicht.

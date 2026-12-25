@@ -80,6 +80,8 @@ model User {
   calendarFeeds       CalendarFeed[]
   cardStates          CardState[]
   cardReviews         CardReview[]
+  libraryItems        LibraryItem[]
+  libraryGoals        LibraryGoal[]
   gradeProfiles       GradeProfile[]
   gradeSubjects       GradeSubject[]
   focusSessions       FocusSession[]
@@ -151,6 +153,8 @@ model Workspace {
   quickCaptureTargets    QuickCaptureTarget[]
   calendarFeeds          CalendarFeed[]
   cardReviews            CardReview[]
+  libraryItems           LibraryItem[]
+  libraryGoals           LibraryGoal[]
   gradeProfiles          GradeProfile[]
   gradeSubjects          GradeSubject[]
 
@@ -273,6 +277,7 @@ model Page {
   journalTemplates JournalSettings[] @relation("JournalTemplate")
   cardStates       CardState[]
   cardReviews      CardReview[]
+  libraryItems     LibraryItem[]
   gradeSubjects    GradeSubject[]
 
   @@index([workspaceId, parentId, position])
@@ -1252,6 +1257,88 @@ model HabitCheck {
 
   @@id([habitId, day])
   @@map("habit_checks")
+}
+
+/// Eintrag der Bibliothek (Link, Buch, Film, Serie, Podcast); niemand sonst sieht ihn
+model LibraryItem {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  kind        String
+  url         String?
+  title       String
+  author      String?
+  description String?
+  image       String?
+  siteName    String?   @map("site_name")
+  favicon     String?
+  status      String    @default("later")
+  /// Seiten, Folgen oder bei Links Prozent
+  progress    Int       @default(0)
+  total       Int?
+  rating      Int?
+  tags        String[]  @default([])
+  note        String    @default("")
+  favorite    Boolean   @default(false)
+  /// Aus dem Eintrag gemachte Seite
+  pageId      String?   @map("page_id") @db.Uuid
+  finishedOn  DateTime? @map("finished_on") @db.Date
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace  Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  page       Page?              @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  article    LibraryArticle?
+  highlights LibraryHighlight[]
+
+  @@unique([userId, workspaceId, url])
+  @@index([workspaceId])
+  @@index([pageId])
+  @@map("library_items")
+}
+
+/// Gespeicherter Artikeltext als Blöcke (ArticleBlock[]), nie als HTML
+model LibraryArticle {
+  itemId    String   @id @map("item_id") @db.Uuid
+  blocks    Json
+  words     Int
+  fetchedAt DateTime @default(now()) @map("fetched_at") @db.Timestamptz(3)
+
+  item LibraryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@map("library_articles")
+}
+
+/// Markierung im Artikel (Block und Zeichen) oder getipptes Zitat (ohne Block)
+model LibraryHighlight {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  itemId    String   @map("item_id") @db.Uuid
+  block     Int?
+  start     Int      @default(0)
+  end       Int      @default(0)
+  text      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  item LibraryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId])
+  @@map("library_highlights")
+}
+
+/// Jahresziel der Bibliothek (Bücher)
+model LibraryGoal {
+  userId      String @map("user_id") @db.Uuid
+  workspaceId String @map("workspace_id") @db.Uuid
+  year        Int
+  target      Int
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([userId, workspaceId, year])
+  @@index([workspaceId])
+  @@map("library_goals")
 }
 
 /// Karteikarten: Lernstand eines Nutzers für eine Karte. Die Karte selbst steht im Dokument der
