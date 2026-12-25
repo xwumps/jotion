@@ -2382,6 +2382,11 @@
         "name": "Lernplan",
         "hint": "Themen einer Klausur auf die Tage davor verteilen und als Termine übernehmen.",
         "words": "lernen klausur test abi prüfung planen termine"
+      },
+      "library": {
+        "name": "Bibliothek",
+        "hint": "Artikel, Bücher, Filme und Podcasts sammeln, in Ruhe lesen, markieren und bewerten.",
+        "words": "lesen leseliste später lesen bücher filme serien podcasts lesezeichen links artikel pocket markierungen"
       }
     },
     "all": "Alle Apps",
@@ -2390,7 +2395,8 @@
       "habits": "{done} von {total} heute geschafft",
       "cards": "{count, plural, =0 {Alles gelernt} one {# Karte fällig} other {# Karten fällig}}",
       "study": "Heute {minutes} Minuten geplant",
-      "focus": "Heute {minutes} Minuten"
+      "focus": "Heute {minutes} Minuten",
+      "library": "{active, plural, =0 {{later} für später} other {{active} gerade dabei, {later} für später}}"
     }
   },
   "focus": {
@@ -2674,7 +2680,9 @@
       "date": "Datum",
       "tags": "Tags",
       "priority": "Priorität"
-    }
+    },
+    "toLibrary": "In die Bibliothek",
+    "inLibrary": "Liegt jetzt in der Bibliothek"
   },
   "calendarFeeds": {
     "title": "Kalender-Abo",
@@ -2919,5 +2927,126 @@
       "recent": "Zuletzt besucht",
       "dashboard": "Dashboard"
     }
+  },
+  "library": {
+    "add": "Link einfügen oder Titel eingeben",
+    "addHint": "Einen Link kannst du hier auch einfach mit {key} einfügen.",
+    "save": "Speichern",
+    "manual": "Von Hand",
+    "saved": "Gespeichert: {title}",
+    "existing": "Schon in deiner Bibliothek: {title}",
+    "open": "Öffnen",
+    "emptyTitle": "Alles, was du lesen, schauen und hören willst",
+    "empty": "Füge oben einen Link ein: Titel, Bild und Artikeltext kommen von selbst. Bücher, Filme, Serien und Podcasts trägst du von Hand ein.",
+    "addFirst": "Buch eintragen",
+    "kinds": {
+      "link": "Link",
+      "book": "Buch",
+      "movie": "Film",
+      "series": "Serie",
+      "podcast": "Podcast"
+    },
+    "filters": {
+      "all": "Alle",
+      "link": "Links",
+      "book": "Bücher",
+      "video": "Filme und Serien",
+      "podcast": "Podcasts"
+    },
+    "search": "Bibliothek durchsuchen",
+    "favorites": "Favoriten",
+    "allTags": "Alle Schlagworte",
+    "noMatch": "Nichts gefunden. Ändere die Suche oder den Filter.",
+    "reset": "Filter zurücksetzen",
+    "shelves": "Regale",
+    "status": {
+      "active": "Gerade dabei",
+      "later": "Später",
+      "done": "Fertig"
+    },
+    "shelfEmpty": {
+      "active": "Fang etwas aus \"Später\" an, dann steht es hier mit deinem Fortschritt.",
+      "later": "Alles angefangen. Zeit für neuen Lesestoff.",
+      "done": "Noch nichts fertig. Das kommt."
+    },
+    "showAll": "Alle {count} zeigen",
+    "minutes": "{minutes} Min.",
+    "percent": "{percent} %",
+    "pages": "Seite {done} von {total}",
+    "episodes": "Folge {done} von {total}",
+    "pagesDone": "Seite {done}",
+    "episodesDone": "Folge {done}",
+    "booksYear": "{count, plural, =0 {Noch kein Buch in diesem Jahr} one {# Buch in diesem Jahr} other {# Bücher in diesem Jahr}}",
+    "goalLeft": "{left, plural, =0 {Jahresziel geschafft!} one {Noch # bis zum Ziel von {target}} other {Noch # bis zum Ziel von {target}}}",
+    "goalSet": "Jahresziel setzen",
+    "goalTitle": "Jahresziel {year}",
+    "goalLabel": "So viele Bücher will ich lesen",
+    "goalRemove": "Ziel entfernen",
+    "articlesYear": "Artikel gelesen",
+    "waiting": "Lesezeit wartet",
+    "hours": "{hours} Std.",
+    "highlightsStat": "Markierungen",
+    "highlights": "Markierungen",
+    "highlightsEmpty": "Noch keine Markierungen. Wähle in einem Artikel Text aus und tippe auf \"Markieren\".",
+    "menu": "Aktionen für {title}",
+    "edit": "Bearbeiten",
+    "remove": "Löschen",
+    "removeConfirm": "\"{title}\" mit Notiz und Markierungen löschen?",
+    "favorite": "Favorit",
+    "unfavorite": "Kein Favorit mehr",
+    "original": "Original öffnen",
+    "refetch": "Artikel neu laden",
+    "refetched": "Artikel ist da",
+    "makePage": "Als Seite",
+    "openPage": "Seite öffnen",
+    "newTitle": {
+      "link": "Link speichern",
+      "book": "Buch eintragen",
+      "movie": "Film eintragen",
+      "series": "Serie eintragen",
+      "podcast": "Podcast eintragen"
+    },
+    "kind": "Art",
+    "title": "Titel",
+    "author": {
+      "link": "Autor oder Autorin",
+      "book": "Autor oder Autorin",
+      "movie": "Regie",
+      "series": "Von",
+      "podcast": "Von"
+    },
+    "image": "Bildadresse (optional)",
+    "totalPages": "Seitenzahl (optional)",
+    "totalEpisodes": "Anzahl Folgen (optional)",
+    "rating": "Bewertung",
+    "stars": "{count, plural, one {# Stern} other {# Sterne}}",
+    "progress": "Fortschritt",
+    "position": "Aktueller Stand",
+    "of": "von {total}",
+    "step": "{count} weiter",
+    "finishedOn": "Fertig am",
+    "tags": "Schlagworte",
+    "addTag": "Schlagwort hinzufügen",
+    "removeTag": "{tag} entfernen",
+    "note": "Notiz",
+    "notePlaceholder": "Was willst du dir merken?",
+    "quote": "Zitat hinzufügen",
+    "quotePlaceholder": "Eine Stelle, die du behalten willst",
+    "removeHighlight": "Markierung entfernen",
+    "mark": "Markieren",
+    "noArticle": "Von dieser Seite wurde kein Artikeltext gespeichert. Manche Seiten zeigen ihn nur im Browser oder nach einer Anmeldung.",
+    "retry": "Noch einmal versuchen",
+    "textSize": "Schriftgröße",
+    "smaller": "Kleinere Schrift",
+    "larger": "Größere Schrift",
+    "serif": "Buchschrift",
+    "finish": "Als gelesen markieren",
+    "finished": "Gelesen",
+    "goneTitle": "Eintrag nicht gefunden",
+    "back": "Zur Bibliothek",
+    "addShort": "Hinzufügen",
+    "find": "Suchen",
+    "pagesTotal": "{count, plural, one {# Seite} other {# Seiten}}",
+    "episodesTotal": "{count, plural, one {# Folge} other {# Folgen}}"
   }
 }

@@ -2382,6 +2382,11 @@
         "name": "Study plan",
         "hint": "Spread the topics of an exam over the days before it and add them as dates.",
         "words": "learn study exam test plan schedule revision"
+      },
+      "library": {
+        "name": "Library",
+        "hint": "Collect articles, books, films and podcasts, then read, highlight and rate them in peace.",
+        "words": "read reading list later books films movies series podcasts bookmarks links articles pocket highlights"
       }
     },
     "all": "All apps",
@@ -2390,7 +2395,8 @@
       "habits": "{done} of {total} done today",
       "cards": "{count, plural, =0 {All caught up} one {# card due} other {# cards due}}",
       "study": "{minutes} minutes planned today",
-      "focus": "{minutes} minutes today"
+      "focus": "{minutes} minutes today",
+      "library": "{active, plural, =0 {{later} for later} other {{active} in progress, {later} for later}}"
     }
   },
   "focus": {
@@ -2674,7 +2680,9 @@
       "date": "Date",
       "tags": "Tags",
       "priority": "Priority"
-    }
+    },
+    "toLibrary": "Add to library",
+    "inLibrary": "Added to your library"
   },
   "calendarFeeds": {
     "title": "Calendar subscription",
@@ -2919,5 +2927,126 @@
       "recent": "Recently visited",
       "dashboard": "Dashboard"
     }
+  },
+  "library": {
+    "add": "Paste a link or type a title",
+    "addHint": "You can also just paste a link here with {key}.",
+    "save": "Save",
+    "manual": "By hand",
+    "saved": "Saved: {title}",
+    "existing": "Already in your library: {title}",
+    "open": "Open",
+    "emptyTitle": "Everything you want to read, watch and hear",
+    "empty": "Paste a link above: title, image and article text are added for you. Enter books, films, series and podcasts by hand.",
+    "addFirst": "Add a book",
+    "kinds": {
+      "link": "Link",
+      "book": "Book",
+      "movie": "Film",
+      "series": "Series",
+      "podcast": "Podcast"
+    },
+    "filters": {
+      "all": "All",
+      "link": "Links",
+      "book": "Books",
+      "video": "Films and series",
+      "podcast": "Podcasts"
+    },
+    "search": "Search library",
+    "favorites": "Favorites",
+    "allTags": "All tags",
+    "noMatch": "Nothing found. Change the search or the filter.",
+    "reset": "Reset filters",
+    "shelves": "Shelves",
+    "status": {
+      "active": "In progress",
+      "later": "Later",
+      "done": "Finished"
+    },
+    "shelfEmpty": {
+      "active": "Start something from \"Later\" and it shows up here with your progress.",
+      "later": "Everything started. Time for something new.",
+      "done": "Nothing finished yet. It will come."
+    },
+    "showAll": "Show all {count}",
+    "minutes": "{minutes} min",
+    "percent": "{percent}%",
+    "pages": "Page {done} of {total}",
+    "episodes": "Episode {done} of {total}",
+    "pagesDone": "Page {done}",
+    "episodesDone": "Episode {done}",
+    "booksYear": "{count, plural, =0 {No book yet this year} one {# book this year} other {# books this year}}",
+    "goalLeft": "{left, plural, =0 {Yearly goal reached!} one {# to go until your goal of {target}} other {# to go until your goal of {target}}}",
+    "goalSet": "Set a yearly goal",
+    "goalTitle": "Goal for {year}",
+    "goalLabel": "Books I want to read",
+    "goalRemove": "Remove goal",
+    "articlesYear": "Articles read",
+    "waiting": "Reading time waiting",
+    "hours": "{hours} h",
+    "highlightsStat": "Highlights",
+    "highlights": "Highlights",
+    "highlightsEmpty": "No highlights yet. Select text in an article and tap \"Highlight\".",
+    "menu": "Actions for {title}",
+    "edit": "Edit",
+    "remove": "Delete",
+    "removeConfirm": "Delete \"{title}\" with its note and highlights?",
+    "favorite": "Favorite",
+    "unfavorite": "Remove from favorites",
+    "original": "Open original",
+    "refetch": "Reload article",
+    "refetched": "The article is here",
+    "makePage": "Make a page",
+    "openPage": "Open page",
+    "newTitle": {
+      "link": "Save link",
+      "book": "Add book",
+      "movie": "Add film",
+      "series": "Add series",
+      "podcast": "Add podcast"
+    },
+    "kind": "Kind",
+    "title": "Title",
+    "author": {
+      "link": "Author",
+      "book": "Author",
+      "movie": "Director",
+      "series": "By",
+      "podcast": "By"
+    },
+    "image": "Image address (optional)",
+    "totalPages": "Number of pages (optional)",
+    "totalEpisodes": "Number of episodes (optional)",
+    "rating": "Rating",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "progress": "Progress",
+    "position": "Current position",
+    "of": "of {total}",
+    "step": "{count} more",
+    "finishedOn": "Finished on",
+    "tags": "Tags",
+    "addTag": "Add a tag",
+    "removeTag": "Remove {tag}",
+    "note": "Note",
+    "notePlaceholder": "What do you want to remember?",
+    "quote": "Add a quote",
+    "quotePlaceholder": "A passage you want to keep",
+    "removeHighlight": "Remove highlight",
+    "mark": "Highlight",
+    "noArticle": "No article text was saved from this page. Some pages only show it in the browser or after signing in.",
+    "retry": "Try again",
+    "textSize": "Text size",
+    "smaller": "Smaller text",
+    "larger": "Larger text",
+    "serif": "Book font",
+    "finish": "Mark as read",
+    "finished": "Read",
+    "goneTitle": "Entry not found",
+    "back": "To the library",
+    "addShort": "Add",
+    "find": "Search",
+    "pagesTotal": "{count, plural, one {# page} other {# pages}}",
+    "episodesTotal": "{count, plural, one {# episode} other {# episodes}}"
   }
 }

@@ -16,6 +16,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   für Aufgaben, Gewohnheiten und Karteikarten, die du gleich dort abhakst.
 - Einstellungen, Darstellung: sechs Farbwelten (z. B. Papier, Meer, Wald), acht Akzentfarben und acht Banner. Du
   entscheidest auch, welche Abschnitte die Startseite zeigt.
+- Neue App "Bibliothek": Artikel, Bücher, Filme, Serien und Podcasts an einem Ort. Ein eingefügter Link bringt
+  Titel, Bild und Artikeltext mit und lässt sich im Lesemodus in Ruhe lesen und markieren, auch wenn die Seite
+  später verschwindet. Dazu Regale, Fortschritt, Bewertung, Schlagworte, Notizen und ein Jahresziel für Bücher.
+  Aus jedem Eintrag wird auf Wunsch eine Seite. Nur du siehst deine Bibliothek.
+- Geteilte Links aus anderen Apps kommen mit einem Tipp auf "In die Bibliothek" zum späteren Lesen.
 
 ## [1.3.16] - 2026-12-25
 
