@@ -76,6 +76,9 @@ const ATOM_TEXT_KEYS: Record<string, string[]> = {
   bookmark: ['title', 'description', 'url', 'caption'],
   embed: ['caption', 'url'],
   mathBlock: ['latex'],
+  tab: ['title'],
+  countdown: ['title'],
+  progress: ['title'],
 };
 const MAX_PROP_STRING = 2000;
 

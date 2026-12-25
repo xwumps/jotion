@@ -23,6 +23,9 @@ import { Audio, Bookmark, Embed, FileBlock, Image, Pdf, Video } from './nodes/me
 import { Chart } from './nodes/chart';
 import { ButtonBlock } from './nodes/button';
 import { Database } from './nodes/database';
+import { Tab, Tabs } from './nodes/tabs';
+import { Countdown, Progress } from './nodes/widgets';
+import { Quiz, QuizAnswer, QuizExplanation, QuizQuestion } from './nodes/quiz';
 
 export const lowlight = createLowlight(common);
 
@@ -451,6 +454,14 @@ export function jotionExtensions(options: ExtensionOptions = {}): AnyExtension[]
     Database,
     Chart,
     ButtonBlock,
+    Tabs,
+    Tab,
+    Countdown,
+    Progress,
+    Quiz,
+    QuizQuestion,
+    QuizAnswer,
+    QuizExplanation,
   ];
   if (options.placeholder) {
     const ph = options.placeholder;
