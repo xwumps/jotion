@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
+import { useFollowFocus } from '@/lib/ambient';
 import { focus, mmss, useFocus, useFocusSeconds } from '@/lib/focus-timer';
 import { toolHref } from '@/lib/tools';
 import { useSmartFocus } from './smart-home/use-smart-home';
@@ -43,6 +44,7 @@ export function FocusPill({ ws }: { ws: string }) {
   const { endsAt, phase } = s;
   useFocusSync(s);
   useSmartFocus();
+  useFollowFocus(!!endsAt && phase === 'work');
 
   useEffect(() => {
     if (!endsAt) return;

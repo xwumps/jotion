@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { MAX_IMAGE_UPLOAD_BYTES, type FileDto, type UploadedFileDto } from '@jotion/shared';
 import type { ServerEnv } from '@jotion/shared/env';
+import type { File } from '@jotion/db';
 import sharp, { type FormatEnum, type Metadata } from 'sharp';
 import type { Readable } from 'node:stream';
 import { SERVER_ENV } from '../config/config.module';
@@ -20,6 +21,14 @@ const IMAGE_FORMATS: Partial<Record<keyof FormatEnum, { mime: string; ext: strin
   gif: { mime: 'image/gif', ext: 'gif' },
 };
 const MAX_PIXELS = 40_000_000;
+/** Kantenlänge der Vorschaubilder in der App "Dateien" */
+const THUMB_SIZE = 480;
+
+/** Ziel in der privaten Ablage (App "Dateien"); ohne Angabe gehört die Datei nur zu einer Seite */
+export interface ShelfTarget {
+  shelfUserId: string;
+  folderId: string | null;
+}
 
 @Injectable()
 export class FilesService {
@@ -44,6 +53,7 @@ export class FilesService {
     workspaceId: string,
     data: Buffer,
     originalName?: string,
+    shelf?: ShelfTarget,
   ): Promise<FileDto> {
     await this.requireUploader(user, workspaceId);
     if (data.length > MAX_IMAGE_UPLOAD_BYTES)
@@ -78,6 +88,7 @@ export class FilesService {
           height: info.pageHeight ?? info.height,
           originalName: originalName?.slice(0, 255) ?? null,
           uploadedById: user.id,
+          ...shelf,
         },
       });
       const storageKey = `${workspaceId}/${f.id}.${fmt.ext}`;
@@ -97,6 +108,7 @@ export class FilesService {
     workspaceId: string,
     source: Readable,
     originalName?: string,
+    shelf?: ShelfTarget,
   ): Promise<UploadedFileDto> {
     await this.requireUploader(user, workspaceId);
     let temp: Awaited<ReturnType<LocalStorageDriver['writeTemp']>>;
@@ -122,7 +134,7 @@ export class FilesService {
     if (looksLikeRasterImage(temp.head) && temp.size <= MAX_IMAGE_UPLOAD_BYTES) {
       const data = await readFile(temp.tmp);
       await this.storage.discardTemp(temp.tmp);
-      const img = await this.uploadImage(user, workspaceId, data, originalName);
+      const img = await this.uploadImage(user, workspaceId, data, originalName, shelf);
       return { ...img, kind: 'image', name };
     }
     const type = sniff(temp.head, originalName);
@@ -137,6 +149,7 @@ export class FilesService {
             sha256: temp.sha256,
             originalName: name,
             uploadedById: user.id,
+            ...shelf,
           },
         });
         const storageKey = `${workspaceId}/${f.id}.${type.ext}`;
@@ -162,12 +175,7 @@ export class FilesService {
     fileId: string,
     range?: { start: number; end: number },
   ): Promise<{ stream: Readable; mime: string; size: number; name: string | null }> {
-    const file = await this.prisma.client.file.findUnique({ where: { id: fileId } });
-    if (!file) throw notFound('Datei');
-    // 1.3.8: Gäste öffnen Dateien des Workspace (IDs sind nicht zu erraten), wie Mitglieder
-    await this.perms.requireMember(user.id, file.workspaceId, { guests: true }).catch(() => {
-      throw notFound('Datei');
-    });
+    const file = await this.requireFile(user, fileId);
     return {
       stream: await this.storage.get(file.storageKey, range),
       mime: file.mime,
@@ -178,15 +186,55 @@ export class FilesService {
 
   /** Metadaten ohne Inhalt (für Range-Anfragen) */
   async meta(user: AuthUser, fileId: string): Promise<{ size: number; mime: string }> {
+    const file = await this.requireFile(user, fileId);
+    return { size: file.size, mime: file.mime };
+  }
+
+  /** Verkleinertes Bild für Übersichten; wird beim ersten Abruf erzeugt und neben der Datei abgelegt. */
+  async thumb(user: AuthUser, fileId: string): Promise<Readable> {
+    const file = await this.requireFile(user, fileId);
+    if (!file.mime.startsWith('image/')) throw notFound('Vorschau');
+    const key = thumbKey(file.storageKey);
+    if (!(await this.storage.exists(key))) {
+      const chunks: Buffer[] = [];
+      for await (const c of await this.storage.get(file.storageKey)) chunks.push(c as Buffer);
+      const small = await sharp(Buffer.concat(chunks), { limitInputPixels: MAX_PIXELS })
+        .resize(THUMB_SIZE, THUMB_SIZE, { fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 78 })
+        .toBuffer();
+      await this.storage.put(key, small);
+    }
+    return this.storage.get(key);
+  }
+
+  /** Inhalt und Vorschaubild löschen (die Zeile in der Datenbank ist dann schon weg) */
+  async deleteStored(storageKey: string): Promise<void> {
+    await this.storage.delete(storageKey);
+    await this.storage.delete(thumbKey(storageKey));
+  }
+
+  /**
+   * Datei, die der Nutzer öffnen darf. Mitglieder und Gäste öffnen Dateien des Workspace (IDs sind
+   * nicht zu erraten). Dateien aus einer privaten Ablage öffnen andere nur, wenn sie auf einer Seite
+   * liegen, die sie sehen dürfen.
+   */
+  private async requireFile(user: AuthUser, fileId: string): Promise<File> {
     const file = await this.prisma.client.file.findUnique({ where: { id: fileId } });
     if (!file) throw notFound('Datei');
-    // 1.3.8: Gäste öffnen Dateien des Workspace (IDs sind nicht zu erraten), wie Mitglieder
     await this.perms.requireMember(user.id, file.workspaceId, { guests: true }).catch(() => {
       throw notFound('Datei');
     });
-    return { size: file.size, mime: file.mime };
+    if (file.shelfUserId && file.shelfUserId !== user.id) {
+      const pages = await this.prisma.client.$queryRaw<unknown[]>`
+        SELECT 1 FROM jotion_file_pages(${fileId}::uuid) u JOIN pages p ON p.id = u.page_id
+         WHERE p.deleted_at IS NULL AND ${PermissionService.visibleSql(user.id)} LIMIT 1`;
+      if (!pages.length) throw notFound('Datei');
+    }
+    return file;
   }
 }
+
+const thumbKey = (storageKey: string) => storageKey.replace(/([^/]+)\.[^./]+$/, 'thumbs/$1.webp');
 
 function toDto(f: {
   id: string;

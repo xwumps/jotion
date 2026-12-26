@@ -28,4 +28,5 @@ export * from './csv';
 export * from './contracts-money';
 export * from './money-line';
 export * from './money-csv';
+export * from './contracts-files';
 export * from './contracts-smart-home';
