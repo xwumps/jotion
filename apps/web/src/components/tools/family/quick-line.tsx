@@ -44,7 +44,8 @@ export function QuickLine({
         e.preventDefault();
         if (!line || actions.busy) return;
         actions.save('events', null, line, () => {
-          setText('');
+          // Inzwischen Getipptes bleibt stehen
+          setText((now) => (now === text ? '' : now));
           onAdded(line.day);
         });
       }}

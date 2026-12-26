@@ -266,7 +266,8 @@ function Setup({
   const add = (who: string, userId: string | null = null) => {
     onAdd();
     actions.save('people', null, { name: who, color: freeColor(people), userId }, () =>
-      setName(''),
+      // Schon den nächsten Namen getippt? Dann bleibt er stehen
+      setName((n) => (n.trim() === who ? '' : n)),
     );
   };
   return (
