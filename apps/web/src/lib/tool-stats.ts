@@ -17,6 +17,8 @@ import { apiGet } from './api-client';
 import { focusDay, useFocus } from './focus-timer';
 import { gradeStats, startTerm } from './grade-stats';
 import { qk } from './query-keys';
+import { lightsOn } from './smart-home';
+import { useSmartHome } from '@/components/tools/smart-home/use-smart-home';
 import { useGradeFormat, useGrades } from '@/components/tools/grades/use-grades';
 
 /** Zum Abhaken: Aufgabe mit Spalte dafür oder To-do im Text; alles andere ist ein Termin */
@@ -101,6 +103,7 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
   const grades = useGrades(ws).query.data;
   const average = grades ? gradeStats(grades, startTerm(grades.grades, d.today)).average : null;
   const { average: format } = useGradeFormat(grades?.scale ?? '1-6');
+  const home = useSmartHome().data;
   const open = d.tasks + d.overdue.length;
   const left = d.habits.length - d.habitsDone;
   return {
@@ -128,6 +131,13 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
     ...(d.studyMinutes && {
       study: { badge: null, text: t('study', { minutes: d.studyMinutes }) },
     }),
+    ...(home?.entities.length &&
+      !home.problem && {
+        smarthome: {
+          badge: null,
+          text: t('smarthome', { count: lightsOn(home.entities).length }),
+        },
+      }),
     ...(d.focusMinutes && {
       focus: { badge: null, text: t('focus', { minutes: d.focusMinutes }) },
     }),

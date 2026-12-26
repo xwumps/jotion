@@ -9,6 +9,7 @@ import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { focus, mmss, useFocus, useFocusSeconds } from '@/lib/focus-timer';
 import { toolHref } from '@/lib/tools';
+import { useSmartFocus } from './smart-home/use-smart-home';
 import { useFocusSync } from './use-focus-days';
 
 /** Kurzer Zweiklang, damit das Ende auch in einem anderen Tab auffällt */
@@ -41,6 +42,7 @@ export function FocusPill({ ws }: { ws: string }) {
   const sec = useFocusSeconds();
   const { endsAt, phase } = s;
   useFocusSync(s);
+  useSmartFocus();
 
   useEffect(() => {
     if (!endsAt) return;

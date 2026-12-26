@@ -40,6 +40,7 @@ Auf iPhone und iPad hat die Home-Bildschirm-App eigene Cookies. Du meldest dich 
 - Filter mit UND/ODER-Gruppen, Sortierung, Gruppierung, Spaltenberechnungen.
 - Relationen, Rollups und Formeln (kompatibel zu Notion Formulas 2.0).
 - Diagramme und ein Dashboard mit Widgets auf der Startseite.
+- Geräte aus Home Assistant sehen und bedienen, nach Räumen, mit Karte für die Startseite und Szenen zum Fokus-Timer.
 
 ## [Vorlagen und Automatisierungen](Vorlagen-und-Automatisierungen)
 

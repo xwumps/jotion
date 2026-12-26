@@ -15,3 +15,4 @@ export * from './dropbox';
 export * from './telegram';
 export * from './webdav';
 export * from './webuntis';
+export * from './home-assistant';

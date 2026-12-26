@@ -56,6 +56,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   - Fortschritt: Balken oder Ring, von Hand eingestellt oder live aus den To-dos der Seite.
   - Quiz: Frage mit einer oder mehreren richtigen Antworten und Erklärung, direkt auf der Seite zu beantworten.
   - Sprachnotiz: mit dem Mikrofon aufnehmen, danach steht ein normaler Audio-Block auf der Seite (braucht HTTPS).
+- Zuhause (Apps → Zuhause): dein Home Assistant in Jotion. Licht mit Helligkeit, Schalter, Szenen, Skripte,
+  Rollläden, Heizung und Musik bedienen, dazu Sensoren mit Verlauf, Wetter und wer zu Hause ist, nach Räumen
+  sortiert. Favoriten stehen von selbst auf der Startseite und als Karte im Dashboard, und der Fokus-Timer kann zu Beginn und Ende einer
+  Phase eine Szene auslösen. Jede Person verbindet ihr eigenes Zuhause; bedienen lässt sich nur, was du
+  ausgewählt hast, Schlösser und Alarmanlagen zeigt Jotion nur an.
 
 ### Verbessert
 

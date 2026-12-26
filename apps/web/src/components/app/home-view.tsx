@@ -14,6 +14,7 @@ import { PageIcon } from '../page/page-icon';
 import { HomeHero } from './home-hero';
 import { HomeNews } from './home-news';
 import { HomeResume } from './home-resume';
+import { HomeSmart } from './home-smart';
 import { HomeToday } from './home-today';
 import { HomeWeek } from './home-week';
 
@@ -31,6 +32,7 @@ export function HomeView({ ws, status }: { ws: string; status: ReactNode }) {
       <HomeHero ws={ws} day={day} />
       <HomeNews ws={ws} />
       {show('today') && <HomeToday ws={ws} day={day} />}
+      {show('smarthome') && <HomeSmart ws={ws} />}
       {show('week') && <HomeWeek ws={ws} today={day.today} />}
       {show('resume') && <HomeResume ws={ws} today={day.today} />}
 

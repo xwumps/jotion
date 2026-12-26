@@ -22,6 +22,8 @@ map:
   - type: share
     read_only: false
 hassio_api: true
+# App „Zuhause“: Admins von Jotion verbinden Home Assistant ohne eigenes Token
+homeassistant_api: true
 # Datenbank wird während der Home-Assistant-Sicherung angehalten und bleibt so konsistent
 backup: cold
 options:

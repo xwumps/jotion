@@ -1,4 +1,4 @@
-import { GraduationCap, ListChecks } from 'lucide-react';
+import { GraduationCap, House, ListChecks } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { libraryHref } from '@/lib/library';
@@ -7,6 +7,7 @@ import { toolHref } from '@/lib/tools';
 import { useGrades } from '../tools/grades/use-grades';
 import { KIND_ICONS } from '../tools/library/cover';
 import { useLibrary } from '../tools/library/use-library';
+import { useSmartHome } from '../tools/smart-home/use-smart-home';
 import { useHabits } from '../tools/use-habits';
 
 const MAX = 5;
@@ -18,6 +19,7 @@ export function useAppHits(ws: string, query: string, enabled: boolean): Command
   const library = useLibrary(ws, enabled).data;
   const subjects = useGrades(ws).query.data?.subjects;
   const habits = useHabits(ws).query.data;
+  const devices = useSmartHome().data?.entities;
   if (!enabled || query.startsWith('>') || query.startsWith('#')) return [];
   const all: Command[] = [
     ...(library?.items ?? []).map((i) => ({
@@ -44,6 +46,14 @@ export function useAppHits(ws: string, query: string, enabled: boolean): Command
         note: t('habits.name'),
         run: () => router.push(toolHref(ws, 'habits')),
       })),
+    ...(devices ?? []).map((e) => ({
+      id: `smarthome-${e.id}`,
+      icon: House,
+      label: e.name,
+      words: e.area ?? '',
+      note: t('smarthome.name'),
+      run: () => router.push(toolHref(ws, 'smarthome')),
+    })),
   ];
   return matchCommands(all, query, MAX);
 }
