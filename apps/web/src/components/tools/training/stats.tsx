@@ -76,9 +76,7 @@ export function TrainingStats({
           testId="training"
         />
       </section>
-      {Object.keys(data.last).length > 0 && (
-        <Course ws={ws} data={data} exercises={exercises} />
-      )}
+      {Object.keys(data.last).length > 0 && <Course ws={ws} data={data} exercises={exercises} />}
       {byExercise.length > 0 && (
         <section className={card}>
           <h2 className={heading}>{t('stats.records')}</h2>
@@ -114,15 +112,7 @@ export function TrainingStats({
 }
 
 /** Verlauf einer Übung; zuerst die zuletzt trainierte */
-function Course({
-  ws,
-  data,
-  exercises,
-}: {
-  ws: string;
-  data: TrainingDto;
-  exercises: Exercises;
-}) {
+function Course({ ws, data, exercises }: { ws: string; data: TrainingDto; exercises: Exercises }) {
   const t = useTranslations('training');
   const known = useMemo(
     () =>

@@ -39,8 +39,7 @@ export function ExercisePicker({
   const [form, setForm] = useState<Exercise | 'new' | null>(null);
   const needle = text.trim().toLocaleLowerCase();
   const shown = all.filter(
-    (e) =>
-      (muscle === 'all' || e.muscle === muscle) && e.name.toLocaleLowerCase().includes(needle),
+    (e) => (muscle === 'all' || e.muscle === muscle) && e.name.toLocaleLowerCase().includes(needle),
   );
   return (
     <Dialog open onOpenChange={(o) => !o && (form ? setForm(null) : onClose())}>

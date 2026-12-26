@@ -4029,7 +4029,7 @@
     "showAll": "Show all {count}",
     "workoutSets": "{count, plural, one {# set} other {# sets}}",
     "workoutRemove": "Delete",
-    "workoutRemoveConfirm": "Delete \"{name}\"? Records from it go too.",
+    "workoutRemoveConfirm": "Delete \"{name}\"? Its records go too.",
     "exercises": "Exercises",
     "exerciseAdd": "Add exercise",
     "exercisePick": "Choose an exercise",

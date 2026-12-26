@@ -13,7 +13,12 @@ import { primaryButton } from '../library/item-dialog';
 import { localDay } from '../use-habits';
 import { NoteField } from './activity-dialog';
 import { SetFields } from './fields';
-import { useTrainingFormat, useWorkout, type Exercises, type TrainingActions } from './use-training';
+import {
+  useTrainingFormat,
+  useWorkout,
+  type Exercises,
+  type TrainingActions,
+} from './use-training';
 
 /** Abgeschlossenes Training ansehen und Tippfehler berichtigen: ein Satz öffnet seine Felder */
 export function WorkoutDialog({
@@ -66,9 +71,7 @@ function WorkoutForm({
   const patch = (entry: number, set: number, p: Partial<TrainingSet>) =>
     setEntries((list) =>
       list.map((e, i) =>
-        i === entry
-          ? { ...e, sets: e.sets.map((s, j) => (j === set ? { ...s, ...p } : s)) }
-          : e,
+        i === entry ? { ...e, sets: e.sets.map((s, j) => (j === set ? { ...s, ...p } : s)) } : e,
       ),
     );
   return (
