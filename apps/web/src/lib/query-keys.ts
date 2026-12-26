@@ -26,6 +26,8 @@ export const qk = {
   cards: (ws: string) => ['cards', ws] as const,
   /** Alles aus der Bibliothek liegt darunter (Liste, Einträge, Markierungen, Zählung) */
   library: (ws: string) => ['library', ws] as const,
+  /** Liste und Geburtstage der Kontakte */
+  contacts: (ws: string) => ['contacts', ws] as const,
   money: (ws: string) => ['money', ws] as const,
   studyPlan: (ws: string) => ['studyPlan', ws] as const,
   smartHome: ['smart-home'] as const,

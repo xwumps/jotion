@@ -4,11 +4,12 @@ import type { DateValue, PlannerItemDto } from '@jotion/shared';
 import { cn } from '@jotion/ui';
 import { ChevronLeft, ChevronRight, ListFilter, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type TouchEvent } from 'react';
 import { toast } from 'sonner';
 import { CALENDAR_VIEWS, lastDay, step, visibleDays, type CalendarViewId } from '@/lib/calendar';
 import { setCalendarPrefs, useCalendarPrefs } from '@/lib/calendar-prefs';
+import { contactHref } from '@/lib/contacts';
 import { isMod, isTyping } from '@/lib/keys';
 import { atMinute, weekNumber, withDate } from '@/lib/planner';
 import { minuteOf } from '@/lib/timetable';
@@ -18,10 +19,13 @@ import { addDays, dayNum, localDay } from '../../database/views/dates';
 import { useNow, useSchoolFormat, useSchoolRange } from '../../school/use-school';
 import { IconButton } from '../../ui/icon-button';
 import { Sheet } from '../../ui/sheet';
+import { useBirthdays } from '../contacts/use-contacts';
 import { ToolPage } from '../tool-page';
 import { AgendaList } from './agenda-list';
 import { CalendarSidebar } from './calendar-sidebar';
 import {
+  birthdayEntries,
+  BIRTHDAYS,
   calendarColors,
   calendarOf,
   DRAFT,
@@ -104,6 +108,8 @@ function Calendar({ ws }: { ws: string }) {
   const range = useCalendarRange(ws, from, to);
   const schoolOn = !prefs.hidden.includes(SCHOOL);
   const school = useSchoolRange(ws, from, to, schoolOn);
+  const birthdays = useBirthdays(ws).data ?? [];
+  const router = useRouter();
   const change = useCalendarChange(ws);
   const save = useSaveEntry(ws);
   const create = useCreateEntry(ws, { database: t('ownCalendar'), date: t('dateColumn') });
@@ -194,6 +200,18 @@ function Calendar({ ws }: { ws: string }) {
     );
     for (const h of free.values()) entries.push(holidayEntry(h, fmt.holiday(h), colorOf(SCHOOL)));
   }
+  if (!prefs.hidden.includes(BIRTHDAYS))
+    for (const c of birthdays)
+      entries.push(
+        ...birthdayEntries(
+          c,
+          from,
+          to,
+          (age) => t(age === null ? 'birthdayOf' : 'turns', { name: c.name, age: age ?? 0 }),
+          t('birthdays'),
+          colorOf(BIRTHDAYS),
+        ),
+      );
   const draft = drag && !drag.entry ? drag.date : popup?.kind === 'new' ? popup.date : null;
   if (draft)
     entries.push(
@@ -289,6 +307,7 @@ function Calendar({ ws }: { ws: string }) {
     ...(school.hasSchool ? [SCHOOL] : []),
     ...(items.some((i) => i.kind === 'todo') || prefs.hidden.includes(TODOS) ? [TODOS] : []),
     ...(items.some((i) => calendarOf(i, known) === SHARED) ? [SHARED] : []),
+    ...(birthdays.length ? [BIRTHDAYS] : []),
   ];
   const sidebar = (
     <CalendarSidebar
@@ -315,11 +334,17 @@ function Calendar({ ws }: { ws: string }) {
     active,
     begin,
     onOpen: (e: Entry, rect: DOMRect) => {
-      if (e.key !== DRAFT) setPopup({ kind: 'entry', item: e, rect });
+      if (e.contactId) router.push(contactHref(ws, e.contactId));
+      else if (e.key !== DRAFT) setPopup({ kind: 'entry', item: e, rect });
     },
     onPickDay: pickDay,
   };
-  const empty = !range.isLoading && !calendars.length && !items.length && !school.hasSchool;
+  const empty =
+    !range.isLoading &&
+    !calendars.length &&
+    !items.length &&
+    !school.hasSchool &&
+    !birthdays.length;
 
   return (
     <ToolPage

@@ -84,6 +84,7 @@ model User {
   cardReviews         CardReview[]
   libraryItems        LibraryItem[]
   libraryGoals        LibraryGoal[]
+  contacts            Contact[]
   gradeProfiles       GradeProfile[]
   gradeSubjects       GradeSubject[]
   moneyProfiles       MoneyProfile[]
@@ -169,6 +170,7 @@ model Workspace {
   cardReviews            CardReview[]
   libraryItems           LibraryItem[]
   libraryGoals           LibraryGoal[]
+  contacts               Contact[]
   gradeProfiles          GradeProfile[]
   gradeSubjects          GradeSubject[]
   aiChats                AiChat[]
@@ -300,6 +302,7 @@ model Page {
   cardStates       CardState[]
   cardReviews      CardReview[]
   libraryItems     LibraryItem[]
+  contacts         Contact[]
   aiChats          AiChat[]
   gradeSubjects    GradeSubject[]
 
@@ -1851,4 +1854,40 @@ model AiAction {
 
   @@index([messageId])
   @@map("ai_actions")
+}
+
+/// Kontakt im persönlichen Adressbuch (App "Kontakte"). Listen per Zod validiert.
+model Contact {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  name        String
+  nickname    String?
+  /// [{label, value}]
+  phones      Json      @default("[]")
+  emails      Json      @default("[]")
+  addresses   Json      @default("[]")
+  /// JJJJ-MM-TT oder ohne Jahr --MM-TT
+  birthday    String?
+  groups      String[]  @default([])
+  note        String    @default("")
+  /// Geschenkideen: [{id, text, done}]
+  gifts       Json      @default("[]")
+  color       String?
+  icon        Json?
+  pageId      String?   @map("page_id") @db.Uuid
+  lastContact DateTime? @map("last_contact") @db.Date
+  /// Alle wie viele Wochen melden
+  remindWeeks Int?      @map("remind_weeks")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  page      Page?     @relation(fields: [pageId], references: [id], onDelete: SetNull)
+
+  @@index([userId, workspaceId])
+  @@index([workspaceId])
+  @@index([pageId])
+  @@map("contacts")
 }

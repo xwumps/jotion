@@ -75,6 +75,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Monaten oder als Liste, mit Suche, Filtern und Vollbild-Betrachter. Dazu eine private Ablage mit Ordnern für
   Dateien ohne Seite: hineinziehen, hochladen oder am Handy gleich fotografieren und später mit einem Klick in eine
   Seite einfügen. Mehrere Dateien lädst du zusammen als ZIP, und die Übersicht zeigt, was wie viel Platz belegt.
+- **Kontakte** (Apps → Kontakte): Nummern, Adressen, Geburtstage, Geschenkideen und Notizen zu den Menschen, die dir
+  wichtig sind. Die Übersicht zeigt die nächsten Geburtstage mit Alter und wer mal wieder von dir hören sollte.
+  Geburtstage stehen von selbst im Kalender (dort ausblendbar) und in "Mein Tag". Kontakte vom Handy, aus Google
+  oder iCloud kommen als vCard herein und wieder hinaus. Nur du siehst deine Kontakte.
 
 ### Verbessert
 

@@ -28,6 +28,7 @@ import { PushModule } from './push/push.module';
 import { GradesModule } from './grades/grades.module';
 import { MoneyModule } from './money/money.module';
 import { HabitsModule } from './habits/habits.module';
+import { ContactsModule } from './contacts/contacts.module';
 import { LibraryModule } from './library/library.module';
 import { InsightsModule } from './insights/insights.module';
 import { StockModule } from './stock/stock.module';
@@ -80,6 +81,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     HabitsModule,
     ShelfModule,
     LibraryModule,
+    ContactsModule,
     BoardsModule,
     GradesModule,
     MoneyModule,

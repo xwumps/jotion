@@ -15,12 +15,14 @@ import { usePlannerWeek } from '@/components/tools/today/use-planner';
 import { localDay, useHabits } from '@/components/tools/use-habits';
 import { addDays } from '@/components/database/views/dates';
 import { apiGet } from './api-client';
+import { upcomingBirthdays } from './contacts';
 import { focusDay, useFocus } from './focus-timer';
 import { gradeStats, startTerm } from './grade-stats';
 import { qk } from './query-keys';
 import { useMoneyFormat, zone } from '@/components/tools/money/use-money';
 import { lightsOn } from './smart-home';
 import { useSmartHome } from '@/components/tools/smart-home/use-smart-home';
+import { useBirthdays } from '@/components/tools/contacts/use-contacts';
 import { useGradeFormat, useGrades } from '@/components/tools/grades/use-grades';
 
 /** Zum Abhaken: Aufgabe mit Spalte dafür oder To-do im Text; alles andere ist ein Termin */
@@ -112,6 +114,8 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
   const average = grades ? gradeStats(grades, startTerm(grades.grades, d.today)).average : null;
   const { average: format } = useGradeFormat(grades?.scale ?? '1-6');
   const home = useSmartHome().data;
+  const birthdays = upcomingBirthdays(useBirthdays(ws).data ?? [], d.today);
+  const nextOne = birthdays[0];
   const open = d.tasks + d.overdue.length;
   const left = d.habits.length - d.habitsDone;
   return {
@@ -149,6 +153,12 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
           text: t('library', { active: library.active, later: library.later }),
         },
       }),
+    ...(nextOne && {
+      contacts: {
+        badge: birthdays.filter((b) => b.next.days === 0).length || null,
+        text: t('contacts', { name: nextOne.contact.name, days: nextOne.next.days }),
+      },
+    }),
     ...(d.studyMinutes && {
       study: { badge: null, text: t('study', { minutes: d.studyMinutes }) },
     }),

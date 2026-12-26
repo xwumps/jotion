@@ -20,7 +20,7 @@ Am Handy führt eine Leiste am unteren Rand zu Start, Kalender, Schnellerfassung
 
 ## Befehle in der Schnellsuche
 
-Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name einer App. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle. Bücher und Artikel aus der Bibliothek, deine Fächer und Gewohnheiten stehen unter "In deinen Apps".
+Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name einer App. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle. Bücher und Artikel aus der Bibliothek, deine Fächer, Gewohnheiten und Kontakte stehen unter "In deinen Apps".
 
 ## Mein Tag
 
@@ -35,7 +35,7 @@ Alles, was heute ansteht, auf einer Seite: Einträge mit Datum aus allen Datenba
 
 ## Kalender
 
-Alle Einträge mit Datum aus allen Datenbanken, die du sehen darfst, in einem Kalender. Dazu kommen Stundenplan und Ferien aus dem Bereich Schule und To-dos mit einem erwähnten Datum.
+Alle Einträge mit Datum aus allen Datenbanken, die du sehen darfst, in einem Kalender. Dazu kommen Stundenplan und Ferien aus dem Bereich Schule, To-dos mit einem erwähnten Datum und die Geburtstage deiner [Kontakte](#kontakte).
 
 - **Ansichten**: Monat, Woche, Tag und Liste. Auf dem Handy zeigt die Woche drei Tage, seitliches Wischen blättert.
 - **Kalender**: Jede Datenbank mit einer Datumsspalte ist ein Kalender. Links (auf dem Handy über das Filter-Symbol) blendest du sie ein und aus, über "…" änderst du die Farbe oder zeigst nur diesen einen. Das merkt sich der Browser.
@@ -132,6 +132,22 @@ Eine unendliche Fläche zum Skizzieren, für Mindmaps, Lernplakate oder gemeinsa
 - **Anordnen**: Beim Ziehen zeigen Hilfslinien, was auf einer Höhe liegt. Mehrere Elemente wählst du mit einem Kasten aus und richtest sie über die kleine Leiste aus.
 - **Einfügen**: Bilder hineinziehen, mit Strg+V einfügen oder über "+" hochladen. Über "+" kommt auch eine Seite als Karte aufs Board, ein Doppelklick öffnet sie (beim reinen Ansehen genügt ein Klick).
 - **Mitnehmen**: Der Pfeil oben rechts speichert das Board als PNG oder SVG, in den Farben des hellen oder dunklen Designs, das gerade an ist.
+
+## Kontakte
+
+Dein persönliches Adressbuch. Nur du siehst deine Kontakte, auch in einem geteilten Workspace.
+
+- **Anlegen**: Der Name genügt. Dazu passen Spitzname, mehrere Nummern, E-Mail-Adressen und Anschriften, Geburtstag (das Jahr ist freiwillig), Gruppen wie "Familie" oder "Schule" und ein Emoji oder Bild. Am schnellsten geht es über die Suche: Namen eintippen, Enter.
+- **Finden**: Suche über Namen, Gruppen, Nummern und Notizen, Filter nach Gruppe und die Buchstaben am Rand. Strg+K findet Kontakte auch.
+- **Geburtstage**: Die Übersicht zeigt die nächsten mit Alter und Tagen bis dahin. Im [Kalender](#kalender) sind sie eine eigene Quelle "Geburtstage", die du ausblenden kannst, und in "Mein Tag" stehen sie am Tag selbst. Wer am 29. Februar geboren ist, steht in Jahren ohne diesen Tag am 28. Februar.
+- **Mal wieder melden**: Stelle bei einem Kontakt ein, alle wie viele Wochen du dich melden willst. "Gesprochen" merkt sich den heutigen Tag und beginnt von vorn. Eine Benachrichtigung kommt dazu nicht.
+- **Geschenkideen** und Notiz speicherst du direkt beim Kontakt. Auf Wunsch gehört eine Jotion-Seite dazu.
+
+### vCard
+
+- **Importieren** (Menü "…" oben): Exportiere deine Kontakte auf dem Handy, bei Google oder iCloud als `.vcf`. Jotion zeigt zuerst, was in der Datei steht. Was es wohl schon gibt, ist abgewählt. Bilder werden nicht übernommen, eine Firma steht danach in der Notiz.
+- **Exportieren**: alle Kontakte oder nur einer, als vCard 3.0. Geschenkideen und Erinnerungen bleiben in Jotion.
+- Höchstens 2000 Kontakte je Workspace.
 
 ## Dateien
 

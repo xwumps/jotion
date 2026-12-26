@@ -131,6 +131,7 @@ export class AccountDeletionService {
       await tx.cardReview.deleteMany({ where: { userId } });
       await tx.libraryItem.deleteMany({ where: { userId } });
       await tx.libraryGoal.deleteMany({ where: { userId } });
+      await tx.contact.deleteMany({ where: { userId } });
       await tx.calendarFeed.deleteMany({ where: { userId } });
       await tx.quickCaptureTarget.deleteMany({ where: { userId } });
       await tx.smartHomeConnection.deleteMany({ where: { userId } });
