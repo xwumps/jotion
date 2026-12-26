@@ -143,7 +143,7 @@ export function ContactsOverview({
                           ? t('lastOn', {
                               day: fmt.day(c.lastContact, {
                                 day: 'numeric',
-                                month: 'long',
+                                month: compact ? 'short' : 'long',
                                 ...(c.lastContact.slice(0, 4) !== today.slice(0, 4) && {
                                   year: 'numeric',
                                 }),
@@ -174,11 +174,12 @@ export function ContactsOverview({
                   <button
                     type="button"
                     onClick={() => onTalked(c)}
+                    title={t('talked')}
                     className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--app)_14%,transparent)] px-3 text-[13px] font-medium hover:bg-[color-mix(in_srgb,var(--app)_24%,transparent)] touch:h-10"
                     data-testid="contacts-talked"
                   >
                     <Check className="size-3.5" />
-                    {t('talked')}
+                    <span className={cn(compact && 'sr-only')}>{t('talked')}</span>
                   </button>
                 </li>
               ))}

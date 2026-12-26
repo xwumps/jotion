@@ -20,9 +20,10 @@ export function initials(name: string): string {
 /** Eigene Farbe, sonst eine feste je Name */
 export function contactColor(c: Pick<ContactDto, 'name' | 'color'>): ContactColor {
   if (c.color) return c.color;
-  let sum = 0;
-  for (const ch of c.name) sum = (sum * 31 + ch.codePointAt(0)!) % 9973;
-  return CONTACT_COLORS[sum % CONTACT_COLORS.length]!;
+  // FNV-1a, die oberen Bits mischen am besten
+  let hash = 0x811c9dc5;
+  for (const ch of c.name) hash = Math.imul(hash ^ ch.codePointAt(0)!, 0x01000193);
+  return CONTACT_COLORS[((hash ^ (hash >>> 15)) >>> 8) % CONTACT_COLORS.length]!;
 }
 
 const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
