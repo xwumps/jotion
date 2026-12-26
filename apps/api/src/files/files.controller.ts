@@ -47,7 +47,17 @@ export class FilesController {
     @Res() reply: FastifyReply,
     @Query('inline') inlineParam?: string,
     @Query('download') downloadParam?: string,
+    @Query('thumb') thumbParam?: string,
   ) {
+    if (thumbParam === '1') {
+      const small = await this.files.thumb(user, id);
+      return reply
+        .header('Content-Type', 'image/webp')
+        .header('X-Content-Type-Options', 'nosniff')
+        .header('Content-Security-Policy', "default-src 'none'; sandbox")
+        .header('Cache-Control', 'private, max-age=31536000, immutable')
+        .send(small);
+    }
     const meta = await this.files.meta(user, id);
     const range = parseRange(req.headers.range, meta.size);
     if (range === 'invalid') {

@@ -127,6 +127,25 @@ Eine unendliche Fläche zum Skizzieren, für Mindmaps, Lernplakate oder gemeinsa
 - **Einfügen**: Bilder hineinziehen, mit Strg+V einfügen oder über "+" hochladen. Über "+" kommt auch eine Seite als Karte aufs Board, ein Doppelklick öffnet sie (beim reinen Ansehen genügt ein Klick).
 - **Mitnehmen**: Der Pfeil oben rechts speichert das Board als PNG oder SVG, in den Farben des hellen oder dunklen Designs, das gerade an ist.
 
+## Dateien
+
+Alles Hochgeladene an einem Ort: Bilder, Videos, Aufnahmen, PDFs und andere Dateien aus dem Text deiner Seiten, aus Datei-Spalten in Datenbanken und als Titelbild. Du siehst nur Dateien von Seiten, die du auch öffnen darfst; andere tauchen weder in der Liste noch in den Zahlen auf.
+
+- **Ansichten**: Raster mit Vorschau, Fotos nach Monaten oder Liste mit Art, Ort, Größe und Datum. Die Suche findet Dateinamen und Seitentitel. Die Knöpfe unter dem Balken filtern nach Art.
+- **Ansehen**: Ein Klick öffnet den Betrachter im Vollbild. Mit den Pfeiltasten oder durch Wischen blätterst du weiter, nach unten wischen oder `Esc` schließt. Oben springst du zur Seite, fügst die Datei in eine Seite ein oder lädst sie herunter.
+- **Mehrere auswählen**: Haken an der Datei (am Handy lange drücken), mit der Umschalttaste alles dazwischen, bis zu 100 Dateien. Dann gemeinsam als ZIP herunterladen (zusammen höchstens 3,5 GB) oder, wenn alle in deiner Ablage liegen, in einen Ordner legen und löschen.
+- **Belegter Platz**: Oben steht, wie viel Platz die für dich sichtbaren Dateien brauchen, aufgeteilt nach Art, und welche die größten sind.
+
+### Meine Ablage
+
+Dateien ohne Seite, nur für dich sichtbar, auch nicht für Owner. Zieh sie auf die App oder nutze "Hochladen"; am Handy gibt es zusätzlich einen Knopf für die Kamera. Du kannst sie umbenennen und in Ordner legen.
+
+- **In eine Seite einfügen**: Im Menü der Datei die Seite wählen, die Datei steht dann an deren Ende. Wer die Seite sehen darf, sieht ab dann auch die Datei.
+- **Link kopieren**: Der Link zu einer Datei der Ablage geht nur bei dir, solange sie auf keiner Seite liegt.
+- **Löschen** ist endgültig. Liegt die Datei noch auf einer Seite, bleibt sie dort und verschwindet nur aus der Ablage. Steht sie nur noch in einer früheren Version einer Seite, fehlt sie nach dem Zurücksetzen.
+- Wird ein Ordner gelöscht, bleiben seine Dateien in der Ablage.
+- Jede Datei darf so groß sein wie sonst auch (`JOTION_MAX_UPLOAD_MB`, siehe [Konfiguration](Konfiguration)). [Sicherungen](Sicherungen) enthalten die Ablage, der Export des Workspace als Obsidian-Vault nimmt deine eigene mit (`Anhänge/Ablage`).
+
 ## Tagesnotizen
 
 Jeden Tag eine private Notiz, siehe [Jotion wie Obsidian benutzen](Vault#tagesnotizen).

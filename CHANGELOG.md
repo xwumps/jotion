@@ -61,6 +61,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   sortiert. Favoriten stehen von selbst auf der Startseite und als Karte im Dashboard, und der Fokus-Timer kann zu Beginn und Ende einer
   Phase eine Szene auslösen. Jede Person verbindet ihr eigenes Zuhause; bedienen lässt sich nur, was du
   ausgewählt hast, Schlösser und Alarmanlagen zeigt Jotion nur an.
+- **Dateien** (Apps → Dateien): alles Hochgeladene von deinen Seiten an einem Ort, als Raster, als Fotos nach
+  Monaten oder als Liste, mit Suche, Filtern und Vollbild-Betrachter. Dazu eine private Ablage mit Ordnern für
+  Dateien ohne Seite: hineinziehen, hochladen oder am Handy gleich fotografieren und später mit einem Klick in eine
+  Seite einfügen. Mehrere Dateien lädst du zusammen als ZIP, und die Übersicht zeigt, was wie viel Platz belegt.
 
 ### Verbessert
 
@@ -75,6 +79,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Blöcke lassen sich wieder mit der Maus am Griff verschieben. Bisher öffnete schon das Drücken das Blockmenü.
 - PDFs, Audios, Videos und andere Dateien, die du in eine Seite ziehst oder einfügst, erscheinen nach dem
   Hochladen wieder als fertiger Block. Bisher blieb ein leerer Platzhalter stehen (nur Bilder gingen).
+- Seiten in einen anderen Workspace verschieben: Dateien aus Datei-Spalten wandern jetzt mit. Und wird der alte
+  Workspace später endgültig gelöscht, bleiben die Dateien der verschobenen Seiten erhalten.
 - Die Suche findet jetzt auch die Titel von Toggles, auf älteren Seiten nach der nächsten Änderung.
 
 ## [1.3.16] - 2026-12-25

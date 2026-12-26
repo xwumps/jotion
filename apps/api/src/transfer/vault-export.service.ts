@@ -1,13 +1,13 @@
 import { posix } from 'node:path';
 import { Readable } from 'node:stream';
 import { Injectable, Logger } from '@nestjs/common';
-import { Prisma, type File } from '@jotion/db';
+import { Prisma } from '@jotion/db';
 import { type ExportOptions, pmToObsidian, writeFrontmatter } from '@jotion/editor/markdown';
 import type { PmNode } from '@jotion/editor/projection';
 import type { FileValue, PageIcon, PropertyDto, RowDto } from '@jotion/shared';
-import { strToU8, Zip, ZipDeflate, ZipPassThrough } from 'fflate';
 import type { AuthUser } from '../common/request-context';
 import { FilesService } from '../files/files.service';
+import { safeName, zipFiles, zipNames } from '../files/zip';
 import { PrismaService } from '../infra/prisma.service';
 import { PermissionService } from '../permissions/permission.service';
 import { toCsv } from './csv';
@@ -65,10 +65,16 @@ export class VaultExportService {
   async exportWorkspace(user: AuthUser, workspaceId: string) {
     await this.perms.requireMember(user.id, workspaceId);
     const ws = await this.prisma.client.workspace.findUniqueOrThrow({ where: { id: workspaceId } });
-    return this.build(user, workspaceId, ws.name, Prisma.sql`TRUE`);
+    return this.build(user, workspaceId, ws.name, Prisma.sql`TRUE`, true);
   }
 
-  private async build(user: AuthUser, workspaceId: string, title: string, where: Prisma.Sql) {
+  private async build(
+    user: AuthUser,
+    workspaceId: string,
+    title: string,
+    where: Prisma.Sql,
+    withShelf = false,
+  ) {
     const english = user.locale === 'en';
     const attachments = english ? 'Attachments' : 'Anhänge';
     const rows = await this.prisma.client.$queryRaw<Omit<Note, 'path' | 'content' | 'headings'>[]>`
@@ -115,18 +121,24 @@ export class VaultExportService {
       where: { id: { in: [...fileIds] }, workspaceId },
       orderBy: { id: 'asc' },
     });
-    const mediaNames = new Map<string, string>();
-    const usedNames = new Set<string>();
-    for (const f of media) {
-      const ext = posix.extname(f.originalName ?? '') || `.${f.storageKey.split('.').at(-1)}`;
-      const stem =
-        safeName(posix.basename(f.originalName ?? '', posix.extname(f.originalName ?? ''))) ||
-        (english ? 'File' : 'Datei');
-      let name = `${stem}${ext}`;
-      for (let i = 2; usedNames.has(name.toLowerCase()); i++) name = `${stem} (${i})${ext}`;
-      usedNames.add(name.toLowerCase());
-      mediaNames.set(f.id, name);
-    }
+    const mediaNames = zipNames(media, english);
+
+    // Private Ablage der Person: eigener Ordner unter den Anhängen, was auf Seiten liegt nur einmal
+    const shelf = withShelf
+      ? await this.prisma.client.file.findMany({
+          where: { workspaceId, shelfUserId: user.id, id: { notIn: media.map((f) => f.id) } },
+          include: { folder: { select: { name: true } } },
+          orderBy: { id: 'asc' },
+        })
+      : [];
+    const shelfNames = zipNames(shelf, english);
+    const shelfPaths = new Map(
+      shelf.map((f) => {
+        const folder = f.folder && safeName(f.folder.name);
+        const dir = `${attachments}/${english ? 'My files' : 'Ablage'}${folder ? `/${folder}` : ''}`;
+        return [f.id, `${dir}/${shelfNames.get(f.id)}`];
+      }),
+    );
 
     const links = new Links(notes);
     const texts = new Map<string, string>();
@@ -189,47 +201,15 @@ export class VaultExportService {
     return {
       name: `${safeName(title) || untitled(english)}.zip`,
       stream: Readable.from(
-        this.zip(texts, media, (f) => `${attachments}/${mediaNames.get(f.id)}`),
+        zipFiles(
+          texts,
+          [...media, ...shelf],
+          (f) => shelfPaths.get(f.id) ?? `${attachments}/${mediaNames.get(f.id)}`,
+          this.files,
+          (m) => this.logger.warn(m),
+        ),
       ),
     };
-  }
-
-  /** ZIP stückweise erzeugen: Anhänge laufen durch, ohne im Speicher zu liegen */
-  private async *zip(
-    texts: Map<string, string>,
-    media: File[],
-    pathOf: (f: File) => string,
-  ): AsyncGenerator<Buffer> {
-    const ready: Buffer[] = [];
-    const zip = new Zip((err, chunk) => {
-      if (err) throw err;
-      ready.push(Buffer.from(chunk));
-    });
-    for (const [path, text] of texts) {
-      const entry = new ZipDeflate(path, { level: 6 });
-      zip.add(entry);
-      entry.push(strToU8(text), true);
-      yield* ready.splice(0);
-    }
-    for (const f of media) {
-      let source: Readable;
-      try {
-        source = await this.files.storage.get(f.storageKey);
-      } catch (err) {
-        this.logger.warn(`Datei ${f.id} fehlt im Speicher: ${(err as Error).message}`);
-        continue;
-      }
-      const entry = new ZipPassThrough(pathOf(f));
-      zip.add(entry);
-      for await (const chunk of source) {
-        entry.push(new Uint8Array(chunk as Buffer));
-        yield* ready.splice(0);
-      }
-      entry.push(new Uint8Array(0), true);
-      yield* ready.splice(0);
-    }
-    zip.end();
-    yield* ready.splice(0);
   }
 
   private frontmatter(n: Note, props: Entry[] = []): string {
@@ -285,15 +265,6 @@ const iso = (d: Date) => d.toISOString().replace(/\.\d+Z$/, 'Z');
 const untitled = (english: boolean) => (english ? 'Untitled' : 'Ohne Titel');
 /** Klammern und Striche würden den Wikilink beenden */
 const aliasText = (s: string) => s.replace(/[[\]|\n]+/g, ' ').trim();
-
-/** Name, den Windows, macOS und Obsidians Links vertragen */
-export const safeName = (s: string) =>
-  s
-    .replace(/[\\/:*?"<>|#^[\]]|\p{Cc}/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .replace(/^[. ]+/, '')
-    .slice(0, 80)
-    .replace(/[. ]+$/, '');
 
 function scan(nodes: PmNode[], headings: Map<string, string>, files: Set<string>) {
   for (const n of nodes) {
