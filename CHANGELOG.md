@@ -24,6 +24,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Verteilung und Zielen. Er sagt dir, welche Note du für dein Ziel brauchst, rechnet gedachte Noten
   durch und schätzt mit dem Abi-Rechner deine Abiturnote. Noten 1 bis 6 oder 0 bis 15 Punkte, Fächer
   auf Wunsch aus dem Bereich Schule. Nur du siehst deine Noten.
+- Geld (Apps → Geld): Tippe "Döner 7,50 essen gestern" oder "+50 Oma", und Jotion trägt es ein. Mit
+  Konten und Umbuchungen, Monatsbudgets samt "noch so viel pro Tag", Taschengeld und Abos, die sich von
+  selbst buchen, Sparzielen mit Bild und Termin, offenen Beträgen mit Freunden, Auswertung für Monat
+  und Jahr und einem Import für Kontoauszüge, der Dubletten erkennt. Nur du siehst dein Geld.
 - Rückblick (Apps → Rückblick): dein Jahr als Kachelkalender, Wochen und Monate im Vergleich,
   Serien, aktivste Zeit, meistbesuchte Seiten sowie Stufen und Abzeichen, die du ausblenden kannst.
   Eine Woche oder ein Monat wird mit einem Klick zur Seite.

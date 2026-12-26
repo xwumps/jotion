@@ -113,6 +113,14 @@ export class AccountDeletionService {
       await tx.pageVisit.deleteMany({ where: { userId } });
       await tx.gradeSubject.deleteMany({ where: { userId } });
       await tx.gradeProfile.deleteMany({ where: { userId } });
+      // Buchungen, Ziele und Wiederkehrendes zuerst, sie hängen an Konten und Kategorien
+      await tx.moneyEntry.deleteMany({ where: { userId } });
+      await tx.moneyRecurring.deleteMany({ where: { userId } });
+      await tx.moneyGoal.deleteMany({ where: { userId } });
+      await tx.moneyDebt.deleteMany({ where: { userId } });
+      await tx.moneyCategory.deleteMany({ where: { userId } });
+      await tx.moneyAccount.deleteMany({ where: { userId } });
+      await tx.moneyProfile.deleteMany({ where: { userId } });
       await tx.focusSession.deleteMany({ where: { userId } });
       await tx.pageEdit.deleteMany({ where: { userId } });
       await tx.habit.deleteMany({ where: { userId } });

@@ -206,6 +206,50 @@ Schätzt die Abiturnote aus den vier Kurshalbjahren (Block I, höchstens 600 Pun
 
 **Das ist eine Schätzung** nach der üblichen KMK-Umrechnung. Welche Kurse du einbringen musst und wie viele zählen, regelt jedes Bundesland anders. "Beste wählen" kennt diese Pflichtkurse nicht. Verbindlich ist nur die Auskunft deiner Schule.
 
+## Geld
+
+Dein persönliches Haushaltsbuch: Konten, Ausgaben, Budgets, Abos und Sparziele. Nur du siehst es, auch Owner und Admins eines geteilten Workspace nicht.
+
+Beim ersten Öffnen wählst du die Währung und trägst ein, was in Bargeld, Girokonto und Sparschwein gerade da ist. Stimmt ein Stand später nicht mehr, tippe das Konto an und trage den richtigen ein.
+
+### In einer Zeile eintragen
+
+> Döner 7,50 essen gestern
+
+Darunter steht, was Jotion verstanden hat. Kategorie, Konto und Tag lassen sich dort noch ändern, Enter bucht.
+
+| Angabe         | Beispiele                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------- |
+| Ausgabe        | `Kino 12`, `Kaugummi 80 Cent`, `Laptop 1.299,00 €`                                                      |
+| Einnahme       | `+50 Oma`, `Taschengeld 30` (die Kategorie ist eine Einnahme)                                           |
+| Tag            | heute, gestern, vorgestern, vor 3 Tagen, Montag (der letzte), 24.12., 3. Oktober, yesterday, 2 days ago |
+| Kategorie      | Name am Ende oder mit `#`: `Stifte 3,20 #schule`                                                        |
+| Konto          | Name am Ende, `@Girokonto` oder `bar`                                                                   |
+| Umbuchung      | `50 Girokonto an Sparschwein`                                                                           |
+| Offener Betrag | `Leo schuldet mir 5 € für Pizza`, `Ich schulde Mia 12`                                                  |
+
+Ohne Kategorie im Text nimmt Jotion die, die du beim selben Händler zuletzt gewählt hast. Bei bekannten Wörtern wie "Döner" oder "Bus" klappt es schon beim ersten Mal. Auf dem Handy öffnet "Buchung" ein großes Ziffernfeld.
+
+### Budgets und Wiederkehrendes
+
+- **Budgets**: für alles zusammen, je Kategorie oder beides. Der Überblick sagt dir, wie viel noch übrig ist und wie viel das pro Tag bis Monatsende ist. Eine Erstattung in einer Ausgaben-Kategorie senkt die Ausgaben wieder.
+- **Wiederkehrendes**: Taschengeld, Gehalt und Abos, wöchentlich bis jährlich, mit Summe pro Monat und Jahr. Jotion bucht sie an ihrem Tag, sobald du die App oder die Übersicht der Apps das nächste Mal öffnest, und holt dabei alles Verpasste nach. Der 31. wird in kurzen Monaten zum letzten Tag. Pausierte Zeiten werden nicht nachgebucht. Eine gelöschte Buchung kommt nicht zurück.
+
+### Sparen und offene Beträge
+
+- **Sparziele** mit Symbol oder eigenem Bild. Mit einer Rate steht dabei, an welchem Tag du es schaffst. Entweder zahlst du selbst ein, oder das Ziel folgt dem Stand eines Kontos. "Einzahlen" merkt sich nur das Ziel und bewegt kein Geld zwischen Konten.
+- **Offen mit anderen**: wer wem noch etwas schuldet, je Name zusammengerechnet. Ein Tipp auf den Kreis hakt ab, Erledigtes verschwindet nach 30 Tagen. Kontostände ändern sich dadurch nicht.
+
+### Auswertung
+
+Monat mit Verlauf, Kategorien und größten Ausgaben im Vergleich zum Vormonat (im laufenden Monat bis zum selben Tag) und das ganze Jahr nach Monaten. Umbuchungen zählen nicht mit.
+
+### Kontoauszug einlesen und alles mitnehmen
+
+Über "…" liest du eine CSV-Datei aus dem Online-Banking ein. Trennzeichen, Spalten, Zahlen und Datumsformat erkennt Jotion selbst, du kannst die Zuordnung ändern. Bereits eingelesene Zeilen werden erkannt und nie doppelt gebucht. Hast du etwas schon von Hand eingetragen (gleicher Betrag, höchstens drei Tage Abstand), ist die Zeile erst einmal abgewählt. Stimmt danach der Kontostand nicht, trage ihn beim Konto ein.
+
+"Alles als CSV speichern" gibt sämtliche Buchungen aus. Jotion verbindet sich nicht mit deiner Bank.
+
 ## Rückblick
 
 Dein Jahr in Jotion, nur für dich und über alle deine Workspaces.
