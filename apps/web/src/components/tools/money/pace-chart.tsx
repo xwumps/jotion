@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { monthEnd } from '@jotion/shared';
 import { useWidth } from '../../school/use-school';
 import { GREEN, type MoneyFormat } from './use-money';
 
@@ -40,7 +41,8 @@ export function PaceChart({
   const ref = useRef<HTMLDivElement>(null);
   const width = useWidth(ref) ?? 0;
   const [hover, setHover] = useState<number | null>(null);
-  const days = Math.max(curve.length, previous.length, 28);
+  // Immer bis zum Monatsende, auch wenn der laufende Monat länger ist als der davor
+  const days = Math.max(Number(monthEnd(month).slice(8)), previous.length);
   const peak = Math.max(0, ...curve, ...previous);
   // Ein weit entferntes Budget drückte die Kurven platt, dann bleibt es bei der Zahl daneben
   const line = budget && budget <= peak * 2.5 ? budget : null;

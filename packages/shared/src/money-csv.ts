@@ -65,7 +65,8 @@ export function parseMoneyDay(text: string, order: MoneyDateOrder): string | nul
 const NAMES = {
   day: /^(buchungstag|buchungsdatum|datum|buchung$|date|booking date|transaction date|started date|completed date|valuta(datum)?|wertstellung(stag)?|value date)/i,
   credit: /^(haben|gutschrift|credit|paid in|money in|soll\/haben|s\/h|kennzeichen)/i,
-  amount: /^(betrag|umsatz(?!typ|art)|amount|soll|lastschrift|debit|paid out|money out|value|summe)/i,
+  amount:
+    /^(betrag|umsatz(?!typ|art)|amount|soll|lastschrift|debit|paid out|money out|value|summe)/i,
   payee:
     /(beg[üu]nstigter|zahlungspflichtiger|empf[äa]nger|auftraggeber|gegenpartei|^name|payee|merchant|counterparty|zahlungsbeteiligter)/i,
   note: /(verwendungszweck|buchungstext|beschreibung|description|reference|details|zweck|memo|^text|notiz|note)/i,
