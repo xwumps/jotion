@@ -103,6 +103,14 @@ describe('Konto löschen durch Admins', () => {
       title: 'Privates Buch',
     });
     expect(book.status).toBe(201);
+    for (const [title, own] of [
+      ['Familienrezept', false],
+      ['Geheimrezept', true],
+    ] as const) {
+      const r = await m.client.post(`/api/workspaces/${ws}/recipes`, { title, private: own });
+      expect(r.status).toBe(201);
+      await m.client.put(`/api/recipes/${r.body.id}/mark`, { favorite: true });
+    }
     const training = `/api/workspaces/${ws}/training`;
     const exercise = await m.client.post(`${training}/exercises`, {
       name: 'Eigene Übung',
@@ -133,6 +141,10 @@ describe('Konto löschen durch Admins', () => {
     expect(await db.trainingGoal.count(mine)).toBe(0);
     expect(await db.contact.count(mine)).toBe(0);
     expect(await db.cardReview.count(mine)).toBe(0);
+    expect(await db.recipeMark.count(mine)).toBe(0);
+    // Gemeinsame Rezepte bleiben, private nicht
+    const recipes = await db.recipe.findMany({ where: { workspaceId: ws } });
+    expect(recipes.map((r) => r.title)).toEqual(['Familienrezept']);
 
     const u = await db.user.findUniqueOrThrow({ where: { id: m.userId } });
     expect(u.deletedAt).not.toBeNull();

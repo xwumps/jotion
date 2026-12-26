@@ -26,6 +26,8 @@ export const qk = {
   cards: (ws: string) => ['cards', ws] as const,
   /** Alles aus der Bibliothek liegt darunter (Liste, Einträge, Markierungen, Zählung) */
   library: (ws: string) => ['library', ws] as const,
+  /** Kochbuch: darunter recipes (Liste, einzelne), meals (Essensplan), shopping, summary */
+  recipes: (ws: string) => ['recipes', ws] as const,
   /** Alles aus der App Training liegt darunter (Übersicht, Verlauf, Zählung) */
   training: (ws: string) => ['training', ws] as const,
   /** Liste und Geburtstage der Kontakte */

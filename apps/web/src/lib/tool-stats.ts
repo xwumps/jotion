@@ -7,6 +7,7 @@ import {
   type LibrarySummaryDto,
   type MoneySummaryDto,
   type PlannerItemDto,
+  type RecipeSummaryDto,
   type StudyPlanDto,
   type TrainingSummaryDto,
 } from '@jotion/shared';
@@ -105,6 +106,11 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
     queryFn: () => apiGet<LibrarySummaryDto>(`/workspaces/${ws}/library/summary`),
     staleTime: 60_000,
   }).data;
+  const recipes = useQuery({
+    queryKey: [...qk.recipes(ws), 'summary', d.today],
+    queryFn: () => apiGet<RecipeSummaryDto>(`/workspaces/${ws}/recipes/summary?day=${d.today}`),
+    staleTime: 60_000,
+  }).data;
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const training = useQuery({
     queryKey: [...qk.training(ws), 'summary'],
@@ -159,6 +165,15 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
         library: {
           badge: library.active || null,
           text: t('library', { active: library.active, later: library.later }),
+        },
+      }),
+    ...(recipes &&
+      (recipes.recipes > 0 || recipes.shopping > 0) && {
+        recipes: {
+          badge: recipes.shopping || null,
+          text: recipes.today
+            ? t('recipesToday', { meal: recipes.today, shopping: recipes.shopping })
+            : t('recipes', { recipes: recipes.recipes, shopping: recipes.shopping }),
         },
       }),
     ...((training?.started || training?.active) && {

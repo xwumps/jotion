@@ -131,6 +131,9 @@ export class AccountDeletionService {
       await tx.cardReview.deleteMany({ where: { userId } });
       await tx.libraryItem.deleteMany({ where: { userId } });
       await tx.libraryGoal.deleteMany({ where: { userId } });
+      // Gemeinsame Rezepte bleiben dem Workspace, "nur für mich" geht mit (samt Einträgen im Wochenplan)
+      await tx.recipe.deleteMany({ where: { ownerId: userId } });
+      await tx.recipeMark.deleteMany({ where: { userId } });
       await tx.trainingWorkout.deleteMany({ where: { userId } });
       await tx.trainingPlan.deleteMany({ where: { userId } });
       await tx.trainingExercise.deleteMany({ where: { userId } });

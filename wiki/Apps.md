@@ -236,6 +236,35 @@ Der Artikeltext wird ohne Werbung und Menüs gespeichert und bleibt lesbar, auch
 - **Teilen vom Handy**: Einen Link mit Jotion teilen (siehe [Aus anderen Apps](#aus-anderen-apps)) und "In die Bibliothek" antippen. Der Knopf erscheint in der Schnellerfassung bei jedem Text mit Adresse.
 - **Kurzbefehl oder Skript**: `POST /api/workspaces/<ID>/library` mit `{"kind": "link", "url": "https://…"}` und einem API-Token, siehe [REST-API](REST-API).
 
+## Kochbuch
+
+Das Kochbuch gehört allen im Workspace, zum Beispiel der Familie oder der WG: Jedes Mitglied sieht und ändert Rezepte, Wochenplan und Einkaufsliste. Gäste kommen nicht hinein.
+
+- **Per Link**: Adresse eines Rezepts oben einfügen (oder irgendwo auf der Seite `Strg/⌘ V`). Bild, Zutaten, Schritte, Zeiten, Portionen und Nährwerte kommen mit, wenn die Seite ihr Rezept für Suchmaschinen auszeichnet. Das machen fast alle Rezeptseiten. Das Bild wird auf deinem Server gespeichert.
+- **Als Text**: "Neues Rezept" und "Rezept als Text einfügen", etwa aus einer Nachricht. Zutaten und Schritte werden erkannt, danach kannst du alles prüfen.
+- **Von Hand**: je Zeile eine Zutat oder ein Schritt. Mit `#` davor wird die Zeile zur Überschrift, z. B. `# Teig`.
+- **Nur für mich**: Schalter beim Bearbeiten oder im Menü. Umschalten kann nur, wer das Rezept angelegt hat. Andere sehen es dann nirgends, auch nicht im Wochenplan.
+- **Suchen**: nach Name, Schlagwort oder Zutat. "Was ist da?" zeigt zu deinen Vorräten, was sich kochen lässt und was noch fehlt.
+- **Portionen**: Plus und Minus rechnen alle Mengen um, auch Brüche und Bereiche. 750 g werden bei doppelter Menge zu 1,5 kg.
+- **Favorit und Sterne** gelten für dich, die Übersicht zeigt den Durchschnitt aller. Notizen und "Heute gekocht" sind gemeinsam.
+
+### Kochmodus
+
+Ein Schritt nach dem anderen in großer Schrift, mit den passenden Mengen darunter. Weiter geht es mit Wischen, den Knöpfen, Pfeiltasten oder Leertaste. Zeiten im Text sind Timer: antippen, auch mehrere zugleich. Sie laufen weiter, wenn du den Kochmodus verlässt. Wecken kann Jotion nur, solange es geöffnet ist.
+
+Der Bildschirm bleibt an, solange der Kochmodus offen ist. Das erlauben Browser nur über `https`.
+
+### Wochenplan
+
+Frühstück, Mittag und Abend für jeden Tag. Auf das Plus tippen und ein Rezept suchen oder frei etwas eintragen ("Reste"). Am Computer lassen sich Einträge und Ideen auf einen Tag ziehen, sonst antippen und Tag oder Portionen ändern. "Für die Woche einkaufen" rechnet alle Zutaten ab heute zusammen.
+
+### Einkaufsliste
+
+- Oben eintippen, auch mehreres auf einmal: `Milch, 6 Eier, 1,5 kg Kartoffeln`.
+- Gleiche Zutaten stehen nur einmal da, die Mengen werden addiert. Was sich nicht umrechnen lässt, steht nebeneinander (`200 g + 2 EL`).
+- Sortiert nach Abteilungen im Laden. Liegt etwas falsch, änderst du es über die drei Punkte.
+- Abhaken erscheint sofort bei allen anderen. Ohne Empfang im Laden geht es weiter und wird nachgereicht, solange die Seite offen bleibt.
+
 ## Noten
 
 Dein persönlicher Notenmanager. Nur du siehst ihn, auch Owner und Admins eines geteilten Workspace nicht.

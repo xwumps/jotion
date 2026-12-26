@@ -25,6 +25,8 @@ const UNFILTERED = new Set<RealtimeEventType>([
   'notification.created',
   'workspace.updated',
   'members.changed',
+  // Kochbuch: nur welcher Teil sich geändert hat
+  'recipes.changed',
 ]);
 
 export interface Subscriber {

@@ -8,7 +8,7 @@ import { decodeEntities } from '../content/og-parser';
  * den meisten Punkten ist der Artikel. Läuft in einem Durchgang mit festen Grenzen.
  */
 
-interface El {
+export interface El {
   tag: string;
   attrs: Record<string, string>;
   children: (El | string)[];
@@ -46,7 +46,7 @@ const BAD =
   /comment|sidebar|related|recommend|share|sharing|social|newsletter|subscri|promo|advert|sponsor|cookie|consent|breadcrumb|pagination|pager|popup|modal|menu|navbar|toolbar|tooltip|footer|masthead|widget|teaser|\bads?\b|\bnav\b|author-?(box|bio)|screen-reader|sr-only|visually-hidden/i;
 const GOOD = /article|content|\bbody\b|main|entry|post|story|text|prose/i;
 
-const isEl = (n: El | string): n is El => typeof n !== 'string';
+export const isEl = (n: El | string): n is El => typeof n !== 'string';
 
 /** Attribute eines Tags ab der Stelle nach dem Namen; liefert auch das Ende des Tags */
 function readTag(html: string, from: number): { attrs: Record<string, string>; end: number } {
@@ -83,7 +83,7 @@ function readTag(html: string, from: number): { attrs: Record<string, string>; e
 }
 
 /** Kleiner, nachsichtiger HTML-Leser: genug für Text, Struktur und Bilder */
-function parseHtml(html: string): El {
+export function parseHtml(html: string): El {
   // Nur A bis Z: toLowerCase() ändert bei einzelnen Zeichen die Länge und damit alle Stellen
   const lower = html.replace(/[A-Z]+/g, (m) => m.toLowerCase());
   const make = (tag: string, attrs: Record<string, string>, parent: El | null): El => ({
@@ -183,7 +183,7 @@ function parseHtml(html: string): El {
   return root;
 }
 
-function walk(el: El, fn: (e: El) => void) {
+export function walk(el: El, fn: (e: El) => void) {
   fn(el);
   for (const c of el.children) if (isEl(c)) walk(c, fn);
 }
@@ -277,7 +277,7 @@ function findMain(root: El): El | null {
   return best;
 }
 
-function webUrl(raw: string | undefined, base: string): string | null {
+export function webUrl(raw: string | undefined, base: string): string | null {
   if (!raw?.trim()) return null;
   try {
     const u = new URL(raw.trim(), base);

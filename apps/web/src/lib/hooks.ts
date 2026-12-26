@@ -234,6 +234,15 @@ export function useRealtime(ws: string): void {
         }
         return;
       }
+      if (event.type === 'recipes.changed') {
+        const { part } = event.payload as { part?: string };
+        // Titel und Sichtbarkeit eines Rezepts stehen auch im Plan und auf der Einkaufsliste
+        void qc.invalidateQueries({
+          queryKey: part === 'recipes' || !part ? qk.recipes(ws) : [...qk.recipes(ws), part],
+        });
+        void qc.invalidateQueries({ queryKey: [...qk.recipes(ws), 'summary'] });
+        return;
+      }
       if (event.type.startsWith('page.')) pages.add(event.entityId);
       else if (event.type.startsWith('database.')) {
         const set = dbEvents.get(event.entityId) ?? new Set<string>();

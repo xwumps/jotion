@@ -84,6 +84,10 @@ model User {
   cardReviews         CardReview[]
   libraryItems        LibraryItem[]
   libraryGoals        LibraryGoal[]
+  recipes             Recipe[]             @relation("RecipeCreatedBy")
+  privateRecipes      Recipe[]             @relation("RecipeOwner")
+  recipeMarks         RecipeMark[]
+  shoppingDone        ShoppingItem[]
   trainingExercises   TrainingExercise[]
   trainingPlans       TrainingPlan[]
   trainingWorkouts    TrainingWorkout[]
@@ -174,6 +178,9 @@ model Workspace {
   cardReviews            CardReview[]
   libraryItems           LibraryItem[]
   libraryGoals           LibraryGoal[]
+  recipes                Recipe[]
+  meals                  Meal[]
+  shoppingItems          ShoppingItem[]
   trainingExercises      TrainingExercise[]
   trainingPlans          TrainingPlan[]
   trainingWorkouts       TrainingWorkout[]
@@ -1981,4 +1988,106 @@ model Contact {
   @@index([workspaceId])
   @@index([pageId])
   @@map("contacts")
+}
+
+// ---------------------------------------------------------------------------
+// Kochbuch: gehört dem Workspace, nicht einer Person
+// ---------------------------------------------------------------------------
+
+/// Rezept. Mit owner_id sieht es nur diese Person, sonst alle Mitglieder.
+model Recipe {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId  String    @map("workspace_id") @db.Uuid
+  ownerId      String?   @map("owner_id") @db.Uuid
+  createdById  String?   @map("created_by_id") @db.Uuid
+  title        String
+  description  String?
+  /// Eigene Datei (/api/files/...) oder fremde Adresse
+  image        String?
+  sourceUrl    String?   @map("source_url")
+  sourceName   String?   @map("source_name")
+  category     String?
+  tags         String[]  @default([])
+  servings     Int?
+  servingsUnit String?   @map("servings_unit")
+  prepMinutes  Int?      @map("prep_minutes")
+  totalMinutes Int?      @map("total_minutes")
+  /// Zeilen wie eingegeben; "# " davor macht eine Überschrift
+  ingredients  String[]  @default([])
+  steps        String[]  @default([])
+  nutrition    Json?
+  note         String    @default("")
+  lastCookedOn DateTime? @map("last_cooked_on") @db.Date
+  cookedCount  Int       @default(0) @map("cooked_count")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  owner     User?        @relation("RecipeOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  createdBy User?        @relation("RecipeCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  marks     RecipeMark[]
+  meals     Meal[]
+
+  @@index([workspaceId])
+  @@index([ownerId])
+  @@index([createdById])
+  @@map("recipes")
+}
+
+/// Favorit und Sterne einer Person
+model RecipeMark {
+  userId   String  @map("user_id") @db.Uuid
+  recipeId String  @map("recipe_id") @db.Uuid
+  favorite Boolean @default(false)
+  rating   Int?    @db.SmallInt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, recipeId])
+  @@index([recipeId])
+  @@map("recipe_marks")
+}
+
+/// Eintrag im Essensplan: ein Rezept oder freier Text
+model Meal {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  day         DateTime @db.Date
+  /// breakfast, lunch, dinner
+  slot        String
+  recipeId    String?  @map("recipe_id") @db.Uuid
+  text        String?
+  servings    Int?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  recipe    Recipe?   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, day])
+  @@index([recipeId])
+  @@map("meals")
+}
+
+/// Gemeinsame Einkaufsliste. Dieselbe Ware steht nur einmal offen darauf (key).
+model ShoppingItem {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  name        String
+  key         String
+  /// Mengen [{ amount, unit }], je eine für Unvereinbares
+  parts       Json      @default("[]")
+  department  String    @default("other")
+  /// Wofür; ohne Fremdschlüssel, gelöschte Rezepte fallen beim Lesen weg
+  recipeIds   String[]  @default([]) @map("recipe_ids") @db.Uuid
+  doneAt      DateTime? @map("done_at") @db.Timestamptz(3)
+  doneById    String?   @map("done_by_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  doneBy    User?     @relation(fields: [doneById], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, key])
+  @@index([doneById])
+  @@map("shopping_items")
 }

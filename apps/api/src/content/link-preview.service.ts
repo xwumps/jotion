@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import type { LinkPreviewDto } from '@jotion/shared';
+import { MAX_IMAGE_UPLOAD_BYTES, type LinkPreviewDto } from '@jotion/shared';
 import type { ServerEnv } from '@jotion/shared/env';
 import { AppError } from '../common/errors';
 import type { AuthUser } from '../common/request-context';
@@ -37,6 +37,7 @@ export class LinkPreviewService {
   private readonly http: SafeHttpClient;
   /** Ganze Seite für den Lesemodus: der Text steht oft weit hinten */
   private readonly pageHttp: SafeHttpClient;
+  private readonly imageHttp: SafeHttpClient;
 
   constructor(
     private readonly perms: PermissionService,
@@ -55,6 +56,12 @@ export class LinkPreviewService {
       timeoutMs: 10_000,
       maxBytes: 3 * 1024 * 1024,
       maxRedirects: 5,
+    });
+    this.imageHttp = new SafeHttpClient({
+      allowlist: env.JOTION_SSRF_ALLOWLIST,
+      timeoutMs: 10_000,
+      maxBytes: MAX_IMAGE_UPLOAD_BYTES,
+      maxRedirects: 3,
     });
   }
 
@@ -111,5 +118,17 @@ export class LinkPreviewService {
       this.logger.debug(`Abruf von ${new URL(url).hostname} fehlgeschlagen: ${String(err)}`);
     }
     return { preview: emptyPreview(url), html: null, finalUrl: url };
+  }
+
+  /** Rohdaten eines Bildes (Kochbuch), null wenn es nicht zu holen ist. Den Inhalt prüft der Upload. */
+  async image(user: AuthUser, url: string): Promise<Buffer | null> {
+    await this.limits.hit(`linkpreview:${user.id}`, 60, 60);
+    try {
+      const res = await this.imageHttp.get(url);
+      return res.status >= 200 && res.status < 300 ? Buffer.from(res.body) : null;
+    } catch (err) {
+      this.logger.debug(`Bild von ${new URL(url).hostname} fehlgeschlagen: ${String(err)}`);
+      return null;
+    }
   }
 }
