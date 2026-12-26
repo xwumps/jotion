@@ -88,7 +88,8 @@ test('Kontakt mit Geburtstag heute: Kalender, Mein Tag, Suche und Einzelheiten',
     `wird ${year - born}`,
   );
   await page.goto(`/w/${ws}/tools/calendar`);
-  await page.getByTestId('cal-view-month').click();
+  // Der Monat klappt volle Tage ein, die Liste zeigt immer alles
+  await page.getByTestId('cal-view-list').click();
   const entry = page.locator(`[data-testid="cal-entry"][data-title="${name} wird ${year - born}"]`);
   await expect(entry).toBeVisible();
   const source = page.locator('[data-testid="cal-source-toggle"][data-title="Geburtstage"]');
