@@ -70,9 +70,15 @@ export class PageMarkdownService {
     }
   }
 
-  async append(user: AuthUser, pageId: string, markdown: string): Promise<void> {
+  /** images: false lässt Bilder weg (Texte der KI sollen keine fremden Adressen abrufen) */
+  async append(
+    user: AuthUser,
+    pageId: string,
+    markdown: string,
+    { images = true }: { images?: boolean } = {},
+  ): Promise<void> {
     const page = await this.requireWritable(user, pageId);
-    const nodes = (await this.parser(user, page.workspaceId, markdown))(markdown);
+    const nodes = (await this.parser(user, page.workspaceId, markdown, images))(markdown);
     if (!nodes.length) throw new AppError('validation_failed', 'Kein Inhalt');
     await this.collab.edit(page.id, user.id, (doc) => appendBlocks(doc, nodes, randomUUID));
   }
@@ -148,6 +154,7 @@ export class PageMarkdownService {
     user: AuthUser,
     workspaceId: string,
     markdown: string,
+    images = true,
   ): Promise<(md: string) => PmNode[]> {
     const wanted = [
       ...new Set([...markdown.matchAll(WIKI_LINK)].map((m) => m[1]!.trim().toLowerCase())),
@@ -162,7 +169,8 @@ export class PageMarkdownService {
          GROUP BY lower(p.title) HAVING count(*) = 1`;
       for (const r of rows) ids.set(r.key, r.id);
     }
-    return (md) => markdownToPm(md).content.map((n) => this.linkPages(n, ids));
+    const options = images ? {} : { resolveImage: () => null };
+    return (md) => markdownToPm(md, options).content.map((n) => this.linkPages(n, ids));
   }
 
   private linkPages(node: PmNode, titles: Map<string, string>): PmNode {

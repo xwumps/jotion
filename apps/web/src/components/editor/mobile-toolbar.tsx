@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Plus,
   Redo2,
+  Sparkles,
   Undo2,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -25,9 +26,12 @@ import { measureSoftKeyboard, visibleBottomInset } from '@/lib/soft-keyboard';
 export function MobileToolbar({
   editor,
   onComment,
+  onAi,
 }: {
   editor: Editor;
   onComment?: (blockId: string, quote: string) => void;
+  /** KI: mit Auswahl überarbeiten, sonst schreiben; fehlt ohne eingerichteten Anbieter */
+  onAi?: () => void;
 }) {
   const t = useTranslations('editor.toolbar');
   const touch = useIsTouch();
@@ -113,6 +117,7 @@ export function MobileToolbar({
 
   const items: [string, ComponentType<{ className?: string }>, () => void, boolean?][] = [
     ['insert', Plus, () => editor.chain().focus().insertContent(trigger('/')).run()],
+    ...(onAi ? [['ai', Sparkles, onAi] as [string, typeof Sparkles, () => void]] : []),
     ['image', ImageIcon, () => editor.chain().focus().insertMedia('image').run()],
     ['mention', AtSign, () => editor.chain().focus().insertContent(trigger('@')).run()],
     ['bold', Bold, () => editor.chain().focus().toggleBold().run(), editor.isActive('bold')],

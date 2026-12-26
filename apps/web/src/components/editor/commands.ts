@@ -41,6 +41,7 @@ import {
   Minus,
   Quote,
   Sheet,
+  Sparkles,
   Table2,
   Type,
   type LucideIcon,
@@ -55,6 +56,8 @@ export interface CommandContext {
   createChart?: (databaseId: string) => Promise<string | null>;
   /** Phase 10: Inhaltsseite eines Synced Blocks anlegen */
   createSyncedBlock?: () => Promise<string | null>;
+  /** KI schreiben lassen; fehlt, solange kein Anbieter eingerichtet ist */
+  writeWithAi?: () => void;
   /** Sprachnotiz einfügen und aufnehmen */
   recordVoice?: (editor: Editor, range: Range | null) => void;
   /** Namen der ersten Reiter in der Sprache der Oberfläche */
@@ -210,6 +213,15 @@ export const BLOCK_COMMANDS: BlockCommand[] = [
     aliases: ['trennlinie', 'divider', 'linie', 'hr'],
     shortcut: '---',
     run: (e, r) => void chainAt(e, r).setHorizontalRule().run(),
+  },
+  {
+    id: 'ai',
+    icon: Sparkles,
+    aliases: ['ki schreiben', 'ki', 'ai', 'assistent', 'write with ai', 'text erstellen'],
+    run: (e, r, ctx) => {
+      if (r) e.chain().focus().deleteRange(r).run();
+      ctx.writeWithAi?.();
+    },
   },
   // Phase 3: Medien, Einbettungen, Layout, Formeln
   {

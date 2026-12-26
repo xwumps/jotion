@@ -26,12 +26,14 @@ import { TransferModule } from './transfer/transfer.module';
 import { FeedbackModule } from './feedback/feedback.module';
 import { PushModule } from './push/push.module';
 import { GradesModule } from './grades/grades.module';
+import { MoneyModule } from './money/money.module';
 import { HabitsModule } from './habits/habits.module';
 import { ContactsModule } from './contacts/contacts.module';
 import { LibraryModule } from './library/library.module';
 import { InsightsModule } from './insights/insights.module';
 import { StockModule } from './stock/stock.module';
 import { AiModule } from './ai/ai.module';
+import { AssistantModule } from './assistant/assistant.module';
 import { OAuthModule } from './oauth/oauth.module';
 import { AdminModule } from './admin/admin.module';
 import { BoardsModule } from './boards/boards.module';
@@ -73,6 +75,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     PushModule,
     StockModule,
     AiModule,
+    AssistantModule,
     OAuthModule,
     VaultModule,
     HabitsModule,
@@ -81,6 +84,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     ContactsModule,
     BoardsModule,
     GradesModule,
+    MoneyModule,
     InsightsModule,
     CardsModule,
     StudyModule,

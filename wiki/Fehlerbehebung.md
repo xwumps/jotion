@@ -56,7 +56,7 @@ Die Sicherung wurde mit einem anderen `JOTION_MASTER_KEY` erstellt. Den Schlüss
 
 ## Integration: "Adresse nicht erlaubt" bei einem Server im eigenen Netz
 
-Jotion ruft aus Sicherheitsgründen nur öffentliche Adressen ab. Server im eigenen Netz (zum Beispiel eine Nextcloud zu Hause) in `JOTION_SSRF_ALLOWLIST` eintragen. Siehe [Integrationen](Integrationen).
+Jotion ruft aus Sicherheitsgründen nur öffentliche Adressen ab. Server im eigenen Netz (zum Beispiel eine Nextcloud zu Hause) in `JOTION_SSRF_ALLOWLIST` eintragen. Siehe [Integrationen](Integrationen). Dasselbe gilt für ein Ollama im eigenen Netz, siehe [KI-Assistent](KI-Assistent).
 
 ## Google, Microsoft oder Dropbox: Fehler bei der Rückleitung (redirect_uri)
 

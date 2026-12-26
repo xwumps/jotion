@@ -1,0 +1,102 @@
+/* KI-Assistent: Antworten im Stil der Seiten, aber ohne deren Freiraum */
+.jt-ai-text {
+  min-height: 0;
+  padding-bottom: 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.jt-ai-text > * + * {
+  margin-top: 6px;
+}
+.jt-ai-text h1 {
+  font-size: 1.35em;
+}
+.jt-ai-text h2 {
+  font-size: 1.2em;
+}
+.jt-ai-text h3 {
+  font-size: 1.08em;
+}
+.jt-ai-text pre {
+  padding: 14px 16px;
+}
+.jt-ai-text th,
+.jt-ai-text td {
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.jt-ai-text th {
+  background: var(--bg-sidebar);
+  font-weight: 500;
+}
+
+/* Drei Punkte, solange noch kein Text da ist */
+.jt-ai-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.jt-ai-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--c-purple);
+  animation: jt-ai-dot 1.2s ease-in-out infinite;
+}
+.jt-ai-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.jt-ai-dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes jt-ai-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jt-ai-dots span {
+    animation: none;
+  }
+}
+
+/* Knöpfe unter einer Vorschau */
+.jt-ai-primary,
+.jt-ai-secondary {
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  border-radius: 0.5rem;
+  font-size: 14px;
+  font-weight: 500;
+}
+.jt-ai-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.jt-ai-primary:hover {
+  background: var(--accent-hover);
+}
+.jt-ai-secondary {
+  border: 1px solid var(--border);
+}
+.jt-ai-secondary:hover {
+  background: var(--hover);
+}
+.jt-ai-primary:disabled,
+.jt-ai-secondary:disabled {
+  opacity: 0.5;
+}
+@media (hover: none) {
+  .jt-ai-primary,
+  .jt-ai-secondary {
+    height: 2.75rem;
+  }
+}

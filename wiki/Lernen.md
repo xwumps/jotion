@@ -16,6 +16,10 @@ Ein Toggle, in dem selbst Karten stehen, ist ein Abschnitt (zum Beispiel "Kapite
 
 Schneller geht es mit **+** neben einem Stapel: Frage und Antwort eintippen, Strg+Enter, nächste Karte. Die Karten landen am Ende der Seite.
 
+### Von der KI vorschlagen lassen
+
+Mit eingerichtetem [KI-Assistenten](KI-Assistent): Seitenmenü (⋯) → **Karteikarten daraus machen**. Du siehst die Karten erst als Vorschau, änderst oder streichst sie und übernimmst sie dann. **Frag mich ab** im selben Menü startet stattdessen ein Gespräch mit Fragen zur Seite.
+
 ### Aus Quizlet oder Anki übernehmen
 
 Unter **+** → **Importieren** den Text einfügen: eine Karte je Zeile, Frage und Antwort durch Tab oder Semikolon getrennt. Eine Vorschau zeigt, was erkannt wurde.
