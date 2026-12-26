@@ -41,14 +41,16 @@ const plus = (day: string, n: number) => str(num(day) + n);
 const p2 = (n: number) => String(n).padStart(2, '0');
 const clock = (m: number) => `${p2(Math.floor(m / 60))}:${p2(m % 60)}`;
 /** Montag = 0 */
-const weekday = (day: string) => (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7;
+export const weekday = (day: string) => (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7;
 const mondayOf = (day: string) => plus(day, -weekday(day));
 
-function ymd(y: number, m: number, d: number): string | null {
+/** Kalendertag, null wenn es ihn nicht gibt */
+export function ymd(y: number, m: number, d: number): string | null {
   const t = new Date(Date.UTC(y, m - 1, d));
   return t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? t.toISOString().slice(0, 10) : null;
 }
-function plusMonths(day: string, n: number): string {
+/** Gleicher Tag n Monate später, höchstens der letzte des Monats */
+export function plusMonths(day: string, n: number): string {
   const [y, m, d] = day.split('-').map(Number) as [number, number, number];
   const last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();
   return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10);
@@ -78,9 +80,9 @@ const SHORT_DAYS = [
   'Sa|Sat',
   'So|Sun',
 ];
-const LONG_DAY = WEEKDAYS.join('|');
+export const LONG_DAY = WEEKDAYS.join('|');
 const SHORT_DAY = SHORT_DAYS.join('|');
-const dayIndex = (word: string) => {
+export const dayIndex = (word: string) => {
   const w = word.toLowerCase();
   const find = (list: string[]) => list.findIndex((s) => s.toLowerCase().split('|').includes(w));
   const long = find(WEEKDAYS);
@@ -101,8 +103,8 @@ const MONTHS = [
   'november|nov',
   'dezember|december|dez|dec',
 ];
-const MONTH = MONTHS.join('|');
-const monthOf = (word: string) =>
+export const MONTH = MONTHS.join('|');
+export const monthOf = (word: string) =>
   MONTHS.findIndex((s) => s.split('|').includes(word.toLowerCase())) + 1;
 
 /** Zahlwörter 1 bis 12, deutsch und englisch */

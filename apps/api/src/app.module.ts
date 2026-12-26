@@ -25,6 +25,7 @@ import { TransferModule } from './transfer/transfer.module';
 import { FeedbackModule } from './feedback/feedback.module';
 import { PushModule } from './push/push.module';
 import { GradesModule } from './grades/grades.module';
+import { MoneyModule } from './money/money.module';
 import { HabitsModule } from './habits/habits.module';
 import { LibraryModule } from './library/library.module';
 import { InsightsModule } from './insights/insights.module';
@@ -76,6 +77,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     LibraryModule,
     BoardsModule,
     GradesModule,
+    MoneyModule,
     InsightsModule,
     CardsModule,
     StudyModule,

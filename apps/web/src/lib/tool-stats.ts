@@ -5,6 +5,7 @@ import {
   type CardOverviewDto,
   type HabitDto,
   type LibrarySummaryDto,
+  type MoneySummaryDto,
   type PlannerItemDto,
   type StudyPlanDto,
 } from '@jotion/shared';
@@ -17,6 +18,7 @@ import { apiGet } from './api-client';
 import { focusDay, useFocus } from './focus-timer';
 import { gradeStats, startTerm } from './grade-stats';
 import { qk } from './query-keys';
+import { useMoneyFormat, zone } from '@/components/tools/money/use-money';
 import { useGradeFormat, useGrades } from '@/components/tools/grades/use-grades';
 
 /** Zum Abhaken: Aufgabe mit Spalte dafür oder To-do im Text; alles andere ist ein Termin */
@@ -98,6 +100,12 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
     queryFn: () => apiGet<LibrarySummaryDto>(`/workspaces/${ws}/library/summary`),
     staleTime: 60_000,
   }).data;
+  const money = useQuery({
+    queryKey: [...qk.money(ws), 'summary'],
+    queryFn: () => apiGet<MoneySummaryDto | null>(`/workspaces/${ws}/money/summary?${zone()}`),
+    staleTime: 60_000,
+  }).data;
+  const { money: amount } = useMoneyFormat(money?.currency ?? 'EUR');
   const grades = useGrades(ws).query.data;
   const average = grades ? gradeStats(grades, startTerm(grades.grades, d.today)).average : null;
   const { average: format } = useGradeFormat(grades?.scale ?? '1-6');
@@ -116,6 +124,19 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
     }),
     ...(average !== null && {
       grades: { badge: null, text: t('grades', { average: format(average) }) },
+    }),
+    ...(money && {
+      money: {
+        badge: null,
+        text: money.budget
+          ? t(money.budget.left < 0 ? 'moneyOver' : 'moneyLeft', {
+              amount: amount(Math.abs(money.budget.left)),
+            })
+          : t('moneySpent', { amount: amount(money.spent) }),
+        ...(money.budget && {
+          progress: Math.min(1, Math.max(0, money.budget.spent / money.budget.budget)),
+        }),
+      },
     }),
     cards: { badge: d.cards || null, text: t('cards', { count: d.cards }) },
     ...(library &&
