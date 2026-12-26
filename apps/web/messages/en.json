@@ -2459,7 +2459,8 @@
       },
       "recipes": {
         "name": "Cookbook",
-        "hint": "Collect recipes, plan the week, shop together"
+        "hint": "Collect recipes, plan the week, shop together",
+        "words": "recipes cooking food meals meal plan shopping list groceries"
       },
       "smarthome": {
         "name": "Home",
@@ -2490,6 +2491,11 @@
         "name": "Money",
         "hint": "Log spending in one line and keep budgets, subscriptions and savings goals in view. Only you can see it.",
         "words": "allowance budget expenses income account spending savings goal subscription finance debts bank statement"
+      },
+      "family": {
+        "name": "Family",
+        "hint": "Events, chores and a board for everyone",
+        "words": "family planner calendar household chores stars rewards kids"
       }
     },
     "all": "All apps",
@@ -2510,7 +2516,8 @@
       "contacts": "{days, plural, =0 {{name}’s birthday is today} =1 {Tomorrow: {name}’s birthday} other {{name}’s birthday in # days}}",
       "moneyLeft": "{amount} left this month",
       "moneyOver": "{amount} over budget",
-      "moneySpent": "{amount} spent this month"
+      "moneySpent": "{amount} spent this month",
+      "family": "{events, plural, =0 {No events today} one {# event today} other {# events today}}, {open, plural, =0 {no chores left} one {# chore left} other {# chores left}}"
     }
   },
   "focus": {
@@ -3141,7 +3148,8 @@
     "truncated": "There are a lot of entries in this period, not all of them are shown.",
     "birthdays": "Birthdays",
     "birthdayOf": "Birthday: {name}",
-    "turns": "{name} turns {age}"
+    "turns": "{name} turns {age}",
+    "family": "Family"
   },
   "tasksTool": {
     "lists": "Lists",
@@ -5210,5 +5218,151 @@
       "brown": "Brown",
       "gray": "Gray"
     }
+  },
+  "family": {
+    "tabs": {
+      "week": "Week",
+      "chores": "Chores",
+      "board": "Board"
+    },
+    "view": "View",
+    "today": "Today",
+    "tomorrow": "Tomorrow:",
+    "previous": "Back",
+    "next": "Next",
+    "week": "Week {number}",
+    "add": "Add",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "remove": "Remove",
+    "more": "More",
+    "details": "More details",
+    "clear": "Clear",
+    "deleteConfirm": "Really delete?",
+    "picture": "Choose a picture",
+    "name": "Name",
+    "nobody": "Nobody",
+    "everyone": "Everyone",
+    "setupTitle": "Who is in your family?",
+    "setupText": "Events, chores and a board for everyone. Kids don't need an account, a name is enough.",
+    "setupName": "Someone else, e.g. Mia",
+    "setupDone": "Let's go",
+    "addPerson": "Add person",
+    "editPerson": "Edit person",
+    "account": "Jotion account",
+    "noAccount": "No account",
+    "accountHint": "With an account, your own events and chores also show up in “My day”.",
+    "removePersonConfirm": "Remove with their events?",
+    "quickPlaceholder": "{name} soccer every Tuesday 17:00",
+    "newEvent": "Event",
+    "editEvent": "Edit event",
+    "newOn": "New event on {day}",
+    "newFor": "New event for {name} on {day}",
+    "what": "What",
+    "whatPlaceholder": "Dentist, practice, parents' evening …",
+    "who": "For whom",
+    "day": "Day",
+    "startsOn": "Starting",
+    "from": "Start",
+    "to": "End",
+    "badTime": "The end has to be after the start.",
+    "badUntil": "The repeat ends before the first event.",
+    "repeat": "Repeat",
+    "repeats": "Repeats",
+    "repeatKinds": {
+      "none": "Doesn't repeat",
+      "daily": "Every day",
+      "weekly": "Every week",
+      "biweekly": "Every two weeks",
+      "monthly": "Every month",
+      "yearly": "Every year"
+    },
+    "weekdays": "Weekdays",
+    "until": "Ends on",
+    "forever": "Never",
+    "lastDay": "Last day",
+    "sameDay": "Same day",
+    "helper": "Who drives or comes along?",
+    "helps": "With {names}: {title}",
+    "place": "Place",
+    "note": "Note",
+    "notePlaceholder": "Sports bag, vaccination card …",
+    "scope": "Applies to",
+    "onlyDay": "Only {day}",
+    "wholeSeries": "Whole series",
+    "cancelDay": "Cancelled",
+    "cancelDayConfirm": "Skip it on this day?",
+    "deleteSeries": "Delete the whole series?",
+    "newChore": "Chore",
+    "editChore": "Edit chore",
+    "chore": "Chore",
+    "chorePlaceholder": "Set the table, take out the trash …",
+    "everyWeek": "Every week",
+    "once": "Once",
+    "whoever": "Whoever has time",
+    "turn": "Taking turns",
+    "turns": {
+      "day": "Take turns",
+      "week": "Weekly turns",
+      "each": "Everyone",
+      "first": "One person"
+    },
+    "turnHints": {
+      "day": "The next person is up each time: {names}.",
+      "week": "Someone else is up each week: {names}.",
+      "each": "Every person has their own check mark.",
+      "first": "The person you picked first is up."
+    },
+    "stars": "Stars",
+    "progress": "{done} of {total} done",
+    "allDone": "All done",
+    "free": "Nothing to do",
+    "doneBy": "Done by {name}",
+    "whoDidIt": "Who did it?",
+    "someoneElse": "Someone else did it",
+    "choresEmpty": "Who does what?",
+    "choresEmptyText": "Decide what needs doing around the house. Jotion takes care of the turns, and every check mark earns stars.",
+    "plan": "Chore plan",
+    "presets": {
+      "chores": {
+        "table": "Set the table",
+        "trash": "Take out the trash",
+        "dishes": "Empty the dishwasher",
+        "room": "Tidy the room",
+        "pet": "Feed the pet",
+        "homework": "Homework"
+      },
+      "rewards": {
+        "movie": "Pick the movie",
+        "ice": "Ice cream",
+        "late": "Stay up late",
+        "trip": "Pick a day trip"
+      }
+    },
+    "reward": "Reward",
+    "rewards": "Rewards",
+    "newReward": "Reward",
+    "editReward": "Edit reward",
+    "rewardsEmpty": "What is worth collecting stars for?",
+    "cost": "Costs this many stars",
+    "redeem": "Redeem",
+    "redeemFor": "Who redeems it?",
+    "withStars": "{name} ({stars, plural, one {# star} other {# stars}})",
+    "missing": "{name} needs {stars} more",
+    "redeemed": "Redeemed",
+    "redeemedBy": "{name}: {title}, {day}",
+    "undoRedeem": "Undo redeeming",
+    "newNote": "Note",
+    "editNote": "Edit note",
+    "boardEmpty": "The board is empty",
+    "boardEmptyText": "Like notes on the fridge: key at the neighbors', call grandma, the Wi-Fi password.",
+    "noteTextPlaceholder": "What should everyone know?",
+    "noteFrom": "By",
+    "takeDown": "Take down",
+    "wall": "Wall view",
+    "wallClose": "Close wall view",
+    "nothing": "Nothing today",
+    "yourChores": "Your chores: {list}"
   }
 }

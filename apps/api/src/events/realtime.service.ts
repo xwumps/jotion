@@ -27,6 +27,8 @@ const UNFILTERED = new Set<RealtimeEventType>([
   'members.changed',
   // Kochbuch: nur welcher Teil sich geändert hat
   'recipes.changed',
+  // Familienplaner: nur dass sich etwas geändert hat
+  'family.changed',
 ]);
 
 export interface Subscriber {

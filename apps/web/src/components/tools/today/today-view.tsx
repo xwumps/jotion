@@ -14,12 +14,25 @@ import {
 } from '@dnd-kit/core';
 import {
   birthdaysBetween,
+  concerns,
+  dutiesOn,
+  eventsOn,
   type DateValue,
   type PlannerItemDto,
   type TimetableDto,
 } from '@jotion/shared';
 import { cn } from '@jotion/ui';
-import { Cake, ChevronDown, ChevronLeft, ChevronRight, Palmtree, Plus, School } from 'lucide-react';
+import {
+  Cake,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Palmtree,
+  Plus,
+  School,
+  ListChecks,
+  UsersRound,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -35,6 +48,7 @@ import {
   weekNumber,
 } from '@/lib/planner';
 import { contactHref } from '@/lib/contacts';
+import { familyHref } from '@/lib/family';
 import { openQuickCapture } from '@/lib/quick-capture-store';
 import { holidayOn, mergeLessons, schoolHours } from '@/lib/timetable';
 import { RowPeek } from '../../database/row-peek';
@@ -48,7 +62,9 @@ import {
   useSchoolWeek,
 } from '../../school/use-school';
 import { IconButton } from '../../ui/icon-button';
+import { useMe } from '../../app/providers';
 import { useBirthdays } from '../contacts/use-contacts';
+import { useFamily } from '../family/use-family';
 import { ToolPage } from '../tool-page';
 import { DateDialog } from './date-dialog';
 import { DayTimeline, PX } from './day-timeline';
@@ -275,6 +291,7 @@ export function TodayView({ ws }: { ws: string }) {
                   >
                     <SchoolLine school={school} day={d} today={today} brief />
                     <Birthdays ws={ws} day={d} />
+                    <FamilyLines ws={ws} day={d} from={days[0]!} today={today} />
                     <ul>
                       {[...open, ...done].map((i) => (
                         <ItemRow key={i.key} item={i} day={d} {...row} />
@@ -302,6 +319,7 @@ export function TodayView({ ws }: { ws: string }) {
                 <div className="min-w-0">
                   <SchoolLine school={school} day={day} today={today} />
                   <Birthdays ws={ws} day={day} />
+                  <FamilyLines ws={ws} day={day} from={days[0]!} today={today} />
                   {planner.isLoading ? (
                     <div className="h-32 animate-pulse rounded-lg bg-hover" aria-busy="true" />
                   ) : (
@@ -575,6 +593,70 @@ function Birthdays({ ws, day }: { ws: string; day: string }) {
           </Link>
         </li>
       ))}
+    </ul>
+  );
+}
+
+/** Termine der Familie, die einen selbst angehen, und die eigenen Aufgaben im Haushalt */
+function FamilyLines({
+  ws,
+  day,
+  from,
+  today,
+}: {
+  ws: string;
+  day: string;
+  /** Montag der gezeigten Woche: ein Abruf für alle Tage */
+  from: string;
+  today: string;
+}) {
+  const t = useTranslations('family');
+  const me = useMe();
+  const data = useFamily(ws, from, addDays(from, 6)).data;
+  if (!data?.people.length) return null;
+  const self = data.people.find((p) => p.userId === me.user.id);
+  const events = eventsOn(data.events, day).filter((e) => !self || concerns(e, self.id));
+  const open = dutiesOn(data.chores, data.checks, day, today).filter(
+    (d) => self && d.personId === self.id && !d.doneBy,
+  );
+  if (!events.length && !open.length) return null;
+  const line =
+    'flex min-h-9 items-center gap-2 rounded-lg px-2 text-[14px] hover:bg-hover touch:min-h-11';
+  return (
+    <ul className="mb-3">
+      {events.map((e) => {
+        const others = data.people.filter((p) => e.personIds.includes(p.id) && p.id !== self?.id);
+        return (
+          <li key={e.id}>
+            <Link href={familyHref(ws, day)} className={line} data-testid="today-family">
+              <UsersRound className="size-4 shrink-0 text-[var(--c-orange)]" aria-hidden />
+              {e.startTime && (
+                <span className="shrink-0 tabular-nums text-fg-muted">{e.startTime}</span>
+              )}
+              <span className="min-w-0 truncate font-medium">{e.title}</span>
+              {others.length > 0 && (
+                <span className="min-w-0 truncate text-[13px] text-fg-muted">
+                  {others.map((p) => p.name).join(', ')}
+                </span>
+              )}
+            </Link>
+          </li>
+        );
+      })}
+      {open.length > 0 && (
+        <li>
+          <Link
+            href={`${familyHref(ws)}?tab=chores`}
+            className={line}
+            data-testid="today-family-chores"
+          >
+            <ListChecks className="size-4 shrink-0 text-[var(--c-orange)]" aria-hidden />
+            <span className="min-w-0 truncate">
+              {t('yourChores', { list: open.map((d) => d.chore.title).join(', ') })}
+            </span>
+          </Link>
+        </li>
+      )}
     </ul>
   );
 }

@@ -35,7 +35,7 @@ Alles, was heute ansteht, auf einer Seite: Einträge mit Datum aus allen Datenba
 
 ## Kalender
 
-Alle Einträge mit Datum aus allen Datenbanken, die du sehen darfst, in einem Kalender. Dazu kommen Stundenplan und Ferien aus dem Bereich Schule, To-dos mit einem erwähnten Datum und die Geburtstage deiner [Kontakte](#kontakte).
+Alle Einträge mit Datum aus allen Datenbanken, die du sehen darfst, in einem Kalender. Dazu kommen Stundenplan und Ferien aus dem Bereich Schule, To-dos mit einem erwähnten Datum, die Geburtstage deiner [Kontakte](#kontakte) und die Termine der [Familie](#familie).
 
 - **Ansichten**: Monat, Woche, Tag und Liste. Auf dem Handy zeigt die Woche drei Tage, seitliches Wischen blättert.
 - **Kalender**: Jede Datenbank mit einer Datumsspalte ist ein Kalender. Links (auf dem Handy über das Filter-Symbol) blendest du sie ein und aus, über "…" änderst du die Farbe oder zeigst nur diesen einen. Das merkt sich der Browser.
@@ -235,6 +235,34 @@ Der Artikeltext wird ohne Werbung und Menüs gespeichert und bleibt lesbar, auch
 - **Als Seite** legt eine private Seite mit Link, Notiz und Markierungen an, zum Beispiel für ein Referat. Spätere Markierungen kommen nicht automatisch dazu.
 - **Teilen vom Handy**: Einen Link mit Jotion teilen (siehe [Aus anderen Apps](#aus-anderen-apps)) und "In die Bibliothek" antippen. Der Knopf erscheint in der Schnellerfassung bei jedem Text mit Adresse.
 - **Kurzbefehl oder Skript**: `POST /api/workspaces/<ID>/library` mit `{"kind": "link", "url": "https://…"}` und einem API-Token, siehe [REST-API](REST-API).
+
+## Familie
+
+Der Familienplaner gehört allen im Workspace: Jedes Mitglied sieht und ändert alles, Gäste kommen nicht hinein. Beim ersten Besuch sagst du, wer dazugehört. Kinder brauchen kein eigenes Konto, ein Name reicht. Wer eines hat, wird damit verbunden und sieht die eigenen Termine und Aufgaben auch in [Mein Tag](#mein-tag). Im [Kalender](#kalender) stehen die Termine als eigener Kalender "Familie".
+
+### Woche
+
+Am Computer hat jede Person eine Spalte, auf dem Handy stehen heute und die nächsten Tage untereinander. Das Essen kommt aus dem Wochenplan im [Kochbuch](#kochbuch), die Ferien aus dem Bereich Schule.
+
+- **In einer Zeile eintragen**: `Mia Fußball jeden Dienstag 17:00-18:30`. Namen, Tag, Uhrzeit und Wiederholung werden erkannt, darunter steht vor dem Speichern, was verstanden wurde. Es gehen auch `montags und donnerstags`, `jeden zweiten Freitag`, `täglich` oder `jeden Monat`.
+- **In der Tabelle**: Auf das Plus im Feld einer Person tippen, Tag und Person sind dann schon gewählt.
+- **Für alle**: Termine ohne bestimmte Person gehen über die ganze Breite.
+- **Wer bringt oder begleitet?** Der Termin steht dann gestrichelt auch bei dieser Person.
+- **Reihen ändern**: "Nur Di., 22. Dez." verschiebt oder streicht einen einzelnen Termin, "Ganze Reihe" ändert alle.
+
+### Aufgaben und Sterne
+
+Lege fest, was im Haushalt ansteht und an welchen Tagen. Bei mehreren Personen geht es reihum, wochenweise im Wechsel, oder jede hat ihr eigenes Häkchen. Ohne Person heißt es "Wer gerade Zeit hat". Ist jemand eingesprungen, trägst du das über die drei Punkte ein, die Sterne bekommt dann diese Person. Einmalige Aufgaben bleiben stehen, bis sie erledigt sind.
+
+Jedes Häkchen bringt Sterne. Die lassen sich gegen Belohnungen einlösen, die ihr selbst festlegt. Wer keine Sterne möchte, stellt sie bei der Aufgabe auf 0.
+
+### Pinnwand und Wandansicht
+
+Die Pinnwand ist für kurze Zettel wie am Kühlschrank. Alle im Workspace können sie lesen.
+
+Das Bildschirm-Symbol oben öffnet die Wandansicht für ein Tablet in der Küche: Uhr, Essen, Termine und Aufgaben von heute, Zettel und was morgen ansteht. Abhaken geht direkt dort, und Änderungen von anderen Geräten erscheinen von selbst. Der Bildschirm bleibt an, solange sie offen ist (nur über `https`). Die Adresse der Wandansicht lässt sich als Lesezeichen speichern.
+
+Ein Familientermin löst keine Erinnerung aus und steht nicht im Kalender-Abo. Dafür eignet sich ein Eintrag in einer Datenbank.
 
 ## Kochbuch
 

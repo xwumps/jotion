@@ -134,6 +134,8 @@ export class AccountDeletionService {
       // Gemeinsame Rezepte bleiben dem Workspace, "nur für mich" geht mit (samt Einträgen im Wochenplan)
       await tx.recipe.deleteMany({ where: { ownerId: userId } });
       await tx.recipeMark.deleteMany({ where: { userId } });
+      // Die Person im Familienplaner bleibt der Familie, nur die Verbindung zum Konto endet
+      await tx.familyPerson.updateMany({ where: { userId }, data: { userId: null } });
       await tx.trainingWorkout.deleteMany({ where: { userId } });
       await tx.trainingPlan.deleteMany({ where: { userId } });
       await tx.trainingExercise.deleteMany({ where: { userId } });

@@ -25,7 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   clockText,
   cookTimers,
@@ -35,53 +35,12 @@ import {
   type CookTimer,
 } from '@/lib/cook-timers';
 import { stepIngredients } from '@/lib/recipes';
+import { useFullscreen, useWakeLock } from '@/lib/screen';
 import { localDay } from '../use-habits';
 import type { useRecipeActions } from './use-recipes';
 
 /** Wer kurz hinausgeht, macht beim selben Schritt weiter */
 const lastStep = new Map<string, number>();
-
-/** Hält den Bildschirm an, solange der Kochmodus offen ist. false: Der Browser kann es nicht */
-function useWakeLock(): boolean {
-  const [held, setHeld] = useState(false);
-  useEffect(() => {
-    let lock: WakeLockSentinel | null = null;
-    let gone = false;
-    const request = async () => {
-      if (document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
-      try {
-        const next = await navigator.wakeLock.request('screen');
-        if (gone) return void next.release();
-        lock = next;
-        setHeld(true);
-        next.addEventListener('release', () => setHeld(false));
-      } catch {
-        /* z. B. im Energiesparmodus */
-      }
-    };
-    void request();
-    // Beim Wechsel in eine andere App gibt der Browser die Sperre frei
-    const onVisible = () => void request();
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      gone = true;
-      document.removeEventListener('visibilitychange', onVisible);
-      void lock?.release().catch(() => undefined);
-    };
-  }, []);
-  return held;
-}
-
-/** Vollbild, wo es geht; sonst füllt der Kochmodus nur das Fenster */
-function useFullscreen() {
-  useEffect(() => {
-    const el = document.documentElement;
-    if (!document.fullscreenElement) void el.requestFullscreen?.().catch(() => undefined);
-    return () => {
-      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-    };
-  }, []);
-}
 
 /** Schritt mit antippbaren Zeiten */
 export function StepText({

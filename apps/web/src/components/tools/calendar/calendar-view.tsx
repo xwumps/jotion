@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { CALENDAR_VIEWS, lastDay, step, visibleDays, type CalendarViewId } from '@/lib/calendar';
 import { setCalendarPrefs, useCalendarPrefs } from '@/lib/calendar-prefs';
 import { contactHref } from '@/lib/contacts';
+import { familyHref } from '@/lib/family';
 import { isMod, isTyping } from '@/lib/keys';
 import { atMinute, weekNumber, withDate } from '@/lib/planner';
 import { minuteOf } from '@/lib/timetable';
@@ -20,12 +21,15 @@ import { useNow, useSchoolFormat, useSchoolRange } from '../../school/use-school
 import { IconButton } from '../../ui/icon-button';
 import { Sheet } from '../../ui/sheet';
 import { useBirthdays } from '../contacts/use-contacts';
+import { useFamily } from '../family/use-family';
 import { ToolPage } from '../tool-page';
 import { AgendaList } from './agenda-list';
 import { CalendarSidebar } from './calendar-sidebar';
 import {
   birthdayEntries,
   BIRTHDAYS,
+  FAMILY,
+  familyEntries,
   calendarColors,
   calendarOf,
   DRAFT,
@@ -109,6 +113,7 @@ function Calendar({ ws }: { ws: string }) {
   const schoolOn = !prefs.hidden.includes(SCHOOL);
   const school = useSchoolRange(ws, from, to, schoolOn);
   const birthdays = useBirthdays(ws).data ?? [];
+  const family = useFamily(ws, from, to).data;
   const router = useRouter();
   const change = useCalendarChange(ws);
   const save = useSaveEntry(ws);
@@ -212,6 +217,8 @@ function Calendar({ ws }: { ws: string }) {
           colorOf(BIRTHDAYS),
         ),
       );
+  if (family && !prefs.hidden.includes(FAMILY))
+    entries.push(...familyEntries(family, from, to, t('family'), colorOf(FAMILY)));
   const draft = drag && !drag.entry ? drag.date : popup?.kind === 'new' ? popup.date : null;
   if (draft)
     entries.push(
@@ -308,6 +315,7 @@ function Calendar({ ws }: { ws: string }) {
     ...(items.some((i) => i.kind === 'todo') || prefs.hidden.includes(TODOS) ? [TODOS] : []),
     ...(items.some((i) => calendarOf(i, known) === SHARED) ? [SHARED] : []),
     ...(birthdays.length ? [BIRTHDAYS] : []),
+    ...(family?.people.length ? [FAMILY] : []),
   ];
   const sidebar = (
     <CalendarSidebar
@@ -335,6 +343,7 @@ function Calendar({ ws }: { ws: string }) {
     begin,
     onOpen: (e: Entry, rect: DOMRect) => {
       if (e.contactId) router.push(contactHref(ws, e.contactId));
+      else if (e.familyDay) router.push(familyHref(ws, e.familyDay));
       else if (e.key !== DRAFT) setPopup({ kind: 'entry', item: e, rect });
     },
     onPickDay: pickDay,

@@ -93,6 +93,7 @@ model User {
   trainingWorkouts    TrainingWorkout[]
   trainingGoals       TrainingGoal[]
   contacts            Contact[]
+  familyPeople        FamilyPerson[]
   gradeProfiles       GradeProfile[]
   gradeSubjects       GradeSubject[]
   moneyProfiles       MoneyProfile[]
@@ -186,6 +187,12 @@ model Workspace {
   trainingWorkouts       TrainingWorkout[]
   trainingGoals          TrainingGoal[]
   contacts               Contact[]
+  familyPeople           FamilyPerson[]
+  familyEvents           FamilyEvent[]
+  familyChores           FamilyChore[]
+  familyRewards          FamilyReward[]
+  familyRedemptions      FamilyRedemption[]
+  familyNotes            FamilyNote[]
   gradeProfiles          GradeProfile[]
   gradeSubjects          GradeSubject[]
   aiChats                AiChat[]
@@ -2090,4 +2097,145 @@ model ShoppingItem {
   @@index([workspaceId, key])
   @@index([doneById])
   @@map("shopping_items")
+}
+
+// ---------------------------------------------------------------------------
+// Familienplaner: gehört dem Workspace, Personen brauchen kein Konto
+// ---------------------------------------------------------------------------
+
+model FamilyPerson {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  /// Konto dieser Person, falls sie eines hat
+  userId      String?  @map("user_id") @db.Uuid
+  name        String
+  color       String
+  icon        Json?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace   Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  helps       FamilyEvent[]
+  checks      FamilyCheck[]
+  redemptions FamilyRedemption[]
+  notes       FamilyNote[]
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+  @@map("family_people")
+}
+
+/// Termin in Ortszeit, ohne Zeitzone. Die Tage einer Wiederholung rechnet packages/shared/family.ts aus.
+model FamilyEvent {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String     @map("workspace_id") @db.Uuid
+  title       String
+  /// Leer: alle. Beim Entfernen einer Person räumt der Dienst auf
+  personIds   String[]   @default([]) @map("person_ids") @db.Uuid
+  helperId    String?    @map("helper_id") @db.Uuid
+  day         DateTime   @db.Date
+  endDay      DateTime?  @map("end_day") @db.Date
+  /// HH:MM
+  startTime   String?    @map("start_time")
+  endTime     String?    @map("end_time")
+  place       String?
+  note        String?
+  repeat      String     @default("none")
+  weekdays    Int[]      @default([]) @db.SmallInt
+  until       DateTime?  @db.Date
+  skipped     DateTime[] @default([]) @db.Date
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  helper    FamilyPerson? @relation(fields: [helperId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, day])
+  @@index([helperId])
+  @@map("family_events")
+}
+
+/// Aufgabe im Plan. Gelöschte bleiben archiviert, damit verdiente Sterne nicht verschwinden.
+model FamilyChore {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  title       String
+  icon        Json?
+  personIds   String[]  @default([]) @map("person_ids") @db.Uuid
+  /// each, day, week
+  turn        String    @default("each")
+  /// Leer: einmalig am Starttag
+  weekdays    Int[]     @default([]) @db.SmallInt
+  startDay    DateTime  @map("start_day") @db.Date
+  stars       Int       @default(1) @db.SmallInt
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  checks    FamilyCheck[]
+
+  @@index([workspaceId])
+  @@map("family_chores")
+}
+
+/// Häkchen mit den Sternen, die es damals gab
+model FamilyCheck {
+  choreId  String   @map("chore_id") @db.Uuid
+  personId String   @map("person_id") @db.Uuid
+  day      DateTime @db.Date
+  stars    Int      @db.SmallInt
+
+  chore  FamilyChore  @relation(fields: [choreId], references: [id], onDelete: Cascade)
+  person FamilyPerson @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([choreId, day, personId])
+  @@index([personId])
+  @@map("family_checks")
+}
+
+model FamilyReward {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  title       String
+  icon        Json?
+  cost        Int
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("family_rewards")
+}
+
+/// Eingelöste Belohnung mit Titel und Preis von damals
+model FamilyRedemption {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  personId    String   @map("person_id") @db.Uuid
+  title       String
+  cost        Int
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  person    FamilyPerson @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
+  @@index([personId])
+  @@map("family_redemptions")
+}
+
+/// Zettel an der Pinnwand
+model FamilyNote {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  personId    String?  @map("person_id") @db.Uuid
+  text        String
+  color       String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  person    FamilyPerson? @relation(fields: [personId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId])
+  @@index([personId])
+  @@map("family_notes")
 }

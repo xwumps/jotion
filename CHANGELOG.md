@@ -90,6 +90,12 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   wichtig sind. Die Übersicht zeigt die nächsten Geburtstage mit Alter und wer mal wieder von dir hören sollte.
   Geburtstage stehen von selbst im Kalender (dort ausblendbar) und in "Mein Tag". Kontakte vom Handy, aus Google
   oder iCloud kommen als vCard herein und wieder hinaus. Nur du siehst deine Kontakte.
+- **Familie** (Apps → Familie): Familienplaner für alle im Workspace. Die Woche zeigt je Person eine Spalte, dazu das
+  Essen aus dem Kochbuch und die Ferien. Termine gehen in einer Zeile ("Mia Fußball jeden Dienstag 17:00"),
+  wiederholen sich und lassen sich für einen Tag verschieben oder streichen, auf Wunsch steht dabei, wer bringt.
+  Kinder brauchen kein Konto. Die Termine stehen auch im Kalender und in "Mein Tag".
+- Familie: Aufgaben im Haushalt reihum oder wochenweise verteilen, abhaken, Sterne sammeln und gegen eigene
+  Belohnungen einlösen. Dazu eine Pinnwand und eine Wandansicht für das Tablet in der Küche.
 
 ### Verbessert
 
@@ -111,6 +117,7 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Die Suche findet jetzt auch die Titel von Toggles, auf älteren Seiten nach der nächsten Änderung.
 - "Nach Updates suchen", `scripts/update.sh` und `scripts/install.sh` finden die neueste Version auch
   dann, wenn GitHub den Internetanschluss wegen zu vieler Abfragen vorübergehend bremst.
+- Das Kochbuch lässt sich in der Schnellsuche auch über Wörter wie "Einkaufsliste" oder "Essensplan" finden.
 
 ## [1.3.15] - 2026-12-25
 

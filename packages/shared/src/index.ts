@@ -15,6 +15,8 @@ export * from './recipes';
 export * from './contracts-recipes';
 export * from './contracts-training';
 export * from './contracts-contacts';
+export * from './family';
+export * from './contracts-family';
 export * from './vcard';
 export * from './contracts-integrations';
 export * from './contracts-templates';

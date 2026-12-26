@@ -125,6 +125,8 @@ describe('Konto löschen durch Admins', () => {
     expect((await m.client.put(`${training}/goal`, { perWeek: 2 })).status).toBe(204);
     const contact = await m.client.post(`/api/workspaces/${ws}/contacts`, { name: 'Alex' });
     expect(contact.status).toBe(201);
+    const person = { name: 'Max', color: 'blue', userId: m.userId };
+    expect((await m.client.post(`/api/workspaces/${ws}/family/people`, person)).status).toBe(201);
     await db.cardReview.create({
       data: { userId: m.userId, workspaceId: ws, blockId: 'b1', rating: 3 },
     });
@@ -145,6 +147,10 @@ describe('Konto löschen durch Admins', () => {
     // Gemeinsame Rezepte bleiben, private nicht
     const recipes = await db.recipe.findMany({ where: { workspaceId: ws } });
     expect(recipes.map((r) => r.title)).toEqual(['Familienrezept']);
+    // Im Familienplaner bleibt die Person, ohne Verbindung zum Konto
+    expect(await db.familyPerson.findMany({ where: { workspaceId: ws } })).toMatchObject([
+      { name: 'Max', userId: null },
+    ]);
 
     const u = await db.user.findUniqueOrThrow({ where: { id: m.userId } });
     expect(u.deletedAt).not.toBeNull();

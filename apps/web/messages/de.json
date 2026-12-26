@@ -2459,7 +2459,8 @@
       },
       "recipes": {
         "name": "Kochbuch",
-        "hint": "Rezepte sammeln, die Woche planen, zusammen einkaufen"
+        "hint": "Rezepte sammeln, die Woche planen, zusammen einkaufen",
+        "words": "rezepte kochen essen essensplan wochenplan einkaufsliste einkaufen"
       },
       "smarthome": {
         "name": "Zuhause",
@@ -2490,6 +2491,11 @@
         "name": "Geld",
         "hint": "Ausgaben in einer Zeile eintragen, Budgets, Abos und Sparziele im Blick. Nur für dich sichtbar.",
         "words": "taschengeld budget ausgaben einnahmen konto haushaltsbuch sparen sparziel abo finanzen schulden kontoauszug"
+      },
+      "family": {
+        "name": "Familie",
+        "hint": "Termine, Aufgaben und Pinnwand für alle zusammen",
+        "words": "familienplaner kalender haushalt putzplan aufgaben sterne belohnung kinder wg"
       }
     },
     "all": "Alle Apps",
@@ -2510,7 +2516,8 @@
       "contacts": "{days, plural, =0 {{name} hat heute Geburtstag} =1 {Morgen: Geburtstag von {name}} other {Geburtstag von {name} in # Tagen}}",
       "moneyLeft": "Noch {amount} in diesem Monat",
       "moneyOver": "{amount} über dem Budget",
-      "moneySpent": "{amount} in diesem Monat ausgegeben"
+      "moneySpent": "{amount} in diesem Monat ausgegeben",
+      "family": "{events, plural, =0 {Heute kein Termin} one {Heute # Termin} other {Heute # Termine}}, {open, plural, =0 {keine Aufgabe offen} one {# Aufgabe offen} other {# Aufgaben offen}}"
     }
   },
   "focus": {
@@ -3141,7 +3148,8 @@
     "truncated": "In diesem Zeitraum gibt es sehr viele Einträge, nicht alle werden gezeigt.",
     "birthdays": "Geburtstage",
     "birthdayOf": "Geburtstag: {name}",
-    "turns": "{name} wird {age}"
+    "turns": "{name} wird {age}",
+    "family": "Familie"
   },
   "tasksTool": {
     "lists": "Listen",
@@ -5210,5 +5218,151 @@
       "brown": "Braun",
       "gray": "Grau"
     }
+  },
+  "family": {
+    "tabs": {
+      "week": "Woche",
+      "chores": "Aufgaben",
+      "board": "Pinnwand"
+    },
+    "view": "Ansicht",
+    "today": "Heute",
+    "tomorrow": "Morgen:",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "week": "KW {number}",
+    "add": "Hinzufügen",
+    "save": "Speichern",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "remove": "Entfernen",
+    "more": "Mehr",
+    "details": "Mehr Angaben",
+    "clear": "Leeren",
+    "deleteConfirm": "Wirklich löschen?",
+    "picture": "Bild wählen",
+    "name": "Name",
+    "nobody": "Niemand",
+    "everyone": "Alle",
+    "setupTitle": "Wer gehört dazu?",
+    "setupText": "Termine, Aufgaben und eine Pinnwand für alle zusammen. Kinder brauchen kein eigenes Konto, ein Name reicht.",
+    "setupName": "Noch jemand, z. B. Mia",
+    "setupDone": "Los geht’s",
+    "addPerson": "Person hinzufügen",
+    "editPerson": "Person bearbeiten",
+    "account": "Konto in Jotion",
+    "noAccount": "Kein Konto",
+    "accountHint": "Mit Konto stehen eigene Termine und Aufgaben auch in „Mein Tag“.",
+    "removePersonConfirm": "Samt eigenen Terminen entfernen?",
+    "quickPlaceholder": "{name} Fußball jeden Dienstag 17:00",
+    "newEvent": "Termin",
+    "editEvent": "Termin bearbeiten",
+    "newOn": "Neuer Termin am {day}",
+    "newFor": "Neuer Termin für {name} am {day}",
+    "what": "Was",
+    "whatPlaceholder": "Zahnarzt, Training, Elternabend …",
+    "who": "Für wen",
+    "day": "Tag",
+    "startsOn": "Ab",
+    "from": "Von",
+    "to": "Bis",
+    "badTime": "Das Ende muss nach dem Anfang liegen.",
+    "badUntil": "Die Wiederholung endet vor dem ersten Termin.",
+    "repeat": "Wiederholen",
+    "repeats": "Wiederholt sich",
+    "repeatKinds": {
+      "none": "Nicht wiederholen",
+      "daily": "Jeden Tag",
+      "weekly": "Jede Woche",
+      "biweekly": "Alle zwei Wochen",
+      "monthly": "Jeden Monat",
+      "yearly": "Jedes Jahr"
+    },
+    "weekdays": "Wochentage",
+    "until": "Endet am",
+    "forever": "Nie",
+    "lastDay": "Letzter Tag",
+    "sameDay": "Am selben Tag",
+    "helper": "Wer bringt oder begleitet?",
+    "helps": "Mit {names}: {title}",
+    "place": "Ort",
+    "note": "Notiz",
+    "notePlaceholder": "Sporttasche, Impfpass …",
+    "scope": "Gilt für",
+    "onlyDay": "Nur {day}",
+    "wholeSeries": "Ganze Reihe",
+    "cancelDay": "Fällt aus",
+    "cancelDayConfirm": "An diesem Tag streichen?",
+    "deleteSeries": "Ganze Reihe löschen?",
+    "newChore": "Aufgabe",
+    "editChore": "Aufgabe bearbeiten",
+    "chore": "Aufgabe",
+    "chorePlaceholder": "Tisch decken, Müll rausbringen …",
+    "everyWeek": "Jede Woche",
+    "once": "Einmal",
+    "whoever": "Wer gerade Zeit hat",
+    "turn": "Wechsel",
+    "turns": {
+      "day": "Reihum",
+      "week": "Wochenweise",
+      "each": "Alle",
+      "first": "Eine Person"
+    },
+    "turnHints": {
+      "day": "Jedes Mal ist die nächste Person dran: {names}.",
+      "week": "Jede Woche ist jemand anderes dran: {names}.",
+      "each": "Jede Person hat ihr eigenes Häkchen.",
+      "first": "Die zuerst gewählte Person ist dran."
+    },
+    "stars": "Sterne",
+    "progress": "{done} von {total} geschafft",
+    "allDone": "Alles geschafft",
+    "free": "Heute frei",
+    "doneBy": "Erledigt von {name}",
+    "whoDidIt": "Wer hat es gemacht?",
+    "someoneElse": "Jemand anderes hat es gemacht",
+    "choresEmpty": "Wer macht was?",
+    "choresEmptyText": "Leg fest, was im Haushalt ansteht. Jotion verteilt es reihum, und für jedes Häkchen gibt es Sterne.",
+    "plan": "Aufgabenplan",
+    "presets": {
+      "chores": {
+        "table": "Tisch decken",
+        "trash": "Müll rausbringen",
+        "dishes": "Spülmaschine ausräumen",
+        "room": "Zimmer aufräumen",
+        "pet": "Haustier füttern",
+        "homework": "Hausaufgaben"
+      },
+      "rewards": {
+        "movie": "Film aussuchen",
+        "ice": "Eis essen",
+        "late": "Länger aufbleiben",
+        "trip": "Ausflug aussuchen"
+      }
+    },
+    "reward": "Belohnung",
+    "rewards": "Belohnungen",
+    "newReward": "Belohnung",
+    "editReward": "Belohnung bearbeiten",
+    "rewardsEmpty": "Wofür lohnt es sich, Sterne zu sammeln?",
+    "cost": "Kostet so viele Sterne",
+    "redeem": "Einlösen",
+    "redeemFor": "Wer löst ein?",
+    "withStars": "{name} ({stars, plural, one {# Stern} other {# Sterne}})",
+    "missing": "{name} fehlen noch {stars}",
+    "redeemed": "Eingelöst",
+    "redeemedBy": "{name}: {title}, {day}",
+    "undoRedeem": "Einlösen zurücknehmen",
+    "newNote": "Zettel",
+    "editNote": "Zettel bearbeiten",
+    "boardEmpty": "Die Pinnwand ist leer",
+    "boardEmptyText": "Wie die Zettel am Kühlschrank: Schlüssel beim Nachbarn, Oma anrufen, das WLAN-Passwort.",
+    "noteTextPlaceholder": "Was sollen alle wissen?",
+    "noteFrom": "Von",
+    "takeDown": "Abnehmen",
+    "wall": "Wandansicht",
+    "wallClose": "Wandansicht schließen",
+    "nothing": "Heute nichts",
+    "yourChores": "Deine Aufgaben: {list}"
   }
 }

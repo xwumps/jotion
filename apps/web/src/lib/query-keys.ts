@@ -32,6 +32,7 @@ export const qk = {
   training: (ws: string) => ['training', ws] as const,
   /** Liste und Geburtstage der Kontakte */
   contacts: (ws: string) => ['contacts', ws] as const,
+  family: (ws: string) => ['family', ws] as const,
   money: (ws: string) => ['money', ws] as const,
   studyPlan: (ws: string) => ['studyPlan', ws] as const,
   smartHome: ['smart-home'] as const,

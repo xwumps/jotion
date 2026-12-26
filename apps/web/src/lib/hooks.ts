@@ -234,6 +234,10 @@ export function useRealtime(ws: string): void {
         }
         return;
       }
+      if (event.type === 'family.changed') {
+        void qc.invalidateQueries({ queryKey: qk.family(ws) });
+        return;
+      }
       if (event.type === 'recipes.changed') {
         const { part } = event.payload as { part?: string };
         // Titel und Sichtbarkeit eines Rezepts stehen auch im Plan und auf der Einkaufsliste
