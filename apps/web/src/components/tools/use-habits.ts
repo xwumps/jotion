@@ -2,6 +2,7 @@
 
 import type { CreateHabitInput, HabitDto, UpdateHabitInput } from '@jotion/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut, errorMessage } from '@/lib/api-client';
 
@@ -11,6 +12,16 @@ export function localDay(offset = 0): string {
   const d = new Date();
   d.setDate(d.getDate() + offset);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** Heute; wechselt um Mitternacht mit, wenn die Seite offen bleibt */
+export function useToday(): string {
+  const [today, setToday] = useState(() => localDay());
+  useEffect(() => {
+    const timer = setInterval(() => setToday(localDay()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+  return today;
 }
 
 export function useHabits(ws: string) {
