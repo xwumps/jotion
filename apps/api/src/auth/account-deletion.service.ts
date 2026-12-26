@@ -122,6 +122,9 @@ export class AccountDeletionService {
       await tx.moneyAccount.deleteMany({ where: { userId } });
       await tx.moneyProfile.deleteMany({ where: { userId } });
       await tx.focusSession.deleteMany({ where: { userId } });
+      await tx.aiProvider.deleteMany({ where: { userId } });
+      await tx.aiUsage.deleteMany({ where: { userId } });
+      await tx.aiChat.deleteMany({ where: { userId } });
       await tx.pageEdit.deleteMany({ where: { userId } });
       await tx.habit.deleteMany({ where: { userId } });
       await tx.cardState.deleteMany({ where: { userId } });

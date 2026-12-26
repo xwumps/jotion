@@ -10,6 +10,7 @@ const TABS = new Set<SettingsTab>([
   'workspace',
   'members',
   'integrations',
+  'assistant',
   'server',
 ]);
 

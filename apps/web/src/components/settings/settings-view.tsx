@@ -27,6 +27,7 @@ import { AdminSettings } from './admin';
 import { AppearanceSettings } from './appearance';
 import { ApiTokens } from './api-tokens';
 import { DeleteAccount } from './account-delete';
+import { AssistantSettings } from './assistant';
 import { IntegrationsSettings } from './integrations';
 import { IconButton } from '../ui/icon-button';
 import { Tooltip } from '../ui/tooltip';
@@ -34,13 +35,14 @@ import { DeletedWorkspaces, DeleteWorkspace } from './workspace-trash';
 import { Select } from '@/components/ui/select';
 
 export type SettingsTab =
-  'account' | 'appearance' | 'workspace' | 'members' | 'integrations' | 'server';
+  'account' | 'appearance' | 'workspace' | 'members' | 'integrations' | 'assistant' | 'server';
 const TABS: SettingsTab[] = [
   'account',
   'appearance',
   'workspace',
   'members',
   'integrations',
+  'assistant',
   'server',
 ];
 
@@ -100,6 +102,7 @@ export function SettingsView({ ws, tab }: { ws: string; tab: SettingsTab }) {
         {tab === 'workspace' && <WorkspaceSettings ws={ws} />}
         {tab === 'members' && <MemberSettings ws={ws} />}
         {tab === 'integrations' && <IntegrationsSettings ws={ws} />}
+        {tab === 'assistant' && <AssistantSettings />}
         {tab === 'server' && me.user.isAdmin && <AdminSettings />}
       </div>
     </div>

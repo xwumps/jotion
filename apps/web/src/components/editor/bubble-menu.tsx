@@ -12,6 +12,7 @@ import {
   Italic,
   Link2,
   MessageSquarePlus,
+  Sparkles,
   Strikethrough,
   Underline,
 } from 'lucide-react';
@@ -110,11 +111,14 @@ export function selectionTarget(editor: Editor): { blockId: string; quote: strin
 export function EditorBubbleMenu({
   editor,
   onComment,
+  onAi,
   commentOnly = false,
 }: {
   editor: Editor;
   /** Phase 10: Kommentar zur Auswahl beginnen */
   onComment?: (blockId: string, quote: string) => void;
+  /** KI für die Auswahl; fehlt ohne eingerichteten Anbieter */
+  onAi?: () => void;
   /** Schreibgeschützt mit Kommentarrecht: nur der Kommentar-Knopf */
   commentOnly?: boolean;
 }) {
@@ -213,6 +217,18 @@ export function EditorBubbleMenu({
       )}
       {!commentOnly && (
         <>
+          {onAi && (
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={onAi}
+              className="flex h-8 items-center gap-1 border-r border-border px-2 text-[14px] font-medium text-[var(--c-purple)] hover:bg-hover"
+              data-testid="bubble-ai"
+            >
+              <Sparkles className="size-4" aria-hidden />
+              {t('ai')}
+            </button>
+          )}
           <Btn
             label={t('bold')}
             active={editor.isActive('bold')}

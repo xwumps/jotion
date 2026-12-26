@@ -1,4 +1,4 @@
-import type { Editor } from '@tiptap/react';
+import type { Editor, JSONContent } from '@tiptap/react';
 
 /**
  * Offene Editoren je Seite, damit das Seitenmenü "Rückgängig" und "Wiederherstellen" auslösen kann
@@ -27,6 +27,12 @@ export function undoInPage(pageId: string): boolean {
 export function redoInPage(pageId: string): boolean {
   const editor = editable(pageId);
   return !!editor && editor.commands.redo();
+}
+
+/** Blöcke ganz oben in die offene Seite setzen; false, wenn sie nicht bearbeitbar offen ist */
+export function insertAtTop(pageId: string, content: JSONContent[]): boolean {
+  const editor = editable(pageId);
+  return !!editor && editor.commands.insertContentAt(0, content);
 }
 
 /** Gibt es etwas zum Rückgängigmachen bzw. Wiederherstellen? */

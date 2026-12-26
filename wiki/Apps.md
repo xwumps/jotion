@@ -110,6 +110,10 @@ Ist Home Assistant [verbunden](Home-Assistant), kann zu Beginn und Ende einer Fo
 
 Dein Home Assistant in Jotion: Geräte nach Räumen sehen und bedienen, nur für dich. Verbinden, auswählen und die Karte für die Startseite erklärt [Home Assistant](Home-Assistant#ger%C3%A4te-in-jotion-bedienen).
 
+## Assistent
+
+Mit deinen Notizen sprechen, Texte schreiben lassen und dich abfragen lassen, mit einem KI-Anbieter deiner Wahl. Ohne Einrichtung bleibt alles aus: [KI-Assistent](KI-Assistent).
+
 ## KI-Gedächtnis
 
 Claude und andere KI-Programme mit Jotion verbinden: Sie lesen deine Seiten, schreiben mit und merken sich Dinge über Gespräche hinweg, als ganz normale Seiten. Einrichtung und was du beachten solltest: [KI-Gedächtnis](KI-Gedaechtnis).
