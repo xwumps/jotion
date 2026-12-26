@@ -4121,9 +4121,9 @@
     "summary": {
       "title": "Well done!",
       "duration": "Duration",
-      "sets": "Sets",
+      "sets": "{count, plural, one {Set} other {Sets}}",
       "volume": "Moved",
-      "exercises": "Exercises",
+      "exercises": "{count, plural, one {Exercise} other {Exercises}}",
       "records": "{count, plural, one {New record} other {# new records}}",
       "before": "previously {value}",
       "savePlan": "Save as plan",

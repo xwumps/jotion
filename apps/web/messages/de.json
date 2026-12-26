@@ -4121,9 +4121,9 @@
     "summary": {
       "title": "Geschafft!",
       "duration": "Dauer",
-      "sets": "Sätze",
+      "sets": "{count, plural, one {Satz} other {Sätze}}",
       "volume": "Bewegt",
-      "exercises": "Übungen",
+      "exercises": "{count, plural, one {Übung} other {Übungen}}",
       "records": "{count, plural, one {Neuer Rekord} other {# neue Rekorde}}",
       "before": "bisher {value}",
       "savePlan": "Als Plan speichern",

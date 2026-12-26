@@ -722,10 +722,14 @@ function Summary({
   const fmt = useTrainingFormat();
   const { savePlans } = useTrainingActions(ws);
   const tiles = [
-    { key: 'duration', value: fmt.length(workout.seconds) },
-    { key: 'exercises', value: fmt.number(workout.entries.length) },
-    { key: 'sets', value: fmt.number(workout.sets) },
-    ...(workout.volume ? [{ key: 'volume', value: fmt.kg(workout.volume) }] : []),
+    { key: 'duration', count: 0, value: fmt.length(workout.seconds) },
+    {
+      key: 'exercises',
+      count: workout.entries.length,
+      value: fmt.number(workout.entries.length),
+    },
+    { key: 'sets', count: workout.sets, value: fmt.number(workout.sets) },
+    ...(workout.volume ? [{ key: 'volume', count: 0, value: fmt.kg(workout.volume) }] : []),
   ];
   return (
     <div className={cn(screen, 'overflow-y-auto')} style={APP} data-testid="training-summary">
@@ -748,7 +752,9 @@ function Summary({
               key={x.key}
               className="flex flex-col-reverse rounded-2xl border border-border bg-bg-elevated px-4 py-3 last:odd:col-span-2"
             >
-              <dt className="text-[13px] text-fg-muted">{t(`summary.${x.key}`)}</dt>
+              <dt className="text-[13px] text-fg-muted">
+                {t(`summary.${x.key}`, { count: x.count })}
+              </dt>
               <dd className="text-[22px] font-bold tabular-nums">{x.value}</dd>
             </div>
           ))}
