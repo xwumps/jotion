@@ -2,7 +2,7 @@
 
 import type { HocuspocusProvider } from '@hocuspocus/provider';
 import { useRouter } from 'next/navigation';
-import { DOC_FRAGMENT, jotionExtensions } from '@jotion/editor';
+import { DOC_FRAGMENT, jotionExtensions, revealInTabs } from '@jotion/editor';
 import { atLeastLevel, type PageDto, type PageSummaryDto } from '@jotion/shared';
 import Collaboration from '@tiptap/extension-collaboration';
 import CollaborationCaret from '@tiptap/extension-collaboration-caret';
@@ -55,6 +55,7 @@ import { createEmojiSuggestion } from './emoji-menu';
 import { createMentionSuggestion, type MentionLabels } from './mention-menu';
 import { TableMenu } from './table-menu';
 import { SyncedPaste } from './synced-block-view';
+import { startVoiceNote } from './widgets/voice-note';
 import { ReadonlyCommentButton } from './readonly-comment-button';
 
 export interface PageEditorHandle {
@@ -114,6 +115,7 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
     const tm = useTranslations('contentBlocks.mention');
     const locale = useLocale();
     const tdb = useTranslations('databaseCommands');
+    const tw = useTranslations('widgets.tabs');
     const qc = useQueryClient();
     const [scope, setScope] = useState<'read-write' | 'readonly' | null>(null);
     const me = useMe();
@@ -226,6 +228,8 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
         }
       },
       pickPage,
+      recordVoice: (e, range) => startVoiceNote(e, range, page.workspaceId),
+      tabTitles: () => [1, 2].map((n) => tw('newTitle', { n })),
       createChart: async (databaseId) => {
         try {
           const view = await apiPost<{ id: string }>(`/databases/${databaseId}/views`, {
@@ -511,6 +515,7 @@ function useScrollToHashBlock(editor: Editor | null, session: PageSession) {
       const el = editor.view.dom.querySelector(`[data-id="${CSS.escape(id)}"]`);
       if (el) {
         done = true;
+        revealInTabs(editor.view, el);
         el.scrollIntoView({ block: 'center' });
         el.classList.add('jt-flash');
         setTimeout(() => el.classList.remove('jt-flash'), 2000);

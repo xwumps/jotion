@@ -8,6 +8,7 @@ import {
   type WikiLink,
   type WikiToken,
 } from './obsidian';
+import { contentColor, isoDay, isoTime, percent } from './nodes/widgets';
 import { pageIdFromHref, type PmNode } from './projection';
 
 export * from './obsidian';
@@ -91,6 +92,65 @@ const detailsExt: TokenizerExtension = {
   },
 };
 
+/**
+ * Blöcke ohne Gegenstück in Markdown (Reiter, Countdown, Fortschritt, Quiz): lesbarer Text zwischen
+ * unsichtbaren Kommentaren, damit andere Programme sie sinnvoll zeigen und der Import sie erkennt.
+ */
+type WidgetToken = Tokens.Generic & {
+  name: string;
+  options: Record<string, string>;
+  /** Inhalt; bei Reitern je Reiter ein Eintrag */
+  parts: Token[][];
+};
+const WIDGET_OPEN = /^ {0,3}<!-- (tabs|countdown|progress|quiz)((?: [a-z]+=[\w-]+)*) -->[ \t]*\n/;
+
+const widgetExt: TokenizerExtension = {
+  name: 'jtWidget',
+  level: 'block',
+  start: (src) => src.match(/<!-- (?:tabs|countdown|progress|quiz)[ a-z]/)?.index,
+  tokenizer(src) {
+    const m = WIDGET_OPEN.exec(src);
+    if (!m) return undefined;
+    const name = m[1]!;
+    // Zeilenweise bis zum passenden Ende; Kommentare in Codeblöcken und inneren Reitern zählen nicht
+    const parts: string[][] = [[]];
+    let depth = 1;
+    let fence = '';
+    let end = m[0].length;
+    while (depth && end < src.length) {
+      const nl = src.indexOf('\n', end);
+      const next = nl < 0 ? src.length : nl + 1;
+      const line = src.slice(end, next).replace(/\n$/, '');
+      end = next;
+      const mark = /^ *(`{3,}|~{3,})/.exec(line)?.[1];
+      if (mark && !fence) fence = mark;
+      else if (mark && mark.startsWith(fence)) fence = '';
+      else if (!fence) {
+        const text = line.trim();
+        if (text.startsWith(`<!-- ${name}`)) depth++;
+        else if (text === `<!-- /${name} -->`) depth--;
+        else if (depth === 1 && name === 'tabs' && text === '<!-- tab -->') {
+          parts.push([]);
+          continue;
+        }
+      }
+      if (depth) parts.at(-1)!.push(line);
+    }
+    if (depth) return undefined;
+    // Leerzeilen danach gehören wie bei anderen Blöcken dazu
+    end += /^(?:[ \t]*\n)*/.exec(src.slice(end))![0].length;
+    return {
+      type: 'jtWidget',
+      raw: src.slice(0, end),
+      name,
+      options: Object.fromEntries((m[2]!.match(/[a-z]+=[\w-]+/g) ?? []).map((x) => x.split('='))),
+      parts: (name === 'tabs' ? parts.slice(1) : parts).map((lines) =>
+        this.lexer.blockTokens(lines.join('\n').trim(), []),
+      ),
+    } as WidgetToken;
+  },
+};
+
 const mathBlockExt: TokenizerExtension = {
   name: 'jtMathBlock',
   level: 'block',
@@ -115,10 +175,10 @@ const mathInlineExt: TokenizerExtension = {
 };
 
 const parser = new Marked({ gfm: true });
-parser.use({ extensions: [asideExt, detailsExt, mathBlockExt, mathInlineExt] });
+parser.use({ extensions: [asideExt, detailsExt, widgetExt, mathBlockExt, mathInlineExt] });
 const obsidianParser = new Marked({ gfm: true, breaks: true });
 obsidianParser.use({
-  extensions: [asideExt, detailsExt, mathBlockExt, mathInlineExt, ...obsidianExtensions],
+  extensions: [asideExt, detailsExt, widgetExt, mathBlockExt, mathInlineExt, ...obsidianExtensions],
 });
 
 const isInline = (n: PmNode) => n.type === 'text' || n.type === 'mention';
@@ -324,6 +384,80 @@ function obsidianCallout(quote: string, o: MarkdownImportOptions): PmNode | null
   };
 }
 
+/** "**Titel**: Rest" eines Countdowns oder Fortschritts in Titel und Rest zerlegen */
+function titleAndRest(nodes: PmNode[]): { title: string; rest: string } {
+  const line = nodes[0]?.content ?? [];
+  const isTitle = (n: PmNode) => !!n.marks?.some((m) => m.type === 'bold');
+  return {
+    title: line.filter(isTitle).map(textOf).join('').trim(),
+    rest: line
+      .filter((n) => !isTitle(n))
+      .map(textOf)
+      .join(''),
+  };
+}
+
+function widget(tok: WidgetToken, o: MarkdownImportOptions): PmNode {
+  const color = contentColor(tok.options.color);
+  if (tok.name === 'tabs') {
+    const tabs = tok.parts.map((tokens) => {
+      const content = blocks(tokens, o);
+      const title = content[0]?.type === 'heading' ? textOf(content.shift()!) : '';
+      return { type: 'tab', attrs: { title }, content: nonEmpty(content) };
+    });
+    return {
+      type: 'tabs',
+      content: tabs.length ? tabs : [{ type: 'tab', attrs: { title: '' }, content: nonEmpty([]) }],
+    };
+  }
+  const content = blocks(tok.parts[0] ?? [], o);
+  if (tok.name === 'quiz') {
+    const inlineOf = (nodes: PmNode[] = []) =>
+      nodes
+        .filter((n) => n.type === 'paragraph' && n.content?.length)
+        .flatMap((n, i) => [...(i ? [{ type: 'hardBreak' }] : []), ...n.content!]);
+    const row = (type: string, inner: PmNode[], attrs?: PmNode['attrs']): PmNode => ({
+      type,
+      ...(attrs ? { attrs } : {}),
+      ...(inner.length ? { content: inner } : {}),
+    });
+    const answers = content
+      .filter((n) => n.type === 'taskList')
+      .flatMap((n) => n.content ?? [])
+      .map((i) => row('quizAnswer', inlineOf(i.content), { correct: !!i.attrs?.checked }));
+    return {
+      type: 'quiz',
+      content: [
+        row('quizQuestion', inlineOf(content)),
+        ...(answers.length ? answers : [row('quizAnswer', [])]),
+        row(
+          'quizExplanation',
+          inlineOf(content.filter((n) => n.type === 'blockquote').flatMap((n) => n.content ?? [])),
+        ),
+      ],
+    };
+  }
+  const { title, rest } = titleAndRest(content);
+  if (tok.name === 'countdown') {
+    const m = /(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?/.exec(rest);
+    return {
+      type: 'countdown',
+      attrs: { title, date: isoDay(m?.[1]), time: isoTime(m?.[2]), color },
+    };
+  }
+  const tasks = tok.options.mode === 'tasks';
+  return {
+    type: 'progress',
+    attrs: {
+      title,
+      value: tasks ? 0 : percent(/(\d+)\s*%/.exec(rest)?.[1] ?? 0),
+      mode: tasks ? 'tasks' : 'manual',
+      shape: tok.options.shape === 'ring' ? 'ring' : 'bar',
+      color,
+    },
+  };
+}
+
 function blocks(tokens: Token[], o: MarkdownImportOptions): PmNode[] {
   const out: PmNode[] = [];
   /** Obsidian: Kennung am Ende übernehmen; steht sie allein, gehört sie zum Block davor */
@@ -467,6 +601,9 @@ function blocks(tokens: Token[], o: MarkdownImportOptions): PmNode[] {
         });
         break;
       }
+      case 'jtWidget':
+        out.push(widget(tok as WidgetToken, o));
+        break;
       case 'jtMathBlock':
         out.push({ type: 'mathBlock', attrs: { latex: (tok as JtToken).latex ?? '' } });
         break;
@@ -520,7 +657,45 @@ export interface ExportOptions {
     /** Fertige Einbettung einer eigenen Datei; null bei externen Adressen */
     media: (src: string, media: { type: string; label: string }) => string | null;
   };
+  /** To-dos der ganzen Seite für den automatischen Fortschritt; setzen die Seiten-Exporte selbst */
+  tasks?: { done: number; total: number };
 }
+
+/** Beim Export einer ganzen Seite die To-dos zählen, sofern ein Fortschritt sie anzeigt */
+function withTasks(content: PmNode[], o: ExportOptions): ExportOptions {
+  const tasks = { done: 0, total: 0 };
+  let needed = false;
+  const visit = (n: PmNode) => {
+    if (n.type === 'progress' && n.attrs?.mode === 'tasks') needed = true;
+    if (n.type === 'taskItem') {
+      tasks.total++;
+      if (n.attrs?.checked) tasks.done++;
+    }
+    n.content?.forEach(visit);
+  };
+  content.forEach(visit);
+  return needed ? { ...o, tasks } : o;
+}
+
+/** Stand eines Fortschritts als Text */
+function progressText(a: Record<string, unknown>, o: ExportOptions): string {
+  if (a.mode !== 'tasks') return `${percent(a.value)} %`;
+  return o.tasks ? `${o.tasks.done} von ${o.tasks.total} To-dos` : 'aus den To-dos der Seite';
+}
+
+/** Zeile "Titel: Wert" der Blöcke Countdown und Fortschritt */
+const widgetLine = (n: PmNode, o: ExportOptions): { title: string; value: string } => {
+  const a = n.attrs ?? {};
+  return {
+    title: String(a.title ?? '')
+      .replace(/\s+/g, ' ')
+      .trim(),
+    value:
+      n.type === 'countdown'
+        ? [isoDay(a.date), isoDay(a.date) && isoTime(a.time)].filter(Boolean).join(' ')
+        : progressText(a, o),
+  };
+};
 
 const textOf = (n: PmNode): string =>
   n.type === 'text' ? (n.text ?? '') : (n.content ?? []).map(textOf).join('');
@@ -727,6 +902,52 @@ function mdBlocks(nodes: PmNode[], o: ExportOptions, indent = ''): string[] {
         out.push(`${indent}</details>`);
         break;
       }
+      case 'tabs': {
+        out.push(`${indent}<!-- tabs -->`);
+        for (const tab of n.content ?? []) {
+          const title = String(tab.attrs?.title ?? '');
+          out.push(`${indent}<!-- tab -->`);
+          out.push(
+            `${indent}### ${mdInline(title ? [{ type: 'text', text: title }] : [], o)}`.trimEnd(),
+          );
+          out.push('', ...mdBlocks(tab.content ?? [], o, indent));
+        }
+        out.push(`${indent}<!-- /tabs -->`);
+        break;
+      }
+      case 'countdown':
+      case 'progress': {
+        const { title, value } = widgetLine(n, o);
+        const options = [
+          a.mode === 'tasks' ? ' mode=tasks' : '',
+          a.shape === 'ring' ? ' shape=ring' : '',
+          contentColor(a.color) !== 'default' ? ` color=${contentColor(a.color)}` : '',
+        ].join('');
+        const bold = title
+          ? mdInline([{ type: 'text', text: title, marks: [{ type: 'bold' }] }], o)
+          : '';
+        out.push(`${indent}<!-- ${n.type}${options} -->`);
+        if (bold || value) out.push(indent + [bold, value].filter(Boolean).join(': '));
+        out.push(`${indent}<!-- /${n.type} -->`);
+        break;
+      }
+      case 'quiz': {
+        const rows = (type: string) =>
+          (n.content ?? [])
+            .filter((c) => c.type === type)
+            .map((c) => ({ text: mdInline(c.content, o), correct: !!c.attrs?.correct }))
+            .filter((c) => c.text.trim());
+        out.push(`${indent}<!-- quiz -->`);
+        for (const q of rows('quizQuestion')) out.push(indent + q.text, '');
+        for (const c of rows('quizAnswer'))
+          out.push(
+            `${indent}- [${c.correct ? 'x' : ' '}] ${c.text.replace(/\n/g, `\n${indent}  `)}`,
+          );
+        for (const e of rows('quizExplanation'))
+          out.push('', ...e.text.split('\n').map((l) => `${indent}> ${l}`));
+        out.push('', `${indent}<!-- /quiz -->`);
+        break;
+      }
       case 'table': {
         const rows = (n.content ?? []).map((r) =>
           (r.content ?? []).map((c) =>
@@ -797,7 +1018,7 @@ function obsidianBox(n: PmNode, o: ExportOptions, indent: string): string[] {
 
 /** Seiteninhalt für einen Obsidian-Vault, ohne Überschrift (der Dateiname ist der Titel) */
 export function pmToObsidian(content: PmNode[], o: ExportOptions): string {
-  const body = pmBlocksToMarkdown(content, o);
+  const body = pmBlocksToMarkdown(content, withTasks(content, o));
   return body ? `${body}\n` : '';
 }
 
@@ -810,7 +1031,7 @@ export function pmBlocksToMarkdown(content: PmNode[], o: ExportOptions = {}): st
 }
 
 export function pmToMarkdown(title: string, content: PmNode[], o: ExportOptions = {}): string {
-  return `# ${title || 'Ohne Titel'}\n\n${pmBlocksToMarkdown(content, o)}\n`;
+  return `# ${title || 'Ohne Titel'}\n\n${pmBlocksToMarkdown(content, withTasks(content, o))}\n`;
 }
 
 const esc = (s: string) =>
@@ -942,6 +1163,36 @@ function htmlBlocks(nodes: PmNode[], o: ExportOptions): string {
           return `<th>${inner()}</th>`;
         case 'tableCell':
           return `<td>${inner()}</td>`;
+        case 'tabs':
+          return `<div class="tabs">${inner()}</div>`;
+        case 'tab':
+          return `<section>${a.title ? `<h3>${esc(String(a.title))}</h3>` : ''}${inner()}</section>`;
+        case 'countdown':
+        case 'progress': {
+          const { title, value } = widgetLine(n, o);
+          const bar = a.mode === 'tasks' ? o.tasks : { done: percent(a.value), total: 100 };
+          const strong = title ? `<strong>${esc(title)}</strong>` : '';
+          return `<p class="${n.type}">${[strong, esc(value)].filter(Boolean).join(': ')}${
+            n.type === 'progress' && bar?.total
+              ? ` <progress value="${bar.done}" max="${bar.total}"></progress>`
+              : ''
+          }</p>`;
+        }
+        case 'quiz': {
+          // Lösung zugeklappt, damit man die Frage auch in der Datei beantworten kann
+          const rows = (type: string) =>
+            (n.content ?? []).filter((c) => c.type === type && c.content?.length);
+          const list = (items: PmNode[]) =>
+            `<ul>${items.map((c) => `<li>${htmlInline(c.content, o)}</li>`).join('')}</ul>`;
+          const right = rows('quizAnswer').filter((c) => c.attrs?.correct);
+          const why = rows('quizExplanation').map((c) => `<p>${htmlInline(c.content, o)}</p>`);
+          const solution = (right.length ? list(right) : '') + why.join('');
+          return `<div class="quiz">${rows('quizQuestion')
+            .map((c) => `<p><strong>${htmlInline(c.content, o)}</strong></p>`)
+            .join('')}${list(rows('quizAnswer'))}${
+            solution ? `<details><summary>Lösung</summary>${solution}</details>` : ''
+          }</div>`;
+        }
         case 'columnList':
           return `<div class="columns">${inner()}</div>`;
         case 'column':
@@ -960,11 +1211,11 @@ export function pmToHtml(title: string, content: PmNode[], o: ExportOptions = {}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title || 'Ohne Titel')}</title>
-<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#37352f}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:.3rem .5rem;min-width:4rem;text-align:left}td>p,th>p{margin:0}details>:not(summary){margin-left:1.5rem}blockquote,.callout{border-left:3px solid #ccc;margin:0;padding-left:1rem}.columns{display:flex;gap:1rem}.column{flex:1}ul.tasks{list-style:none;padding-left:0}ul.tasks li{display:flex;gap:.5rem;align-items:baseline}li>p{margin:0}.callout{display:flex;gap:.5rem;background:#f7f6f3;border-radius:4px;padding:.75rem 1rem;border-left:0}.callout p{margin:.25rem 0}mark{color:inherit;border-radius:3px}code{background:#f6f5f4;border-radius:3px;padding:.1rem .3rem}pre code,code.math{background:none;padding:0}code.math{font-style:italic}pre{background:#f6f5f4;padding:.75rem;overflow:auto}</style>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#37352f}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:.3rem .5rem;min-width:4rem;text-align:left}td>p,th>p{margin:0}details>:not(summary){margin-left:1.5rem}blockquote,.callout{border-left:3px solid #ccc;margin:0;padding-left:1rem}.columns{display:flex;gap:1rem}.column{flex:1}ul.tasks{list-style:none;padding-left:0}ul.tasks li{display:flex;gap:.5rem;align-items:baseline}li>p{margin:0}.callout{display:flex;gap:.5rem;background:#f7f6f3;border-radius:4px;padding:.75rem 1rem;border-left:0}.callout p{margin:.25rem 0}.tabs,.quiz{border:1px solid #ddd;border-radius:6px;padding:0 1rem;margin:1rem 0}progress{vertical-align:middle;margin-left:.5rem}mark{color:inherit;border-radius:3px}code{background:#f6f5f4;border-radius:3px;padding:.1rem .3rem}pre code,code.math{background:none;padding:0}code.math{font-style:italic}pre{background:#f6f5f4;padding:.75rem;overflow:auto}</style>
 </head>
 <body>
 <h1>${esc(title || 'Ohne Titel')}</h1>
-${htmlBlocks(content, o)}
+${htmlBlocks(content, withTasks(content, o))}
 </body>
 </html>
 `;

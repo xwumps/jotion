@@ -3,6 +3,7 @@ import { addDays, dayInZone, safeTimeZone } from '@jotion/query';
 import {
   plannerQuerySchema,
   type PageIcon,
+  type PermissionLevel,
   type PlannerDto,
   type PlannerItemDto,
 } from '@jotion/shared';
@@ -14,7 +15,8 @@ import { DateRowsService, type DateRow } from './date-rows.service';
 
 const MENTION = /@(\d{4}-\d{2}-\d{2})/;
 const OVERDUE_DAYS = 366;
-const byTime = (a: PlannerItemDto, b: PlannerItemDto) =>
+type Todo = Omit<PlannerItemDto, 'canCheck' | 'canEdit'> & { locked: boolean };
+export const byTime = (a: PlannerItemDto, b: PlannerItemDto) =>
   a.day.localeCompare(b.day) ||
   Number(a.date.hasTime) - Number(b.date.hasTime) ||
   a.date.start.localeCompare(b.date.start) ||
@@ -55,39 +57,7 @@ export class PlannerService {
       ),
     ]);
     const all = [...rows, ...late];
-    const levels = await this.perms.levels(user.id, [
-      ...new Set([...all.map((r) => r.rowId), ...todos.map((t) => t.pageId)]),
-    ]);
-    const item = (r: DateRow): PlannerItemDto => {
-      const level = levels.get(r.rowId) ?? 'none';
-      return {
-        key: `${r.rowId}:${r.propertyId}`,
-        kind: 'row',
-        pageId: r.rowId,
-        title: r.title,
-        icon: r.icon,
-        source: r.databaseTitle,
-        databaseId: r.databaseId,
-        propertyId: r.propertyId,
-        propertyName: r.propertyName,
-        blockId: null,
-        date: r.date,
-        day: r.day,
-        endDay: r.endDay,
-        done: r.done,
-        check: r.check,
-        canCheck: r.check !== null && atLeast(level, 'interact'),
-        canEdit: atLeast(level, 'edit'),
-      };
-    };
-    const tasks = todos.map(({ locked, ...t }): PlannerItemDto => {
-      const level = levels.get(t.pageId) ?? 'none';
-      return {
-        ...t,
-        canCheck: !locked && atLeast(level, 'interact'),
-        canEdit: !locked && atLeast(level, 'edit'),
-      };
-    });
+    const { item, tasks } = await this.items(user.id, all, todos);
     // Je Zeile einmal: "Beginn" und "Fällig" sind dieselbe überfällige Aufgabe
     const seen = new Set<string>();
     const overdue = [
@@ -103,8 +73,44 @@ export class PlannerService {
     };
   }
 
+  /** Zeilen und To-dos als Einträge mit dem, was die Person damit tun darf */
+  async items(userId: string, rows: DateRow[], todos: Todo[]) {
+    const levels = await this.perms.levels(userId, [
+      ...new Set([...rows.flatMap((r) => [r.rowId, r.databaseId]), ...todos.map((t) => t.pageId)]),
+    ]);
+    const has = (min: PermissionLevel, ...ids: string[]) =>
+      ids.every((id) => atLeast(levels.get(id) ?? 'none', min));
+    return {
+      item: (r: DateRow): PlannerItemDto => ({
+        key: `${r.rowId}:${r.propertyId}`,
+        kind: 'row',
+        pageId: r.rowId,
+        title: r.title,
+        icon: r.icon,
+        source: r.databaseTitle,
+        databaseId: r.databaseId,
+        propertyId: r.propertyId,
+        propertyName: r.propertyName,
+        blockId: null,
+        date: r.date,
+        day: r.day,
+        endDay: r.endDay,
+        done: r.done,
+        check: r.check,
+        // Werte schreiben verlangt die Rechte auf der Datenbank
+        canCheck: r.check !== null && has('interact', r.rowId, r.databaseId),
+        canEdit: has('edit', r.rowId, r.databaseId),
+      }),
+      tasks: todos.map(({ locked, ...t }): PlannerItemDto => ({
+        ...t,
+        canCheck: !locked && has('interact', t.pageId),
+        canEdit: !locked && has('edit', t.pageId),
+      })),
+    };
+  }
+
   /** To-dos, in deren Text ein Datum erwähnt ist (@Datum), aus den Blöcken der Seiten */
-  private async todos(userId: string, workspaceId: string, from: string, to: string) {
+  async todos(userId: string, workspaceId: string, from: string, to: string): Promise<Todo[]> {
     const rows = await this.prisma.client.$queryRaw<
       {
         page_id: string;

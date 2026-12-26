@@ -1,7 +1,7 @@
 'use client';
 
 import type { DateValue, PlannerDto, PlannerItemDto } from '@jotion/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { apiGet, apiPatch, apiPut, errorMessage } from '@/lib/api-client';
 import { applyItem, withDate } from '@/lib/planner';
@@ -23,18 +23,21 @@ export const usePlannerWeek = (ws: string, monday: string) =>
     placeholderData: (prev) => prev,
   });
 
-type Change = { item: PlannerItemDto; done: boolean } | { item: PlannerItemDto; date: DateValue };
+/** Eintrag ohne sein Datum: Aufgaben ohne Datum bekommen so eines */
+type Undated = Omit<PlannerItemDto, 'date' | 'day' | 'endDay'> & { day: string | null };
+export type Change<T extends Undated = PlannerItemDto> =
+  { item: T; done: boolean } | { item: T; date: DateValue | null };
 
 const changed = (c: Change): PlannerItemDto =>
-  'done' in c ? { ...c.item, done: c.done } : withDate(c.item, c.date);
+  'done' in c ? { ...c.item, done: c.done } : withDate(c.item, c.date!);
 
-function send(c: Change): Promise<unknown> {
+export function sendChange<T extends Undated>(c: Change<T>): Promise<unknown> {
   const { item } = c;
   if (item.kind === 'todo') {
     const url = `/pages/${item.pageId}/tasks/${encodeURIComponent(item.blockId!)}`;
     return 'done' in c
       ? apiPut(url, { checked: c.done })
-      : apiPut(`${url}/date`, { from: item.day, to: c.date.start });
+      : apiPut(`${url}/date`, { from: item.day, to: c.date!.start });
   }
   const values =
     'done' in c
@@ -43,11 +46,19 @@ function send(c: Change): Promise<unknown> {
   return apiPatch(`/databases/${item.databaseId}/rows/${item.pageId}/properties`, { values });
 }
 
+/** Nach dem Speichern: Datenbanken und alle Ansichten mit Terminen laden neu */
+export function refreshChanged(qc: QueryClient, ws: string, items: Undated[]): void {
+  for (const id of new Set(items.map((i) => i.databaseId))) if (id) invalidateRows(qc, id);
+  // To-dos stehen erst kurz nach dem Speichern der Seite in der Auswertung
+  const wait = items.some((i) => i.kind === 'todo') ? 3000 : 0;
+  setTimeout(() => void qc.invalidateQueries({ queryKey: ['agenda', ws] }), wait);
+}
+
 /** Abhaken und Verschieben mit sofortiger Anzeige */
 export function useChangeItems(ws: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (list: Change[]) => Promise.all(list.map(send)),
+    mutationFn: (list: Change[]) => Promise.all(list.map((c) => sendChange(c))),
     onMutate: async (list) => {
       await qc.cancelQueries({ queryKey: plannerKey(ws) });
       qc.setQueriesData<PlannerDto>({ queryKey: plannerKey(ws) }, (old) =>
@@ -58,11 +69,11 @@ export function useChangeItems(ws: string) {
       toast.error(errorMessage(e));
       void qc.invalidateQueries({ queryKey: plannerKey(ws) });
     },
-    onSuccess: (_, list) => {
-      for (const id of new Set(list.map((c) => c.item.databaseId))) if (id) invalidateRows(qc, id);
-      // To-dos stehen erst kurz nach dem Speichern der Seite in der Auswertung
-      const wait = list.some((c) => c.item.kind === 'todo') ? 3000 : 0;
-      setTimeout(() => void qc.invalidateQueries({ queryKey: ['agenda', ws] }), wait);
-    },
+    onSuccess: (_, list) =>
+      refreshChanged(
+        qc,
+        ws,
+        list.map((c) => c.item),
+      ),
   });
 }

@@ -18,6 +18,7 @@ import { ChartView } from '../database/views/chart-view';
 import { ExamsCard, HomeworkCard, SchoolDayCard } from '../school/school-cards';
 import { Timetable } from '../school/timetable';
 import { useSchoolAreas } from '../school/use-school';
+import { SmartHomeCard } from '../tools/smart-home/smart-home-card';
 import { useAgenda } from './use-dashboard';
 
 /** Welche Ansichtstypen ein Widget zeigen kann */
@@ -56,6 +57,8 @@ export function WidgetBody({
     case 'homework':
     case 'exams':
       return <SchoolWidget ws={ws} widget={widget} />;
+    case 'smarthome':
+      return <SmartHomeCard ws={ws} />;
     default:
       return <ViewWidget widget={widget} />;
   }

@@ -10,13 +10,17 @@ Größere Funktionen neben Seiten und Datenbanken sind eigene **Apps**, jede mit
 
 Oben stehen Datum, Begrüßung und dein Tag in einem Satz, darunter Knöpfe für Aufgabe, neue Seite, Tagesnotiz und Fokus. Die Kacheln zeigen offene Aufgaben, Gewohnheiten und fällige Karteikarten. Abhaken geht direkt dort.
 
+Darunter kommen die nächsten sieben Tage aus dem Kalender (ein Tag führt zu seiner Tagesansicht) und "Weitermachen": angefangene Bücher und Artikel, dein Notenschnitt und das letzte Whiteboard. Beides erscheint erst, wenn es etwas zu zeigen gibt.
+
+Am Handy führt eine Leiste am unteren Rand zu Start, Kalender, Schnellerfassung (Plus), Aufgaben und allen Apps. Auf Seiten fehlt sie, dort gehört der Platz dem Text.
+
 ## Farben und Aufbau
 
 **Einstellungen → Darstellung**: hell oder dunkel, sechs Farbwelten, acht Akzentfarben, das Banner der Startseite und welche Abschnitte sie zeigt. Die Wahl gilt je Browser, so kann das Handy anders aussehen als der Laptop.
 
 ## Befehle in der Schnellsuche
 
-Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name eines Werkzeugs. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle.
+Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name einer App. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle. Bücher und Artikel aus der Bibliothek, deine Fächer und Gewohnheiten stehen unter "In deinen Apps".
 
 ## Mein Tag
 
@@ -28,6 +32,37 @@ Alles, was heute ansteht, auf einer Seite: Einträge mit Datum aus allen Datenba
 - **Einplanen**: Ziehe eine Aufgabe auf die Zeitleiste, dann bekommt sie diese Uhrzeit (in Viertelstunden). To-dos in Seiten haben nur ein Datum.
 - **Öffnen**: Ein Klick zeigt den Eintrag in der Seitenvorschau, bei To-dos die Stelle in der Seite.
 - **Woche**: Der Streifen oben zeigt, wie viel je Tag offen ist; "Woche" listet alle sieben Tage auf.
+
+## Kalender
+
+Alle Einträge mit Datum aus allen Datenbanken, die du sehen darfst, in einem Kalender. Dazu kommen Stundenplan und Ferien aus dem Bereich Schule und To-dos mit einem erwähnten Datum.
+
+- **Ansichten**: Monat, Woche, Tag und Liste. Auf dem Handy zeigt die Woche drei Tage, seitliches Wischen blättert.
+- **Kalender**: Jede Datenbank mit einer Datumsspalte ist ein Kalender. Links (auf dem Handy über das Filter-Symbol) blendest du sie ein und aus, über "…" änderst du die Farbe oder zeigst nur diesen einen. Das merkt sich der Browser.
+- **Anlegen**: In freie Zeit klicken oder einen Zeitraum aufziehen, Titel eintippen, Kalender wählen. Ein Klick in die ganztägige Zeile oder in den Monat legt einen ganzen Tag an. Gibt es noch keinen Kalender, erstellt Jotion die private Datenbank "Termine".
+- **Verschieben**: Einträge ziehen, auch auf andere Tage. In die ganztägige Zeile gezogen, verliert ein Eintrag seine Uhrzeit. An der unteren Kante ziehst du die Dauer länger oder kürzer, bei ganztägigen Balken an der rechten. Auf dem Handy erst kurz halten. Escape bricht ab.
+- **Ansehen und ändern**: Ein Klick öffnet ein kleines Fenster mit Titel, Zeit, Haken, Löschen und dem Weg zur Seite.
+
+| Taste    | Wirkung             |
+| -------- | ------------------- |
+| M, W, L  | Monat, Woche, Liste |
+| T oder D | Tag                 |
+| ← →      | Blättern            |
+| H        | Heute               |
+| N        | Neuer Termin        |
+
+Termine in der Kalender-App auf dem Handy: siehe Kalender-Abo unter [Integrationen](Integrationen).
+
+## Aufgaben
+
+Alle offenen Aufgaben an einem Ort, egal in welcher Datenbank sie stehen. Als Aufgabe zählt jeder Eintrag einer Datenbank mit Status-Spalte oder einer Checkbox "Erledigt" (wie in "Mein Tag"), dazu To-dos in Seiten mit einem erwähnten Datum.
+
+- **Listen**: Eingang (ohne Datum), Heute, Demnächst (nach Tagen), Überfällig und Erledigt, mit Zählern.
+- **Anlegen**: Oben eine Zeile tippen, sie versteht dasselbe wie die [Schnellerfassung](#schnellerfassung) und speichert in deren Zieldatenbank.
+- **Einplanen**: Auf einen Tag in "Demnächst" oder links auf "Heute" ziehen; auf "Eingang" gezogen verliert die Aufgabe ihr Datum. Oder über das Kalender-Symbol an der Zeile.
+- **Mehrere auf einmal**: Über den Kreis rechts an der Zeile, mit Strg+Klick oder Umschalt+Klick auswählen, dann unten Datum setzen oder abhaken.
+- **Finden**: Suche über Titel, Datenbank und Tags. Links filterst du nach Datenbank, über das Regler-Symbol nach Priorität und Tag; dort stellst du auch die Gruppierung ein.
+- **Tasten**: ↑ ↓ bewegen, Leertaste abhaken, D Datum, X auswählen, Enter öffnen, N neue Aufgabe, / suchen.
 
 ## Schnellerfassung
 
@@ -66,6 +101,12 @@ Themen einer Klausur auf die Tage davor verteilen und als Termine übernehmen, s
 Konzentriert arbeiten mit festen Pausen (Pomodoro): 25/5, 45/10, 50/10 oder 90/20 Minuten. Oben kannst du eintragen, woran du arbeitest.
 
 Der Timer läuft weiter, während du in Jotion blätterst oder neu lädst; unten rechts steht dann die Restzeit. Am Ende einer Phase kommt ein Hinweis mit Ton, die nächste Phase startest du selbst. Darunter siehst du die Fokus-Minuten der letzten sieben Tage, zusammengezählt von allen deinen Geräten. Der laufende Timer selbst bleibt in dem Browser, in dem du ihn gestartet hast.
+
+Ist Home Assistant [verbunden](Home-Assistant), kann zu Beginn und Ende einer Fokus-Phase eine Szene oder ein Skript laufen, zum Beispiel für das Licht am Schreibtisch.
+
+## Zuhause
+
+Dein Home Assistant in Jotion: Geräte nach Räumen sehen und bedienen, nur für dich. Verbinden, auswählen und die Karte für die Startseite erklärt [Home Assistant](Home-Assistant#ger%C3%A4te-in-jotion-bedienen).
 
 ## Assistent
 

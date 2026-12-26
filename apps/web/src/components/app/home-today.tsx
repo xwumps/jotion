@@ -18,7 +18,7 @@ import { useHabits } from '../tools/use-habits';
 const MAX = 5;
 
 /** Kachel mit Kopf, der zur App führt */
-function Tile({
+export function Tile({
   ws,
   id,
   note,

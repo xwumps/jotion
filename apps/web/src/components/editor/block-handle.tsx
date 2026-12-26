@@ -88,6 +88,12 @@ export function BlockHandle({
       .run();
   };
 
+  const toggleMenu = (open: boolean) => {
+    setMenuOpen(open);
+    if (open) editor.commands.lockDragHandle?.();
+    else editor.commands.unlockDragHandle?.();
+  };
+
   if (!editor.isEditable) return null;
 
   const handle = (
@@ -103,19 +109,16 @@ export function BlockHandle({
       >
         <Plus className="size-4" />
       </button>
-      <Menu
-        open={menuOpen}
-        onOpenChange={(open) => {
-          setMenuOpen(open);
-          if (open) editor.commands.lockDragHandle?.();
-          else editor.commands.unlockDragHandle?.();
-        }}
-      >
+      <Menu open={menuOpen} onOpenChange={toggleMenu}>
         <MenuTrigger asChild>
           <button
             type="button"
             aria-label={t('blockMenu')}
             title={t('dragHint')}
+            // Erst der Klick öffnet das Menü. Das Menü selbst öffnet schon beim Drücken und
+            // sperrt dabei die Seite, dann beginnt das Ziehen nie.
+            onPointerDownCapture={(e) => e.stopPropagation()}
+            onClick={() => toggleMenu(true)}
             className="flex h-6 w-[18px] touch:h-8 cursor-grab items-center justify-center rounded-[4px] text-fg-subtle hover:bg-hover active:cursor-grabbing"
             data-testid="block-menu-trigger"
           >

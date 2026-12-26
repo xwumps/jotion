@@ -197,6 +197,50 @@ html {
   outline-offset: 1px;
 }
 
+/* Aufgabe abgehakt: der Kreis federt kurz und ein Ring läuft nach außen */
+@keyframes jt-check-pop {
+  0% {
+    scale: 0.7;
+  }
+  45% {
+    scale: 1.25;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes jt-check-ring {
+  from {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+.jt-check-pop {
+  animation: jt-check-pop 320ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.jt-check-pop::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 2px solid currentColor;
+  border-radius: 9999px;
+  animation: jt-check-ring 480ms ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jt-check-pop,
+  .jt-check-pop::before {
+    animation: none;
+    opacity: 1;
+  }
+  .jt-check-pop::before {
+    content: none;
+  }
+}
+
 /* Knopf wartet auf den Server: leicht ausgegraut, keine Doppelklicks */
 [aria-busy='true']:is(button, a) {
   cursor: progress;

@@ -153,14 +153,38 @@ export async function syncFocus(
   }
 }
 
+/* Beginn und Ende einer Fokus-Phase, gemeldet nur in dem Tab, in dem es passiert */
+export type FocusPhaseEvent = 'start' | 'end';
+const phaseListeners = new Set<(e: FocusPhaseEvent) => void>();
+export function onFocusPhase(fn: (e: FocusPhaseEvent) => void): () => void {
+  phaseListeners.add(fn);
+  return () => void phaseListeners.delete(fn);
+}
+const emitPhase = (e: FocusPhaseEvent) => {
+  for (const l of phaseListeners) l(e);
+};
+/** Läuft gerade eine Fokus-Phase, auch angehalten? */
+export const focusBegun = (s: FocusState) =>
+  s.phase === 'work' && (s.endsAt !== null || s.left < length(s));
+
 export const focus = {
-  start: () => set({ endsAt: Date.now() + read().left }),
+  start: () => {
+    const s = read();
+    set({ endsAt: Date.now() + s.left });
+    // Weiter nach einer Unterbrechung ist kein neuer Beginn
+    if (s.phase === 'work' && !focusBegun(s)) emitPhase('start');
+  },
   pause: () => set({ left: focusLeft(read(), Date.now()), endsAt: null }),
-  reset: () => set({ endsAt: null, phase: 'work', left: read().work * MIN }),
+  reset: () => {
+    const s = read();
+    set({ endsAt: null, phase: 'work', left: s.work * MIN });
+    if (focusBegun(s)) emitPhase('end');
+  },
   skip: () => {
     const s = read();
     const phase: FocusPhase = s.phase === 'work' ? 'break' : 'work';
     set({ endsAt: null, phase, left: length(s, phase) });
+    if (focusBegun(s)) emitPhase('end');
   },
   setTask: (task: string) => set({ task }),
   setLengths: (work: number, rest: number) => {
@@ -181,6 +205,8 @@ export const focus = {
       return false;
     }
     set(nextPhase(s, Date.now()));
+    // War Jotion am Ende geschlossen, kommt die Meldung zu spät, um noch etwas auszulösen
+    if (s.phase === 'work' && Date.now() - endsAt < 2 * MIN) emitPhase('end');
     return true;
   },
 };

@@ -35,6 +35,7 @@ import { OAuthModule } from './oauth/oauth.module';
 import { AdminModule } from './admin/admin.module';
 import { BoardsModule } from './boards/boards.module';
 import { CardsModule } from './cards/cards.module';
+import { SmartHomeModule } from './smart-home/smart-home.module';
 import { StudyModule } from './study/study.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { VaultModule } from './vault/vault.module';
@@ -81,6 +82,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     InsightsModule,
     CardsModule,
     StudyModule,
+    SmartHomeModule,
   ],
 })
 export class AppModule {}

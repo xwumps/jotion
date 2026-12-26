@@ -85,6 +85,7 @@ model User {
   gradeProfiles       GradeProfile[]
   gradeSubjects       GradeSubject[]
   focusSessions       FocusSession[]
+  smartHome           SmartHomeConnection?
   pageEdits           PageEdit[]
   aiProvider          AiProvider?
   aiUsage             AiUsage[]
@@ -1487,6 +1488,45 @@ model PageEdit {
   @@id([userId, pageId, hour])
   @@index([userId, hour])
   @@map("page_edits")
+}
+
+/// Verbindung einer Person zu ihrem Home Assistant (App "Zuhause").
+model SmartHomeConnection {
+  userId     String   @id @map("user_id") @db.Uuid
+  /// token oder supervisor (Jotion läuft als App in Home Assistant)
+  kind       String
+  url        String
+  /// Zugangstoken, verschlüsselt mit JOTION_MASTER_KEY (SecretBox); null beim Supervisor
+  secret     String?
+  /// Token abgelehnt: keine weiteren Abfragen, sonst sperrt Home Assistant die Adresse
+  denied     Boolean  @default(false)
+  /// Räume abrufbar; das Token braucht dafür ein Admin-Konto
+  rooms      Boolean  @default(true)
+  /// Szene oder Skript zum Beginn und Ende einer Fokus-Phase
+  focusStart String?  @map("focus_start")
+  focusEnd   String?  @map("focus_end")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entities SmartHomeEntity[]
+
+  @@map("smart_home_connections")
+}
+
+/// Ausgewähltes Gerät; nur diese lassen sich über Jotion bedienen.
+model SmartHomeEntity {
+  userId   String  @map("user_id") @db.Uuid
+  entityId String  @map("entity_id")
+  position Int     @default(0)
+  favorite Boolean @default(false)
+  /// Letzter bekannter Name und Raum
+  name     String
+  area     String?
+
+  connection SmartHomeConnection @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@id([userId, entityId])
+  @@map("smart_home_entities")
 }
 
 /// KI-Anbieter einer Person; ohne Nutzer der Anbieter für alle (höchstens einer, Index in der

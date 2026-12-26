@@ -12,7 +12,11 @@ import { useDaySummary } from '@/lib/tool-stats';
 import { Dashboard } from '../dashboard/dashboard';
 import { PageIcon } from '../page/page-icon';
 import { HomeHero } from './home-hero';
+import { HomeNews } from './home-news';
+import { HomeResume } from './home-resume';
+import { HomeSmart } from './home-smart';
 import { HomeToday } from './home-today';
+import { HomeWeek } from './home-week';
 
 export function HomeView({ ws, status }: { ws: string; status: ReactNode }) {
   const t = useTranslations('home');
@@ -26,7 +30,11 @@ export function HomeView({ ws, status }: { ws: string; status: ReactNode }) {
   return (
     <div className="mx-auto max-w-[1100px] px-4 pb-24 pt-4 sm:px-12 sm:pt-10">
       <HomeHero ws={ws} day={day} />
+      <HomeNews ws={ws} />
       {show('today') && <HomeToday ws={ws} day={day} />}
+      {show('smarthome') && <HomeSmart ws={ws} />}
+      {show('week') && <HomeWeek ws={ws} today={day.today} />}
+      {show('resume') && <HomeResume ws={ws} today={day.today} />}
 
       {show('recent') && (
         <section className="mt-10" aria-labelledby="recent-title">
