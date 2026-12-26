@@ -30,6 +30,7 @@ Auf iPhone und iPad hat die Home-Bildschirm-App eigene Cookies. Du meldest dich 
 - Block-Editor mit Echtzeit-Bearbeitung durch mehrere Personen und Live-Cursorn, Slash-Menü, Markdown-Kürzel, Ziehen von Blöcken.
 - **Präsentieren**: jede Seite als Folien zeigen, mit Notizfenster. **Suchen und Ersetzen** auf der Seite (Strg+H).
 - Text, Überschriften, Listen, To-dos, Toggles, Zitate, Callouts, Code, Tabellen, Spalten, Inhaltsverzeichnis, mathematische Formeln, Bilder, Videos, Audio, Dateien, PDFs, Lesezeichen und Einbettungen (YouTube, Figma, Google Maps und andere).
+- Extra-Blöcke: Reiter, Countdown, Fortschritt (auch live aus den To-dos), Quiz und Sprachnotizen.
 - Erwähnungen von Personen, Seiten und Daten, Synced Blocks, Volltextsuche (Strg+K), Druck als PDF.
 
 ## [Datenbanken](Datenbanken)

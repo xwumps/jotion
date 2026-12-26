@@ -14,4 +14,7 @@ export * from './block-selection';
 export * from './nodes/media';
 export * from './nodes/layout';
 export * from './nodes/inline';
+export * from './nodes/tabs';
+export * from './nodes/widgets';
+export * from './nodes/quiz';
 export * from './tags';

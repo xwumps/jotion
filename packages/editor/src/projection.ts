@@ -77,6 +77,9 @@ const ATOM_TEXT_KEYS: Record<string, string[]> = {
   bookmark: ['title', 'description', 'url', 'caption'],
   embed: ['caption', 'url'],
   mathBlock: ['latex'],
+  tab: ['title'],
+  countdown: ['title'],
+  progress: ['title'],
 };
 const MAX_PROP_STRING = 2000;
 
@@ -181,7 +184,16 @@ export function projectDoc(doc: Y.Doc): Projection {
       const id = rawId && !seen.has(rawId) ? rawId : null;
       if (id) {
         seen.add(id);
-        const text = [inlineText(child), atomText(type, attrs)].filter(Boolean).join(' ');
+        // Der Titel eines Toggles steht in einem eigenen Knoten ohne Kennung
+        const title = child
+          .toArray()
+          .find((c) => c instanceof Y.XmlElement && c.nodeName === 'detailsSummary');
+        const text = [
+          title ? inlineText(title as Y.XmlElement) : inlineText(child),
+          atomText(type, attrs),
+        ]
+          .filter(Boolean)
+          .join(' ');
         if (text) texts.push(text);
         const props: Record<string, unknown> = {};
         for (const k of PROP_KEYS) {

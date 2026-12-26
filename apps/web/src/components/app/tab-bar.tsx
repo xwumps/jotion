@@ -63,7 +63,7 @@ function Tabs({ ws, pathname }: { ws: string; pathname: string }) {
   return (
     <nav
       aria-label={t('label')}
-      className="jt-tabbar flex h-[calc(56px+env(safe-area-inset-bottom))] shrink-0 items-stretch gap-0.5 border-t border-border bg-bg-elevated px-1.5 pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
+      className="jt-dock flex h-[calc(56px+env(safe-area-inset-bottom))] shrink-0 items-stretch gap-0.5 border-t border-border bg-bg-elevated px-1.5 pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
       data-testid="tab-bar"
     >
       {tab('home', `/w/${ws}`, Home, pathname === `/w/${ws}`)}

@@ -49,6 +49,13 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Schnellsuche (Strg+K): findet auch Bücher, Artikel, Fächer und Gewohnheiten aus deinen Apps.
 - Handy: Leiste am unteren Rand mit Start, Kalender, Schnellerfassung, Aufgaben und Apps. Auf Seiten bleibt der
   Platz dem Text.
+- Neue Blöcke im `/`-Menü unter "Extras":
+  - Reiter: mehrere Inhalte an einer Stelle, mit umbenennen, sortieren und löschen. Welcher Reiter offen ist,
+    entscheidet jeder für sich.
+  - Countdown: Tage bis zu einem Datum, mit Uhrzeit am letzten Tag sogar Stunden, Minuten und Sekunden.
+  - Fortschritt: Balken oder Ring, von Hand eingestellt oder live aus den To-dos der Seite.
+  - Quiz: Frage mit einer oder mehreren richtigen Antworten und Erklärung, direkt auf der Seite zu beantworten.
+  - Sprachnotiz: mit dem Mikrofon aufnehmen, danach steht ein normaler Audio-Block auf der Seite (braucht HTTPS).
 
 ### Verbessert
 
@@ -60,6 +67,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - "Mein Tag" bietet Abhaken und Verschieben nur noch an, wenn das Recht dafür auf der Datenbank
   vorhanden ist. Ist nur ein einzelner Eintrag geteilt, bleibt der Name der Datenbank verborgen.
 - Wer sein Konto löscht, nimmt jetzt auch Gewohnheiten, Lernstand, Bibliothek und Kalender-Abos mit.
+- Blöcke lassen sich wieder mit der Maus am Griff verschieben. Bisher öffnete schon das Drücken das Blockmenü.
+- PDFs, Audios, Videos und andere Dateien, die du in eine Seite ziehst oder einfügst, erscheinen nach dem
+  Hochladen wieder als fertiger Block. Bisher blieb ein leerer Platzhalter stehen (nur Bilder gingen).
+- Die Suche findet jetzt auch die Titel von Toggles, auf älteren Seiten nach der nächsten Änderung.
 
 ## [1.3.16] - 2026-12-25
 

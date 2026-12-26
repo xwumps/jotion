@@ -6,6 +6,7 @@
 @import '@jotion/ui/styles/tokens.css';
 @import './../styles/editor.css';
 @import './../styles/content.css';
+@import './../styles/widgets.css';
 @import './../styles/surfaces.css';
 @import './../styles/board.css';
 @import './../styles/looks.css';
@@ -100,15 +101,15 @@ fieldset {
 
 /* Leiste unten am Handy (tab-bar.tsx): Schwebendes weicht aus, beim Tippen macht sie der Tastatur Platz */
 @media (max-width: 767px) {
-  body:has(.jt-tabbar) {
+  body:has(.jt-dock) {
     --jt-tabbar: 56px;
   }
-  main:has(+ .jt-tabbar) {
+  main:has(+ .jt-dock) {
     padding-bottom: 0;
   }
   body:has(main :is(input[type='text'], input[type='search'], input:not([type]), textarea):focus) {
     --jt-tabbar: 0px;
-    & .jt-tabbar {
+    & .jt-dock {
       display: none;
     }
   }
