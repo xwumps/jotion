@@ -28,7 +28,7 @@ Konventionen: Primärschlüssel `id uuid` (UUIDv7, zeitlich sortierbar), `create
 - `favorites` (user_id, page_id, position), `page_visits` (user_id, page_id, visited_at) für "Zuletzt"
 - `comments` (page_id, block_id?, thread_id, `anchor` (Yjs RelativePosition), body jsonb, author_id, resolved_at), `comment_reactions`
 - `notifications` (user_id, type, payload jsonb, read_at)
-- `files` (workspace_id, storage_key, mime, size, sha256, width/height, uploaded_by, `ref_count`) plus Garbage Collection für verwaiste Dateien.
+- `files` (workspace_id, storage_key, mime, size, sha256, width/height, uploaded_by, `shelf_user_id` und `folder_id` für die private Ablage), `file_folders`. Verwaiste Dateien werden nicht automatisch gelöscht (ADR 170).
 
 ### C.3 Berechtigungen und Freigaben
 - `page_permissions` (page_id, `principal_type enum[user,group,workspace,teamspace,public]`, principal_id?, `level enum[full,edit,edit_content,comment,view,none]`)
