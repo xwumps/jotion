@@ -8,6 +8,8 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ## [Unveröffentlicht]
 
+## [1.3.16] - 2026-12-26
+
 ### Neu
 
 - **KI-Assistent** (Apps → Assistent): Fragen zu deinen Notizen stellen und Antworten mit anklickbaren Quellen
@@ -107,11 +109,6 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 - Seiten in einen anderen Workspace verschieben: Dateien aus Datei-Spalten wandern jetzt mit. Und wird der alte
   Workspace später endgültig gelöscht, bleiben die Dateien der verschobenen Seiten erhalten.
 - Die Suche findet jetzt auch die Titel von Toggles, auf älteren Seiten nach der nächsten Änderung.
-
-## [1.3.16] - 2026-12-25
-
-### Behoben
-
 - "Nach Updates suchen", `scripts/update.sh` und `scripts/install.sh` finden die neueste Version auch
   dann, wenn GitHub den Internetanschluss wegen zu vieler Abfragen vorübergehend bremst.
 
