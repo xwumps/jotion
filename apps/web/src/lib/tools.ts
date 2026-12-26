@@ -16,6 +16,7 @@ import {
   Sparkles,
   Sun,
   Timer,
+  WalletCards,
   Waypoints,
   type LucideIcon,
 } from 'lucide-react';
@@ -45,6 +46,7 @@ export const TOOLS: Tool[] = [
   { id: 'calendar', icon: CalendarDays, group: 'plan', color: 'blue' },
   { id: 'tasks', icon: CircleCheckBig, group: 'plan', color: 'red' },
   { id: 'habits', icon: ListChecks, group: 'plan', color: 'green' },
+  { id: 'money', icon: WalletCards, group: 'plan', color: 'green' },
   { id: 'insights', icon: ChartNoAxesCombined, group: 'plan', color: 'purple' },
   { id: 'smarthome', icon: House, group: 'plan', color: 'blue' },
   { id: 'cards', icon: GalleryVerticalEnd, group: 'learn', color: 'pink' },
