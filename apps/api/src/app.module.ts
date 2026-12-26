@@ -17,6 +17,7 @@ import { AutomationsModule } from './automations/automations.module';
 import { loggerOptions } from './logger';
 import { PlannerModule } from './planner/planner.module';
 import { PagesModule } from './pages/pages.module';
+import { ShelfModule } from './shelf/shelf.module';
 import { SharingModule } from './sharing/sharing.module';
 import { CommentsModule } from './comments/comments.module';
 import { HistoryModule } from './history/history.module';
@@ -76,6 +77,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     OAuthModule,
     VaultModule,
     HabitsModule,
+    ShelfModule,
     LibraryModule,
     BoardsModule,
     GradesModule,

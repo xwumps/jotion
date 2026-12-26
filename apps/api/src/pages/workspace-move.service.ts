@@ -100,14 +100,21 @@ export class WorkspaceMoveService {
           ids,
           to,
         );
-        // Dateien, die nur im Teilbaum verwendet werden, wandern mit
+        // Dateien, die nur im Teilbaum verwendet werden, wandern mit. In der Ablage (samt Ordner)
+        // des alten Workspace liegen sie dann nicht mehr.
         await tx.$executeRaw`
-          UPDATE files f SET workspace_id = ${to}::uuid
+          UPDATE files f SET workspace_id = ${to}::uuid, shelf_user_id = NULL, folder_id = NULL
            WHERE f.workspace_id = ${from}::uuid
              AND (EXISTS (SELECT 1 FROM block_references r WHERE r.target_id = f.id AND r.page_id = ANY(${ids}::uuid[]))
+                  OR EXISTS (SELECT 1 FROM property_values v JOIN db_properties c ON c.id = v.property_id
+                              WHERE c.type = 'files' AND v.row_id = ANY(${ids}::uuid[])
+                                AND v.v_json @> jsonb_build_array(jsonb_build_object('fileId', f.id::text)))
                   OR EXISTS (SELECT 1 FROM pages p WHERE p.id = ANY(${ids}::uuid[])
                               AND (p.icon->>'fileId' = f.id::text OR p.cover->>'fileId' = f.id::text)))
              AND NOT EXISTS (SELECT 1 FROM block_references r WHERE r.target_id = f.id AND NOT (r.page_id = ANY(${ids}::uuid[])))
+             AND NOT EXISTS (SELECT 1 FROM property_values v JOIN db_properties c ON c.id = v.property_id
+                              WHERE c.type = 'files' AND NOT (v.row_id = ANY(${ids}::uuid[]))
+                                AND v.v_json @> jsonb_build_array(jsonb_build_object('fileId', f.id::text)))
              AND NOT EXISTS (SELECT 1 FROM pages p WHERE NOT (p.id = ANY(${ids}::uuid[]))
                               AND (p.icon->>'fileId' = f.id::text OR p.cover->>'fileId' = f.id::text))`;
         await recordEvent(tx, {

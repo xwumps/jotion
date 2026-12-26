@@ -1,11 +1,14 @@
 'use client';
 
 import { cn } from '@jotion/ui';
-import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
+import { Maximize2, Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { focus, focusDay, mmss, useFocus, useFocusSeconds } from '@/lib/focus-timer';
 import { IconButton } from '../ui/icon-button';
 import { Tooltip } from '../ui/tooltip';
+import { FocusFull } from './focus-full';
+import { FocusSounds } from './focus-sounds';
 import { FocusScenes } from './smart-home/focus-scenes';
 import { useSmartHome } from './smart-home/use-smart-home';
 import { ToolPage } from './tool-page';
@@ -30,6 +33,7 @@ export function FocusView({ ws }: { ws: string }) {
   const running = !!s.endsAt;
   const server = useFocusDays();
   const home = useSmartHome().data;
+  const [full, setFull] = useState(false);
 
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
@@ -128,6 +132,17 @@ export function FocusView({ ws }: { ws: string }) {
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          onClick={() => setFull(true)}
+          className="inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[13px] text-fg-muted hover:bg-hover hover:text-fg"
+          data-testid="focus-full-open"
+        >
+          <Maximize2 className="size-4" />
+          {t('full')}
+        </button>
+        <FocusSounds className="w-full max-w-[420px]" />
+        <FocusFull open={full} onClose={() => setFull(false)} />
         <section className="mt-4 w-full max-w-[420px]">
           <div className="flex items-baseline justify-between text-[13px]">
             <h2 className="font-medium text-fg-muted">{t('week')}</h2>

@@ -22,6 +22,7 @@ export const qk = {
   aiChats: (ws: string) => ['ai-chats', ws] as const,
   aiChat: (id: string) => ['ai-chat', id] as const,
   boards: (ws: string) => ['boards', ws] as const,
+  files: (ws: string) => ['files', ws] as const,
   cards: (ws: string) => ['cards', ws] as const,
   /** Alles aus der Bibliothek liegt darunter (Liste, Einträge, Markierungen, Zählung) */
   library: (ws: string) => ['library', ws] as const,

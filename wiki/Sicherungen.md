@@ -7,7 +7,7 @@ Der Dienst `backup` sichert jeden Tag Datenbank und hochgeladene Dateien in ein 
 Ein Archiv `jotion-<Datum>-<Uhrzeit>-<Anlass>.tar` enthält:
 
 - die komplette Datenbank (`pg_dump`),
-- alle hochgeladenen Dateien,
+- alle hochgeladenen Dateien, auch die privaten Ablagen,
 - ein Manifest mit Jotion-Version (Stand der Datenbank-Migrationen) und Prüfsummen.
 
 Anlass ist `auto` (täglich), `manual` (von Hand) oder `pre-update` (vor einem Update).
