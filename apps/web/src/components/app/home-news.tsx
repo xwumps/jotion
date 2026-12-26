@@ -23,6 +23,7 @@ const NEWS = {
     'assistant',
     'recipes',
     'money',
+    'family',
   ],
 };
 const KEY = 'jotion:news';

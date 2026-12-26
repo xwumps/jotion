@@ -1,6 +1,8 @@
 'use client';
 
 import {
+  dutiesOn,
+  familyToday,
   isoWeekday,
   type CardOverviewDto,
   type HabitDto,
@@ -25,6 +27,8 @@ import { useMoneyFormat, zone } from '@/components/tools/money/use-money';
 import { lightsOn } from './smart-home';
 import { useSmartHome } from '@/components/tools/smart-home/use-smart-home';
 import { useBirthdays } from '@/components/tools/contacts/use-contacts';
+import { useFamily } from '@/components/tools/family/use-family';
+import { useMe } from '@/components/app/providers';
 import { useGradeFormat, useGrades } from '@/components/tools/grades/use-grades';
 
 /** Zum Abhaken: Aufgabe mit Spalte dafür oder To-do im Text; alles andere ist ein Termin */
@@ -128,10 +132,14 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
   const average = grades ? gradeStats(grades, startTerm(grades.grades, d.today)).average : null;
   const { average: format } = useGradeFormat(grades?.scale ?? '1-6');
   const home = useSmartHome().data;
+  const family = useFamily(ws, d.today, d.today).data;
+  const me = useMe();
   const birthdays = upcomingBirthdays(useBirthdays(ws).data ?? [], d.today);
   const nextOne = birthdays[0];
   const open = d.tasks + d.overdue.length;
   const left = d.habits.length - d.habitsDone;
+  const self = family?.people.find((p) => p.userId === me.user.id);
+  const familyDay = family?.people.length ? familyToday(family, d.today) : null;
   return {
     today: { badge: null, text: t('day', { tasks: d.tasks, events: d.events }) },
     calendar: { badge: d.events || null, text: t('calendar', { events: d.events }) },
@@ -174,6 +182,17 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
           text: recipes.today
             ? t('recipesToday', { meal: recipes.today, shopping: recipes.shopping })
             : t('recipes', { recipes: recipes.recipes, shopping: recipes.shopping }),
+        },
+      }),
+    ...(family &&
+      familyDay && {
+        family: {
+          // Nur was man selbst noch zu tun hat
+          badge:
+            dutiesOn(family.chores, family.checks, d.today, d.today).filter(
+              (x) => self && x.personId === self.id && !x.doneBy,
+            ).length || null,
+          text: t('family', familyDay),
         },
       }),
     ...((training?.started || training?.active) && {

@@ -30,6 +30,7 @@ import { MoneyModule } from './money/money.module';
 import { HabitsModule } from './habits/habits.module';
 import { ContactsModule } from './contacts/contacts.module';
 import { LibraryModule } from './library/library.module';
+import { FamilyModule } from './family/family.module';
 import { RecipesModule } from './recipes/recipes.module';
 import { TrainingModule } from './training/training.module';
 import { InsightsModule } from './insights/insights.module';
@@ -84,6 +85,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     ShelfModule,
     LibraryModule,
     RecipesModule,
+    FamilyModule,
     TrainingModule,
     ContactsModule,
     BoardsModule,

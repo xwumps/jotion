@@ -1,11 +1,14 @@
 import {
   birthdaysBetween,
+  eventsOn,
   type CalendarSourceDto,
   type ContactBirthdayDto,
+  type FamilyDto,
   type PlannerItemDto,
   type SchoolHolidayDto,
 } from '@jotion/shared';
-import { withDate } from '@/lib/planner';
+import { addDays } from '@/components/database/views/dates';
+import { atMinute, minuteFromClock, withDate } from '@/lib/planner';
 
 /** Kalender, die keine Datenbank sind */
 export const SCHOOL = 'school';
@@ -13,6 +16,8 @@ export const TODOS = 'todos';
 export const SHARED = 'shared';
 /** Geburtstage aus der App Kontakte */
 export const BIRTHDAYS = 'birthdays';
+/** Termine aus dem Familienplaner */
+export const FAMILY = 'family';
 /** Schlüssel des Entwurfs beim Anlegen */
 export const DRAFT = 'draft';
 
@@ -24,6 +29,7 @@ const FIXED: Record<string, string> = {
   [TODOS]: 'gray',
   [SHARED]: 'gray',
   [BIRTHDAYS]: 'pink',
+  [FAMILY]: 'orange',
 };
 
 export function calendarColors(
@@ -45,6 +51,8 @@ export interface Entry extends PlannerItemDto {
   holiday?: boolean;
   /** Geburtstag: Kontakt, zu dem ein Klick führt */
   contactId?: string;
+  /** Termin der Familie: Tag, zu dem ein Klick führt */
+  familyDay?: string;
 }
 
 export const calendarOf = (i: PlannerItemDto, known: ReadonlySet<string>): string =>
@@ -105,3 +113,43 @@ export const birthdayEntries = (
     color,
     contactId: c.id,
   }));
+
+/** Termine der Familie im gezeigten Zeitraum, je Tag einer; mehrtägige am Stück */
+export function familyEntries(
+  data: FamilyDto,
+  from: string,
+  to: string,
+  source: string,
+  color: string,
+): Entry[] {
+  const out: Entry[] = [];
+  for (let day = from; day <= to; day = addDays(day, 1))
+    for (const e of eventsOn(data.events, day)) {
+      const long = e.repeat === 'none' && e.endDay;
+      if (long && day !== e.day && day !== from) continue;
+      const first = long ? e.day : day;
+      const start = e.startTime ? minuteFromClock(e.startTime) : null;
+      const end = e.endTime ? minuteFromClock(e.endTime) : null;
+      const who = data.people.filter((p) => e.personIds.includes(p.id)).map((p) => p.name);
+      out.push({
+        ...withDate(
+          EMPTY,
+          start !== null && !long
+            ? {
+                start: atMinute(day, start),
+                end: end !== null && end > start ? atMinute(day, end) : null,
+                hasTime: true,
+                timeZone: null,
+              }
+            : { start: first, end: e.endDay, hasTime: false, timeZone: null },
+        ),
+        key: `family|${e.id}|${first}`,
+        title: who.length ? `${e.title} (${who.join(', ')})` : e.title,
+        source,
+        calendar: FAMILY,
+        color,
+        familyDay: day,
+      });
+    }
+  return out;
+}
