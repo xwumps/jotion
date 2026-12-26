@@ -181,6 +181,12 @@ test('Editor: Auswahl ersetzen, rückgängig, darunter einfügen, KI schreiben',
   const editor = page.getByTestId('editor');
   await expect(editor).toContainText('Zweiter Absatz.');
   const paragraphs = editor.locator('> p');
+  const selectBoth = async () => {
+    await paragraphs.first().click();
+    await page.keyboard.press('Home');
+    await page.keyboard.press('Shift+ArrowDown');
+    await page.keyboard.press('Shift+End');
+  };
 
   ai.reply = () => ({ text: ['Das ist ein Satz ', 'ohne **Fehler**.'] });
   await paragraphs.first().click({ clickCount: 3 });
@@ -199,21 +205,23 @@ test('Editor: Auswahl ersetzen, rückgängig, darunter einfügen, KI schreiben',
   await expect(paragraphs.first()).toHaveText('Das is ein Satz mit feler.');
 
   // Mehrere Blöcke markiert: ersetzen, zurück, dann darunter
-  await editor.click();
-  await page.keyboard.press('ControlOrMeta+a');
+  await selectBoth();
   await page.getByTestId('bubble-ai').click();
   ai.reply = () => ({ text: ['Eins.\n\n', 'Zwei.\n\n', '- Drei'] });
   await dialog.getByTestId('editor-ai-improve').click();
   await dialog.getByTestId('editor-ai-replace').click();
-  await expect(paragraphs).toHaveText(['Eins.', 'Zwei.']);
+  // Nach einer Liste am Ende hält der Editor immer einen leeren Absatz bereit
+  await expect(paragraphs).toHaveText(['Eins.', 'Zwei.', '']);
   await expect(editor.locator('li')).toHaveText('Drei');
+  // Erst wenn der Dialog zu ist, steht der Fokus wieder im Editor
+  await expect(dialog).toHaveCount(0);
+  await expect(editor).toBeFocused();
   await page.keyboard.press('ControlOrMeta+z');
   await expect(paragraphs.first()).toHaveText('Das is ein Satz mit feler.');
   await expect(editor.locator('li')).toHaveCount(0);
 
   ai.reply = () => ({ text: ['Two sentences.'] });
-  await editor.click();
-  await page.keyboard.press('ControlOrMeta+a');
+  await selectBoth();
   await page.getByTestId('bubble-ai').click();
   await dialog.getByTestId('editor-ai-translate').click();
   await dialog.getByTestId('editor-ai-below').click();
