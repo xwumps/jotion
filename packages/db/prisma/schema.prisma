@@ -84,6 +84,10 @@ model User {
   cardReviews         CardReview[]
   libraryItems        LibraryItem[]
   libraryGoals        LibraryGoal[]
+  trainingExercises   TrainingExercise[]
+  trainingPlans       TrainingPlan[]
+  trainingWorkouts    TrainingWorkout[]
+  trainingGoals       TrainingGoal[]
   contacts            Contact[]
   gradeProfiles       GradeProfile[]
   gradeSubjects       GradeSubject[]
@@ -170,6 +174,10 @@ model Workspace {
   cardReviews            CardReview[]
   libraryItems           LibraryItem[]
   libraryGoals           LibraryGoal[]
+  trainingExercises      TrainingExercise[]
+  trainingPlans          TrainingPlan[]
+  trainingWorkouts       TrainingWorkout[]
+  trainingGoals          TrainingGoal[]
   contacts               Contact[]
   gradeProfiles          GradeProfile[]
   gradeSubjects          GradeSubject[]
@@ -1388,6 +1396,89 @@ model LibraryGoal {
   @@id([userId, workspaceId, year])
   @@index([workspaceId])
   @@map("library_goals")
+}
+
+/// Eigene Übung eines Nutzers (App "Training"); eingebaute stehen im Code
+model TrainingExercise {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  name        String
+  muscle      String
+  /// weight, reps, time oder distance
+  kind        String
+  /// Gelöscht, aber noch in Plänen oder im Verlauf genannt
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("training_exercises")
+}
+
+/// Trainingsplan eines Nutzers
+model TrainingPlan {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  name        String
+  /// TrainingPlanItem[]
+  items       Json
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workouts  TrainingWorkout[]
+
+  @@index([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("training_plans")
+}
+
+/// Training oder freie Aktivität. Ohne finished_at läuft es noch, höchstens eines je Person und
+/// Workspace (partieller Index in der Migration).
+model TrainingWorkout {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  planId      String?   @map("plan_id") @db.Uuid
+  /// strength, run, ride, swim oder sport
+  kind        String
+  name        String
+  day         DateTime  @db.Date
+  startedAt   DateTime  @default(now()) @map("started_at") @db.Timestamptz(3)
+  finishedAt  DateTime? @map("finished_at") @db.Timestamptz(3)
+  seconds     Int       @default(0)
+  meters      Int?
+  note        String    @default("")
+  /// TrainingEntry[]: Übungen mit ihren Sätzen
+  entries     Json      @default("[]")
+
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  plan      TrainingPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+
+  @@index([userId, workspaceId, day])
+  @@index([workspaceId])
+  @@index([planId])
+  @@map("training_workouts")
+}
+
+/// Wochenziel: Trainingstage je Woche
+model TrainingGoal {
+  userId      String @map("user_id") @db.Uuid
+  workspaceId String @map("workspace_id") @db.Uuid
+  perWeek     Int    @map("per_week")
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("training_goals")
 }
 
 /// Karteikarten: Lernstand eines Nutzers für eine Karte. Die Karte selbst steht im Dokument der

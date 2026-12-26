@@ -75,6 +75,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Monaten oder als Liste, mit Suche, Filtern und Vollbild-Betrachter. Dazu eine private Ablage mit Ordnern für
   Dateien ohne Seite: hineinziehen, hochladen oder am Handy gleich fotografieren und später mit einem Klick in eine
   Seite einfügen. Mehrere Dateien lädst du zusammen als ZIP, und die Übersicht zeigt, was wie viel Platz belegt.
+- Neue App "Training": Pläne aus rund 60 Übungen und eigenen zusammenstellen oder einen fertigen übernehmen, dann
+  im Trainingsmodus Satz für Satz abhaken, mit den Werten vom letzten Mal und Pausen-Timer mit Ton, am Handy mit dem
+  Daumen bedienbar. Laufen, Radfahren, Schwimmen und anderen Sport trägst du frei ein. Dazu Wochenziel mit
+  Serie, Trainingstage als Kachelkalender, Verlauf je Übung und Rekorde. Nur du siehst dein Training.
 - **Kontakte** (Apps → Kontakte): Nummern, Adressen, Geburtstage, Geschenkideen und Notizen zu den Menschen, die dir
   wichtig sind. Die Übersicht zeigt die nächsten Geburtstage mit Alter und wer mal wieder von dir hören sollte.
   Geburtstage stehen von selbst im Kalender (dort ausblendbar) und in "Mein Tag". Kontakte vom Handy, aus Google

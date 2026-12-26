@@ -187,6 +187,32 @@ Für alles, was du regelmäßig tun willst, etwa lesen oder Vokabeln üben. Je G
 
 Deine Liste siehst nur du, auch in einem geteilten Workspace.
 
+## Training
+
+Für Krafttraining, Laufen und jeden anderen Sport. Es geht nur um Leistung und Regelmäßigkeit: Jotion fragt weder nach Gewicht noch nach Kalorien.
+
+- **Pläne**: Übernimm einen Beispielplan (Ganzkörper zu Hause, Oberkörper und Unterkörper, Laufen) oder stelle dir einen eigenen zusammen. Je Übung legst du Sätze, Ziel und Pause fest. Rund 60 Übungen sind dabei, nach Muskelgruppen sortiert, eigene kommen mit "Eigene Übung anlegen" dazu.
+- **Was gezählt wird**, hängt von der Übung ab: Gewicht und Wiederholungen, nur Wiederholungen, Zeit oder Strecke und Zeit.
+- **Frei eintragen**: Laufen, Radfahren, Schwimmen oder anderer Sport mit Dauer und auf Wunsch Strecke und Notiz. Die Dauer geht als Minuten (`25`) oder genauer (`25:30`).
+- **Wochenziel**: Ein Klick auf den Ring legt fest, an wie vielen Tagen pro Woche du trainieren willst. Die Flamme zählt die Wochen in Folge, in denen du es geschafft hast.
+
+### Trainingsmodus
+
+"Starten" öffnet ein ruhiges Bild nur für das Training. Die Werte vom letzten Mal sind schon eingetragen, mit Plus und Minus passt du sie an, der große Knopf unten hakt den Satz ab. Danach läuft die Pause herunter und meldet sich mit einem Ton. Sätze auf Zeit zählt Jotion auf Wunsch selbst herunter.
+
+- Übungen in der Leiste oben lassen sich in jeder Reihenfolge antippen und während des Trainings ergänzen.
+- Alles wird sofort gespeichert. Du kannst die Seite neu laden oder zur Übersicht wechseln, dort geht es mit "Weitermachen" zurück. Ohne Empfang bleibt der Stand auf dem Gerät und wird später nachgereicht.
+- Der Bildschirm bleibt an, soweit der Browser das kann (braucht HTTPS). Der Ton kommt nur, solange Jotion offen ist.
+- Zum Abschluss siehst du Dauer, Sätze, bewegtes Gewicht und neue Rekorde. Offene Sätze zählen nicht. Ein freies Training lässt sich dort als Plan speichern.
+
+### Auswertung
+
+Der Kachelkalender zeigt deine Trainingstage, darunter stehen der Verlauf je Übung und deine Rekorde. Bei Übungen mit Gewicht gibt es bestes Gewicht, Volumen und das geschätzte 1RM: das Gewicht für eine einzige Wiederholung nach der Formel von Epley (Gewicht × (1 + Wiederholungen / 30), nur aus Sätzen bis 12 Wiederholungen).
+
+Vertippt? Ein Klick auf ein Training unter "Zuletzt" öffnet es zum Berichtigen, die Rekorde rechnen sich neu.
+
+Dein Training siehst nur du, auch in einem geteilten Workspace.
+
 ## Bibliothek
 
 Alles, was du lesen, schauen und hören willst, an einem Ort. Deine Bibliothek siehst nur du, auch in einem geteilten Workspace.

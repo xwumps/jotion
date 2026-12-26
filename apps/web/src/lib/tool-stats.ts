@@ -8,6 +8,7 @@ import {
   type MoneySummaryDto,
   type PlannerItemDto,
   type StudyPlanDto,
+  type TrainingSummaryDto,
 } from '@jotion/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -104,6 +105,13 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
     queryFn: () => apiGet<LibrarySummaryDto>(`/workspaces/${ws}/library/summary`),
     staleTime: 60_000,
   }).data;
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const training = useQuery({
+    queryKey: [...qk.training(ws), 'summary'],
+    queryFn: () =>
+      apiGet<TrainingSummaryDto>(`/workspaces/${ws}/training/summary?tz=${encodeURIComponent(tz)}`),
+    staleTime: 60_000,
+  }).data;
   const money = useQuery({
     queryKey: [...qk.money(ws), 'summary'],
     queryFn: () => apiGet<MoneySummaryDto | null>(`/workspaces/${ws}/money/summary?${zone()}`),
@@ -153,6 +161,14 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
           text: t('library', { active: library.active, later: library.later }),
         },
       }),
+    ...((training?.started || training?.active) && {
+      training: {
+        // Ein laufendes Training wartet darauf, abgeschlossen zu werden
+        badge: training.active ? 1 : null,
+        text: t('training', { week: training.week, goal: training.goal }),
+        progress: Math.min(1, training.week / training.goal),
+      },
+    }),
     ...(nextOne && {
       contacts: {
         badge: birthdays.filter((b) => b.next.days === 0).length || null,
