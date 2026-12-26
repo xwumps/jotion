@@ -57,6 +57,7 @@ CREATE INDEX "ai_messages_chat_id_created_at_idx" ON "ai_messages"("chat_id", "c
 CREATE TABLE "ai_actions" (
     "id" UUID NOT NULL,
     "message_id" UUID NOT NULL,
+    "position" INTEGER NOT NULL,
     "kind" TEXT NOT NULL,
     "title" TEXT NOT NULL,
     "target_id" UUID,

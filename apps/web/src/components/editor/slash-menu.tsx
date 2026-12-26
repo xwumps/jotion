@@ -148,10 +148,12 @@ export function createSlashCommand(getLabels: () => SlashLabels, getContext: () 
           allow: ({ state, range }) =>
             state.doc.resolve(range.from).parent.type.name !== 'codeBlock',
           // Ohne Eingabe alles zeigen (nach Gruppen), sonst fände man Datenbanken nur per Suche
-          items: ({ query }) =>
-            query.trim()
-              ? filterCommands(query, getLabels().label).slice(0, 20)
-              : filterCommands('', getLabels().label),
+          items: ({ query }) => {
+            const found = filterCommands(query, getLabels().label).filter(
+              (c) => c.id !== 'ai' || getContext().writeWithAi,
+            );
+            return query.trim() ? found.slice(0, 20) : found;
+          },
           command: ({ editor, range, props }) => {
             rememberCommand(props.id);
             void props.run(editor as Editor, range as Range, getContext());

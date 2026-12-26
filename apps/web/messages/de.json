@@ -283,6 +283,7 @@
       "workspace": "Workspace",
       "members": "Mitglieder",
       "integrations": "Integrationen",
+      "assistant": "KI-Assistent",
       "server": "Server"
     },
     "profile": "Profil",
@@ -565,6 +566,10 @@
       "flashcard": {
         "label": "Karteikarte",
         "description": "Frage als Titel, Antwort zum Aufklappen"
+      },
+      "ai": {
+        "label": "KI schreiben",
+        "description": "Text von der KI entwerfen lassen"
       }
     },
     "chartViewName": "Diagramm",
@@ -579,7 +584,8 @@
       "comment": "Kommentieren",
       "undo": "Rückgängig",
       "redo": "Wiederholen",
-      "hideKeyboard": "Tastatur schließen"
+      "hideKeyboard": "Tastatur schließen",
+      "ai": "KI"
     },
     "commandGroups": {
       "recent": "Zuletzt benutzt",
@@ -588,7 +594,9 @@
       "layout": "Aufbau",
       "data": "Daten",
       "colors": "Farben"
-    }
+    },
+    "ai": "KI",
+    "aiNotHere": "Hier kann die KI nichts einfügen."
   },
   "search": {
     "title": "Suchen",
@@ -2339,6 +2347,11 @@
       "learn": "Lernen und Konzentration"
     },
     "items": {
+      "assistant": {
+        "name": "Assistent",
+        "hint": "Mit deinen Notizen sprechen, Texte schreiben und dich abfragen lassen.",
+        "words": "ki ai chat fragen assistent schreiben gpt llm"
+      },
       "ai": {
         "name": "KI-Gedächtnis",
         "hint": "Claude und andere KI-Programme mit Jotion verbinden, als Wissensspeicher und Gedächtnis.",
@@ -3545,5 +3558,195 @@
     "texts": "Fließtext mitzeigen",
     "save": "Als Bild speichern",
     "empty": "Überschriften, Listen und Toggles dieser Seite werden zu Ästen."
+  },
+  "assistant": {
+    "sentTo": "Geht an {name} · {model}",
+    "history": "Verlauf",
+    "newChat": "Neuer Chat",
+    "noChats": "Noch keine Gespräche",
+    "untitled": "Neuer Chat",
+    "untitledPage": "Ohne Titel",
+    "chatMenu": "Menü für {title}",
+    "rename": "Umbenennen",
+    "delete": "Löschen",
+    "deleteConfirm": "Dieses Gespräch endgültig löschen?",
+    "gone": "Dieses Gespräch gibt es nicht mehr.",
+    "offHint": "Die KI ist gerade nicht eingerichtet.",
+    "placeholder": "Frag etwas oder gib einen Auftrag",
+    "send": "Senden",
+    "stop": "Anhalten",
+    "thinking": "Denkt nach",
+    "copy": "Kopieren",
+    "regenerate": "Neu erzeugen",
+    "retry": "Nochmal versuchen",
+    "again": "Nochmal",
+    "back": "Zurück",
+    "sources": "Quellen",
+    "limitUsed": "Heute {used} von {limit} Anfragen",
+    "kinds": {
+      "anthropic": "Anthropic",
+      "openai": "OpenAI-kompatibel",
+      "ollama": "Ollama"
+    },
+    "setup": {
+      "title": "Dein Assistent für alles in Jotion",
+      "text": "Er sucht in deinen Notizen, beantwortet Fragen mit Quellen, schreibt mit und fragt dich zum Lernen ab. Dafür brauchst du einen KI-Anbieter deiner Wahl.",
+      "anthropic": "Mit deinem eigenen API-Schlüssel",
+      "openai": "OpenAI, OpenRouter, LM Studio und viele mehr",
+      "ollama": "Läuft auf deinem eigenen Rechner",
+      "open": "KI einrichten",
+      "privacy": "Solange nichts eingerichtet ist, verlässt kein Text deinen Server."
+    },
+    "welcome": {
+      "title": "Womit kann ich helfen?",
+      "text": "Ich finde Dinge in deinen Seiten und Datenbanken und schreibe nur etwas, wenn du es bestätigst."
+    },
+    "ideas": {
+      "find": {
+        "title": "Notizen befragen",
+        "prompt": "Was habe ich zuletzt über mein wichtigstes Projekt notiert?"
+      },
+      "summary": {
+        "title": "Überblick bekommen",
+        "prompt": "Welche Seiten habe ich hier und worum geht es in ihnen?"
+      },
+      "plan": {
+        "title": "Planen",
+        "prompt": "Hilf mir, die nächste Woche zu planen. Schau dafür in meine Aufgaben."
+      },
+      "explain": {
+        "title": "Verstehen",
+        "prompt": "Erkläre mir ein Thema Schritt für Schritt und frag zuerst, welches."
+      }
+    },
+    "quiz": {
+      "title": "Frag mich ab",
+      "text": "Der Assistent stellt dir Fragen zu dieser Seite, eine nach der anderen, und sagt dir, was schon sitzt.",
+      "start": "Abfragen starten",
+      "first": "Frag mich zu dieser Seite ab."
+    },
+    "tools": {
+      "searchFor": "Sucht nach „{query}“",
+      "search": "Sucht in deinen Seiten",
+      "get_page": "Liest eine Seite",
+      "list_pages": "Sieht sich deine Seiten an",
+      "list_databases": "Sieht sich deine Datenbanken an",
+      "get_database_schema": "Liest den Aufbau einer Datenbank",
+      "query_database": "Liest eine Datenbank",
+      "create_page": "Bereitet eine Seite vor",
+      "append_to_page": "Bereitet eine Ergänzung vor"
+    },
+    "notes": {
+      "stopped": "Angehalten",
+      "length": "Die Antwort war zu lang und endet hier.",
+      "noTools": "Dieses Modell kann nicht in deinen Seiten suchen.",
+      "failed": "Die Antwort wurde unterbrochen."
+    },
+    "action": {
+      "create": "Neue private Seite",
+      "createUnder": "Neue Seite unter „{parent}“",
+      "append": "Ergänzung am Ende von",
+      "acceptCreate": "Seite anlegen",
+      "acceptAppend": "Anhängen",
+      "reject": "Ablehnen",
+      "pending": "Noch nichts gespeichert",
+      "created": "Seite angelegt",
+      "appended": "Angehängt",
+      "rejected": "Abgelehnt",
+      "open": "Öffnen"
+    },
+    "errors": {
+      "notConfigured": "Es ist kein KI-Anbieter eingerichtet.",
+      "key": "Der Anbieter lehnt den Schlüssel ab. Prüfe ihn in den Einstellungen unter „KI-Assistent“.",
+      "limit": "Das Limit oder Guthaben beim Anbieter ist aufgebraucht. Versuche es später noch einmal.",
+      "dailyLimit": "Dein Tageslimit ist erreicht. Morgen geht es weiter, oder du hinterlegst einen eigenen Anbieter.",
+      "model": "Der Anbieter kennt dieses Modell oder diese Adresse nicht. Prüfe beides in den Einstellungen.",
+      "unreachable": "Der Anbieter ist nicht erreichbar. Prüfe die Adresse und ob er läuft.",
+      "blocked": "Diese Adresse ist nicht freigegeben. Adressen im eigenen Netz müssen auf dem Server in JOTION_SSRF_ALLOWLIST stehen.",
+      "timeout": "Der Anbieter hat zu lange nicht geantwortet.",
+      "tooLong": "Das ist zu viel Text für dieses Modell.",
+      "refused": "Der Anbieter hat diese Anfrage abgelehnt.",
+      "overloaded": "Der Anbieter ist gerade überlastet. Versuche es gleich noch einmal.",
+      "other": "Etwas ist schiefgelaufen."
+    },
+    "editor": {
+      "editTitle": "Text mit KI bearbeiten",
+      "writeTitle": "KI schreiben",
+      "customPlaceholder": "Eigener Auftrag, z. B. als Liste",
+      "writePlaceholder": "Was soll hier stehen?",
+      "run": "Los",
+      "language": "Zielsprache",
+      "tasks": {
+        "improve": "Verbessern",
+        "spelling": "Rechtschreibung",
+        "shorten": "Kürzen",
+        "expand": "Ausführlicher",
+        "simplify": "Einfacher erklären",
+        "translate": "Übersetzen"
+      },
+      "replace": "Ersetzen",
+      "below": "Darunter einfügen",
+      "insert": "Einfügen",
+      "discard": "Verwerfen",
+      "notReplaceable": "Die Auswahl enthält Inhalte wie Bilder oder Datenbanken. Damit nichts verloren geht, kannst du das Ergebnis nur darunter einfügen.",
+      "changed": "Der Text wurde inzwischen geändert. Füge das Ergebnis darunter ein.",
+      "gone": "Die Stelle auf der Seite gibt es nicht mehr."
+    },
+    "page": {
+      "summarize": "Zusammenfassen",
+      "makeCards": "Karteikarten daraus machen",
+      "quiz": "Frag mich ab",
+      "summaryTitle": "Zusammenfassung",
+      "cardsTitle": "Karteikarten aus dieser Seite",
+      "insertTop": "Oben einfügen",
+      "inserted": "Oben auf der Seite eingefügt",
+      "notOpen": "Die Seite ist gerade nicht bearbeitbar.",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "deckTitle": "Karteikarten: {title}",
+      "untitled": "Ohne Titel",
+      "newDeck": "{count, plural, one {Neuer Stapel mit # Karte} other {Neuer Stapel mit # Karten}}",
+      "intoPage": "In diese Seite",
+      "cardsAdded": "{count, plural, one {# Karte angelegt} other {# Karten angelegt}}",
+      "learn": "Lernen",
+      "front": "Frage",
+      "back": "Antwort",
+      "removeCard": "Karte entfernen",
+      "noCards": "Aus dieser Seite sind keine Karten entstanden."
+    },
+    "settings": {
+      "title": "KI-Assistent",
+      "description": "Verbinde einen KI-Anbieter, um den Assistenten und die Schreibhilfe zu nutzen. Texte gehen nur an ihn, und nur, wenn du die KI benutzt.",
+      "off": "KI ist aus. Kein Text verlässt deinen Server.",
+      "activeOwn": "Deine Anfragen gehen an {name} mit dem Modell {model}.",
+      "activeShared": "Deine Anfragen gehen an {name} mit dem Modell {model}, das ein Admin für alle eingerichtet hat. Heute {used} von {limit}.",
+      "ownTitle": "Dein Anbieter",
+      "ownHint": "Gilt nur für dich und geht vor, wenn es auch einen für alle gibt.",
+      "sharedTitle": "Für alle auf diesem Server",
+      "sharedHint": "Alle Mitglieder ohne eigenen Anbieter nutzen diesen. Die Kosten laufen über deinen Schlüssel, Gäste haben keinen Zugriff.",
+      "provider": "Anbieter",
+      "kindHint": {
+        "anthropic": "Du brauchst einen API-Schlüssel aus der Anthropic Console. Ein Abo für die App reicht nicht.",
+        "openai": "Für OpenAI, OpenRouter, LM Studio und alle anderen mit dieser Schnittstelle. Trage die Basisadresse ein, sie endet meist auf /v1.",
+        "ollama": "Ollama läuft auf deinem eigenen Rechner, deine Texte bleiben bei dir. Läuft Jotion in Docker, ist localhost der Container selbst: Trage die Adresse des Rechners ein."
+      },
+      "url": "Basisadresse",
+      "urlHint": "Adressen im eigenen Netz muss die Person, die den Server betreibt, in JOTION_SSRF_ALLOWLIST freigeben.",
+      "key": "API-Schlüssel",
+      "keyOptional": "API-Schlüssel (falls nötig)",
+      "keySaved": "Gespeichert, zum Ändern neu eingeben",
+      "keyHint": "Wird verschlüsselt gespeichert und nie wieder angezeigt.",
+      "model": "Modell",
+      "modelHint": "Lade die Liste oder tippe die Modell-Id ein.",
+      "loadModels": "Modelle laden",
+      "loading": "Lädt …",
+      "modelsFound": "{count, plural, =0 {Keine Modelle gefunden} one {Verbindung klappt, # Modell zur Auswahl} other {Verbindung klappt, # Modelle zur Auswahl}}",
+      "dailyLimit": "Anfragen je Person und Tag",
+      "dailyLimitHint": "Eine Nachricht oder ein Auftrag im Editor zählt als eine Anfrage.",
+      "save": "Speichern",
+      "saved": "Gespeichert",
+      "remove": "Entfernen",
+      "removeConfirm": "Anbieter und Schlüssel entfernen?"
+    }
   }
 }

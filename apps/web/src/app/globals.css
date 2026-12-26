@@ -9,6 +9,7 @@
 @import './../styles/surfaces.css';
 @import './../styles/board.css';
 @import './../styles/looks.css';
+@import './../styles/assistant.css';
 
 @source '../../../../packages/ui/src';
 

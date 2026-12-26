@@ -115,6 +115,13 @@ export class AssistantController {
     await stream(reply, await this.assistant.regenerate(u, id));
   }
 
+  /** Anhalten; hängt nicht daran, ob ein Proxy das Schließen der Verbindung weitergibt */
+  @Post('chats/:id/stop')
+  @HttpCode(204)
+  stop(@CurrentUser() u: AuthUser, @Param('id', UUID) id: string) {
+    return this.assistant.stop(u, id);
+  }
+
   /** Schreibhilfe: Text verbessern, übersetzen, zusammenfassen, Karteikarten */
   @Post('write')
   async write(@CurrentUser() u: AuthUser, @Body() body: unknown, @Res() reply: FastifyReply) {

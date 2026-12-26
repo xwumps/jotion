@@ -1567,6 +1567,7 @@ model AiMessage {
 model AiAction {
   id          String  @id @default(uuid(7)) @db.Uuid
   messageId   String  @map("message_id") @db.Uuid
+  position    Int
   /// create_page, append_to_page
   kind        String
   title       String

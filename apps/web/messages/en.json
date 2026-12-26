@@ -283,6 +283,7 @@
       "workspace": "Workspace",
       "members": "Members",
       "integrations": "Integrations",
+      "assistant": "AI assistant",
       "server": "Server"
     },
     "profile": "Profile",
@@ -565,6 +566,10 @@
       "flashcard": {
         "label": "Flashcard",
         "description": "Question as title, answer to unfold"
+      },
+      "ai": {
+        "label": "Write with AI",
+        "description": "Let AI draft some text"
       }
     },
     "chartViewName": "Chart",
@@ -579,7 +584,8 @@
       "comment": "Comment",
       "undo": "Undo",
       "redo": "Redo",
-      "hideKeyboard": "Hide keyboard"
+      "hideKeyboard": "Hide keyboard",
+      "ai": "AI"
     },
     "commandGroups": {
       "recent": "Recently used",
@@ -588,7 +594,9 @@
       "layout": "Layout",
       "data": "Data",
       "colors": "Colors"
-    }
+    },
+    "ai": "AI",
+    "aiNotHere": "AI cannot insert anything here."
   },
   "search": {
     "title": "Search",
@@ -2339,6 +2347,11 @@
       "learn": "Learning and focus"
     },
     "items": {
+      "assistant": {
+        "name": "Assistant",
+        "hint": "Talk to your notes, write texts and let it quiz you.",
+        "words": "ai chat ask assistant write gpt llm"
+      },
       "ai": {
         "name": "AI memory",
         "hint": "Connect Claude and other AI apps to Jotion as a knowledge base and memory.",
@@ -3545,5 +3558,195 @@
     "texts": "Include plain text",
     "save": "Save as image",
     "empty": "Headings, lists and toggles on this page become branches."
+  },
+  "assistant": {
+    "sentTo": "Sent to {name} · {model}",
+    "history": "History",
+    "newChat": "New chat",
+    "noChats": "No conversations yet",
+    "untitled": "New chat",
+    "untitledPage": "Untitled",
+    "chatMenu": "Menu for {title}",
+    "rename": "Rename",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this conversation for good?",
+    "gone": "This conversation no longer exists.",
+    "offHint": "AI is not set up right now.",
+    "placeholder": "Ask something or give a task",
+    "send": "Send",
+    "stop": "Stop",
+    "thinking": "Thinking",
+    "copy": "Copy",
+    "regenerate": "Regenerate",
+    "retry": "Try again",
+    "again": "Again",
+    "back": "Back",
+    "sources": "Sources",
+    "limitUsed": "{used} of {limit} requests today",
+    "kinds": {
+      "anthropic": "Anthropic",
+      "openai": "OpenAI-compatible",
+      "ollama": "Ollama"
+    },
+    "setup": {
+      "title": "Your assistant for everything in Jotion",
+      "text": "It searches your notes, answers questions with sources, helps you write and quizzes you. All it needs is an AI provider of your choice.",
+      "anthropic": "With your own API key",
+      "openai": "OpenAI, OpenRouter, LM Studio and many more",
+      "ollama": "Runs on your own computer",
+      "open": "Set up AI",
+      "privacy": "Until something is set up, no text leaves your server."
+    },
+    "welcome": {
+      "title": "How can I help?",
+      "text": "I find things in your pages and databases, and only write something once you confirm it."
+    },
+    "ideas": {
+      "find": {
+        "title": "Ask your notes",
+        "prompt": "What did I last write about my most important project?"
+      },
+      "summary": {
+        "title": "Get an overview",
+        "prompt": "Which pages do I have here and what are they about?"
+      },
+      "plan": {
+        "title": "Plan",
+        "prompt": "Help me plan next week. Look at my tasks for that."
+      },
+      "explain": {
+        "title": "Understand",
+        "prompt": "Explain a topic to me step by step, and ask me first which one."
+      }
+    },
+    "quiz": {
+      "title": "Quiz me",
+      "text": "The assistant asks you questions about this page, one at a time, and tells you what you already know.",
+      "start": "Start quiz",
+      "first": "Quiz me about this page."
+    },
+    "tools": {
+      "searchFor": "Searching for “{query}”",
+      "search": "Searching your pages",
+      "get_page": "Reading a page",
+      "list_pages": "Looking at your pages",
+      "list_databases": "Looking at your databases",
+      "get_database_schema": "Reading a database's structure",
+      "query_database": "Reading a database",
+      "create_page": "Preparing a page",
+      "append_to_page": "Preparing an addition"
+    },
+    "notes": {
+      "stopped": "Stopped",
+      "length": "The answer was too long and ends here.",
+      "noTools": "This model cannot search your pages.",
+      "failed": "The answer was interrupted."
+    },
+    "action": {
+      "create": "New private page",
+      "createUnder": "New page under “{parent}”",
+      "append": "Addition at the end of",
+      "acceptCreate": "Create page",
+      "acceptAppend": "Append",
+      "reject": "Decline",
+      "pending": "Nothing saved yet",
+      "created": "Page created",
+      "appended": "Appended",
+      "rejected": "Declined",
+      "open": "Open"
+    },
+    "errors": {
+      "notConfigured": "No AI provider is set up.",
+      "key": "The provider rejected the key. Check it in the settings under “AI assistant”.",
+      "limit": "The provider's limit or credit is used up. Try again later.",
+      "dailyLimit": "You have reached your daily limit. Come back tomorrow or add your own provider.",
+      "model": "The provider does not know this model or address. Check both in the settings.",
+      "unreachable": "The provider cannot be reached. Check the address and whether it is running.",
+      "blocked": "This address is not allowed. Addresses in your own network must be listed in JOTION_SSRF_ALLOWLIST on the server.",
+      "timeout": "The provider took too long to respond.",
+      "tooLong": "That is too much text for this model.",
+      "refused": "The provider declined this request.",
+      "overloaded": "The provider is overloaded right now. Try again in a moment.",
+      "other": "Something went wrong."
+    },
+    "editor": {
+      "editTitle": "Edit text with AI",
+      "writeTitle": "Write with AI",
+      "customPlaceholder": "Your own instruction, e.g. as a list",
+      "writePlaceholder": "What should be written here?",
+      "run": "Go",
+      "language": "Target language",
+      "tasks": {
+        "improve": "Improve",
+        "spelling": "Fix spelling",
+        "shorten": "Shorten",
+        "expand": "Make longer",
+        "simplify": "Explain simply",
+        "translate": "Translate"
+      },
+      "replace": "Replace",
+      "below": "Insert below",
+      "insert": "Insert",
+      "discard": "Discard",
+      "notReplaceable": "The selection contains things like images or databases. To avoid losing anything, you can only insert the result below.",
+      "changed": "The text has changed in the meantime. Insert the result below instead.",
+      "gone": "That place on the page no longer exists."
+    },
+    "page": {
+      "summarize": "Summarize",
+      "makeCards": "Turn into flashcards",
+      "quiz": "Quiz me",
+      "summaryTitle": "Summary",
+      "cardsTitle": "Flashcards from this page",
+      "insertTop": "Insert at the top",
+      "inserted": "Inserted at the top of the page",
+      "notOpen": "The page cannot be edited right now.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "deckTitle": "Flashcards: {title}",
+      "untitled": "Untitled",
+      "newDeck": "{count, plural, one {New deck with # card} other {New deck with # cards}}",
+      "intoPage": "Into this page",
+      "cardsAdded": "{count, plural, one {# card created} other {# cards created}}",
+      "learn": "Study",
+      "front": "Question",
+      "back": "Answer",
+      "removeCard": "Remove card",
+      "noCards": "No cards came out of this page."
+    },
+    "settings": {
+      "title": "AI assistant",
+      "description": "Connect an AI provider to use the assistant and the writing help. Text only goes to that provider, and only when you use AI.",
+      "off": "AI is off. No text leaves your server.",
+      "activeOwn": "Your requests go to {name} using the model {model}.",
+      "activeShared": "Your requests go to {name} using the model {model}, which an admin set up for everyone. {used} of {limit} today.",
+      "ownTitle": "Your provider",
+      "ownHint": "Only for you, and takes precedence if there is one for everyone.",
+      "sharedTitle": "For everyone on this server",
+      "sharedHint": "All members without their own provider use this one. Costs are billed to your key, guests have no access.",
+      "provider": "Provider",
+      "kindHint": {
+        "anthropic": "You need an API key from the Anthropic Console. A subscription for the app is not enough.",
+        "openai": "For OpenAI, OpenRouter, LM Studio and everyone else with this interface. Enter the base address, it usually ends in /v1.",
+        "ollama": "Ollama runs on your own computer, so your text stays with you. If Jotion runs in Docker, localhost is the container itself: enter the computer's address."
+      },
+      "url": "Base address",
+      "urlHint": "Addresses in your own network must be allowed in JOTION_SSRF_ALLOWLIST by whoever runs the server.",
+      "key": "API key",
+      "keyOptional": "API key (if needed)",
+      "keySaved": "Saved, type again to change",
+      "keyHint": "Stored encrypted and never shown again.",
+      "model": "Model",
+      "modelHint": "Load the list or type the model id.",
+      "loadModels": "Load models",
+      "loading": "Loading …",
+      "modelsFound": "{count, plural, =0 {No models found} one {Connection works, # model to choose from} other {Connection works, # models to choose from}}",
+      "dailyLimit": "Requests per person and day",
+      "dailyLimitHint": "One message or one task in the editor counts as one request.",
+      "save": "Save",
+      "saved": "Saved",
+      "remove": "Remove",
+      "removeConfirm": "Remove provider and key?"
+    }
   }
 }

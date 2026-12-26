@@ -3,7 +3,7 @@
 import type { HocuspocusProvider } from '@hocuspocus/provider';
 import { useRouter } from 'next/navigation';
 import { DOC_FRAGMENT, jotionExtensions } from '@jotion/editor';
-import { atLeastLevel, type PageDto } from '@jotion/shared';
+import { atLeastLevel, type PageDto, type PageSummaryDto } from '@jotion/shared';
 import Collaboration from '@tiptap/extension-collaboration';
 import CollaborationCaret from '@tiptap/extension-collaboration-caret';
 import { Selection } from '@tiptap/pm/state';
@@ -26,6 +26,7 @@ import type { PageDto as CreatedPage } from '@jotion/shared';
 import { apiPost, apiPut, errorMessage } from '@/lib/api-client';
 import { registerEditor } from '@/lib/editor-registry';
 import { invalidateTree } from '@/lib/hooks';
+import { useAiTarget } from '@/lib/assistant';
 import { setPresence, userColor, type PresenceUser } from '@/lib/presence-store';
 import { useMe } from '../app/providers';
 import { pickPage } from '@/lib/quick-search-store';
@@ -33,6 +34,8 @@ import { EditorBubbleMenu } from './bubble-menu';
 import { MobileToolbar } from './mobile-toolbar';
 import { BlockHandle } from './block-handle';
 import { openPageSession, type PageSession } from './collab-client';
+import { aiSpot, type AiSpot } from './ai-spot';
+import { EditorAi } from './editor-ai';
 import { BLOCK_COMMANDS, type CommandContext } from './commands';
 import { nodeViewOverrides } from './node-views';
 import { TouchIslandGuard } from './touch-island-guard';
@@ -184,8 +187,22 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
         }
       },
     };
+    const aiOn = !!useAiTarget() && canWrite;
+    const [ai, setAi] = useState<AiSpot | null>(null);
+    const editorRef = useRef<Editor | null>(null);
+    const openAi = () => {
+      if (!editorRef.current) return;
+      const spot = aiSpot(
+        editorRef.current,
+        page.workspaceId,
+        (id) => qc.getQueryData<PageSummaryDto>(['pageSummary', id])?.title,
+      );
+      if (spot) setAi(spot);
+      else toast.message(t('aiNotHere'));
+    };
     const ctxRef = useRef<CommandContext>(null!);
     ctxRef.current = {
+      writeWithAi: aiOn ? openAi : undefined,
       createSyncedBlock: async () => {
         try {
           const res = await apiPost<{ pageId: string }>(`/pages/${page.id}/synced-blocks`);
@@ -342,6 +359,8 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
       [extensions],
     );
 
+    editorRef.current = editor;
+
     useEffect(() => {
       if (editor && editor.isEditable !== canWrite) editor.setEditable(canWrite);
     }, [editor, canWrite]);
@@ -379,7 +398,13 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
     return (
       <EditorPageContext.Provider value={pageCtx}>
         <div className={cn('relative', !canWrite && 'jt-readonly')}>
-          {editor && canWrite && <EditorBubbleMenu editor={editor} onComment={onComment} />}
+          {editor && canWrite && (
+            <EditorBubbleMenu
+              editor={editor}
+              onComment={onComment}
+              onAi={aiOn ? openAi : undefined}
+            />
+          )}
           {editor && !canWrite && onComment && (
             <ReadonlyCommentButton editor={editor} onComment={onComment} />
           )}
@@ -387,7 +412,10 @@ const EditorInner = forwardRef<PageEditorHandle, Props & { session: PageSession 
             <BlockHandle editor={editor} ctx={ctxRef.current} blockUrl={blockUrl} />
           )}
           {editor && canWrite && <TableMenu editor={editor} />}
-          {editor && canWrite && <MobileToolbar editor={editor} onComment={onComment} />}
+          {editor && canWrite && (
+            <MobileToolbar editor={editor} onComment={onComment} onAi={aiOn ? openAi : undefined} />
+          )}
+          {editor && ai && <EditorAi editor={editor} spot={ai} onClose={() => setAi(null)} />}
           {editor && canWrite && <BlockSelectionLayer editor={editor} />}
           {editor && findable && <FindBar editor={editor} editable={canWrite} />}
           <EditorContent editor={editor} />

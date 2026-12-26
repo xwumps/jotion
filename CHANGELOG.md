@@ -10,6 +10,12 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Neu
 
+- **KI-Assistent** (Apps → Assistent): Fragen zu deinen Notizen stellen und Antworten mit anklickbaren Quellen
+  bekommen. Neue Seiten und Ergänzungen schlägt er vor, gespeichert wird erst nach deinem Klick. Im Editor
+  verbessert, kürzt, erklärt und übersetzt er markierten Text mit Vorschau, `/ki` schreibt neuen. Seiten lassen
+  sich zusammenfassen, in Karteikarten verwandeln oder abfragen. Du wählst den Anbieter selbst (Anthropic,
+  OpenAI-kompatible Dienste oder Ollama auf dem eigenen Rechner), Admins können einen für alle mit Tageslimit
+  hinterlegen. Ohne Einrichtung bleibt alles KI-frei und kein Text verlässt den Server.
 - Aus den versteckten "Werkzeugen" sind richtige Apps geworden: mit eigener Farbe, direkt in der Seitenleiste
   und mit der Zahl der Dinge, die heute noch offen sind. "Alle Apps" zeigt zu jeder den Stand von heute.
 - Neue Startseite: großes Banner mit deinem Tag in einem Satz, Knöpfe für die häufigsten Handgriffe und Kacheln

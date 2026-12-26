@@ -104,9 +104,9 @@ const TOOLS: ToolSpec[] = [
   },
 ];
 
-const withActions = { actions: { orderBy: { id: 'asc' } } } satisfies Prisma.AiMessageInclude;
+const withActions = { actions: { orderBy: { position: 'asc' } } } satisfies Prisma.AiMessageInclude;
 type MessageRow = AiMessage & { actions: AiAction[] };
-type NewAction = Omit<AiAction, 'messageId'>;
+type NewAction = Omit<AiAction, 'messageId' | 'position'>;
 
 /** Chats gehören genau einer Person. Gelesen wird immer mit ihren Rechten. */
 @Injectable()
@@ -139,11 +139,15 @@ export class AssistantService {
   async createChat(user: AuthUser, body: unknown): Promise<AiChatDto> {
     const input = parse(aiCreateChatSchema, body);
     await this.perms.requireMember(user.id, input.workspaceId);
+    let title = '';
     if (input.pageId) {
       const { page } = await this.perms.requirePage(user.id, input.pageId);
       if (page.workspaceId !== input.workspaceId) throw notFound('Seite');
+      title = page.title.slice(0, 200);
     }
-    return chatDto(await this.prisma.client.aiChat.create({ data: { userId: user.id, ...input } }));
+    return chatDto(
+      await this.prisma.client.aiChat.create({ data: { userId: user.id, title, ...input } }),
+    );
   }
 
   async chat(user: AuthUser, id: string): Promise<AiChatDetailDto> {
@@ -211,6 +215,12 @@ export class AssistantService {
       where: { chatId: id, role: 'assistant', createdAt: { gte: last.createdAt } },
     });
     return this.answer(user, chat, provider);
+  }
+
+  /** Hält die laufende Antwort an und behält den Text bis dahin */
+  async stop(user: AuthUser, id: string): Promise<void> {
+    await this.requireChat(user, id);
+    await this.halt(id);
   }
 
   /** Schreibhilfe im Editor und auf Seiten; nichts davon wird gespeichert */
@@ -320,7 +330,7 @@ export class AssistantService {
   private async halt(chatId: string): Promise<void> {
     const r = this.running.get(chatId);
     r?.abort.abort();
-    await r?.done;
+    await r?.done.catch(() => undefined);
   }
 
   private async turn(
@@ -346,7 +356,7 @@ export class AssistantService {
               text: text.trim(),
               note,
               sources: [...sources.values()] as unknown as Prisma.InputJsonValue,
-              actions: { create: actions },
+              actions: { create: actions.map((a, position) => ({ ...a, position })) },
             },
             include: withActions,
           }),
@@ -429,7 +439,7 @@ export class AssistantService {
       if (empty && !signal.aborted) await refund();
       const message = await save();
       if (!signal.aborted) this.fail(e, emit);
-      if (message) emit({ type: 'done', message });
+      if (message || signal.aborted) emit({ type: 'done', ...(message ? { message } : {}) });
     }
   }
 

@@ -20,6 +20,7 @@
 - [Zusammenarbeit](Zusammenarbeit)
 - [Integrationen](Integrationen)
 - [Apps](Apps)
+- [KI-Assistent](KI-Assistent)
 - [KI-Gedächtnis](KI-Gedaechtnis)
 - [Wie Obsidian](Vault)
 - [Lernen](Lernen)
