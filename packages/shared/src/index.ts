@@ -26,4 +26,5 @@ export * from './school';
 export * from './contracts-study';
 export * from './contracts-grades';
 export * from './contracts-insights';
+export * from './contracts-files';
 export * from './contracts-smart-home';
