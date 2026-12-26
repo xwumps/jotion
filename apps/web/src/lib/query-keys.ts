@@ -17,6 +17,10 @@ export const qk = {
   focusDays: ['focus-days'] as const,
   insights: ['insights'] as const,
   aiMemory: (ws: string) => ['ai-memory', ws] as const,
+  aiStatus: ['ai-status'] as const,
+  aiShared: ['ai-shared'] as const,
+  aiChats: (ws: string) => ['ai-chats', ws] as const,
+  aiChat: (id: string) => ['ai-chat', id] as const,
   boards: (ws: string) => ['boards', ws] as const,
   files: (ws: string) => ['files', ws] as const,
   cards: (ws: string) => ['cards', ws] as const,
@@ -24,6 +28,11 @@ export const qk = {
   library: (ws: string) => ['library', ws] as const,
   /** Kochbuch: darunter recipes (Liste, einzelne), meals (Essensplan), shopping, summary */
   recipes: (ws: string) => ['recipes', ws] as const,
+  /** Alles aus der App Training liegt darunter (Übersicht, Verlauf, Zählung) */
+  training: (ws: string) => ['training', ws] as const,
+  /** Liste und Geburtstage der Kontakte */
+  contacts: (ws: string) => ['contacts', ws] as const,
+  money: (ws: string) => ['money', ws] as const,
   studyPlan: (ws: string) => ['studyPlan', ws] as const,
   smartHome: ['smart-home'] as const,
   smartCatalog: ['smart-catalog'] as const,

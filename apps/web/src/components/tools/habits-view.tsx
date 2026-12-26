@@ -24,29 +24,19 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { IconPicker } from '../page/icon-picker';
 import { PageIcon } from '../page/page-icon';
 import { Dialog, DialogContent } from '../ui/dialog';
 import { IconButton } from '../ui/icon-button';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '../ui/menu';
 import { ToolPage } from './tool-page';
-import { localDay, useHabits } from './use-habits';
+import { localDay, useHabits, useToday } from './use-habits';
 
 const WEEK = [1, 2, 3, 4, 5, 6, 7];
 const tint = (color: HabitColor) => `var(--c-${color})`;
 const primary =
   'flex h-8 items-center gap-1.5 rounded-md bg-accent px-3 text-[14px] font-medium text-white hover:bg-accent-hover disabled:opacity-50 touch:h-10 [&_svg]:size-4';
-
-/** Heute; wechselt um Mitternacht mit, wenn die Seite offen bleibt */
-function useToday(): string {
-  const [today, setToday] = useState(() => localDay());
-  useEffect(() => {
-    const timer = setInterval(() => setToday(localDay()), 60_000);
-    return () => clearInterval(timer);
-  }, []);
-  return today;
-}
 
 /** Name des Wochentags (1 = Montag); der 5.1.1970 war ein Montag */
 function useWeekday() {

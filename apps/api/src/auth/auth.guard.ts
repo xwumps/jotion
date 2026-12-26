@@ -9,13 +9,14 @@ import { ApiTokensService, TOKEN_PREFIX } from '../tokens/api-tokens.service';
 import { SessionService } from './session.service';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
-/** Pfade, die ein API-Token nie erreicht (Konto, Tokens, Admin, Anmeldungen bei Diensten) */
+/** Pfade, die ein API-Token nie erreicht (Konto, Tokens, Admin, Anmeldungen bei Diensten, Assistent) */
 const TOKEN_BLOCKED = [
   '/api/auth/',
   '/api/me/tokens',
   '/api/admin',
   '/api/integrations/oauth/',
   '/api/oauth/',
+  '/api/assistant/',
   '/api/smart-home/connection',
 ];
 /** Abfragen, die per POST einen Filter mitschicken, aber nichts ändern (auch für lesende Tokens) */

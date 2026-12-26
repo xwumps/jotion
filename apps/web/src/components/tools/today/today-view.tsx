@@ -12,10 +12,16 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
-import type { DateValue, PlannerItemDto, TimetableDto } from '@jotion/shared';
+import {
+  birthdaysBetween,
+  type DateValue,
+  type PlannerItemDto,
+  type TimetableDto,
+} from '@jotion/shared';
 import { cn } from '@jotion/ui';
-import { ChevronDown, ChevronLeft, ChevronRight, Palmtree, Plus, School } from 'lucide-react';
+import { Cake, ChevronDown, ChevronLeft, ChevronRight, Palmtree, Plus, School } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import {
@@ -28,6 +34,7 @@ import {
   splitDay,
   weekNumber,
 } from '@/lib/planner';
+import { contactHref } from '@/lib/contacts';
 import { openQuickCapture } from '@/lib/quick-capture-store';
 import { holidayOn, mergeLessons, schoolHours } from '@/lib/timetable';
 import { RowPeek } from '../../database/row-peek';
@@ -41,6 +48,7 @@ import {
   useSchoolWeek,
 } from '../../school/use-school';
 import { IconButton } from '../../ui/icon-button';
+import { useBirthdays } from '../contacts/use-contacts';
 import { ToolPage } from '../tool-page';
 import { DateDialog } from './date-dialog';
 import { DayTimeline, PX } from './day-timeline';
@@ -266,6 +274,7 @@ export function TodayView({ ws }: { ws: string }) {
                     }}
                   >
                     <SchoolLine school={school} day={d} today={today} brief />
+                    <Birthdays ws={ws} day={d} />
                     <ul>
                       {[...open, ...done].map((i) => (
                         <ItemRow key={i.key} item={i} day={d} {...row} />
@@ -292,6 +301,7 @@ export function TodayView({ ws }: { ws: string }) {
               <div className="mt-5 grid gap-x-8 gap-y-6 lg:grid-cols-2">
                 <div className="min-w-0">
                   <SchoolLine school={school} day={day} today={today} />
+                  <Birthdays ws={ws} day={day} />
                   {planner.isLoading ? (
                     <div className="h-32 animate-pulse rounded-lg bg-hover" aria-busy="true" />
                   ) : (
@@ -540,6 +550,33 @@ function SchoolLine({
       </p>
     );
   });
+}
+
+/** Wer an diesem Tag Geburtstag hat, aus der App Kontakte */
+function Birthdays({ ws, day }: { ws: string; day: string }) {
+  const t = useTranslations('calendarTool');
+  const list = (useBirthdays(ws).data ?? []).flatMap((c) =>
+    birthdaysBetween(c.birthday, day, day).map(({ age }) => ({ c, age })),
+  );
+  if (!list.length) return null;
+  return (
+    <ul className="mb-3">
+      {list.map(({ c, age }) => (
+        <li key={c.id}>
+          <Link
+            href={contactHref(ws, c.id)}
+            className="flex min-h-9 items-center gap-2 rounded-lg px-2 text-[14px] font-medium hover:bg-hover touch:min-h-11"
+            data-testid="today-birthday"
+          >
+            <Cake className="size-4 shrink-0 text-[var(--c-pink)]" aria-hidden />
+            <span className="truncate">
+              {t(age === null ? 'birthdayOf' : 'turns', { name: c.name, age: age ?? 0 })}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 function WeekDay({

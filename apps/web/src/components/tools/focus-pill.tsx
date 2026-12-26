@@ -7,33 +7,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
+import { chime } from '@/lib/chime';
 import { useFollowFocus } from '@/lib/ambient';
 import { focus, mmss, useFocus, useFocusSeconds } from '@/lib/focus-timer';
 import { toolHref } from '@/lib/tools';
 import { useSmartFocus } from './smart-home/use-smart-home';
 import { useFocusSync } from './use-focus-days';
-
-/** Kurzer Zweiklang, damit das Ende auch in einem anderen Tab auffällt */
-function chime() {
-  try {
-    const ctx = new AudioContext();
-    for (const [i, freq] of [660, 880].entries()) {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const at = ctx.currentTime + i * 0.22;
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(0.2, at + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.5);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(at);
-      osc.stop(at + 0.5);
-    }
-    setTimeout(() => void ctx.close(), 1500);
-  } catch {
-    /* ohne Ton bleibt der Hinweis */
-  }
-}
 
 /** Läuft im Hintergrund mit: meldet das Ende einer Phase und zeigt unterwegs die Restzeit */
 export function FocusPill({ ws }: { ws: string }) {

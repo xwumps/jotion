@@ -20,7 +20,7 @@ Am Handy führt eine Leiste am unteren Rand zu Start, Kalender, Schnellerfassung
 
 ## Befehle in der Schnellsuche
 
-Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name einer App. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle. Bücher und Artikel aus der Bibliothek, deine Fächer und Gewohnheiten stehen unter "In deinen Apps".
+Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name einer App. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle. Bücher und Artikel aus der Bibliothek, deine Fächer, Gewohnheiten und Kontakte stehen unter "In deinen Apps".
 
 ## Mein Tag
 
@@ -35,7 +35,7 @@ Alles, was heute ansteht, auf einer Seite: Einträge mit Datum aus allen Datenba
 
 ## Kalender
 
-Alle Einträge mit Datum aus allen Datenbanken, die du sehen darfst, in einem Kalender. Dazu kommen Stundenplan und Ferien aus dem Bereich Schule und To-dos mit einem erwähnten Datum.
+Alle Einträge mit Datum aus allen Datenbanken, die du sehen darfst, in einem Kalender. Dazu kommen Stundenplan und Ferien aus dem Bereich Schule, To-dos mit einem erwähnten Datum und die Geburtstage deiner [Kontakte](#kontakte).
 
 - **Ansichten**: Monat, Woche, Tag und Liste. Auf dem Handy zeigt die Woche drei Tage, seitliches Wischen blättert.
 - **Kalender**: Jede Datenbank mit einer Datumsspalte ist ein Kalender. Links (auf dem Handy über das Filter-Symbol) blendest du sie ein und aus, über "…" änderst du die Farbe oder zeigst nur diesen einen. Das merkt sich der Browser.
@@ -110,6 +110,10 @@ Ist Home Assistant [verbunden](Home-Assistant), kann zu Beginn und Ende einer Fo
 
 Dein Home Assistant in Jotion: Geräte nach Räumen sehen und bedienen, nur für dich. Verbinden, auswählen und die Karte für die Startseite erklärt [Home Assistant](Home-Assistant#ger%C3%A4te-in-jotion-bedienen).
 
+## Assistent
+
+Mit deinen Notizen sprechen, Texte schreiben lassen und dich abfragen lassen, mit einem KI-Anbieter deiner Wahl. Ohne Einrichtung bleibt alles aus: [KI-Assistent](KI-Assistent).
+
 ## KI-Gedächtnis
 
 Claude und andere KI-Programme mit Jotion verbinden: Sie lesen deine Seiten, schreiben mit und merken sich Dinge über Gespräche hinweg, als ganz normale Seiten. Einrichtung und was du beachten solltest: [KI-Gedächtnis](KI-Gedaechtnis).
@@ -128,6 +132,22 @@ Eine unendliche Fläche zum Skizzieren, für Mindmaps, Lernplakate oder gemeinsa
 - **Anordnen**: Beim Ziehen zeigen Hilfslinien, was auf einer Höhe liegt. Mehrere Elemente wählst du mit einem Kasten aus und richtest sie über die kleine Leiste aus.
 - **Einfügen**: Bilder hineinziehen, mit Strg+V einfügen oder über "+" hochladen. Über "+" kommt auch eine Seite als Karte aufs Board, ein Doppelklick öffnet sie (beim reinen Ansehen genügt ein Klick).
 - **Mitnehmen**: Der Pfeil oben rechts speichert das Board als PNG oder SVG, in den Farben des hellen oder dunklen Designs, das gerade an ist.
+
+## Kontakte
+
+Dein persönliches Adressbuch. Nur du siehst deine Kontakte, auch in einem geteilten Workspace.
+
+- **Anlegen**: Der Name genügt. Dazu passen Spitzname, mehrere Nummern, E-Mail-Adressen und Anschriften, Geburtstag (das Jahr ist freiwillig), Gruppen wie "Familie" oder "Schule" und ein Emoji oder Bild. Am schnellsten geht es über die Suche: Namen eintippen, Enter.
+- **Finden**: Suche über Namen, Gruppen, Nummern und Notizen, Filter nach Gruppe und die Buchstaben am Rand. Strg+K findet Kontakte auch.
+- **Geburtstage**: Die Übersicht zeigt die nächsten mit Alter und Tagen bis dahin. Im [Kalender](#kalender) sind sie eine eigene Quelle "Geburtstage", die du ausblenden kannst, und in "Mein Tag" stehen sie am Tag selbst. Wer am 29. Februar geboren ist, steht in Jahren ohne diesen Tag am 28. Februar.
+- **Mal wieder melden**: Stelle bei einem Kontakt ein, alle wie viele Wochen du dich melden willst. "Gesprochen" merkt sich den heutigen Tag und beginnt von vorn. Eine Benachrichtigung kommt dazu nicht.
+- **Geschenkideen** und Notiz speicherst du direkt beim Kontakt. Auf Wunsch gehört eine Jotion-Seite dazu.
+
+### vCard
+
+- **Importieren** (Menü "…" oben): Exportiere deine Kontakte auf dem Handy, bei Google oder iCloud als `.vcf`. Jotion zeigt zuerst, was in der Datei steht. Was es wohl schon gibt, ist abgewählt. Bilder werden nicht übernommen, eine Firma steht danach in der Notiz.
+- **Exportieren**: alle Kontakte oder nur einer, als vCard 3.0. Geschenkideen und Erinnerungen bleiben in Jotion.
+- Höchstens 2000 Kontakte je Workspace.
 
 ## Dateien
 
@@ -166,6 +186,32 @@ Für alles, was du regelmäßig tun willst, etwa lesen oder Vokabeln üben. Je G
 - **Pausieren** nimmt eine Gewohnheit aus der Liste, ihre Haken bleiben erhalten.
 
 Deine Liste siehst nur du, auch in einem geteilten Workspace.
+
+## Training
+
+Für Krafttraining, Laufen und jeden anderen Sport. Es geht nur um Leistung und Regelmäßigkeit: Jotion fragt weder nach Gewicht noch nach Kalorien.
+
+- **Pläne**: Übernimm einen Beispielplan (Ganzkörper zu Hause, Oberkörper und Unterkörper, Laufen) oder stelle dir einen eigenen zusammen. Je Übung legst du Sätze, Ziel und Pause fest. Rund 60 Übungen sind dabei, nach Muskelgruppen sortiert, eigene kommen mit "Eigene Übung anlegen" dazu.
+- **Was gezählt wird**, hängt von der Übung ab: Gewicht und Wiederholungen, nur Wiederholungen, Zeit oder Strecke und Zeit.
+- **Frei eintragen**: Laufen, Radfahren, Schwimmen oder anderer Sport mit Dauer und auf Wunsch Strecke und Notiz. Die Dauer geht als Minuten (`25`) oder genauer (`25:30`).
+- **Wochenziel**: Ein Klick auf den Ring legt fest, an wie vielen Tagen pro Woche du trainieren willst. Die Flamme zählt die Wochen in Folge, in denen du es geschafft hast.
+
+### Trainingsmodus
+
+"Starten" öffnet ein ruhiges Bild nur für das Training. Die Werte vom letzten Mal sind schon eingetragen, mit Plus und Minus passt du sie an, der große Knopf unten hakt den Satz ab. Danach läuft die Pause herunter und meldet sich mit einem Ton. Sätze auf Zeit zählt Jotion auf Wunsch selbst herunter.
+
+- Übungen in der Leiste oben lassen sich in jeder Reihenfolge antippen und während des Trainings ergänzen.
+- Alles wird sofort gespeichert. Du kannst die Seite neu laden oder zur Übersicht wechseln, dort geht es mit "Weitermachen" zurück. Ohne Empfang bleibt der Stand auf dem Gerät und wird später nachgereicht.
+- Der Bildschirm bleibt an, soweit der Browser das kann (braucht HTTPS). Der Ton kommt nur, solange Jotion offen ist.
+- Zum Abschluss siehst du Dauer, Sätze, bewegtes Gewicht und neue Rekorde. Offene Sätze zählen nicht. Ein freies Training lässt sich dort als Plan speichern.
+
+### Auswertung
+
+Der Kachelkalender zeigt deine Trainingstage, darunter stehen der Verlauf je Übung und deine Rekorde. Bei Übungen mit Gewicht gibt es bestes Gewicht, Volumen und das geschätzte 1RM: das Gewicht für eine einzige Wiederholung nach der Formel von Epley (Gewicht × (1 + Wiederholungen / 30), nur aus Sätzen bis 12 Wiederholungen).
+
+Vertippt? Ein Klick auf ein Training unter "Zuletzt" öffnet es zum Berichtigen, die Rekorde rechnen sich neu.
+
+Dein Training siehst nur du, auch in einem geteilten Workspace.
 
 ## Bibliothek
 
@@ -234,6 +280,50 @@ Dein persönlicher Notenmanager. Nur du siehst ihn, auch Owner und Admins eines 
 Schätzt die Abiturnote aus den vier Kurshalbjahren (Block I, höchstens 600 Punkte) und fünf Prüfungen (Block II, höchstens 300 Punkte). Punkte aus deinen Noten sind grau vorausgefüllt, eigene Einträge gehen vor. Leistungskurse zählen doppelt. Der Punkt an einem Feld nimmt das Halbjahr heraus, "Beste wählen" sucht die besten Halbjahre für die gewünschte Kurszahl.
 
 **Das ist eine Schätzung** nach der üblichen KMK-Umrechnung. Welche Kurse du einbringen musst und wie viele zählen, regelt jedes Bundesland anders. "Beste wählen" kennt diese Pflichtkurse nicht. Verbindlich ist nur die Auskunft deiner Schule.
+
+## Geld
+
+Dein persönliches Haushaltsbuch: Konten, Ausgaben, Budgets, Abos und Sparziele. Nur du siehst es, auch Owner und Admins eines geteilten Workspace nicht.
+
+Beim ersten Öffnen wählst du die Währung und trägst ein, was in Bargeld, Girokonto und Sparschwein gerade da ist. Stimmt ein Stand später nicht mehr, tippe das Konto an und trage den richtigen ein.
+
+### In einer Zeile eintragen
+
+> Döner 7,50 essen gestern
+
+Darunter steht, was Jotion verstanden hat. Kategorie, Konto und Tag lassen sich dort noch ändern, Enter bucht.
+
+| Angabe         | Beispiele                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------- |
+| Ausgabe        | `Kino 12`, `Kaugummi 80 Cent`, `Laptop 1.299,00 €`                                                      |
+| Einnahme       | `+50 Oma`, `Taschengeld 30` (die Kategorie ist eine Einnahme)                                           |
+| Tag            | heute, gestern, vorgestern, vor 3 Tagen, Montag (der letzte), 24.12., 3. Oktober, yesterday, 2 days ago |
+| Kategorie      | Name am Ende oder mit `#`: `Stifte 3,20 #schule`                                                        |
+| Konto          | Name am Ende, `@Girokonto` oder `bar`                                                                   |
+| Umbuchung      | `50 Girokonto an Sparschwein`                                                                           |
+| Offener Betrag | `Leo schuldet mir 5 € für Pizza`, `Ich schulde Mia 12`                                                  |
+
+Ohne Kategorie im Text nimmt Jotion die, die du beim selben Händler zuletzt gewählt hast. Bei bekannten Wörtern wie "Döner" oder "Bus" klappt es schon beim ersten Mal. Auf dem Handy öffnet "Buchung" ein großes Ziffernfeld.
+
+### Budgets und Wiederkehrendes
+
+- **Budgets**: für alles zusammen, je Kategorie oder beides. Der Überblick sagt dir, wie viel noch übrig ist und wie viel das pro Tag bis Monatsende ist. Eine Erstattung in einer Ausgaben-Kategorie senkt die Ausgaben wieder.
+- **Wiederkehrendes**: Taschengeld, Gehalt und Abos, wöchentlich bis jährlich, mit Summe pro Monat und Jahr. Jotion bucht sie an ihrem Tag, sobald du die App oder die Übersicht der Apps das nächste Mal öffnest, und holt dabei alles Verpasste nach. Der 31. wird in kurzen Monaten zum letzten Tag. Pausierte Zeiten werden nicht nachgebucht. Eine gelöschte Buchung kommt nicht zurück.
+
+### Sparen und offene Beträge
+
+- **Sparziele** mit Symbol oder eigenem Bild. Mit einer Rate steht dabei, an welchem Tag du es schaffst. Entweder zahlst du selbst ein, oder das Ziel folgt dem Stand eines Kontos. "Einzahlen" merkt sich nur das Ziel und bewegt kein Geld zwischen Konten.
+- **Offen mit anderen**: wer wem noch etwas schuldet, je Name zusammengerechnet. Ein Tipp auf den Kreis hakt ab, Erledigtes verschwindet nach 30 Tagen. Kontostände ändern sich dadurch nicht.
+
+### Auswertung
+
+Monat mit Verlauf, Kategorien und größten Ausgaben im Vergleich zum Vormonat (im laufenden Monat bis zum selben Tag) und das ganze Jahr nach Monaten. Umbuchungen zählen nicht mit.
+
+### Kontoauszug einlesen und alles mitnehmen
+
+Über "…" liest du eine CSV-Datei aus dem Online-Banking ein. Trennzeichen, Spalten, Zahlen und Datumsformat erkennt Jotion selbst, du kannst die Zuordnung ändern. Bereits eingelesene Zeilen werden erkannt und nie doppelt gebucht. Hast du etwas schon von Hand eingetragen (gleicher Betrag, höchstens drei Tage Abstand), ist die Zeile erst einmal abgewählt. Stimmt danach der Kontostand nicht, trage ihn beim Konto ein.
+
+"Alles als CSV speichern" gibt sämtliche Buchungen aus. Jotion verbindet sich nicht mit deiner Bank.
 
 ## Rückblick
 

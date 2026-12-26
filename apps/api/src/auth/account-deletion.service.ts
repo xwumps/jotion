@@ -113,7 +113,18 @@ export class AccountDeletionService {
       await tx.pageVisit.deleteMany({ where: { userId } });
       await tx.gradeSubject.deleteMany({ where: { userId } });
       await tx.gradeProfile.deleteMany({ where: { userId } });
+      // Buchungen, Ziele und Wiederkehrendes zuerst, sie hängen an Konten und Kategorien
+      await tx.moneyEntry.deleteMany({ where: { userId } });
+      await tx.moneyRecurring.deleteMany({ where: { userId } });
+      await tx.moneyGoal.deleteMany({ where: { userId } });
+      await tx.moneyDebt.deleteMany({ where: { userId } });
+      await tx.moneyCategory.deleteMany({ where: { userId } });
+      await tx.moneyAccount.deleteMany({ where: { userId } });
+      await tx.moneyProfile.deleteMany({ where: { userId } });
       await tx.focusSession.deleteMany({ where: { userId } });
+      await tx.aiProvider.deleteMany({ where: { userId } });
+      await tx.aiUsage.deleteMany({ where: { userId } });
+      await tx.aiChat.deleteMany({ where: { userId } });
       await tx.pageEdit.deleteMany({ where: { userId } });
       await tx.habit.deleteMany({ where: { userId } });
       await tx.cardState.deleteMany({ where: { userId } });
@@ -123,6 +134,11 @@ export class AccountDeletionService {
       // Gemeinsame Rezepte bleiben dem Workspace, "nur für mich" geht mit (samt Einträgen im Wochenplan)
       await tx.recipe.deleteMany({ where: { ownerId: userId } });
       await tx.recipeMark.deleteMany({ where: { userId } });
+      await tx.trainingWorkout.deleteMany({ where: { userId } });
+      await tx.trainingPlan.deleteMany({ where: { userId } });
+      await tx.trainingExercise.deleteMany({ where: { userId } });
+      await tx.trainingGoal.deleteMany({ where: { userId } });
+      await tx.contact.deleteMany({ where: { userId } });
       await tx.calendarFeed.deleteMany({ where: { userId } });
       await tx.quickCaptureTarget.deleteMany({ where: { userId } });
       await tx.smartHomeConnection.deleteMany({ where: { userId } });

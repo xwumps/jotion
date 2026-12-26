@@ -10,6 +10,12 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
 
 ### Neu
 
+- **KI-Assistent** (Apps → Assistent): Fragen zu deinen Notizen stellen und Antworten mit anklickbaren Quellen
+  bekommen. Neue Seiten und Ergänzungen schlägt er vor, gespeichert wird erst nach deinem Klick. Im Editor
+  verbessert, kürzt, erklärt und übersetzt er markierten Text mit Vorschau, `/ki` schreibt neuen. Seiten lassen
+  sich zusammenfassen, in Karteikarten verwandeln oder abfragen. Du wählst den Anbieter selbst (Anthropic,
+  OpenAI-kompatible Dienste oder Ollama auf dem eigenen Rechner), Admins können einen für alle mit Tageslimit
+  hinterlegen. Ohne Einrichtung bleibt alles KI-frei und kein Text verlässt den Server.
 - Aus den versteckten "Werkzeugen" sind richtige Apps geworden: mit eigener Farbe, direkt in der Seitenleiste
   und mit der Zahl der Dinge, die heute noch offen sind. "Alle Apps" zeigt zu jeder den Stand von heute.
 - Neue Startseite: großes Banner mit deinem Tag in einem Satz, Knöpfe für die häufigsten Handgriffe und Kacheln
@@ -24,6 +30,10 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Verteilung und Zielen. Er sagt dir, welche Note du für dein Ziel brauchst, rechnet gedachte Noten
   durch und schätzt mit dem Abi-Rechner deine Abiturnote. Noten 1 bis 6 oder 0 bis 15 Punkte, Fächer
   auf Wunsch aus dem Bereich Schule. Nur du siehst deine Noten.
+- Geld (Apps → Geld): Tippe "Döner 7,50 essen gestern" oder "+50 Oma", und Jotion trägt es ein. Mit
+  Konten und Umbuchungen, Monatsbudgets samt "noch so viel pro Tag", Taschengeld und Abos, die sich von
+  selbst buchen, Sparzielen mit Bild und Termin, offenen Beträgen mit Freunden, Auswertung für Monat
+  und Jahr und einem Import für Kontoauszüge, der Dubletten erkennt. Nur du siehst dein Geld.
 - Rückblick (Apps → Rückblick): dein Jahr als Kachelkalender, Wochen und Monate im Vergleich,
   Serien, aktivste Zeit, meistbesuchte Seiten sowie Stufen und Abzeichen, die du ausblenden kannst.
   Eine Woche oder ein Monat wird mit einem Klick zur Seite.
@@ -70,6 +80,14 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   Monaten oder als Liste, mit Suche, Filtern und Vollbild-Betrachter. Dazu eine private Ablage mit Ordnern für
   Dateien ohne Seite: hineinziehen, hochladen oder am Handy gleich fotografieren und später mit einem Klick in eine
   Seite einfügen. Mehrere Dateien lädst du zusammen als ZIP, und die Übersicht zeigt, was wie viel Platz belegt.
+- Neue App "Training": Pläne aus rund 60 Übungen und eigenen zusammenstellen oder einen fertigen übernehmen, dann
+  im Trainingsmodus Satz für Satz abhaken, mit den Werten vom letzten Mal und Pausen-Timer mit Ton, am Handy mit dem
+  Daumen bedienbar. Laufen, Radfahren, Schwimmen und anderen Sport trägst du frei ein. Dazu Wochenziel mit
+  Serie, Trainingstage als Kachelkalender, Verlauf je Übung und Rekorde. Nur du siehst dein Training.
+- **Kontakte** (Apps → Kontakte): Nummern, Adressen, Geburtstage, Geschenkideen und Notizen zu den Menschen, die dir
+  wichtig sind. Die Übersicht zeigt die nächsten Geburtstage mit Alter und wer mal wieder von dir hören sollte.
+  Geburtstage stehen von selbst im Kalender (dort ausblendbar) und in "Mein Tag". Kontakte vom Handy, aus Google
+  oder iCloud kommen als vCard herein und wieder hinaus. Nur du siehst deine Kontakte.
 
 ### Verbessert
 

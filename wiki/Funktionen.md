@@ -56,7 +56,9 @@ Auf iPhone und iPad hat die Home-Bildschirm-App eigene Cookies. Du meldest dich 
 
 ## [Apps](Apps)
 
-Karteikarten und Lernplan ([Lernen](Lernen)), Fokus-Timer und weitere Funktionen in einem eigenen Menü, bei Bedarf an die Seitenleiste geheftet. Befehle über Strg+K.
+Karteikarten und Lernplan ([Lernen](Lernen)), Fokus-Timer, Kontakte mit Geburtstagen und weitere Funktionen in einem eigenen Menü, bei Bedarf an die Seitenleiste geheftet. Befehle über Strg+K.
+
+**Training**: Trainingspläne mit eingebauten und eigenen Übungen, Trainingsmodus fürs Handy mit Pausen-Timer, freie Einträge für Laufen, Radfahren und Schwimmen, Wochenziel mit Serie, Verlauf je Übung und Rekorde.
 
 ## [Integrationen](Integrationen)
 
