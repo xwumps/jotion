@@ -76,6 +76,8 @@ model User {
   journalEntries      JournalEntry[]
   journalSettings     JournalSettings[]
   habits              Habit[]
+  shelfFiles          File[]
+  fileFolders         FileFolder[]
   quickCaptureTargets QuickCaptureTarget[]
   calendarFeeds       CalendarFeed[]
   cardStates          CardState[]
@@ -143,6 +145,7 @@ model Workspace {
   invitations            Invitation[]
   pages                  Page[]
   files                  File[]
+  fileFolders            FileFolder[]
   dashboards             Dashboard[]
   habits                 Habit[]
   integrationConnections IntegrationConnection[]
@@ -336,11 +339,34 @@ model File {
   originalName String?  @map("original_name")
   uploadedById String   @map("uploaded_by_id") @db.Uuid
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// App "Dateien": liegt in der privaten Ablage dieser Person
+  shelfUserId  String?  @map("shelf_user_id") @db.Uuid
+  folderId     String?  @map("folder_id") @db.Uuid
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspace Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  shelfUser User?       @relation(fields: [shelfUserId], references: [id], onDelete: SetNull)
+  folder    FileFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
 
   @@index([workspaceId])
+  @@index([shelfUserId])
+  @@index([folderId])
   @@map("files")
+}
+
+/// Ordner in der privaten Ablage (eine Ebene)
+model FileFolder {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  name        String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files     File[]
+
+  @@unique([workspaceId, userId, name])
+  @@map("file_folders")
 }
 
 /// Transactional Outbox: Domänenereignisse, in derselben Transaktion wie die Änderung geschrieben.

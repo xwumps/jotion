@@ -65,6 +65,33 @@ test('Werkzeuge: Übersicht, Anheften und Fokus-Timer', async ({ page }) => {
   await expect(page.getByTestId('pinned-tool-today')).toBeVisible();
 });
 
+test('Fokus-Timer: Klänge mischen, mit dem Timer starten und Vollbild', async ({ page }) => {
+  await loginOwner(page);
+  await page.goto(`${page.url()}/tools/focus`);
+  const sounds = page.getByTestId('focus-sounds');
+  await page.getByTestId('focus-mix-beach').click();
+  await expect(sounds).toHaveAttribute('data-playing', 'true');
+  await expect(page.getByTestId('focus-sound-waves')).toHaveValue('80');
+  await page.getByTestId('focus-sound-rain').fill('30');
+  await sounds.getByTestId('focus-sounds-toggle').click();
+  await expect(sounds).toHaveAttribute('data-playing', 'false');
+
+  // Die Mischung bleibt gemerkt und spielt mit dem Timer
+  await page.reload();
+  await expect(page.getByTestId('focus-sound-rain')).toHaveValue('30');
+  await expect(sounds).toHaveAttribute('data-playing', 'false');
+  await page.getByTestId('focus-full-open').click();
+  const full = page.getByTestId('focus-full');
+  await full.getByTestId('focus-full-toggle').click();
+  await expect(full.getByTestId('focus-full-time')).toHaveText(/:\d\d$/);
+  await expect(full.getByTestId('focus-sounds-toggle')).toHaveAttribute('aria-pressed', 'true');
+  await full.getByTestId('focus-full-toggle').click();
+  await expect(full.getByTestId('focus-sounds-toggle')).toHaveAttribute('aria-pressed', 'false');
+  await full.getByTestId('focus-full-close').click();
+  await expect(full).toHaveCount(0);
+  await page.getByRole('button', { name: 'Zurücksetzen' }).click();
+});
+
 test('Startseite: Tag, Schnellzugriff und eigene Farben', async ({ page }) => {
   await loginOwner(page);
   await expect(page.getByTestId('home-summary')).toContainText('Heute');
