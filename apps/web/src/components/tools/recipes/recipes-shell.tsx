@@ -63,7 +63,7 @@ export function RecipesShell({
               href={recipesHref(ws, sub)}
               aria-current={tab === id ? 'page' : undefined}
               className={cn(
-                'flex h-9 items-center justify-center gap-1.5 rounded-lg px-2 text-[14px] transition-colors sm:px-4 touch:h-11',
+                'flex h-9 items-center justify-center gap-1.5 rounded-lg px-1 text-[14px] transition-colors sm:px-4 touch:h-11',
                 tab === id
                   ? 'bg-bg-elevated font-semibold shadow-sm'
                   : 'font-medium text-fg-muted hover:text-fg',
@@ -71,10 +71,7 @@ export function RecipesShell({
               data-testid={`recipes-tab-${id}`}
             >
               <Icon
-                className={cn(
-                  'size-4 shrink-0 max-[380px]:hidden',
-                  tab === id && 'text-[var(--app)]',
-                )}
+                className={cn('size-4 shrink-0 max-sm:hidden', tab === id && 'text-[var(--app)]')}
               />
               <span className="truncate">{t(`tabs.${id}`)}</span>
               {id === 'shopping' && !!data?.shopping && (

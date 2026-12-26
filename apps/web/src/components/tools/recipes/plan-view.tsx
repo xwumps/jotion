@@ -167,6 +167,11 @@ export function PlanView({ ws }: { ws: string }) {
                 ? 'border-[color-mix(in_srgb,var(--app)_55%,var(--border))] bg-[color-mix(in_srgb,var(--app)_6%,transparent)]'
                 : 'border-border',
               day < today && 'opacity-65',
+              // Am Handy steht so der heutige Tag oben statt leerer vergangener
+              day < today &&
+                start === weekStart(today) &&
+                !list.some((m) => m.day === day) &&
+                'max-lg:hidden',
             )}
             aria-label={dayLabel(day, locale, { weekday: 'long', day: 'numeric', month: 'long' })}
           >

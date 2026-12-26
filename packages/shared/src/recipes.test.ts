@@ -69,9 +69,7 @@ describe('Umrechnen', () => {
     ['3 Eier', 1 / 3, '1 Eier'],
     ['800-1200 g Hack', 2, '1,6-2,4 kg Hack'],
     ['Salz', 3, 'Salz'],
-  ])('%s mal %f', (line, factor, expected) =>
-    expect(scaleLine(line, factor, 'de')).toBe(expected),
-  );
+  ])('%s mal %f', (line, factor, expected) => expect(scaleLine(line, factor, 'de')).toBe(expected));
   it('englische Schreibweise', () => {
     expect(scaleLine('1 cup flour', 2.5, 'en')).toBe('2½ cups flour');
     expect(scaleLine('1.5 kg potatoes', 1, 'en')).toBe('1.5 kg potatoes');

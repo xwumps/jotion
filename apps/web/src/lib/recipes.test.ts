@@ -71,6 +71,9 @@ describe('Kochbuch', () => {
       '250 g Mehl',
       '2 Eier',
     ]);
+    const list = ['500 g Rinderhackfleisch', '1 EL Zucker', '50 g Puderzucker'];
+    expect(stepIngredients('Hackfleisch anbraten.', list)).toEqual([list[0]]);
+    expect(stepIngredients('Zucker einstreuen.', list)).toEqual([list[1]]);
   });
   it('Idee des Tages bleibt gleich und meidet Gekochtes', () => {
     expect(ideaOfTheDay(all, '2026-05-04')).toBe(ideaOfTheDay(all, '2026-05-04'));

@@ -141,7 +141,10 @@ const VULGAR: Record<string, string> = {
 };
 const plainFractions = (s: string) =>
   s
-    .replace(/(\d?)\s*([½¼¾⅓⅔⅛⅜⅝⅞⅕⅖⅙])/g, (_, d: string, f: string) => `${d}${d && ' '}${VULGAR[f]}`)
+    .replace(
+      /(\d?)\s*([½¼¾⅓⅔⅛⅜⅝⅞⅕⅖⅙])/g,
+      (_, d: string, f: string) => `${d}${d && ' '}${VULGAR[f]}`,
+    )
     .replace(/(\d)\s*\u2044\s*(\d)/g, '$1/$2');
 
 const NUM = String.raw`\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?`;

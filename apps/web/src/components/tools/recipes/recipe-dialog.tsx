@@ -364,7 +364,7 @@ export function RecipeDialog({
             </details>
             <div className="sticky -bottom-5 -mx-5 -mb-5 flex flex-wrap items-center gap-3 border-t border-border bg-bg-elevated px-5 py-3">
               {(!recipe || recipe.mine) && (
-                <label className="flex min-w-0 flex-1 items-center gap-2 text-[14px]">
+                <label className="flex min-w-0 flex-1 items-center gap-2 text-[14px] max-sm:basis-full">
                   <Switch
                     checked={d.private}
                     onCheckedChange={(v) => set({ private: v })}

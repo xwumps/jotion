@@ -329,7 +329,7 @@ export function CookMode({
             ))}
           </div>
 
-          <div className="flex min-h-0 flex-1">
+          <div className="relative flex min-h-0 flex-1">
             <div
               className="flex min-w-0 flex-1 flex-col overflow-y-auto px-5 py-6 sm:px-12"
               onTouchStart={(e) => {
@@ -422,7 +422,7 @@ export function CookMode({
             </div>
             {list && (
               <aside
-                className="w-[min(340px,78vw)] shrink-0 overflow-y-auto border-l border-border bg-bg-sidebar px-4 py-5 max-sm:absolute max-sm:inset-y-0 max-sm:right-0 max-sm:top-[84px] max-sm:shadow-popover"
+                className="w-[min(340px,78vw)] shrink-0 overflow-y-auto border-l border-border bg-bg-sidebar px-4 py-5 max-sm:absolute max-sm:inset-y-0 max-sm:right-0 max-sm:shadow-popover"
                 aria-label={t('ingredients')}
               >
                 <p className="mb-2 px-1 text-[13px] text-fg-muted">{servingsText}</p>

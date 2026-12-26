@@ -145,11 +145,15 @@ export function groupLines(lines: string[]): Group[] {
 export function stepIngredients(step: string, ingredients: string[]): string[] {
   const words = step.match(/\p{L}{2,}/gu) ?? [];
   const seen = new Set(words.map((w) => ingredientKey(w)));
-  return ingredients.filter((line) => {
-    if (isHeading(line)) return false;
-    const last = ingredientKey(parseIngredient(line).name).split(' ');
-    return last.some((k) => k.length > 1 && seen.has(k));
-  });
+  const keys = ingredients.map((line) =>
+    isHeading(line) ? [] : ingredientKey(parseIngredient(line).name).split(' '),
+  );
+  const exact = new Set(keys.flat());
+  // "Hackfleisch" meint das Rinderhackfleisch, "Zucker" aber nicht den Puderzucker, wenn beides da ist
+  const short = [...seen].filter((w) => w.length >= 5 && !exact.has(w));
+  return ingredients.filter((_, i) =>
+    keys[i]!.some((k) => k.length > 1 && (seen.has(k) || short.some((w) => k.endsWith(w)))),
+  );
 }
 
 /** Idee des Tages: bleibt den Tag über gleich, vor Kurzem Gekochtes ist nicht dabei */
