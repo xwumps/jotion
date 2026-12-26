@@ -66,8 +66,8 @@ test('Werkzeuge: Übersicht, Anheften und Fokus-Timer', async ({ page }) => {
 });
 
 test('Fokus-Timer: Klänge mischen, mit dem Timer starten und Vollbild', async ({ page }) => {
-  const ws = await loginOwner(page);
-  await page.goto(`/w/${ws}/tools/focus`);
+  await loginOwner(page);
+  await page.goto(`${page.url()}/tools/focus`);
   const sounds = page.getByTestId('focus-sounds');
   await page.getByTestId('focus-mix-beach').click();
   await expect(sounds).toHaveAttribute('data-playing', 'true');
