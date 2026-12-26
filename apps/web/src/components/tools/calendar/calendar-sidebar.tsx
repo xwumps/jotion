@@ -11,7 +11,7 @@ import { colorVars } from '../../school/use-school';
 import { Calendar } from '../../ui/date-picker';
 import { IconButton } from '../../ui/icon-button';
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from '../../ui/menu';
-import { CALENDAR_COLORS, SCHOOL, SHARED, TODOS } from './entries';
+import { BIRTHDAYS, CALENDAR_COLORS, SCHOOL, SHARED, TODOS } from './entries';
 
 /** Mini-Monat und die Kalender zum Ein- und Ausblenden */
 export function CalendarSidebar({
@@ -28,7 +28,7 @@ export function CalendarSidebar({
   days: string[] | null;
   marked: ReadonlySet<string>;
   calendars: CalendarSourceDto[];
-  /** Kalender ohne eigene Datenbank: Stundenplan, To-dos, einzeln Geteiltes */
+  /** Kalender ohne eigene Datenbank: Stundenplan, To-dos, einzeln Geteiltes, Geburtstage */
   extra: string[];
   colorOf: (id: string) => string;
   onPick: (day: string) => void;
@@ -40,6 +40,7 @@ export function CalendarSidebar({
     [SCHOOL]: t('timetable'),
     [TODOS]: t('todos'),
     [SHARED]: t('shared'),
+    [BIRTHDAYS]: t('birthdays'),
   };
   const all = [
     ...calendars.map((c) => ({ id: c.id, name: c.title || t('untitled'), page: true })),

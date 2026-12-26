@@ -1,9 +1,11 @@
-import { GraduationCap, House, ListChecks } from 'lucide-react';
+import { ContactRound, GraduationCap, House, ListChecks } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
+import { contactHref } from '@/lib/contacts';
 import { libraryHref } from '@/lib/library';
 import { matchCommands, type Command } from '@/lib/match-commands';
 import { toolHref } from '@/lib/tools';
+import { useContacts } from '../tools/contacts/use-contacts';
 import { useGrades } from '../tools/grades/use-grades';
 import { KIND_ICONS } from '../tools/library/cover';
 import { useLibrary } from '../tools/library/use-library';
@@ -17,6 +19,7 @@ export function useAppHits(ws: string, query: string, enabled: boolean): Command
   const t = useTranslations('tools.items');
   const router = useRouter();
   const library = useLibrary(ws, enabled).data;
+  const contacts = useContacts(ws, enabled).data;
   const subjects = useGrades(ws).query.data?.subjects;
   const habits = useHabits(ws).query.data;
   const devices = useSmartHome().data?.entities;
@@ -29,6 +32,14 @@ export function useAppHits(ws: string, query: string, enabled: boolean): Command
       words: `${i.author ?? ''} ${i.tags.join(' ')}`,
       note: t('library.name'),
       run: () => router.push(libraryHref(ws, i.id)),
+    })),
+    ...(contacts ?? []).map((c) => ({
+      id: `contacts-${c.id}`,
+      icon: ContactRound,
+      label: c.name,
+      words: `${c.nickname ?? ''} ${c.groups.join(' ')}`,
+      note: t('contacts.name'),
+      run: () => router.push(contactHref(ws, c.id)),
     })),
     ...(subjects ?? []).map((s) => ({
       id: `grades-${s.id}`,

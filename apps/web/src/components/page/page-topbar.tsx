@@ -20,10 +20,12 @@ import {
   LayoutTemplate,
   Link2,
   Lock,
+  MessageCircleQuestion,
   MoreHorizontal,
   Presentation,
   Printer,
   Replace,
+  Sparkles,
   Star,
   Trash2,
   Type,
@@ -72,6 +74,8 @@ import { useMe } from '../app/providers';
 import { MobileMenuButton } from '../app/mobile-bar';
 import { CommentsToggle } from '../comments/comments-panel';
 import { showMentions } from './backlinks';
+import { PageAiDialog, useQuiz, type PageAiKind } from '../assistant/page-ai';
+import { useAiTarget } from '@/lib/assistant';
 
 const FONTS = ['default', 'serif', 'mono'] as const;
 
@@ -213,6 +217,17 @@ export function PageTopbar({ page }: { page: PageDto }) {
         },
       },
     );
+
+  // KI nur mit eingerichtetem Anbieter und nur, wo es Text gibt
+  const ta = useTranslations('assistant.page');
+  const hasAi = !!useAiTarget() && !board && page.kind !== 'DATABASE' && !page.deletedAt;
+  const [ai, setAi] = useState<PageAiKind | null>(null);
+  const startQuiz = useQuiz(page);
+  const aiItems = [
+    ['summarize', Sparkles, () => setAi('summary')],
+    ['makeCards', GalleryVerticalEnd, () => setAi('cards')],
+    ['quiz', MessageCircleQuestion, () => void startQuiz()],
+  ] as const;
 
   const copyLink = async () => {
     await navigator.clipboard.writeText(
@@ -410,6 +425,23 @@ export function PageTopbar({ page }: { page: PageDto }) {
                     ))}
                 </SheetGroup>
                 {canUndo && historyButtons(true)}
+                {hasAi && (
+                  <SheetGroup>
+                    {aiItems.map(([key, icon, run]) => (
+                      <SheetItem
+                        key={key}
+                        icon={icon}
+                        onClick={() => {
+                          setSheetOpen(false);
+                          run();
+                        }}
+                        testId={`sheet-ai-${key}`}
+                      >
+                        {ta(key)}
+                      </SheetItem>
+                    ))}
+                  </SheetGroup>
+                )}
                 <SheetGroup>
                   <SheetItem
                     icon={Star}
@@ -624,6 +656,21 @@ export function PageTopbar({ page }: { page: PageDto }) {
                       {t('deck')}
                     </MenuCheckboxItem>
                   )}
+                  {hasAi && (
+                    <>
+                      <MenuSeparator />
+                      {aiItems.map(([key, icon, run]) => (
+                        <MenuItem
+                          key={key}
+                          icon={icon}
+                          onSelect={run}
+                          data-testid={`page-ai-${key}`}
+                        >
+                          {ta(key)}
+                        </MenuItem>
+                      ))}
+                    </>
+                  )}
                   <MenuSeparator />
                   <MenuItem icon={Link2} onSelect={() => void copyLink()}>
                     {t('copyLink')}
@@ -801,6 +848,7 @@ export function PageTopbar({ page }: { page: PageDto }) {
           )}
         </>
       )}
+      {ai && <PageAiDialog page={page} kind={ai} canInsert={canUndo} onClose={() => setAi(null)} />}
       <HistoryDialog page={page} open={historyOpen} onOpenChange={setHistoryOpen} />
     </header>
   );

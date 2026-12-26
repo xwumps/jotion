@@ -88,11 +88,22 @@ model User {
   trainingPlans       TrainingPlan[]
   trainingWorkouts    TrainingWorkout[]
   trainingGoals       TrainingGoal[]
+  contacts            Contact[]
   gradeProfiles       GradeProfile[]
   gradeSubjects       GradeSubject[]
+  moneyProfiles       MoneyProfile[]
+  moneyAccounts       MoneyAccount[]
+  moneyCategories     MoneyCategory[]
+  moneyEntries        MoneyEntry[]
+  moneyRecurring      MoneyRecurring[]
+  moneyGoals          MoneyGoal[]
+  moneyDebts          MoneyDebt[]
   focusSessions       FocusSession[]
   smartHome           SmartHomeConnection?
   pageEdits           PageEdit[]
+  aiProvider          AiProvider?
+  aiUsage             AiUsage[]
+  aiChats             AiChat[]
   /// Rückblick: Stufen und Abzeichen zeigen
   showLevels          Boolean              @default(true) @map("show_levels")
 
@@ -167,8 +178,17 @@ model Workspace {
   trainingPlans          TrainingPlan[]
   trainingWorkouts       TrainingWorkout[]
   trainingGoals          TrainingGoal[]
+  contacts               Contact[]
   gradeProfiles          GradeProfile[]
   gradeSubjects          GradeSubject[]
+  aiChats                AiChat[]
+  moneyProfiles          MoneyProfile[]
+  moneyAccounts          MoneyAccount[]
+  moneyCategories        MoneyCategory[]
+  moneyEntries           MoneyEntry[]
+  moneyRecurring         MoneyRecurring[]
+  moneyGoals             MoneyGoal[]
+  moneyDebts             MoneyDebt[]
 
   @@map("workspaces")
 }
@@ -290,6 +310,8 @@ model Page {
   cardStates       CardState[]
   cardReviews      CardReview[]
   libraryItems     LibraryItem[]
+  contacts         Contact[]
+  aiChats          AiChat[]
   gradeSubjects    GradeSubject[]
 
   @@index([workspaceId, parentId, position])
@@ -1571,6 +1593,193 @@ model Grade {
   @@map("grades")
 }
 
+// ---------------------------------------------------------------------------
+// Geld: strikt persönlich wie die Noten. Alle Beträge sind ganze Cent.
+// ---------------------------------------------------------------------------
+
+/// Währung und Monatsbudget einer Person; gibt es ab der Einrichtung
+model MoneyProfile {
+  userId      String @map("user_id") @db.Uuid
+  workspaceId String @map("workspace_id") @db.Uuid
+  currency    String @default("EUR")
+  /// Budget für alles zusammen; null: Summe der Budgets je Kategorie
+  budget      Int?
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("money_profiles")
+}
+
+/// Konto oder Topf. Stand = Anfangsstand plus alle Buchungen bis heute.
+model MoneyAccount {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  name        String
+  /// cash, bank, savings
+  kind        String   @default("bank")
+  color       String   @default("green")
+  opening     Int      @default(0)
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  entries   MoneyEntry[]     @relation("MoneyEntryAccount")
+  incoming  MoneyEntry[]     @relation("MoneyEntryTarget")
+  recurring MoneyRecurring[]
+  goal      MoneyGoal?
+
+  @@index([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("money_accounts")
+}
+
+model MoneyCategory {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  name        String
+  icon        Json?
+  color       String   @default("gray")
+  /// expense, income
+  kind        String   @default("expense")
+  /// Budget je Monat
+  budget      Int?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  entries   MoneyEntry[]
+  recurring MoneyRecurring[]
+
+  @@index([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("money_categories")
+}
+
+/// Buchung: Ausgabe negativ, Einnahme positiv. Mit to_account_id eine Umbuchung (Betrag negativ,
+/// das Ziel bekommt den Gegenwert), sie zählt weder als Ausgabe noch als Einnahme.
+model MoneyEntry {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  accountId   String   @map("account_id") @db.Uuid
+  toAccountId String?  @map("to_account_id") @db.Uuid
+  categoryId  String?  @map("category_id") @db.Uuid
+  recurringId String?  @map("recurring_id") @db.Uuid
+  day         DateTime @db.Date
+  amount      Int
+  note        String   @default("")
+  /// Händler in Kurzform (merchantKey), um die Kategorie zu lernen
+  merchant    String   @default("")
+  /// Kennung aus dem Kontoauszug, damit nichts doppelt eingelesen wird
+  importKey   String?  @map("import_key")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  account   MoneyAccount    @relation("MoneyEntryAccount", fields: [accountId], references: [id], onDelete: Cascade)
+  toAccount MoneyAccount?   @relation("MoneyEntryTarget", fields: [toAccountId], references: [id], onDelete: Cascade)
+  category  MoneyCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  recurring MoneyRecurring? @relation(fields: [recurringId], references: [id], onDelete: SetNull)
+
+  @@unique([recurringId, day])
+  @@unique([accountId, importKey])
+  @@index([userId, workspaceId, day])
+  @@index([workspaceId])
+  @@index([accountId])
+  @@index([toAccountId])
+  @@index([categoryId])
+  @@map("money_entries")
+}
+
+/// Wiederkehrende Buchung. Alle Termine rechnen ab start_day, damit der 31. nicht wandert.
+model MoneyRecurring {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  accountId   String    @map("account_id") @db.Uuid
+  categoryId  String?   @map("category_id") @db.Uuid
+  name        String
+  amount      Int
+  /// week, month, year
+  unit        String    @default("month")
+  every       Int       @default(1)
+  startDay    DateTime  @map("start_day") @db.Date
+  endDay      DateTime? @map("end_day") @db.Date
+  /// Nächster noch nicht gebuchter Termin; null, wenn keiner mehr kommt
+  nextDay     DateTime? @map("next_day") @db.Date
+  /// Zuletzt gebuchter Termin
+  lastDay     DateTime? @map("last_day") @db.Date
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  account  MoneyAccount   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  category MoneyCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  entries  MoneyEntry[]
+
+  @@index([userId, workspaceId])
+  @@index([workspaceId])
+  @@index([accountId])
+  @@index([categoryId])
+  @@map("money_recurring")
+}
+
+/// Sparziel. Mit account_id zählt der Stand dieses Kontos, sonst saved.
+model MoneyGoal {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  accountId   String?  @unique @map("account_id") @db.Uuid
+  name        String
+  icon        Json?
+  color       String   @default("green")
+  target      Int
+  saved       Int      @default(0)
+  /// Geplante Rate je Monat
+  monthly     Int?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  account MoneyAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
+  @@index([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("money_goals")
+}
+
+/// Offener Betrag mit jemandem: positiv bekommt die Person Geld, negativ schuldet sie es
+model MoneyDebt {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  person      String
+  amount      Int
+  note        String    @default("")
+  day         DateTime  @db.Date
+  settledAt   DateTime? @map("settled_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("money_debts")
+}
+
 /// Beendete Fokus-Phase. Der Schlüssel kommt vom Browser, damit doppeltes Senden nichts ändert.
 model FocusSession {
   userId  String    @map("user_id") @db.Uuid
@@ -1639,4 +1848,137 @@ model SmartHomeEntity {
 
   @@id([userId, entityId])
   @@map("smart_home_entities")
+}
+
+/// KI-Anbieter einer Person; ohne Nutzer der Anbieter für alle (höchstens einer, Index in der
+/// Migration). Das Geheimnis ist mit JOTION_MASTER_KEY verschlüsselt.
+model AiProvider {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String?  @unique @map("user_id") @db.Uuid
+  /// anthropic, openai (kompatible Schnittstelle), ollama
+  kind       String
+  baseUrl    String   @map("base_url")
+  secret     String?
+  model      String
+  /// Nur beim Anbieter für alle: Anfragen je Person und Tag
+  dailyLimit Int?     @map("daily_limit")
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("ai_providers")
+}
+
+/// Anfragen je Person und Tag an den Anbieter für alle
+model AiUsage {
+  userId   String   @map("user_id") @db.Uuid
+  day      DateTime @db.Date
+  requests Int      @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@map("ai_usage")
+}
+
+/// Gespräch mit dem Assistenten; niemand sonst sieht es
+model AiChat {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  title       String   @default("")
+  /// chat, quiz (Abfragen zu einer Seite)
+  mode        String   @default("chat")
+  /// Seite, um die es geht
+  pageId      String?  @map("page_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  page      Page?       @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  messages  AiMessage[]
+
+  @@index([userId, workspaceId, updatedAt])
+  @@index([workspaceId])
+  @@index([pageId])
+  @@map("ai_chats")
+}
+
+model AiMessage {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  chatId    String   @map("chat_id") @db.Uuid
+  /// user, assistant
+  role      String
+  text      String
+  /// Gelesene Seiten (AiSourceDto[])
+  sources   Json     @default("[]")
+  /// Besonderheit der Antwort (AiNote), z. B. angehalten
+  note      String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  chat    AiChat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  actions AiAction[]
+
+  @@index([chatId, createdAt])
+  @@map("ai_messages")
+}
+
+/// Vom Assistenten vorgeschlagene Änderung; ausgeführt wird sie erst nach dem Klick der Person
+model AiAction {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  messageId   String  @map("message_id") @db.Uuid
+  position    Int
+  /// create_page, append_to_page
+  kind        String
+  title       String
+  /// Oberseite der neuen Seite oder die Seite zum Anhängen
+  targetId    String? @map("target_id") @db.Uuid
+  targetTitle String? @map("target_title")
+  markdown    String
+  /// pending, done, rejected
+  state       String  @default("pending")
+  /// Angelegte oder ergänzte Seite
+  pageId      String? @map("page_id") @db.Uuid
+
+  message AiMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+  @@map("ai_actions")
+}
+
+/// Kontakt im persönlichen Adressbuch (App "Kontakte"). Listen per Zod validiert.
+model Contact {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  name        String
+  nickname    String?
+  /// [{label, value}]
+  phones      Json      @default("[]")
+  emails      Json      @default("[]")
+  addresses   Json      @default("[]")
+  /// JJJJ-MM-TT oder ohne Jahr --MM-TT
+  birthday    String?
+  groups      String[]  @default([])
+  note        String    @default("")
+  /// Geschenkideen: [{id, text, done}]
+  gifts       Json      @default("[]")
+  color       String?
+  icon        Json?
+  pageId      String?   @map("page_id") @db.Uuid
+  lastContact DateTime? @map("last_contact") @db.Date
+  /// Alle wie viele Wochen melden
+  remindWeeks Int?      @map("remind_weeks")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  page      Page?     @relation(fields: [pageId], references: [id], onDelete: SetNull)
+
+  @@index([userId, workspaceId])
+  @@index([workspaceId])
+  @@index([pageId])
+  @@map("contacts")
 }

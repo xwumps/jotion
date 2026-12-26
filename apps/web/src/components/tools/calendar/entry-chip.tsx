@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@jotion/ui';
-import { Check, Palmtree } from 'lucide-react';
+import { Cake, Check, Palmtree } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
 import type { Bar } from '@/lib/calendar';
@@ -95,6 +95,7 @@ export function EntryBar({
           />
         )}
         {e.holiday && <Palmtree className="size-3 shrink-0" style={{ color: fg }} aria-hidden />}
+        {e.contactId && <Cake className="size-3 shrink-0" style={{ color: fg }} aria-hidden />}
         {e.done && <Check className="size-3 shrink-0" style={{ color: fg }} strokeWidth={3} />}
         {dot && (
           <span className="shrink-0 tabular-nums text-fg-muted max-sm:hidden">

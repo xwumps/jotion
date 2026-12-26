@@ -115,6 +115,8 @@ describe('Konto löschen durch Admins', () => {
     const start = { name: 'Plan', planId: plan.body.id, day: '2026-01-05' };
     expect((await m.client.post(`${training}/start`, start)).status).toBe(201);
     expect((await m.client.put(`${training}/goal`, { perWeek: 2 })).status).toBe(204);
+    const contact = await m.client.post(`/api/workspaces/${ws}/contacts`, { name: 'Alex' });
+    expect(contact.status).toBe(201);
     await db.cardReview.create({
       data: { userId: m.userId, workspaceId: ws, blockId: 'b1', rating: 3 },
     });
@@ -129,6 +131,7 @@ describe('Konto löschen durch Admins', () => {
     expect(await db.trainingPlan.count(mine)).toBe(0);
     expect(await db.trainingExercise.count(mine)).toBe(0);
     expect(await db.trainingGoal.count(mine)).toBe(0);
+    expect(await db.contact.count(mine)).toBe(0);
     expect(await db.cardReview.count(mine)).toBe(0);
 
     const u = await db.user.findUniqueOrThrow({ where: { id: m.userId } });

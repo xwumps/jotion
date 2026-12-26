@@ -53,7 +53,7 @@ export class McpService implements OnModuleDestroy {
           { name: 'jotion', title: 'Jotion', version: API_VERSION, websiteUrl: this.origin },
           { instructions: INSTRUCTIONS },
         );
-        registerTools(server, this.handlers(user), user.tokenScope === 'write', (e) =>
+        registerTools(server, this.tools(user), user.tokenScope === 'write', (e) =>
           this.explain(e),
         );
         return server;
@@ -85,7 +85,7 @@ export class McpService implements OnModuleDestroy {
   }
 
   /** Verständliche Meldung für das Modell; Unerwartetes nur ins Protokoll */
-  private explain(e: unknown): string {
+  explain(e: unknown): string {
     if (e instanceof AppError) return e.message;
     if (e instanceof ZodError)
       return `Eingabe ungültig: ${e.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`;
@@ -112,7 +112,8 @@ export class McpService implements OnModuleDestroy {
     return first.id;
   }
 
-  private handlers(user: AuthUser): ToolHandlers {
+  /** Werkzeuge mit den Rechten der Person; auch der Assistent in der Oberfläche nutzt sie */
+  tools(user: AuthUser): ToolHandlers {
     return {
       list_workspaces: async () =>
         (await this.workspaces(user)).map((w, i) => ({
