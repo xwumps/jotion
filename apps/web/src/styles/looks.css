@@ -424,3 +424,17 @@
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- Kochmodus */
+
+@media (prefers-reduced-motion: no-preference) {
+  .jt-cook-step {
+    animation: jt-cook-step 220ms ease-out;
+  }
+}
+@keyframes jt-cook-step {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

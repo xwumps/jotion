@@ -37,6 +37,11 @@ gesichert; zurück geht es mit `scripts/restore.sh latest` und dem alten Stand.
   später verschwindet. Dazu Regale, Fortschritt, Bewertung, Schlagworte, Notizen und ein Jahresziel für Bücher.
   Aus jedem Eintrag wird auf Wunsch eine Seite. Nur du siehst deine Bibliothek.
 - Geteilte Links aus anderen Apps kommen mit einem Tipp auf "In die Bibliothek" zum späteren Lesen.
+- Neue App "Kochbuch" für alle im Workspace: Rezepte per Link holen, als Text einfügen oder selbst schreiben,
+  Portionen umrechnen und nach dem suchen, was gerade da ist. Einzelne Rezepte bleiben auf Wunsch nur für dich.
+- Kochmodus: Schritt für Schritt in groß, der Bildschirm bleibt an, Zeiten im Text werden zu Timern.
+- Wochenplan fürs Essen und gemeinsame Einkaufsliste: Zutaten werden zusammengerechnet, nach Abteilung
+  sortiert und live zwischen allen abgehakt.
 - Kalender: Alle Einträge mit Datum aus allen Datenbanken in einem Kalender, dazu Stundenplan, Ferien
   und To-dos mit erwähntem Datum. Monat, Woche, Tag und Liste, Mini-Monat und Kalender mit eigener
   Farbe zum Ausblenden. Ziehen verschiebt, die untere Kante ändert die Dauer, ein Klick oder Ziehen

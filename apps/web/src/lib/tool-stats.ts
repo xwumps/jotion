@@ -6,6 +6,7 @@ import {
   type HabitDto,
   type LibrarySummaryDto,
   type PlannerItemDto,
+  type RecipeSummaryDto,
   type StudyPlanDto,
 } from '@jotion/shared';
 import { useQuery } from '@tanstack/react-query';
@@ -98,6 +99,11 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
     queryFn: () => apiGet<LibrarySummaryDto>(`/workspaces/${ws}/library/summary`),
     staleTime: 60_000,
   }).data;
+  const recipes = useQuery({
+    queryKey: [...qk.recipes(ws), 'summary', d.today],
+    queryFn: () => apiGet<RecipeSummaryDto>(`/workspaces/${ws}/recipes/summary?day=${d.today}`),
+    staleTime: 60_000,
+  }).data;
   const grades = useGrades(ws).query.data;
   const average = grades ? gradeStats(grades, startTerm(grades.grades, d.today)).average : null;
   const { average: format } = useGradeFormat(grades?.scale ?? '1-6');
@@ -123,6 +129,15 @@ export function useToolStats(ws: string): Partial<Record<string, ToolStat>> {
         library: {
           badge: library.active || null,
           text: t('library', { active: library.active, later: library.later }),
+        },
+      }),
+    ...(recipes &&
+      (recipes.recipes > 0 || recipes.shopping > 0) && {
+        recipes: {
+          badge: recipes.shopping || null,
+          text: recipes.today
+            ? t('recipesToday', { meal: recipes.today, shopping: recipes.shopping })
+            : t('recipes', { recipes: recipes.recipes, shopping: recipes.shopping }),
         },
       }),
     ...(d.studyMinutes && {
