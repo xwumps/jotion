@@ -69,6 +69,8 @@ test('Eine Zeile genügt: Ausgabe, Einnahme, Umbuchung und Rückgängig', async 
   await line.press('Enter');
   await expect.poll(() => cents(page, 'Bargeld')).toBe(cash + 4250);
   await page.getByRole('button', { name: 'Rückgängig' }).first().click();
+  // Unter dem Mauszeiger bleiben Meldungen stehen und verdecken die Buchungen darunter
+  await page.mouse.move(0, 0);
   await expect.poll(() => cents(page, 'Bargeld')).toBe(cash - 750);
 
   const saved = await cents(page, 'Sparschwein');
