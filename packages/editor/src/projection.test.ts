@@ -80,6 +80,39 @@ describe('Schema', () => {
 });
 
 describe('projectDoc', () => {
+  it('nimmt den Titel eines Toggles in den Text auf, den Inhalt nur beim Inhalt', () => {
+    const { blocks, text } = projectDoc(
+      prosemirrorJSONToYDoc(
+        schema,
+        {
+          type: 'doc',
+          content: [
+            {
+              type: 'details',
+              attrs: { id: 'd1' },
+              content: [
+                { type: 'detailsSummary', content: [{ type: 'text', text: 'Zellatmung' }] },
+                {
+                  type: 'detailsContent',
+                  content: [
+                    {
+                      type: 'paragraph',
+                      attrs: { id: 'd2' },
+                      content: [{ type: 'text', text: 'Glucose' }],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        DOC_FRAGMENT,
+      ),
+    );
+    expect(blocks.find((b) => b.id === 'd1')?.text).toBe('Zellatmung');
+    expect(text).toBe('Zellatmung\nGlucose');
+  });
+
   it('liefert Blöcke mit Hierarchie, Text und Eigenschaften', () => {
     const { blocks, text } = projectDoc(toYDoc());
     const byId = Object.fromEntries(blocks.map((b) => [b.id, b]));

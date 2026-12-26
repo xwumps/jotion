@@ -53,6 +53,48 @@ Alle Einstellungen der Docker-Installation gibt es auch in der App, im Reiter **
 
 Die Zeitzone übernimmt die App aus Home Assistant.
 
+## Geräte in Jotion bedienen
+
+Die App **Zuhause** (Apps → Zuhause) zeigt Geräte aus Home Assistant in Jotion. Das geht mit jeder Installation von Jotion, nicht nur mit der App für Home Assistant. Jede Person verbindet ihr eigenes Zuhause, andere sehen davon nichts.
+
+### Verbinden
+
+1. In Home Assistant links unten auf deinen Namen klicken, Reiter **Sicherheit**, ganz unten **Langlebige Zugangstoken → Token erstellen**.
+2. In Jotion unter **Apps → Zuhause** die Adresse (zum Beispiel `http://192.168.1.10:8123`) und das Token eintragen.
+3. **Geräte auswählen**: Suche nach Name, Raum oder Art. Nur Ausgewähltes lässt sich über Jotion bedienen.
+
+Das Token liegt verschlüsselt auf dem Server und wird nie an den Browser zurückgegeben. Räume verrät Home Assistant nur, wenn das Token zu einem Konto mit Admin-Rechten gehört; ohne geht alles andere trotzdem.
+
+**Adresse im eigenen Netz freigeben:** Jotion ruft aus Sicherheitsgründen nur öffentliche Adressen ab. Steht Home Assistant im Heimnetz, trägt die Person, die den Server betreibt, genau diese Adresse ein und startet Jotion neu:
+
+- Docker: in der `.env` `JOTION_SSRF_ALLOWLIST=192.168.1.10`, danach `docker compose up -d`. Mehrere Einträge mit Komma trennen.
+- Home-Assistant-App: Reiter **Konfiguration**, **Erlaubte Adressen im eigenen Netz**. Dort ist Home Assistant auch als `homeassistant` erreichbar: in Jotion `http://homeassistant:8123` verwenden und `homeassistant` freigeben.
+
+Möglichst nur die eine Adresse eintragen, nicht das ganze Netz: Die Freigabe gilt für alle Konten auf dem Server. Namen mit `.local` kennt der Server oft nicht, dann hilft die IP-Adresse.
+
+**Ohne Token:** Läuft Jotion als App in Home Assistant, können sich Admins von Jotion mit einem Klick verbinden, ganz ohne Token und Freigabe. Wer die Admin-Rechte verliert, verliert auch diesen Zugang.
+
+### Bedienen
+
+| Art                        | Was geht                                              |
+| -------------------------- | ----------------------------------------------------- |
+| Licht                      | an, aus, Helligkeit                                   |
+| Schalter, Ventilator       | an, aus                                               |
+| Szene, Skript              | auslösen                                              |
+| Rollladen                  | öffnen, schließen, Stopp, Position                    |
+| Heizung                    | Solltemperatur in den Grenzen des Geräts              |
+| Medien                     | Wiedergabe, Pause, vor, zurück, Lautstärke            |
+| Sensor                     | Wert mit Verlauf der letzten 24 Stunden               |
+| Wetter, Person, Melder     | nur ansehen                                           |
+| Schloss, Alarmanlage, Tore | nur ansehen, mit Absicht: Dafür Home Assistant öffnen |
+
+- **Anpassen** ordnet Geräte und Räume. Der Stern macht ein Gerät zum Favoriten.
+- **Startseite**: Deine Favoriten (ohne Favoriten die ersten sechs Geräte) erscheinen von selbst, ausblenden unter Einstellungen → Darstellung. Dazu gibt es eine Karte: im Dashboard "Bearbeiten → Widget hinzufügen → Zuhause". Die Karte zeigt deine Favoriten, in einem geteilten Dashboard sieht jede Person ihre eigenen.
+- **Fokus-Timer**: Unten auf der Seite (und beim [Fokus-Timer](Apps)) wählst du eine Szene oder ein Skript für Beginn und Ende einer Fokus-Phase. Jotion löst sie im Browser aus, in dem der Timer läuft; ist er beim Ende geschlossen, passiert nichts.
+- Der Stand wird alle zehn Sekunden aktualisiert, solange der Tab sichtbar ist.
+
+Meldet Jotion "Zugriff abgelehnt", wurde das Token in Home Assistant gelöscht: neues Token erstellen und noch einmal verbinden, die Auswahl bleibt erhalten.
+
 ## Termine in Home Assistant
 
 Mit einem [Kalender-Abo](Integrationen) erscheinen Termine und Stundenplan aus Jotion als Kalender in Home Assistant, zum Beispiel für eine Karte oder eine Automation ("Wecker eine Stunde vor der ersten Stunde").

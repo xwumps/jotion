@@ -4,6 +4,7 @@ import { Extension, type Editor, type Range } from '@tiptap/core';
 import { PluginKey } from '@tiptap/pm/state';
 import { ReactRenderer } from '@tiptap/react';
 import Suggestion, { exitSuggestion, type SuggestionProps } from '@tiptap/suggestion';
+import { QUIZ_TEXT_NODES } from '@jotion/editor';
 import { cn } from '@jotion/ui';
 import { forwardRef, Fragment, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import {
@@ -130,6 +131,8 @@ const CommandList = forwardRef<ListHandle, ListProps>(function CommandList(
   );
 });
 
+const NO_BLOCKS: string[] = ['codeBlock', ...QUIZ_TEXT_NODES];
+
 export const slashPluginKey = new PluginKey('jotion-slash');
 
 /** Slash-Menü: "/" öffnet die Blockauswahl an der Cursorposition. */
@@ -144,9 +147,9 @@ export function createSlashCommand(getLabels: () => SlashLabels, getContext: () 
           char: '/',
           // Leerzeichen erlaubt ("/überschrift 1"); ohne Treffer schließt das Menü selbst
           allowSpaces: true,
-          // Nicht in Codeblöcken
+          // Nicht in Codeblöcken und Quizzeilen (dort passt kein Block hinein)
           allow: ({ state, range }) =>
-            state.doc.resolve(range.from).parent.type.name !== 'codeBlock',
+            !NO_BLOCKS.includes(state.doc.resolve(range.from).parent.type.name),
           // Ohne Eingabe alles zeigen (nach Gruppen), sonst fände man Datenbanken nur per Suche
           items: ({ query }) =>
             query.trim()
