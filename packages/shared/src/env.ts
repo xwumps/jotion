@@ -49,6 +49,8 @@ export const serverEnvSchema = z.object({
     .default('xwumps/jotion'),
   /** Installationsart: Docker Compose oder Home-Assistant-App (nur Hinweistexte unterscheiden sich) */
   JOTION_DEPLOYMENT: z.enum(['docker', 'homeassistant']).default('docker'),
+  /** Setzt Home Assistant selbst, wenn Jotion dort als App läuft (Zugang zur API, nur für Admins) */
+  SUPERVISOR_TOKEN: z.string().default(''),
   /** Zusätzlich erlaubte Origins für schreibende Requests (kommagetrennt), z. B. Dev-Server */
   JOTION_ALLOWED_ORIGINS: z
     .string()

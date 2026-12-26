@@ -133,7 +133,12 @@ export interface MindLayout {
 }
 
 /** Mitte, davon Äste nach rechts und links, möglichst gleich hoch; Reihenfolge bleibt lesbar */
-export function layoutMindmap(root: MindNode, folded: ReadonlySet<string>): MindLayout {
+export function layoutMindmap(
+  root: MindNode,
+  folded: ReadonlySet<string>,
+  /** Alle Äste nach rechts, für schmale Bildschirme */
+  oneSided = false,
+): MindLayout {
   const nodes: Placed[] = [];
   const size = (n: MindNode, depth: number) => {
     const { lines, width } = wrap(n.text || '…', depth);
@@ -200,7 +205,7 @@ export function layoutMindmap(root: MindNode, folded: ReadonlySet<string>): Mind
   // Die erste Hälfte nach Höhe steht rechts, der Rest links
   let sum = 0;
   let split = main.length;
-  if (main.length > 2)
+  if (main.length > 2 && !oneSided)
     split =
       main.findIndex((c) => {
         sum += heights.get(c)!;

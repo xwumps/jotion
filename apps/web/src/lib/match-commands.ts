@@ -15,7 +15,7 @@ export interface Command {
  * Passende Befehle zur Eingabe. Jedes eingetippte Wort muss ein Wort des Befehls beginnen, damit
  * beim normalen Suchen kaum Befehle dazwischenkommen. „>“ davor zeigt nur Befehle, auch alle.
  */
-export function matchCommands(all: Command[], query: string): Command[] {
+export function matchCommands(all: Command[], query: string, max = 4): Command[] {
   const only = query.startsWith('>');
   const parts = (only ? query.slice(1) : query)
     .trim()
@@ -28,5 +28,5 @@ export function matchCommands(all: Command[], query: string): Command[] {
     const words = `${c.label} ${c.words ?? ''}`.toLowerCase().split(/[\s-]+/);
     return parts.every((p) => words.some((w) => w.startsWith(p)));
   });
-  return only ? hits : hits.slice(0, 4);
+  return only ? hits : hits.slice(0, max);
 }

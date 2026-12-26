@@ -10,13 +10,17 @@ Größere Funktionen neben Seiten und Datenbanken sind eigene **Apps**, jede mit
 
 Oben stehen Datum, Begrüßung und dein Tag in einem Satz, darunter Knöpfe für Aufgabe, neue Seite, Tagesnotiz und Fokus. Die Kacheln zeigen offene Aufgaben, Gewohnheiten und fällige Karteikarten. Abhaken geht direkt dort.
 
+Darunter kommen die nächsten sieben Tage aus dem Kalender (ein Tag führt zu seiner Tagesansicht) und "Weitermachen": angefangene Bücher und Artikel, dein Notenschnitt und das letzte Whiteboard. Beides erscheint erst, wenn es etwas zu zeigen gibt.
+
+Am Handy führt eine Leiste am unteren Rand zu Start, Kalender, Schnellerfassung (Plus), Aufgaben und allen Apps. Auf Seiten fehlt sie, dort gehört der Platz dem Text.
+
 ## Farben und Aufbau
 
 **Einstellungen → Darstellung**: hell oder dunkel, sechs Farbwelten, acht Akzentfarben, das Banner der Startseite und welche Abschnitte sie zeigt. Die Wahl gilt je Browser, so kann das Handy anders aussehen als der Laptop.
 
 ## Befehle in der Schnellsuche
 
-Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name einer App. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle.
+Strg+K findet nicht nur Seiten, sondern auch Befehle: "neue seite", "dunkles design", "papierkorb", "integrationen" oder der Name einer App. Mit `>` am Anfang siehst du nur Befehle, `>` allein zeigt alle. Bücher und Artikel aus der Bibliothek, deine Fächer und Gewohnheiten stehen unter "In deinen Apps".
 
 ## Mein Tag
 
@@ -97,6 +101,12 @@ Themen einer Klausur auf die Tage davor verteilen und als Termine übernehmen, s
 Konzentriert arbeiten mit festen Pausen (Pomodoro): 25/5, 45/10, 50/10 oder 90/20 Minuten. Oben kannst du eintragen, woran du arbeitest.
 
 Der Timer läuft weiter, während du in Jotion blätterst oder neu lädst; unten rechts steht dann die Restzeit. Am Ende einer Phase kommt ein Hinweis mit Ton, die nächste Phase startest du selbst. Darunter siehst du die Fokus-Minuten der letzten sieben Tage, zusammengezählt von allen deinen Geräten. Der laufende Timer selbst bleibt in dem Browser, in dem du ihn gestartet hast.
+
+Ist Home Assistant [verbunden](Home-Assistant), kann zu Beginn und Ende einer Fokus-Phase eine Szene oder ein Skript laufen, zum Beispiel für das Licht am Schreibtisch.
+
+## Zuhause
+
+Dein Home Assistant in Jotion: Geräte nach Räumen sehen und bedienen, nur für dich. Verbinden, auswählen und die Karte für die Startseite erklärt [Home Assistant](Home-Assistant#ger%C3%A4te-in-jotion-bedienen).
 
 ## KI-Gedächtnis
 

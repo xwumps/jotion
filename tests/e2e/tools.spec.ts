@@ -69,6 +69,11 @@ test('Startseite: Tag, Schnellzugriff und eigene Farben', async ({ page }) => {
   await loginOwner(page);
   await expect(page.getByTestId('home-summary')).toContainText('Heute');
   await expect(page.getByTestId('home-tile-today')).toBeVisible();
+  // Hinweis auf neue Apps: einmal geschlossen, bleibt er weg
+  await page.getByTestId('home-news-close').click();
+  await page.reload();
+  await expect(page.getByTestId('home-tile-today')).toBeVisible();
+  await expect(page.getByTestId('home-news')).toHaveCount(0);
   await page.getByTestId('home-task').click();
   await expect(page.getByTestId('quick-capture')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -88,6 +93,35 @@ test('Startseite: Tag, Schnellzugriff und eigene Farben', async ({ page }) => {
   await page.getByTestId('nav-home').click();
   await expect(page.getByTestId('home-hero')).toBeVisible();
   await expect(page.getByTestId('home-today')).toHaveCount(0);
+});
+
+test('Startseite: Woche und Weitermachen', async ({ page }) => {
+  await loginOwner(page);
+  const ws = /\/w\/([^/]+)/.exec(page.url())![1]!;
+  const csrf = { 'x-requested-with': 'jotion' };
+  const made = await page.request.post(`/api/workspaces/${ws}/library`, {
+    data: { kind: 'book', title: `Startseitenbuch ${Date.now()}`, status: 'active', total: 200 },
+    headers: csrf,
+  });
+  expect(made.status()).toBe(201);
+  const { title } = (await made.json()) as { title: string };
+  const task = await page.request.post(`/api/workspaces/${ws}/quick-tasks`, {
+    data: { text: 'Wochenleiste prüfen heute' },
+    headers: csrf,
+  });
+  expect(task.ok()).toBe(true);
+  await page.reload();
+  await expect(page.getByTestId('home-library-item').filter({ hasText: title })).toBeVisible();
+  // Die Schnellsuche findet das Buch auch
+  await page.getByTestId('nav-search').click();
+  await page.getByTestId('quick-search-input').fill(title.split(' ')[1]!);
+  await page.getByRole('option', { name: title }).click();
+  await page.waitForURL(/\/tools\/library\//);
+  await page.goBack();
+  const today = page.getByTestId('home-week-day').first();
+  await expect(today).toContainText('Heute');
+  await today.click();
+  await page.waitForURL(/\/tools\/calendar\?day=/);
 });
 
 test('Schnellsuche: Befehle ausführen', async ({ page }) => {

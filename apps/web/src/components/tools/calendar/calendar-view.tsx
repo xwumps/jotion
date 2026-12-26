@@ -4,7 +4,8 @@ import type { DateValue, PlannerItemDto } from '@jotion/shared';
 import { cn } from '@jotion/ui';
 import { ChevronLeft, ChevronRight, ListFilter, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type TouchEvent } from 'react';
 import { toast } from 'sonner';
 import { CALENDAR_VIEWS, lastDay, step, visibleDays, type CalendarViewId } from '@/lib/calendar';
 import { setCalendarPrefs, useCalendarPrefs } from '@/lib/calendar-prefs';
@@ -61,8 +62,28 @@ const VIEW_KEYS: Record<string, CalendarViewId> = {
   l: 'list',
 };
 
-/** Kalender über alle Datenbanken mit einem Datum, dazu Stundenplan und erwähnte Tage */
+const never = () => () => undefined;
+
+/**
+ * Kalender über alle Datenbanken mit einem Datum, dazu Stundenplan und erwähnte Tage. Uhrzeit, Tag
+ * und Bildschirmbreite kennt nur der Browser, deshalb zeichnet der Server nur den Rahmen.
+ */
 export function CalendarView({ ws }: { ws: string }) {
+  const ready = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
+  return ready ? (
+    <Calendar ws={ws} />
+  ) : (
+    <ToolPage ws={ws} id="calendar" wide>
+      {null}
+    </ToolPage>
+  );
+}
+
+function Calendar({ ws }: { ws: string }) {
   const t = useTranslations('calendarTool');
   const fmt = useSchoolFormat();
   const narrow = useIsNarrow();
@@ -70,8 +91,11 @@ export function CalendarView({ ws }: { ws: string }) {
   const today = localDay(now);
   const prefs = useCalendarPrefs(ws);
   const view = prefs.view ?? (narrow ? 'day' : 'week');
-  // null: immer der heutige Tag, auch nach Mitternacht
-  const [picked, setPicked] = useState<string | null>(null);
+  // null: immer der heutige Tag, auch nach Mitternacht; ?day= kommt von der Startseite
+  const asked = useSearchParams().get('day');
+  const [picked, setPicked] = useState<string | null>(
+    asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) && !Number.isNaN(Date.parse(asked)) ? asked : null,
+  );
   const day = picked ?? today;
   const days = useMemo(() => visibleDays(view, day, narrow), [view, day, narrow]);
   const from = days[0]!;

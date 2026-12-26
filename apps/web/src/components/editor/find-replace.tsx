@@ -5,6 +5,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import type { Editor } from '@tiptap/react';
 import { yUndoPluginKey } from '@tiptap/y-tiptap';
+import { revealInTabs } from '@jotion/editor';
 import { cn } from '@jotion/ui';
 import { CaseSensitive, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -85,9 +86,12 @@ export function FindBar({ editor, editable }: { editor: Editor; editable: boolea
   );
   const scrollToCurrent = useCallback(() => {
     // Erst nach dem Zeichnen gibt es die Markierung
-    requestAnimationFrame(() =>
-      editor.view.dom.querySelector('.jt-find-current')?.scrollIntoView({ block: 'center' }),
-    );
+    requestAnimationFrame(() => {
+      const el = editor.isDestroyed ? null : editor.view.dom.querySelector('.jt-find-current');
+      if (!el) return;
+      revealInTabs(editor.view, el);
+      el.scrollIntoView({ block: 'center' });
+    });
   }, [editor]);
 
   useEffect(() => {

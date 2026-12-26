@@ -19,6 +19,7 @@ import {
   Pdf,
   resizeColumns,
   resolveEmbed,
+  revealInTabs,
   safeExternalUrl,
   safeMediaSrc,
   TableOfContents,
@@ -75,6 +76,7 @@ import { formatBytes, uploadFile } from '@/lib/upload';
 import { PageIcon } from '../page/page-icon';
 import { useEditorPage } from './editor-context';
 import { isUploadActive } from './media-paste';
+import { useRecording, VoiceRecorder } from './widgets/voice-note';
 import { Dialog, DialogClose, DialogContent } from '../ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 
@@ -255,6 +257,7 @@ function MediaView({ node, updateAttributes, editor, selected, getPos }: NodeVie
   const editable = editor.isEditable;
   const [uploading, setUploading] = useState(false);
   const pendingUpload = isUploadActive(node.attrs.uploadId);
+  const recording = useRecording(node.attrs.uploadId);
   const align = (['left', 'center', 'right'] as const).includes(node.attrs.align)
     ? (node.attrs.align as 'left' | 'center' | 'right')
     : 'center';
@@ -285,6 +288,12 @@ function MediaView({ node, updateAttributes, editor, selected, getPos }: NodeVie
     }
   };
 
+  if (!src && recording)
+    return (
+      <NodeViewWrapper className="my-1" data-type={type} contentEditable={false}>
+        <VoiceRecorder id={String(node.attrs.uploadId)} recording={recording} />
+      </NodeViewWrapper>
+    );
   if (!src) {
     const Icon = MEDIA_ICON[type];
     if (uploading || pendingUpload)
@@ -801,6 +810,7 @@ function TocView({ editor, selected }: NodeViewProps) {
               const el = h.id
                 ? editor.view.dom.querySelector(`[data-id="${CSS.escape(h.id)}"]`)
                 : null;
+              if (el) revealInTabs(editor.view, el);
               el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               if (h.id) history.replaceState(null, '', `#${h.id}`);
             }}

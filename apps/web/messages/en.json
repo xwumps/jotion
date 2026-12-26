@@ -273,6 +273,17 @@
       "events": "{count, plural, one {# event} other {# events}}",
       "overdue": "{count, plural, one {# overdue} other {# overdue}}",
       "cards": "{count, plural, one {# flashcard} other {# flashcards}}"
+    },
+    "week": "The next seven days",
+    "today": "Today",
+    "entries": "{count, plural, =0 {nothing planned} one {# entry} other {# entries}}",
+    "resume": "Pick up where you left off",
+    "average": "{count, plural, one {Average of # subject} other {Average of # subjects}}",
+    "news": {
+      "title": "{count} new apps in Jotion",
+      "text": "Give them a try. Pin the ones you use often to the sidebar.",
+      "all": "All apps",
+      "close": "Dismiss"
     }
   },
   "settings": {
@@ -565,6 +576,26 @@
       "flashcard": {
         "label": "Flashcard",
         "description": "Question as title, answer to unfold"
+      },
+      "tabs": {
+        "label": "Tabs",
+        "description": "Several contents in one place, switchable"
+      },
+      "countdown": {
+        "label": "Countdown",
+        "description": "Days until a date"
+      },
+      "progress": {
+        "label": "Progress",
+        "description": "Bar or ring, set by hand or from to-dos"
+      },
+      "quiz": {
+        "label": "Quiz",
+        "description": "Question with answers to pick"
+      },
+      "voice": {
+        "label": "Voice note",
+        "description": "Record with the microphone"
       }
     },
     "chartViewName": "Chart",
@@ -587,7 +618,8 @@
       "media": "Media",
       "layout": "Layout",
       "data": "Data",
-      "colors": "Colors"
+      "colors": "Colors",
+      "extras": "Extras"
     }
   },
   "search": {
@@ -601,7 +633,8 @@
     "empty": "No matching pages",
     "commands": "Commands",
     "tags": "Tags",
-    "deckPlaceholder": "Search for a page to turn into a deck …"
+    "deckPlaceholder": "Search for a page to turn into a deck …",
+    "apps": "In your apps"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -1483,7 +1516,8 @@
       "timetable": "Timetable",
       "school_day": "School day",
       "homework": "Homework",
-      "exams": "Exams"
+      "exams": "Exams",
+      "smarthome": "Home"
     },
     "noSchool": "No school area yet. Connect WebUntis in Settings → Integrations.",
     "schoolArea": "School area"
@@ -2418,6 +2452,11 @@
         "name": "Insights",
         "hint": "Your year in Jotion: activity as tiles, weeks and months compared, streaks and badges.",
         "words": "statistics year week month activity streak level badges review"
+      },
+      "smarthome": {
+        "name": "Home",
+        "hint": "Your Home Assistant in Jotion: lights, heating, music and scenes, in sync with the focus timer if you like.",
+        "words": "smart home home assistant light lamp heating thermostat blind scene music sensor weather"
       }
     },
     "all": "All apps",
@@ -2433,7 +2472,8 @@
       "calendar": "{events, plural, =0 {No events today} one {# event today} other {# events today}}",
       "moneyLeft": "{amount} left this month",
       "moneyOver": "{amount} over budget",
-      "moneySpent": "{amount} spent this month"
+      "moneySpent": "{amount} spent this month",
+      "smarthome": "{count, plural, =0 {All lights off} one {# light on} other {# lights on}}"
     }
   },
   "focus": {
@@ -3178,7 +3218,10 @@
     "parts": {
       "today": "Today (tasks, habits, cards)",
       "recent": "Recently visited",
-      "dashboard": "Dashboard"
+      "dashboard": "Dashboard",
+      "week": "The next seven days",
+      "resume": "Pick up where you left off (library, grades, whiteboard)",
+      "smarthome": "Home (devices from Home Assistant)"
     }
   },
   "library": {
@@ -3958,5 +4001,278 @@
       "brown": "Brown",
       "gray": "Gray"
     }
+  },
+  "smartHome": {
+    "open": "Open Home",
+    "notConnected": "Connect Home Assistant to control your devices from here.",
+    "noDevices": "No devices selected yet.",
+    "empty": "Connected! Now choose which devices you want to see and control here.",
+    "choose": "Choose devices",
+    "arrange": "Arrange",
+    "done": "Done",
+    "more": "More actions",
+    "refresh": "Refresh now",
+    "disconnect": "Disconnect",
+    "disconnectConfirm": "Disconnect? The stored token and your selection will be deleted.",
+    "noRoom": "No room",
+    "loading": "Loading devices …",
+    "lastDay": "Last 24 hours",
+    "connect": {
+      "title": "Connect Home Assistant",
+      "intro": "Lights, heating, music and scenes right inside Jotion. Only you can see your connection.",
+      "supervisor": "Jotion runs as an app in your Home Assistant. As an admin you can connect without a token.",
+      "supervisorButton": "Connect without a token",
+      "url": "Address",
+      "urlHint": "Preferably the IP address; the server often cannot resolve .local names.",
+      "token": "Long-lived access token",
+      "step1": "In Home Assistant, click your name at the bottom left and open the “Security” tab.",
+      "step2": "At the bottom, under “Long-lived access tokens”, click “Create token” and call it “Jotion”.",
+      "step3": "Copy the token and paste it here. Home Assistant shows it only once.",
+      "allowDocker": "Jotion only reaches addresses in your own network if they are allowed on the server. Add this to .env (separate several with commas) and restart Jotion with “docker compose up -d”:",
+      "allowApp": "If Jotion runs as a Home Assistant app: add the same address to the allowed addresses in your own network in the app configuration and restart the app.",
+      "submit": "Connect",
+      "pending": "Connecting …",
+      "privacy": "The token is stored encrypted on your server and only ever sent to your Home Assistant."
+    },
+    "problems": {
+      "auth": "Home Assistant denied access. Check the token and the permissions of the account.",
+      "blocked": "This address is not allowed on the Jotion server.",
+      "unreachable": "Home Assistant cannot be reached right now.",
+      "failed": "That did not work: Home Assistant did not carry out the request."
+    },
+    "picker": {
+      "title": "Choose devices",
+      "hint": "Only what you choose can be controlled through Jotion. Locks, alarms and gates are display only.",
+      "search": "Search by name or room",
+      "kind": "Kind",
+      "allKinds": "All kinds",
+      "none": "Nothing found",
+      "noRooms": "Home Assistant only reveals rooms to accounts with admin rights.",
+      "more": "{count} more, please narrow your search",
+      "count": "{count} of up to {max} selected",
+      "save": "Apply"
+    },
+    "edit": {
+      "hint": "Arrange devices and rooms. Starred devices appear in the “Home” card on the start page.",
+      "back": "Move {name} forward",
+      "forward": "Move {name} back",
+      "favorite": "{name} as favorite",
+      "remove": "Remove {name}",
+      "roomUp": "Move {name} up",
+      "roomDown": "Move {name} down"
+    },
+    "focus": {
+      "title": "Connect to the focus timer",
+      "hint": "For example bright light for studying and something cozy afterwards.",
+      "start": "When a focus phase starts",
+      "end": "When it ends",
+      "nothing": "Do nothing"
+    },
+    "summary": {
+      "home": "{names} at home",
+      "open": "{count, plural, one {# open} other {# open}}",
+      "lights": "{count, plural, =0 {All lights off} one {# light on} other {# lights on}}",
+      "lightsOff": "All off"
+    },
+    "actions": {
+      "brightness": "Brightness",
+      "volume": "Volume",
+      "position": "Opening",
+      "open": "Open",
+      "close": "Close",
+      "stop": "Stop",
+      "previous": "Previous",
+      "next": "Next",
+      "play": "Play",
+      "pause": "Pause",
+      "warmer": "warmer",
+      "colder": "colder"
+    },
+    "domains": {
+      "light": "Light",
+      "switch": "Switch",
+      "input_boolean": "Toggle",
+      "fan": "Fan",
+      "scene": "Scene",
+      "script": "Script",
+      "cover": "Blind",
+      "climate": "Heating",
+      "media_player": "Media",
+      "sensor": "Sensor",
+      "binary_sensor": "Detector",
+      "weather": "Weather",
+      "person": "Person",
+      "lock": "Lock",
+      "alarm_control_panel": "Alarm"
+    },
+    "states": {
+      "unavailable": "Unavailable",
+      "run": "Run",
+      "running": "Running",
+      "openPercent": "{level}% open",
+      "on": "On",
+      "off": "Off",
+      "open": "Open",
+      "closed": "Closed",
+      "opening": "Opening …",
+      "closing": "Closing …",
+      "heating": "Heating",
+      "cooling": "Cooling",
+      "idle": "Idle",
+      "heat": "Heat",
+      "cool": "Cool",
+      "auto": "Automatic",
+      "heat_cool": "Automatic",
+      "dry": "Dry",
+      "drying": "Drying",
+      "fan": "Fan running",
+      "fan_only": "Fan only",
+      "preheating": "Preheating",
+      "playing": "Playing",
+      "paused": "Paused",
+      "standby": "Standby",
+      "buffering": "Loading …",
+      "home": "At home",
+      "not_home": "Away",
+      "locked": "Locked",
+      "unlocked": "Unlocked",
+      "locking": "Locking …",
+      "unlocking": "Unlocking …",
+      "jammed": "Jammed",
+      "disarmed": "Disarmed",
+      "armed_home": "Armed, home",
+      "armed_away": "Armed, away",
+      "armed_night": "Armed, night",
+      "armed_vacation": "Armed, vacation",
+      "arming": "Arming …",
+      "pending": "Pending",
+      "triggered": "Alarm!",
+      "opening_on": "Open",
+      "opening_off": "Closed",
+      "motion_on": "Motion",
+      "motion_off": "Quiet",
+      "alarm_on": "Alarm!",
+      "alarm_off": "All good",
+      "binary_on": "Active",
+      "binary_off": "Inactive",
+      "sunny": "Sunny",
+      "clear-night": "Clear night",
+      "partlycloudy": "Partly cloudy",
+      "cloudy": "Cloudy",
+      "fog": "Fog",
+      "rainy": "Rain",
+      "pouring": "Pouring",
+      "hail": "Hail",
+      "snowy": "Snow",
+      "snowy-rainy": "Sleet",
+      "lightning": "Thunderstorm",
+      "lightning-rainy": "Thunderstorm with rain",
+      "windy": "Windy",
+      "windy-variant": "Windy",
+      "exceptional": "Severe weather"
+    }
+  },
+  "widgets": {
+    "tabs": {
+      "label": "Tabs",
+      "untitled": "Untitled",
+      "newTitle": "Tab {n}",
+      "add": "Add tab",
+      "menu": "Edit tab",
+      "rename": "Rename",
+      "moveLeft": "Move left",
+      "moveRight": "Move right",
+      "delete": "Delete tab"
+    },
+    "countdown": {
+      "title": "What are you waiting for?",
+      "pick": "Pick a date",
+      "time": "Time",
+      "clearTime": "Remove time",
+      "today": "Today",
+      "todayHint": "The day is here!",
+      "reached": "The time has come.",
+      "left": "left today",
+      "daysLeft": "{n, plural, one {day} other {days}}",
+      "daysAgo": "{n, plural, one {day ago} other {days ago}}",
+      "rest": "and {hours} h {minutes} min"
+    },
+    "progress": {
+      "label": "Progress",
+      "title": "What are you working on?",
+      "adjust": "Set progress",
+      "less": "5% less",
+      "more": "5% more",
+      "settings": "Customize progress",
+      "source": "Source",
+      "manual": "By hand",
+      "fromTasks": "From to-dos",
+      "shape": "Shape",
+      "bar": "Bar",
+      "ring": "Ring",
+      "tasks": "{done} of {total} to-dos on this page",
+      "noTasks": "There are no to-dos on this page yet."
+    },
+    "quiz": {
+      "label": "Quiz",
+      "multiple": "More than one answer is correct",
+      "mode": "Mode",
+      "edit": "Edit",
+      "answer": "Answer",
+      "addAnswer": "Answer",
+      "markHint": "Click the circle in front of the correct answer.",
+      "toggleCorrect": "Correct answer",
+      "noSolution": "No answer is marked as correct yet.",
+      "pickOne": "Pick an answer.",
+      "check": "Check",
+      "right": "Correct!",
+      "wrong": "Not quite",
+      "again": "Try again",
+      "placeholder": {
+        "quizQuestion": "Type a question",
+        "quizAnswer": "Answer",
+        "quizExplanation": "Explanation (shown after answering)"
+      }
+    },
+    "voice": {
+      "asking": "Allow access to the microphone in your browser …",
+      "uploading": "Saving voice note …",
+      "pause": "Pause",
+      "resume": "Resume",
+      "done": "Done",
+      "discard": "Discard",
+      "retry": "Try again",
+      "save": "Save as file",
+      "problem": {
+        "insecure": {
+          "title": "Recording needs HTTPS",
+          "hint": "Browsers only allow the microphone on secure addresses. Open Jotion via https:// or upload an audio file."
+        },
+        "unsupported": {
+          "title": "This browser cannot record",
+          "hint": "Record with another app and upload the file as an audio block."
+        },
+        "denied": {
+          "title": "No access to the microphone",
+          "hint": "Allow the microphone for this site in your browser settings and try again."
+        },
+        "noDevice": {
+          "title": "No microphone found",
+          "hint": "Connect a microphone or close other programs that are using it."
+        },
+        "failed": {
+          "title": "Could not save",
+          "hint": "{detail} Your recording is still here."
+        }
+      }
+    }
+  },
+  "tabBar": {
+    "label": "Quick access",
+    "home": "Home",
+    "calendar": "Calendar",
+    "add": "Quick capture",
+    "tasks": "Tasks",
+    "apps": "Apps"
   }
 }

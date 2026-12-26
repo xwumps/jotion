@@ -200,7 +200,12 @@ test('Drag-and-drop verschiebt eine Seite in eine andere', async () => {
 });
 
 test('Favoriten', async () => {
-  await treeItem('Projektplan').locator('a').click();
+  const link = treeItem('Projektplan').locator('a');
+  const href = (await link.getAttribute('href'))!;
+  await link.click();
+  // Der Stern der alten Seite steht bis zum Wechsel noch da
+  await page.waitForURL(`**${href}`);
+  await expect(page.getByRole('navigation', { name: 'Pfad' })).toContainText('Projektplan');
   await page.getByRole('button', { name: 'Zu Favoriten' }).click();
   await expect(sidebar().getByText('Favoriten')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Aus Favoriten entfernen' })).toHaveAttribute(
