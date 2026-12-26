@@ -124,7 +124,7 @@ export function ContactDetail({
         >
           {c.name}
         </h2>
-        {c.nickname && <p className="mt-0.5 text-[15px] text-fg-muted">„{c.nickname}“</p>}
+        {c.nickname && <p className="mt-0.5 text-[15px] text-fg-muted">{c.nickname}</p>}
         {c.groups.length > 0 && (
           <div className="mt-2.5 flex flex-wrap justify-center gap-1.5">
             {c.groups.map((g) => (

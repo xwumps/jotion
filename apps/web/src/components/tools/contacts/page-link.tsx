@@ -1,6 +1,6 @@
 'use client';
 
-import type { ContactDto, MentionCandidatesDto, PageSummaryDto } from '@jotion/shared';
+import type { ContactDto, MentionCandidatesDto } from '@jotion/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FilePlus, Link2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -45,7 +45,7 @@ export function PageLink({
   });
   const make = useMutation({
     mutationFn: () =>
-      apiPost<PageSummaryDto>(`/workspaces/${ws}/pages`, {
+      apiPost<{ id: string }>(`/workspaces/${ws}/pages`, {
         title: c.name,
         icon: c.icon ?? { type: 'emoji', value: '👤' },
       }),

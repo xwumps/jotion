@@ -25,11 +25,7 @@ export function contactColor(c: Pick<ContactDto, 'name' | 'color'>): ContactColo
   return CONTACT_COLORS[sum % CONTACT_COLORS.length]!;
 }
 
-const plain = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase();
+const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /** Buchstabe in der Leiste; Umlaute stehen beim Grundbuchstaben, alles andere unter # */
 export function letterOf(name: string): string {
@@ -90,4 +86,5 @@ export const touchList = (contacts: ContactDto[], today: string) =>
 
 export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+*#]/g, '')}`;
 export const smsHref = (phone: string) => `sms:${phone.replace(/[^\d+*#]/g, '')}`;
-export const mailHref = (email: string) => `mailto:${encodeURIComponent(email).replace('%40', '@')}`;
+export const mailHref = (email: string) =>
+  `mailto:${encodeURIComponent(email).replace('%40', '@')}`;

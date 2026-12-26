@@ -187,7 +187,7 @@ export function ContactsView({ ws }: { ws: string }) {
               <main
                 // Neue Person: wieder oben anfangen
                 key={selected?.id ?? 'overview'}
-                className="jt-fade-in min-w-0 flex-1 overflow-y-auto lg:border-l lg:border-border"
+                className="min-w-0 motion-safe:[animation:jt-fade-in_160ms_ease-out] flex-1 overflow-y-auto lg:border-l lg:border-border"
               >
                 {selected ? (
                   <ContactDetail

@@ -58,9 +58,7 @@ export function useContactActions(ws: string) {
     mutationFn: ({ id, ...patch }: UpdateContactInput & { id: string }) =>
       apiPatch<ContactDto>(`/contacts/${id}`, patch),
     onMutate: ({ id, pageId: _, ...patch }) =>
-      patchList((list) =>
-        list.map((c) => (c.id === id ? ({ ...c, ...patch } as ContactDto) : c)),
-      ),
+      patchList((list) => list.map((c) => (c.id === id ? ({ ...c, ...patch } as ContactDto) : c))),
     onSuccess: (c) => {
       // Wartet schon die nächste Änderung, würde diese Antwort sie kurz zurücknehmen
       if (qc.isMutating({ mutationKey: [...qk.contacts(ws), 'update'] }) <= 1)

@@ -38,7 +38,10 @@ export function ContactsOverview({
   const heading = 'flex items-center gap-2 text-[13px] font-medium text-fg-muted [&_svg]:size-4';
 
   return (
-    <div className={cn('flex flex-col', compact ? 'gap-4' : 'gap-8')} data-testid="contacts-overview">
+    <div
+      className={cn('flex flex-col', compact ? 'gap-4' : 'gap-8')}
+      data-testid="contacts-overview"
+    >
       {(first || !compact) && (
         <section data-testid="contacts-birthdays">
           <h2 className={heading}>
